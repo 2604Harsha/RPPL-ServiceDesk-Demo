@@ -1,0 +1,4306 @@
+
+
+/* ==========================================================
+   01. DESIGN TOKENS
+========================================================== */
+
+:root {
+  --ins-primary: #4f46e5;
+  --ins-secondary: #8b5cf6;
+  --ins-accent: #0891b2;
+
+  --ins-navy: #0b1426;
+  --ins-heading: #17233d;
+  --ins-text: #334155;
+  --ins-muted: #64748b;
+
+  --ins-blue: #2563eb;
+  --ins-purple: #7c3aed;
+  --ins-cyan: #0891b2;
+  --ins-green: #059669;
+  --ins-orange: #ea580c;
+  --ins-yellow: #b45309;
+  --ins-red: #e11d48;
+  --ins-gray: #64748b;
+
+  --ins-border: rgba(148, 163, 184, 0.25);
+
+  --ins-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #4f46e5,
+    #8b5cf6
+  );
+
+  --ins-surface: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(238, 242, 255, 0.88)
+  );
+
+  --ins-shadow:
+    0 8px 25px rgba(30, 41, 80, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --ins-shadow-hover:
+    0 22px 45px -12px rgba(30, 41, 80, 0.18);
+
+  --ins-focus:
+    0 0 0 4px rgba(99, 102, 241, 0.13);
+
+  --ins-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ins-transition:
+    0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ==========================================================
+   02. MAIN INSIGHTS PAGE
+========================================================== */
+
+.insights {
+  width: 100%;
+  min-width: 0;
+
+  color: var(--ins-text);
+
+  font-family: inherit;
+
+  box-sizing: border-box;
+
+  animation:
+    insightsPageEnter
+    0.55s var(--ins-ease);
+}
+
+.insights *,
+.insights *::before,
+.insights *::after {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   03. PAGE HEADINGS
+========================================================== */
+
+.insights > h1 {
+  margin: 4px 0 26px;
+
+  color: var(--ins-heading);
+
+  font-size: clamp(24px, 3vw, 32px);
+  font-weight: 800;
+
+  line-height: 1.3;
+  letter-spacing: -0.9px;
+}
+
+.insights .ins-card h2 {
+  margin: 0 0 22px;
+
+  color: var(--ins-heading);
+
+  font-size: 16px;
+  font-weight: 750;
+
+  letter-spacing: -0.25px;
+
+  transition: color var(--ins-transition);
+}
+
+.insights p,
+.insights small {
+  color: var(--ins-muted);
+}
+
+.insights p {
+  line-height: 1.7;
+}
+
+
+/* ==========================================================
+   04. PREMIUM GLASSMORPHISM PANELS
+========================================================== */
+
+.insights .ins-card,
+.insights .ins-filters,
+.insights .ins-message {
+  position: relative;
+
+  min-width: 0;
+
+  margin: 0 0 24px;
+  padding: 24px;
+
+  border: 1px solid var(--ins-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 22px;
+
+  background: var(--ins-surface);
+
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+
+  box-shadow: var(--ins-shadow);
+
+  animation:
+    insightsCardEnter
+    0.6s var(--ins-ease) backwards;
+
+  transition:
+    transform var(--ins-transition),
+    box-shadow var(--ins-transition),
+    border-color var(--ins-transition);
+}
+
+
+/* ==========================================================
+   05. CARD DECORATIVE ACCENT
+========================================================== */
+
+.insights .ins-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 24px;
+  right: 24px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(79, 70, 229, 0.65),
+    rgba(139, 92, 246, 0.65),
+    transparent
+  );
+
+  opacity: 0.55;
+
+  pointer-events: none;
+
+  transition: opacity var(--ins-transition);
+}
+
+
+/* ==========================================================
+   06. PREMIUM CARD HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-card:hover {
+    transform: translateY(-4px);
+
+    border-color: rgba(129, 140, 248, 0.35);
+
+    box-shadow: var(--ins-shadow-hover);
+  }
+
+  .insights .ins-card:hover::before {
+    opacity: 1;
+  }
+
+  .insights .ins-card:hover h2 {
+    color: var(--ins-primary);
+  }
+
+}
+
+.insights .ins-filters:focus-within {
+  border-color: rgba(129, 140, 248, 0.35);
+
+  box-shadow:
+    0 12px 32px rgba(79, 70, 229, 0.09);
+}
+
+
+/* ==========================================================
+   07. STAGGERED CARD ANIMATIONS
+========================================================== */
+
+.insights .ins-grid > .ins-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.insights .ins-grid > .ins-card:nth-child(2) {
+  animation-delay: 0.10s;
+}
+
+.insights .ins-grid > .ins-card:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.insights .ins-grid > .ins-card:nth-child(4) {
+  animation-delay: 0.20s;
+}
+
+.insights .ins-grid > .ins-card:nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+.insights .ins-grid > .ins-card:nth-child(6) {
+  animation-delay: 0.30s;
+}
+
+
+/* ==========================================================
+   08. DATE FILTER PANEL
+========================================================== */
+
+.insights .ins-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  width: 100%;
+}
+
+.insights .ins-filters label {
+  display: grid;
+
+  flex: 0 1 210px;
+
+  gap: 9px;
+
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--ins-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  transition: color var(--ins-transition);
+}
+
+.insights .ins-filters label:focus-within {
+  color: var(--ins-primary);
+}
+
+
+/* ==========================================================
+   09. PREMIUM DATE INPUTS
+========================================================== */
+
+.insights .ins-filters input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: 44px;
+
+  padding: 11px 14px;
+
+  border: 1px solid var(--ins-border);
+  border-radius: 11px;
+
+  background: rgba(255, 255, 255, 0.92);
+
+  color: var(--ins-heading);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  outline: none;
+
+  transition:
+    border-color var(--ins-transition),
+    box-shadow var(--ins-transition),
+    background var(--ins-transition);
+}
+
+.insights .ins-filters input:hover {
+  border-color: #a5b4fc;
+}
+
+.insights .ins-filters input:focus {
+  border-color: var(--ins-primary);
+
+  background: #ffffff;
+
+  box-shadow: var(--ins-focus);
+}
+
+.insights .ins-filters input::placeholder {
+  color: #94a3b8;
+}
+
+
+/* ==========================================================
+   10. BLACK CALENDAR ICON
+========================================================== */
+
+.insights input[type="date"] {
+  color-scheme: light;
+}
+
+.insights input[type="date"]
+::-webkit-calendar-picker-indicator {
+  opacity: 1;
+
+  filter: brightness(0);
+
+  cursor: pointer;
+
+  transition: transform var(--ins-transition);
+}
+
+.insights input[type="date"]
+::-webkit-calendar-picker-indicator:hover {
+  transform: scale(1.15);
+}
+
+
+/* ==========================================================
+   11. GLOBAL INSIGHTS BUTTON INTERACTIONS
+========================================================== */
+
+.insights button {
+  font-family: inherit;
+
+  cursor: pointer;
+
+  transition:
+    transform var(--ins-transition),
+    box-shadow var(--ins-transition),
+    background var(--ins-transition),
+    border-color var(--ins-transition),
+    color var(--ins-transition),
+    filter var(--ins-transition);
+}
+
+.insights button:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+.insights button:enabled:active {
+  transform: scale(0.97);
+}
+
+
+/* ==========================================================
+   12. PREMIUM FILTER BUTTON
+========================================================== */
+
+.insights .ins-filters button {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 44px;
+
+  padding: 11px 22px;
+
+  border: 1px solid transparent;
+  border-radius: 11px;
+
+  background: var(--ins-gradient);
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 8px 20px rgba(79, 70, 229, 0.22);
+}
+
+.insights .ins-filters button:enabled:hover {
+  box-shadow:
+    0 14px 28px rgba(79, 70, 229, 0.3);
+}
+
+.insights .ins-filters button svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  transition: transform var(--ins-transition);
+}
+
+
+/* ==========================================================
+   13. FILTER BUTTON SHINE EFFECT
+========================================================== */
+
+.insights .ins-filters button::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition: left 0.65s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-filters button:enabled:hover {
+    transform: translateY(-3px);
+  }
+
+  .insights .ins-filters button:enabled:hover::after {
+    left: 140%;
+  }
+
+  .insights .ins-filters button:enabled:hover svg {
+    transform: scale(1.12);
+  }
+
+}
+
+
+/* ==========================================================
+   14. INFORMATION AND EMPTY MESSAGES
+========================================================== */
+
+.insights .ins-message {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  min-height: 65px;
+
+  border-left: 4px solid var(--ins-primary);
+
+  background: linear-gradient(
+    145deg,
+    #f5f7ff,
+    #eef2ff
+  );
+
+  color: #4338ca;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  line-height: 1.7;
+}
+
+.insights .ins-message p {
+  margin: 0;
+
+  color: inherit;
+}
+
+.insights .ins-message.error,
+.insights .ins-message.is-error {
+  border-left-color: var(--ins-red);
+
+  background: #fff1f2;
+
+  color: #be123c;
+}
+
+.insights .ins-message.success,
+.insights .ins-message.is-success {
+  border-left-color: var(--ins-green);
+
+  background: #ecfdf5;
+
+  color: #047857;
+}
+
+
+/* ==========================================================
+   15. ANALYTICS TOTAL SUMMARY
+========================================================== */
+
+.insights .ins-total {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  min-width: 0;
+
+  padding: 20px;
+
+  border: 1px solid rgba(129, 140, 248, 0.18);
+  border-radius: 16px;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f5f3ff,
+    #f0f9ff
+  );
+
+  transition:
+    box-shadow var(--ins-transition),
+    border-color var(--ins-transition);
+}
+
+.insights .ins-total:hover {
+  border-color: rgba(129, 140, 248, 0.35);
+
+  box-shadow:
+    0 10px 25px rgba(79, 70, 229, 0.08);
+}
+
+.insights .ins-total > span {
+  color: #475569;
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.insights .ins-total strong {
+  color: var(--ins-primary);
+
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+
+  font-variant-numeric: tabular-nums;
+
+  animation:
+    insightsValueEnter
+    0.7s var(--ins-ease) backwards;
+}
+
+
+/* ==========================================================
+   16. ANALYTICS CHART GRID
+========================================================== */
+
+.insights .ins-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  gap: 22px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.insights .ins-grid > .ins-card {
+  min-width: 0;
+
+  margin-bottom: 0;
+}
+
+.insights .ins-grid {
+  margin-bottom: 24px;
+}
+
+
+/* ==========================================================
+   17. HORIZONTAL ANALYTICS CHART
+========================================================== */
+
+.insights .ins-chart {
+  max-height: 24rem;
+
+  min-width: 0;
+
+  overflow-y: auto;
+
+  margin: 0;
+  padding: 0 5px 0 0;
+
+  list-style: none;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc transparent;
+}
+
+.insights .ins-chart li {
+  display: grid;
+
+  grid-template-columns:
+    minmax(90px, 1fr)
+    minmax(45px, 2fr)
+    auto;
+
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 12px 8px;
+
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 8px;
+
+  font-size: 13px;
+
+  transition:
+    background var(--ins-transition),
+    border-color var(--ins-transition);
+}
+
+.insights .ins-chart li:last-child {
+  border-bottom-color: transparent;
+}
+
+.insights .ins-chart li:hover {
+  background: rgba(224, 231, 255, 0.55);
+}
+
+
+/* ==========================================================
+   18. HORIZONTAL CHART LABELS
+========================================================== */
+
+.insights .ins-chart-label {
+  min-width: 0;
+
+  color: var(--ins-text);
+
+  font-weight: 500;
+
+  overflow-wrap: anywhere;
+
+  transition: color var(--ins-transition);
+}
+
+.insights .ins-chart li:hover .ins-chart-label {
+  color: var(--ins-primary);
+}
+
+.insights .ins-chart strong {
+  min-width: 3ch;
+
+  color: var(--ins-heading);
+
+  font-size: 13px;
+  font-weight: 750;
+
+  text-align: right;
+
+  font-variant-numeric: tabular-nums;
+
+  transition: color var(--ins-transition);
+}
+
+.insights .ins-chart li:hover strong {
+  color: var(--ins-primary);
+}
+
+
+/* ==========================================================
+   19. PREMIUM HORIZONTAL CHART TRACK
+========================================================== */
+
+.insights .ins-track {
+  display: block;
+
+  height: 10px;
+
+  overflow: hidden;
+
+  border-radius: 999px;
+
+  background: #e2e8f0;
+
+  box-shadow:
+    inset 0 1px 3px rgba(30, 41, 80, 0.07);
+}
+
+
+/* ==========================================================
+   20. ANIMATED HORIZONTAL CHART BARS
+========================================================== */
+
+.insights .ins-track > span {
+  position: relative;
+
+  display: block;
+
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: inherit;
+
+  background: linear-gradient(
+    90deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  transform-origin: left center;
+
+  overflow: hidden;
+
+  animation:
+    horizontalBarEnter
+    1s var(--ins-ease) backwards;
+
+  transition:
+    width 0.8s var(--ins-ease),
+    filter var(--ins-transition);
+}
+
+.insights .ins-chart li:hover .ins-track > span {
+  filter: brightness(1.12);
+}
+
+.insights .ins-chart li:nth-child(2)
+.ins-track > span {
+  animation-delay: 0.05s;
+}
+
+.insights .ins-chart li:nth-child(3)
+.ins-track > span {
+  animation-delay: 0.10s;
+}
+
+.insights .ins-chart li:nth-child(4)
+.ins-track > span {
+  animation-delay: 0.15s;
+}
+
+.insights .ins-chart li:nth-child(5)
+.ins-track > span {
+  animation-delay: 0.20s;
+}
+
+
+/* ==========================================================
+   21. HORIZONTAL BAR SHINE
+========================================================== */
+
+.insights .ins-track > span::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.35) 50%,
+    transparent 80%
+  );
+
+  transform: translateX(-100%);
+
+  pointer-events: none;
+
+  animation:
+    insightsBarShine
+    2s ease 2;
+}
+
+
+/* ==========================================================
+   22. CHART HEADERS AND CONTROLS
+========================================================== */
+
+.insights .sd-chart-heading,
+.insights .sd-chart-controls,
+.insights .sd-chart-toggle {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.insights .sd-chart-heading {
+  justify-content: space-between;
+
+  gap: 16px;
+
+  margin-bottom: 22px;
+}
+
+.insights .sd-chart-heading h2 {
+  margin: 0;
+}
+
+.insights .sd-chart-controls {
+  gap: 12px;
+
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   23. CHART PERIOD AND BUCKET LABELS
+========================================================== */
+
+.insights .sd-chart-controls label,
+.insights .sd-bucket-select {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--ins-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.insights .sd-bucket-select {
+  margin-bottom: 20px;
+}
+
+
+/* ==========================================================
+   24. PREMIUM CHART DROPDOWNS
+========================================================== */
+
+.insights .sd-chart-controls select,
+.insights .sd-bucket-select select {
+  width: auto;
+  max-width: 100%;
+
+  min-height: 39px;
+
+  padding: 8px 34px 8px 12px;
+
+  border: 1px solid var(--ins-border);
+  border-radius: 10px;
+
+  background-color: rgba(255, 255, 255, 0.95);
+
+  color: var(--ins-heading);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  outline: none;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px;
+
+  transition:
+    border-color var(--ins-transition),
+    box-shadow var(--ins-transition),
+    background-color var(--ins-transition);
+}
+
+.insights .sd-chart-controls select:hover,
+.insights .sd-bucket-select select:hover {
+  border-color: #a5b4fc;
+}
+
+.insights .sd-chart-controls select:focus,
+.insights .sd-bucket-select select:focus {
+  border-color: var(--ins-primary);
+
+  background-color: #ffffff;
+
+  box-shadow: var(--ins-focus);
+}
+
+.insights .sd-chart-controls select option,
+.insights .sd-bucket-select select option {
+  background: #ffffff;
+
+  color: var(--ins-heading);
+}
+
+
+/* ==========================================================
+   25. PREMIUM CHART TOGGLE CONTAINER
+========================================================== */
+
+.insights .sd-chart-toggle {
+  gap: 4px;
+
+  padding: 4px;
+
+  border: 1px solid rgba(129, 140, 248, 0.15);
+  border-radius: 12px;
+
+  background: #e8edfa;
+
+  box-shadow:
+    inset 0 1px 3px rgba(30, 41, 80, 0.04);
+}
+
+
+/* ==========================================================
+   26. BAR CHART / PIE CHART TOGGLE BUTTONS
+========================================================== */
+
+.insights .sd-chart-toggle button {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 34px;
+
+  padding: 8px 13px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  background: transparent;
+
+  color: #64748b;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+}
+
+.insights .sd-chart-toggle
+button[aria-pressed="true"] {
+  background: var(--ins-gradient);
+
+  color: #ffffff;
+
+  border-color: transparent;
+
+  box-shadow:
+    0 5px 14px rgba(79, 70, 229, 0.22);
+}
+
+.insights .sd-chart-toggle
+button:not([aria-pressed="true"]):enabled:hover {
+  background: rgba(255, 255, 255, 0.85);
+
+  color: var(--ins-primary);
+
+  border-color: rgba(129, 140, 248, 0.18);
+}
+
+.insights .sd-chart-toggle button svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  transition: transform var(--ins-transition);
+}
+
+.insights .sd-chart-toggle button:enabled:hover svg {
+  transform: scale(1.12);
+}
+
+
+/* ==========================================================
+   27. CHART NOTES AND EMPTY STATE
+========================================================== */
+
+.insights .sd-chart-note,
+.insights .sd-empty {
+  margin: 0 0 18px;
+
+  color: var(--ins-muted);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.7;
+}
+
+.insights .sd-empty {
+  padding: 30px 16px;
+
+  border: 1px dashed rgba(129, 140, 248, 0.3);
+  border-radius: 14px;
+
+  background: rgba(238, 242, 255, 0.6);
+
+  text-align: center;
+}
+
+
+/* ==========================================================
+   28. VERTICAL CHART AXIS TITLE
+========================================================== */
+
+.insights .sd-axis-title {
+  margin: 14px 0 0;
+
+  color: var(--ins-muted);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  letter-spacing: 0.3px;
+}
+
+
+/* ==========================================================
+   29. VERTICAL BAR CHART FRAME
+========================================================== */
+
+.insights .sd-graph-frame {
+  --plot-height: 220px;
+  --plot-headroom: 30px;
+
+  display: grid;
+
+  grid-template-columns:
+    46px minmax(0, 1fr);
+
+  min-width: 0;
+
+  padding: 8px 0 4px;
+}
+
+
+/* ==========================================================
+   30. VERTICAL CHART Y-AXIS
+========================================================== */
+
+.insights .sd-y-axis {
+  position: relative;
+
+  height: var(--plot-height);
+
+  margin-top: var(--plot-headroom);
+
+  color: var(--ins-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.insights .sd-y-axis > span {
+  position: absolute;
+
+  right: 8px;
+
+  transform: translateY(50%);
+}
+
+
+/* ==========================================================
+   31. SCROLLABLE CHART CONTAINER
+========================================================== */
+
+.insights .sd-graph-scroll {
+  width: 100%;
+  min-width: 0;
+
+  overflow-x: auto;
+
+  padding-bottom: 8px;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc transparent;
+
+  overscroll-behavior-x: contain;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.insights .sd-graph-scroll:focus-visible {
+  outline: 2px solid var(--ins-primary);
+
+  outline-offset: -2px;
+}
+
+
+/* ==========================================================
+   32. CHART PLOT
+========================================================== */
+
+.insights .sd-plot {
+  position: relative;
+
+  display: grid;
+
+  width: 100%;
+
+  padding-top: var(--plot-headroom);
+}
+
+
+/* ==========================================================
+   33. CHART GRID LINES
+========================================================== */
+
+.insights .sd-grid-lines {
+  position: absolute;
+
+  top: var(--plot-headroom);
+  right: 0;
+  left: 0;
+
+  height: var(--plot-height);
+
+  pointer-events: none;
+}
+
+.insights .sd-grid-lines i {
+  position: absolute;
+
+  right: 0;
+  left: 0;
+
+  border-top: 1px dashed rgba(148, 163, 184, 0.32);
+}
+
+
+/* ==========================================================
+   34. VERTICAL CHART COLUMNS
+========================================================== */
+
+.insights .sd-column {
+  position: relative;
+
+  display: grid;
+
+  grid-template-rows:
+    var(--plot-height) auto;
+
+  min-width: 0;
+}
+
+.insights .sd-column-area {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  height: var(--plot-height);
+}
+
+
+/* ==========================================================
+   35. ANIMATED STACKED BAR CHART
+========================================================== */
+
+.insights .sd-stack {
+  position: relative;
+
+  display: flex;
+  flex-direction: column-reverse;
+
+  width: min(55%, 52px);
+
+  transform-origin: bottom center;
+
+  animation:
+    chartBarEnter
+    0.95s var(--ins-ease) backwards;
+
+  transition:
+    filter var(--ins-transition);
+}
+
+.insights .sd-column:nth-child(2) .sd-stack {
+  animation-delay: 0.05s;
+}
+
+.insights .sd-column:nth-child(3) .sd-stack {
+  animation-delay: 0.10s;
+}
+
+.insights .sd-column:nth-child(4) .sd-stack {
+  animation-delay: 0.15s;
+}
+
+.insights .sd-column:nth-child(5) .sd-stack {
+  animation-delay: 0.20s;
+}
+
+.insights .sd-column:nth-child(6) .sd-stack {
+  animation-delay: 0.25s;
+}
+
+.insights .sd-column:nth-child(7) .sd-stack {
+  animation-delay: 0.30s;
+}
+
+.insights .sd-column:nth-child(8) .sd-stack {
+  animation-delay: 0.35s;
+}
+
+
+/* ==========================================================
+   36. PREMIUM STACKED BAR SEGMENTS
+========================================================== */
+
+.insights .sd-stack > span {
+  position: relative;
+
+  display: block;
+
+  flex-shrink: 0;
+
+  width: 100%;
+
+  box-shadow:
+    inset -4px 0 6px rgba(15, 23, 42, 0.06),
+    inset 3px 0 5px rgba(255, 255, 255, 0.10);
+
+  overflow: hidden;
+
+  transition:
+    filter var(--ins-transition),
+    opacity var(--ins-transition);
+}
+
+.insights .sd-stack > span:last-child {
+  border-radius: 7px 7px 0 0;
+}
+
+.insights .sd-stack > span::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.18),
+    transparent 45%,
+    rgba(15, 23, 42, 0.07)
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   37. BAR CHART HOVER EFFECTS
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .sd-column:hover .sd-stack {
+    filter: drop-shadow(
+      0 6px 8px rgba(79, 70, 229, 0.16)
+    );
+  }
+
+  .insights .sd-column:hover .sd-stack > span {
+    filter: brightness(1.13);
+  }
+
+}
+
+
+/* ==========================================================
+   38. BAR CHART VALUES
+========================================================== */
+
+.insights .sd-bar-value {
+  position: absolute;
+
+  bottom: 100%;
+  left: 50%;
+
+  transform: translateX(-50%);
+
+  padding-bottom: 6px;
+
+  color: var(--ins-heading);
+
+  font-size: 12px;
+  font-weight: 750;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    transform var(--ins-transition),
+    color var(--ins-transition);
+}
+
+.insights .sd-column:hover .sd-bar-value {
+  color: var(--ins-primary);
+
+  transform:
+    translateX(-50%)
+    translateY(-4px);
+}
+
+
+/* ==========================================================
+   39. BAR CHART COLUMN LABELS
+========================================================== */
+
+.insights .sd-column-label {
+  display: block;
+
+  padding: 12px 5px 3px;
+
+  color: var(--ins-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  text-align: center;
+
+  overflow-wrap: anywhere;
+
+  transition: color var(--ins-transition);
+}
+
+.insights .sd-column:hover .sd-column-label {
+  color: var(--ins-primary);
+}
+
+
+/* ==========================================================
+   40. PREMIUM PIE CHART LAYOUT
+========================================================== */
+
+.insights .sd-pie-layout {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 28px;
+
+  min-width: 0;
+
+  padding: 12px 0;
+}
+
+
+/* ==========================================================
+   41. PREMIUM 3D PIE CHART
+========================================================== */
+
+.insights .sd-pie {
+  position: relative;
+
+  flex-shrink: 0;
+
+  width: clamp(150px, 16vw, 220px);
+  max-width: 100%;
+
+  aspect-ratio: 1;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 8px 0 rgba(30, 41, 80, 0.06),
+    0 15px 30px rgba(30, 41, 80, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+
+  animation:
+    pieChartEnter
+    0.85s var(--ins-ease) backwards;
+
+  transition:
+    transform var(--ins-transition),
+    filter var(--ins-transition),
+    box-shadow var(--ins-transition);
+}
+
+
+/* ==========================================================
+   42. PIE CHART LIGHT REFLECTION
+========================================================== */
+
+.insights .sd-pie::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  border-radius: inherit;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.15),
+    transparent 50%,
+    rgba(15, 23, 42, 0.06)
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   43. PIE CHART 3D HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .sd-pie:hover {
+    transform:
+      perspective(700px)
+      rotateX(6deg)
+      rotateY(-8deg)
+      scale(1.035);
+
+    box-shadow:
+      0 10px 0 rgba(30, 41, 80, 0.06),
+      0 24px 38px rgba(30, 41, 80, 0.18);
+
+    filter: saturate(1.1);
+  }
+
+}
+
+
+/* ==========================================================
+   44. PIE CHART LEGEND
+========================================================== */
+
+.insights .sd-pie-legend,
+.insights .sd-series-key {
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.insights .sd-pie-legend {
+  flex: 1 1 210px;
+
+  min-width: 0;
+  max-height: 270px;
+
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc transparent;
+}
+
+
+/* ==========================================================
+   45. PIE CHART LEGEND ROWS
+========================================================== */
+
+.insights .sd-pie-legend li {
+  display: grid;
+
+  grid-template-columns:
+    10px minmax(0, 1fr) auto 58px;
+
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 11px 8px;
+
+  border-bottom: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 8px;
+
+  color: var(--ins-text);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  transition:
+    background var(--ins-transition),
+    color var(--ins-transition);
+}
+
+.insights .sd-pie-legend li:last-child {
+  border-bottom-color: transparent;
+}
+
+.insights .sd-pie-legend li:hover {
+  background: rgba(224, 231, 255, 0.6);
+
+  color: var(--ins-primary);
+}
+
+.insights .sd-pie-legend li > * {
+  min-width: 0;
+}
+
+.insights .sd-pie-legend strong,
+.insights .sd-pie-legend small {
+  text-align: right;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.insights .sd-pie-legend strong {
+  color: var(--ins-heading);
+
+  font-weight: 750;
+}
+
+.insights .sd-pie-legend small {
+  color: var(--ins-muted);
+
+  font-size: 11px;
+}
+
+
+/* ==========================================================
+   46. CHART LEGEND COLOR DOTS
+========================================================== */
+
+.insights .sd-color-dot {
+  display: inline-block;
+
+  flex: 0 0 10px;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.12);
+
+  transition:
+    transform var(--ins-transition),
+    box-shadow var(--ins-transition);
+}
+
+.insights .sd-pie-legend li:hover .sd-color-dot,
+.insights .sd-series-key li:hover .sd-color-dot {
+  transform: scale(1.25);
+}
+
+
+/* ==========================================================
+   47. CHART SERIES KEY
+========================================================== */
+
+.insights .sd-series-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px 12px;
+
+  margin-top: 16px;
+}
+
+.insights .sd-series-key li {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 7px 10px;
+
+  border: 1px solid rgba(148, 163, 184, 0.13);
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.65);
+
+  color: var(--ins-muted);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  transition:
+    background var(--ins-transition),
+    color var(--ins-transition),
+    border-color var(--ins-transition);
+}
+
+.insights .sd-series-key li:hover {
+  border-color: rgba(129, 140, 248, 0.25);
+
+  background: #eef2ff;
+
+  color: var(--ins-primary);
+}
+
+
+/* ==========================================================
+   48. SLA COMPLIANCE VALUE
+========================================================== */
+
+.insights .ins-compliance {
+  margin-bottom: 12px;
+
+  color: var(--ins-primary);
+
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 800;
+
+  line-height: 1.1;
+  letter-spacing: -1.5px;
+
+  font-variant-numeric: tabular-nums;
+
+  animation:
+    insightsValueEnter
+    0.7s var(--ins-ease) backwards;
+}
+
+
+/* ==========================================================
+   49. SLA METRICS GRID
+========================================================== */
+
+.insights .ins-metrics {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+
+  gap: 16px;
+
+  margin: 22px 0;
+}
+
+
+/* ==========================================================
+   50. PREMIUM SLA METRIC CARDS
+========================================================== */
+
+.insights .ins-metrics > div {
+  --metric-accent: #4f46e5;
+
+  position: relative;
+
+  min-width: 0;
+
+  padding: 18px 16px;
+
+  border: 1px solid var(--ins-border);
+  border-radius: 15px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  box-shadow:
+    0 5px 14px rgba(30, 41, 80, 0.04);
+
+  overflow: hidden;
+
+  animation:
+    insightsMetricEnter
+    0.55s var(--ins-ease) backwards;
+
+  transition:
+    transform var(--ins-transition),
+    box-shadow var(--ins-transition),
+    border-color var(--ins-transition),
+    background var(--ins-transition);
+}
+
+
+/* ==========================================================
+   51. SLA METRIC ACCENT COLORS
+========================================================== */
+
+.insights .ins-metrics > div::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  right: 0;
+  left: 0;
+
+  height: 3px;
+
+  background: var(--metric-accent);
+
+  opacity: 0.85;
+}
+
+.insights .ins-metrics > div:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.insights .ins-metrics > div:nth-child(2) {
+  animation-delay: 0.10s;
+}
+
+.insights .ins-metrics > div:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.insights .ins-metrics > div:nth-child(4) {
+  animation-delay: 0.20s;
+}
+
+.insights .ins-metrics > div:nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+.insights .ins-metrics > div:nth-child(6) {
+  animation-delay: 0.30s;
+}
+
+/* Optional semantic metric classes */
+
+.insights .ins-metrics > div.met,
+.insights .ins-metrics > div.success {
+  --metric-accent: #059669;
+}
+
+.insights .ins-metrics > div.open {
+  --metric-accent: #7c3aed;
+}
+
+.insights .ins-metrics > div.late {
+  --metric-accent: #ea580c;
+}
+
+.insights .ins-metrics > div.overdue,
+.insights .ins-metrics > div.danger {
+  --metric-accent: #e11d48;
+}
+
+.insights .ins-metrics > div.unknown {
+  --metric-accent: #64748b;
+}
+
+
+/* ==========================================================
+   52. SLA METRIC 3D HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-metrics > div:hover {
+    transform:
+      perspective(800px)
+      translateY(-5px)
+      rotateX(3deg);
+
+    border-color: rgba(129, 140, 248, 0.35);
+
+    background: #ffffff;
+
+    box-shadow:
+      0 14px 28px rgba(30, 41, 80, 0.11);
+  }
+
+}
+
+
+/* ==========================================================
+   53. SLA METRIC LABELS AND VALUES
+========================================================== */
+
+.insights .ins-metrics dt {
+  color: var(--ins-muted);
+
+  font-size: 10.5px;
+  font-weight: 700;
+
+  line-height: 1.6;
+  letter-spacing: 0.5px;
+
+  text-transform: uppercase;
+
+  overflow-wrap: anywhere;
+}
+
+.insights .ins-metrics dd {
+  margin: 10px 0 0;
+
+  color: var(--ins-heading);
+
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+
+  transition: color var(--ins-transition);
+}
+
+.insights .ins-metrics > div:hover dd {
+  color: var(--metric-accent);
+}
+
+
+/* ==========================================================
+   54. PREMIUM SLA STATUS BADGES
+========================================================== */
+
+.insights .ins-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  padding: 6px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  font-size: 10.5px;
+  font-weight: 750;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+
+  transition:
+    transform var(--ins-transition),
+    box-shadow var(--ins-transition);
+}
+
+.insights .ins-badge::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-badge:hover {
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 5px 12px rgba(30, 41, 80, 0.08);
+  }
+
+}
+
+
+/* ==========================================================
+   55. SLA MET - GREEN
+========================================================== */
+
+.insights .ins-sla-met {
+  color: #065f46;
+
+  background: #d1fae5;
+
+  border-color: #a7f3d0;
+}
+
+
+/* ==========================================================
+   56. SLA OPEN - VIOLET
+========================================================== */
+
+.insights .ins-sla-open {
+  color: #6d28d9;
+
+  background: #ede9fe;
+
+  border-color: #ddd6fe;
+}
+
+
+/* ==========================================================
+   57. SLA LATE - ORANGE
+========================================================== */
+
+.insights .ins-sla-late {
+  color: #9a3412;
+
+  background: #ffedd5;
+
+  border-color: #fed7aa;
+}
+
+
+/* ==========================================================
+   58. SLA OVERDUE - RED
+========================================================== */
+
+.insights .ins-sla-overdue {
+  color: #be123c;
+
+  background: #ffe4e6;
+
+  border-color: #fecdd3;
+}
+
+
+/* ==========================================================
+   59. SLA UNKNOWN - GRAY
+========================================================== */
+
+.insights .ins-sla-unknown {
+  color: #64748b;
+
+  background: #f1f5f9;
+
+  border-color: #e2e8f0;
+}
+
+
+/* ==========================================================
+   60. PREMIUM REPORT TABLE CONTAINER
+========================================================== */
+
+.insights .ins-table-scroll {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  max-height: 560px;
+
+  overflow: auto;
+
+  border: 1px solid var(--ins-border);
+  border-radius: 14px;
+
+  background: rgba(255, 255, 255, 0.75);
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #eef2ff;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* ==========================================================
+   61. PREMIUM REPORT AND SLA TABLES
+========================================================== */
+
+.insights .ins-table {
+  width: 100%;
+  min-width: 650px;
+
+  margin: 0;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  background: transparent;
+
+  font-size: 12px;
+}
+
+
+/* ==========================================================
+   62. STICKY REPORT TABLE HEADERS
+========================================================== */
+
+.insights .ins-table thead th {
+  position: sticky;
+
+  top: 0;
+  z-index: 2;
+
+  padding: 15px 13px;
+
+  border-bottom: 1px solid rgba(129, 140, 248, 0.2);
+
+  background: #e8edfc;
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 0.25px;
+
+  text-align: left;
+  vertical-align: middle;
+
+  white-space: nowrap;
+}
+
+
+/* ==========================================================
+   63. REPORT TABLE CELLS
+========================================================== */
+
+.insights .ins-table td {
+  padding: 15px 13px;
+
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+
+  color: var(--ins-text);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+
+  vertical-align: middle;
+
+  overflow-wrap: anywhere;
+}
+
+.insights .ins-table td:first-child {
+  white-space: nowrap;
+}
+
+.insights .ins-table td:first-child a {
+  font-weight: 750;
+}
+
+.insights .ins-table td strong {
+  color: var(--ins-heading);
+
+  font-weight: 700;
+}
+
+
+/* ==========================================================
+   64. REPORT TABLE ROW HOVER
+========================================================== */
+
+.insights .ins-table tbody tr {
+  transition:
+    background-color var(--ins-transition);
+}
+
+.insights .ins-table tbody tr:nth-child(even) {
+  background: rgba(241, 245, 249, 0.5);
+}
+
+.insights .ins-table tbody tr:hover,
+.insights .ins-table tbody tr:focus-within {
+  background: rgba(224, 231, 255, 0.65);
+}
+
+.insights .ins-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* ==========================================================
+   65. REPORT TABLE LINKS
+========================================================== */
+
+.insights .ins-table td a {
+  color: var(--ins-primary);
+
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition: color var(--ins-transition);
+}
+
+.insights .ins-table td a:hover {
+  color: var(--ins-purple);
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.insights .ins-table td[colspan] {
+  padding: 32px 20px;
+
+  color: var(--ins-muted);
+
+  text-align: center;
+
+  white-space: normal;
+}
+
+
+/* ==========================================================
+   66. PREMIUM REPORT PAGINATION
+========================================================== */
+
+.insights .ins-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 22px;
+
+  color: var(--ins-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.insights .ins-pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 36px;
+
+  padding: 8px 15px;
+
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 10px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.insights .ins-pagination button:enabled:hover {
+  border-color: transparent;
+
+  background: var(--ins-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 18px rgba(79, 70, 229, 0.2);
+}
+
+.insights .ins-pagination button.active,
+.insights .ins-pagination button[aria-current="page"] {
+  border-color: transparent;
+
+  background: var(--ins-gradient);
+
+  color: #ffffff;
+}
+
+.insights .ins-pagination button svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   67. EXPANDABLE CHART DETAILS
+========================================================== */
+
+.insights .sd-chart-details {
+  margin-top: 20px;
+
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.55);
+
+  transition:
+    background var(--ins-transition),
+    border-color var(--ins-transition);
+}
+
+.insights .sd-chart-details summary {
+  padding: 13px 15px;
+
+  color: var(--ins-muted);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    color var(--ins-transition),
+    background var(--ins-transition);
+}
+
+.insights .sd-chart-details summary:hover {
+  color: var(--ins-primary);
+}
+
+.insights .sd-chart-details[open] {
+  padding: 0 12px 12px;
+
+  border-color: rgba(129, 140, 248, 0.25);
+
+  background: rgba(238, 242, 255, 0.55);
+}
+
+.insights .sd-chart-details[open] summary {
+  margin-bottom: 10px;
+
+  color: var(--ins-primary);
+}
+
+.insights .sd-chart-details[open] > :not(summary) {
+  animation:
+    detailsEnter
+    0.35s var(--ins-ease);
+}
+
+
+/* ==========================================================
+   68. OPTIONAL RECHARTS SUPPORT
+========================================================== */
+
+.insights .recharts-responsive-container {
+  min-width: 0;
+}
+
+.insights .recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.25);
+}
+
+.insights .recharts-cartesian-axis-tick-value {
+  fill: #64748b;
+
+  font-size: 11px;
+}
+
+.insights .recharts-legend-item-text {
+  color: var(--ins-muted) !important;
+
+  font-size: 12px;
+}
+
+.insights .recharts-default-tooltip {
+  padding: 12px 15px !important;
+
+  border: 1px solid var(--ins-border) !important;
+  border-radius: 12px !important;
+
+  background: rgba(255, 255, 255, 0.97) !important;
+
+  box-shadow:
+    0 12px 28px rgba(30, 41, 80, 0.14);
+}
+
+.insights .recharts-tooltip-label {
+  color: var(--ins-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.insights .recharts-bar-rectangle,
+.insights .recharts-pie-sector {
+  transition:
+    opacity var(--ins-transition),
+    filter var(--ins-transition);
+}
+
+.insights .recharts-bar-rectangle:hover,
+.insights .recharts-pie-sector:hover {
+  filter: brightness(1.1);
+}
+
+
+/* ==========================================================
+   69. PREMIUM CUSTOM SCROLLBARS
+========================================================== */
+
+.insights .ins-table-scroll,
+.insights .sd-graph-scroll,
+.insights .ins-chart,
+.insights .sd-pie-legend {
+  scrollbar-width: thin;
+
+  scrollbar-color: #a5b4fc transparent;
+}
+
+.insights .ins-table-scroll::-webkit-scrollbar,
+.insights .sd-graph-scroll::-webkit-scrollbar,
+.insights .ins-chart::-webkit-scrollbar,
+.insights .sd-pie-legend::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.insights .ins-table-scroll::-webkit-scrollbar-track,
+.insights .sd-graph-scroll::-webkit-scrollbar-track,
+.insights .ins-chart::-webkit-scrollbar-track,
+.insights .sd-pie-legend::-webkit-scrollbar-track {
+  border-radius: 999px;
+
+  background: #eef2ff;
+}
+
+.insights .ins-table-scroll::-webkit-scrollbar-thumb,
+.insights .sd-graph-scroll::-webkit-scrollbar-thumb,
+.insights .ins-chart::-webkit-scrollbar-thumb,
+.insights .sd-pie-legend::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background: #a5b4fc;
+}
+
+.insights .ins-table-scroll::-webkit-scrollbar-thumb:hover,
+.insights .sd-graph-scroll::-webkit-scrollbar-thumb:hover,
+.insights .ins-chart::-webkit-scrollbar-thumb:hover,
+.insights .sd-pie-legend::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+
+/* ==========================================================
+   70. OPTIONAL LOADING SPINNER
+========================================================== */
+
+.insights .ins-spinner {
+  display: inline-block;
+
+  width: 26px;
+  height: 26px;
+
+  border: 3px solid #e0e7ff;
+  border-top-color: var(--ins-primary);
+
+  border-radius: 50%;
+
+  animation:
+    insightsSpin
+    0.8s linear infinite;
+}
+
+.insights .ins-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 180px;
+
+  color: var(--ins-muted);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+
+/* ==========================================================
+   71. OPTIONAL SKELETON LOADING
+========================================================== */
+
+.insights .ins-skeleton {
+  min-height: 16px;
+
+  border-radius: 8px;
+
+  background: linear-gradient(
+    90deg,
+    #e2e8f0 25%,
+    #f8fafc 50%,
+    #e2e8f0 75%
+  );
+
+  background-size: 200% 100%;
+
+  animation:
+    insightsSkeleton
+    1.5s ease infinite;
+}
+
+.insights .ins-skeleton.chart {
+  min-height: 220px;
+
+  border-radius: 14px;
+}
+
+
+/* ==========================================================
+   72. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.insights :is(
+  button,
+  a,
+  select,
+  input,
+  summary,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid var(--ins-primary);
+
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   73. PAGE ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes insightsPageEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 14px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   74. CARD ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes insightsCardEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 20px;
+
+    scale: 0.985;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   75. VERTICAL BAR CHART ANIMATION
+========================================================== */
+
+@keyframes chartBarEnter {
+  from {
+    transform: scaleY(0.02);
+
+    opacity: 0.25;
+  }
+
+  to {
+    transform: scaleY(1);
+
+    opacity: 1;
+  }
+}
+
+
+/* ==========================================================
+   76. HORIZONTAL BAR CHART ANIMATION
+========================================================== */
+
+@keyframes horizontalBarEnter {
+  from {
+    transform: scaleX(0);
+
+    opacity: 0.4;
+  }
+
+  to {
+    transform: scaleX(1);
+
+    opacity: 1;
+  }
+}
+
+
+/* ==========================================================
+   77. PIE CHART ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes pieChartEnter {
+  from {
+    opacity: 0;
+
+    transform:
+      scale(0.75)
+      rotate(-30deg);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      scale(1)
+      rotate(0);
+  }
+}
+
+
+/* ==========================================================
+   78. SLA METRIC ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes insightsMetricEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 12px;
+
+    scale: 0.96;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   79. ANALYTICS VALUE ENTRANCE
+========================================================== */
+
+@keyframes insightsValueEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 8px;
+
+    scale: 0.9;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   80. CHART DETAILS ANIMATION
+========================================================== */
+
+@keyframes detailsEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 8px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   81. CHART SHINE ANIMATION
+========================================================== */
+
+@keyframes insightsBarShine {
+  from {
+    transform: translateX(-100%);
+  }
+
+  to {
+    transform: translateX(100%);
+  }
+}
+
+
+/* ==========================================================
+   82. LOADING ANIMATIONS
+========================================================== */
+
+@keyframes insightsSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes insightsSkeleton {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+
+/* ==========================================================
+   83. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .insights .ins-card,
+  .insights .ins-filters,
+  .insights .ins-message {
+    padding: 28px;
+  }
+
+  .insights .ins-grid {
+    gap: 26px;
+  }
+
+  .insights .sd-graph-frame {
+    --plot-height: 260px;
+  }
+
+  .insights .sd-pie {
+    width: 230px;
+  }
+
+  .insights .ins-metrics {
+    gap: 20px;
+  }
+
+}
+
+
+/* ==========================================================
+   84. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .insights .ins-card,
+  .insights .ins-filters,
+  .insights .ins-message {
+    padding: 22px;
+  }
+
+  .insights .ins-grid {
+    gap: 18px;
+  }
+
+  .insights .sd-chart-heading {
+    gap: 12px;
+  }
+
+  .insights .sd-graph-frame {
+    --plot-height: 200px;
+  }
+
+}
+
+
+/* ==========================================================
+   85. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 1000px) {
+
+  .insights .sd-pie-layout {
+    justify-content: center;
+
+    gap: 20px;
+  }
+
+  .insights .sd-pie-legend {
+    flex-basis: 100%;
+  }
+
+  .insights .ins-metrics {
+    gap: 12px;
+  }
+
+  .insights .ins-table-scroll {
+    max-height: 500px;
+  }
+
+}
+
+
+/* ==========================================================
+   86. SINGLE COLUMN CHART LAYOUT
+========================================================== */
+
+@media (max-width: 800px) {
+
+  .insights .ins-grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 18px;
+  }
+
+  .insights .sd-pie-layout {
+    justify-content: flex-start;
+  }
+
+  .insights .sd-pie-legend {
+    flex: 1 1 210px;
+  }
+
+  .insights .sd-graph-frame {
+    --plot-height: 210px;
+  }
+
+}
+
+
+/* ==========================================================
+   87. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 600px) {
+
+  .insights > h1 {
+    margin-bottom: 20px;
+
+    font-size: 24px;
+  }
+
+  .insights .ins-card,
+  .insights .ins-filters,
+  .insights .ins-message {
+    margin-bottom: 18px;
+
+    padding: 16px;
+
+    border-radius: 17px;
+  }
+
+  .insights .ins-grid > .ins-card {
+    margin-bottom: 0;
+  }
+
+  .insights .ins-card h2 {
+    font-size: 15px;
+  }
+
+  .insights .ins-filters {
+    gap: 12px;
+  }
+
+  .insights .ins-filters label {
+    flex: 1 1 145px;
+  }
+
+  .insights .ins-filters button {
+    width: 100%;
+  }
+
+  .insights .ins-total {
+    padding: 16px;
+  }
+
+  .insights .ins-total strong {
+    font-size: 32px;
+  }
+
+  .insights .ins-pagination {
+    justify-content: space-between;
+
+    gap: 8px;
+  }
+
+  .insights .ins-chart li {
+    grid-template-columns:
+      minmax(70px, 1fr)
+      minmax(35px, 1.5fr)
+      auto;
+
+    gap: 8px;
+
+    padding: 10px 4px;
+
+    font-size: 12px;
+  }
+
+  .insights .sd-chart-controls {
+    width: 100%;
+  }
+
+  .insights .sd-graph-frame {
+    --plot-height: 170px;
+    --plot-headroom: 26px;
+
+    grid-template-columns:
+      38px minmax(0, 1fr);
+  }
+
+  .insights .sd-pie-layout {
+    justify-content: center;
+
+    gap: 18px;
+  }
+
+  .insights .sd-pie {
+    width: 175px;
+  }
+
+  .insights .sd-pie-legend {
+    flex-basis: 100%;
+  }
+
+  .insights .ins-metrics {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .insights .ins-metrics > div {
+    padding: 15px 12px;
+  }
+
+  .insights .ins-metrics dd {
+    font-size: 25px;
+  }
+
+  .insights .ins-table-scroll {
+    max-height: 450px;
+  }
+
+}
+
+
+/* ==========================================================
+   88. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .insights .ins-card,
+  .insights .ins-filters,
+  .insights .ins-message {
+    padding: 14px;
+  }
+
+  .insights .ins-filters label {
+    flex: 1 1 100%;
+  }
+
+  .insights .ins-filters input {
+    font-size: 16px;
+  }
+
+  .insights .sd-chart-heading {
+    align-items: flex-start;
+  }
+
+  .insights .sd-chart-toggle {
+    width: 100%;
+  }
+
+  .insights .sd-chart-toggle button {
+    flex: 1 1 0;
+
+    min-width: 0;
+  }
+
+  .insights .sd-chart-controls select,
+  .insights .sd-bucket-select select {
+    font-size: 16px;
+  }
+
+  .insights .sd-graph-frame {
+    --plot-height: 150px;
+  }
+
+  .insights .sd-column-label {
+    font-size: 10px;
+  }
+
+  .insights .sd-bar-value {
+    font-size: 11px;
+  }
+
+  .insights .sd-pie {
+    width: 155px;
+  }
+
+  .insights .sd-pie-legend li {
+    grid-template-columns:
+      10px minmax(0, 1fr) auto 46px;
+
+    gap: 7px;
+
+    font-size: 11px;
+  }
+
+  .insights .ins-pagination button {
+    padding: 7px 11px;
+
+    font-size: 11px;
+  }
+
+}
+
+
+/* ==========================================================
+   89. EXTRA SMALL MOBILE
+========================================================== */
+
+@media (max-width: 360px) {
+
+  .insights .ins-metrics {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .insights .sd-chart-toggle button {
+    padding: 8px 9px;
+
+    font-size: 11px;
+  }
+
+  .insights .sd-series-key {
+    gap: 6px;
+  }
+
+  .insights .sd-series-key li {
+    padding: 6px 8px;
+  }
+
+}
+
+
+/* ==========================================================
+   90. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .insights .ins-card:hover,
+  .insights .ins-metrics > div:hover,
+  .insights .sd-pie:hover,
+  .insights .ins-filters button:hover,
+  .insights .ins-badge:hover {
+    transform: none;
+  }
+
+  .insights .sd-column:hover .sd-bar-value {
+    transform: translateX(-50%);
+  }
+
+}
+
+
+/* ==========================================================
+   91. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .insights,
+  .insights *,
+  .insights *::before,
+  .insights *::after {
+    animation: none !important;
+
+    transition: none !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  .insights .ins-card:hover,
+  .insights .ins-metrics > div:hover,
+  .insights .sd-pie:hover,
+  .insights button:hover,
+  .insights .ins-badge:hover,
+  .insights .sd-color-dot {
+    transform: none !important;
+  }
+
+  .insights .sd-column:hover .sd-bar-value {
+    transform: translateX(-50%) !important;
+  }
+
+}
+
+
+/* ==========================================================
+   92. GLASSMORPHISM FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(24px)) or
+  (-webkit-backdrop-filter: blur(24px))
+) {
+
+  .insights .ins-card,
+  .insights .ins-filters,
+  .insights .ins-message {
+    background: #f4f7ff;
+  }
+
+}
+
+
+/* ==========================================================
+   93. HIGH CONTRAST SUPPORT
+========================================================== */
+
+@media (forced-colors: active) {
+
+  .insights .sd-chart-controls select,
+  .insights .sd-bucket-select select {
+    appearance: auto;
+
+    background-image: none;
+  }
+
+  .insights .ins-track > span,
+  .insights .sd-stack > span,
+  .insights .sd-pie,
+  .insights .sd-color-dot {
+    forced-color-adjust: none;
+  }
+
+}
+
+
+/* ==========================================================
+   94. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .insights,
+  .insights *,
+  .insights *::before,
+  .insights *::after {
+    animation: none !important;
+
+    transition: none !important;
+
+    box-shadow: none !important;
+  }
+
+  .insights .ins-filters,
+  .insights .ins-pagination,
+  .insights .sd-chart-controls,
+  .insights .sd-chart-toggle {
+    display: none !important;
+  }
+
+  .insights .ins-card {
+    transform: none !important;
+
+    background: #ffffff;
+
+    break-inside: avoid;
+  }
+
+  .insights .ins-grid {
+    display: block;
+  }
+
+  .insights .ins-grid > .ins-card {
+    margin-bottom: 16px;
+  }
+
+  .insights .ins-table-scroll,
+  .insights .sd-graph-scroll,
+  .insights .ins-chart,
+  .insights .sd-pie-legend {
+    max-height: none;
+
+    overflow: visible;
+  }
+
+  .insights .ins-table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .insights .ins-table thead th {
+    position: static;
+  }
+
+  .insights .ins-table th,
+  .insights .ins-table td {
+    padding: 8px;
+
+    font-size: 10px;
+
+    white-space: normal;
+  }
+
+  .insights .ins-table tr {
+    break-inside: avoid;
+  }
+
+  .insights .sd-pie,
+  .insights .sd-stack > span,
+  .insights .ins-track > span,
+  .insights .ins-badge,
+  .insights .sd-color-dot {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+}
+
+
+
+/* ==========================================================
+   01. DESIGN VARIABLES
+========================================================== */
+
+.insights {
+  --filter-primary: #4f46e5;
+  --filter-secondary: #8b5cf6;
+  --filter-accent: #0891b2;
+
+  --filter-heading: #17233d;
+  --filter-text: #334155;
+  --filter-muted: #64748b;
+
+  --filter-border: rgba(148, 163, 184, 0.28);
+
+  --filter-gradient: linear-gradient(
+    135deg,
+    #4338ca 0%,
+    #4f46e5 50%,
+    #7c3aed 100%
+  );
+
+  --filter-shadow:
+    0 8px 24px rgba(30, 41, 80, 0.08);
+
+  --filter-hover-shadow:
+    0 10px 25px rgba(79, 70, 229, 0.25);
+
+  --filter-transition:
+    0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  --filter-height: 38px;
+}
+
+
+/* ==========================================================
+   02. COMPACT FILTER CONTAINER
+========================================================== */
+
+.insights .ins-compact-filters {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 18px 20px;
+  margin: 0 0 22px;
+
+  box-sizing: border-box;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(238, 242, 255, 0.88),
+    rgba(245, 243, 255, 0.92)
+  );
+
+  border: 1px solid var(--filter-border);
+  border-radius: 18px;
+
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+
+  box-shadow:
+    var(--filter-shadow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  animation:
+    rpplCompactFilterEnter 0.5s
+    cubic-bezier(0.22, 1, 0.36, 1);
+
+  transition:
+    border-color var(--filter-transition),
+    box-shadow var(--filter-transition);
+}
+
+
+/* ==========================================================
+   03. GRADIENT TOP BORDER
+========================================================== */
+
+.insights .ins-compact-filters::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 18px;
+  right: 18px;
+
+  height: 2px;
+
+  border-radius: 0 0 10px 10px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #4f46e5,
+    #8b5cf6,
+    #06b6d4,
+    transparent
+  );
+
+  background-size: 200% 100%;
+
+  animation:
+    rpplCompactGradient 5s linear infinite;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   04. AMBIENT BACKGROUND GLOW
+========================================================== */
+
+.insights .ins-compact-filters::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: 0;
+
+  border-radius: inherit;
+
+  background:
+    radial-gradient(
+      circle at 5% 0%,
+      rgba(99, 102, 241, 0.10),
+      transparent 40%
+    ),
+    radial-gradient(
+      circle at 95% 100%,
+      rgba(139, 92, 246, 0.10),
+      transparent 40%
+    );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   05. FILTER CONTAINER HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-compact-filters:hover {
+    border-color: rgba(99, 102, 241, 0.35);
+
+    box-shadow:
+      0 12px 32px rgba(79, 70, 229, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  }
+
+}
+
+
+/* ==========================================================
+   06. FILTER LABELS
+========================================================== */
+
+.insights .ins-compact-filters label {
+  display: flex;
+  flex-direction: column;
+
+  flex: 0 0 auto;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  margin: 0;
+
+  color: var(--filter-heading);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.4;
+  letter-spacing: 0.2px;
+
+  transition:
+    color var(--filter-transition);
+}
+
+.insights .ins-compact-filters label:focus-within {
+  color: var(--filter-primary);
+}
+
+
+/* ==========================================================
+   07. DATE INPUT AND SELECT
+========================================================== */
+
+.insights .ins-compact-filters input[type="date"],
+.insights .ins-compact-filters select {
+  display: block;
+
+  width: 150px;
+  min-width: 0;
+  max-width: 100%;
+
+  height: var(--filter-height);
+
+  padding: 7px 11px;
+  margin: 0;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--filter-border);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8faff
+  );
+
+  color: var(--filter-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: normal;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 3px 8px rgba(30, 41, 80, 0.04),
+    inset 0 1px 2px rgba(30, 41, 80, 0.02);
+
+  transition:
+    background-color var(--filter-transition),
+    color var(--filter-transition),
+    border-color var(--filter-transition),
+    box-shadow var(--filter-transition),
+    transform var(--filter-transition);
+}
+
+
+/* ==========================================================
+   08. PREMIUM SELECT DROPDOWN
+========================================================== */
+
+.insights .ins-compact-filters select {
+  width: 130px;
+
+  padding-right: 30px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"),
+    linear-gradient(
+      145deg,
+      #ffffff,
+      #f8faff
+    );
+
+  background-repeat: no-repeat;
+
+  background-position:
+    right 9px center,
+    center;
+
+  background-size:
+    15px,
+    100% 100%;
+}
+
+.insights .ins-compact-filters select option {
+  background: #ffffff;
+
+  color: var(--filter-heading);
+
+  font-size: 13px;
+  font-weight: 500;
+}
+
+
+/* ==========================================================
+   09. INPUT HOVER EFFECT
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-compact-filters
+  input[type="date"]:not(:disabled):hover,
+
+  .insights .ins-compact-filters
+  select:not(:disabled):hover {
+    border-color: rgba(99, 102, 241, 0.55);
+
+    transform: translateY(-1px);
+
+    box-shadow:
+      0 5px 14px rgba(79, 70, 229, 0.10);
+  }
+
+}
+
+
+/* ==========================================================
+   10. INPUT FOCUS EFFECT
+========================================================== */
+
+.insights .ins-compact-filters input:focus,
+.insights .ins-compact-filters select:focus {
+  outline: none;
+
+  border-color: var(--filter-primary);
+
+  background-color: #ffffff;
+
+  color: var(--filter-heading);
+
+  box-shadow:
+    0 0 0 4px rgba(79, 70, 229, 0.12),
+    0 5px 14px rgba(79, 70, 229, 0.08);
+}
+
+
+/* ==========================================================
+   11. DATE INPUT
+========================================================== */
+
+.insights .ins-compact-filters input[type="date"] {
+  color-scheme: light;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.insights .ins-compact-filters
+input[type="date"]::-webkit-datetime-edit {
+  padding: 0;
+
+  color: var(--filter-text);
+}
+
+.insights .ins-compact-filters
+input[type="date"]::-webkit-datetime-edit-fields-wrapper {
+  padding: 0;
+}
+
+
+/* ==========================================================
+   12. BLACK CALENDAR ICON
+========================================================== */
+
+.insights .ins-compact-filters
+input[type="date"]::-webkit-calendar-picker-indicator {
+  width: 15px;
+  height: 15px;
+
+  margin: 0;
+  padding: 3px;
+
+  border-radius: 5px;
+
+  filter: brightness(0);
+
+  opacity: 0.85;
+
+  cursor: pointer;
+
+  transition:
+    opacity var(--filter-transition),
+    transform var(--filter-transition);
+}
+
+.insights .ins-compact-filters
+input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+
+  transform: scale(1.15);
+}
+
+
+/* ==========================================================
+   13. DATE NAVIGATION CONTAINER
+========================================================== */
+
+.insights .ins-day-navigation {
+  display: flex;
+  align-items: center;
+
+  flex: 0 0 auto;
+
+  gap: 7px;
+
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   14. FILTER BUTTONS
+========================================================== */
+
+.insights .ins-compact-filters button {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 auto;
+
+  gap: 7px;
+
+  width: auto;
+  min-width: 0;
+
+  height: var(--filter-height);
+
+  padding: 0 15px;
+  margin: 0;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(129, 140, 248, 0.28);
+  border-radius: 10px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #eef2ff
+  );
+
+  color: var(--filter-primary);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.3;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 4px 10px rgba(30, 41, 80, 0.07);
+
+  transition:
+    background var(--filter-transition),
+    color var(--filter-transition),
+    border-color var(--filter-transition),
+    box-shadow var(--filter-transition),
+    transform var(--filter-transition);
+}
+
+
+/* ==========================================================
+   15. BUTTON ICONS
+========================================================== */
+
+.insights .ins-compact-filters button svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  stroke-width: 2;
+
+  transition:
+    transform var(--filter-transition);
+}
+
+
+/* ==========================================================
+   16. PREVIOUS AND NEXT BUTTONS
+========================================================== */
+
+.insights .ins-day-navigation button {
+  width: var(--filter-height);
+  min-width: var(--filter-height);
+
+  height: var(--filter-height);
+
+  padding: 0;
+
+  border-radius: 10px;
+}
+
+.insights .ins-day-navigation button svg {
+  width: 18px;
+  height: 18px;
+}
+
+
+/* ==========================================================
+   17. BUTTON SHINE EFFECT
+========================================================== */
+
+.insights .ins-compact-filters button::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -100%;
+
+  width: 50%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition:
+    left 0.65s ease;
+}
+
+
+/* ==========================================================
+   18. 3D BUTTON HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-compact-filters
+  button:hover:not(:disabled) {
+    background: var(--filter-gradient);
+
+    color: #ffffff;
+
+    border-color: transparent;
+
+    transform:
+      perspective(700px)
+      translateY(-3px)
+      rotateX(5deg);
+
+    box-shadow: var(--filter-hover-shadow);
+  }
+
+  .insights .ins-compact-filters
+  button:hover:not(:disabled)::before {
+    left: 150%;
+  }
+
+}
+
+
+/* ==========================================================
+   19. PREVIOUS AND NEXT ARROW ANIMATIONS
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-day-navigation
+  button:first-child:hover:not(:disabled) svg {
+    transform: translateX(-3px);
+  }
+
+  .insights .ins-day-navigation
+  button:last-child:hover:not(:disabled) svg {
+    transform: translateX(3px);
+  }
+
+}
+
+
+/* ==========================================================
+   20. BUTTON CLICK EFFECT
+========================================================== */
+
+.insights .ins-compact-filters
+button:active:not(:disabled) {
+  transform: scale(0.95);
+
+  box-shadow:
+    0 2px 5px rgba(79, 70, 229, 0.15);
+}
+
+
+/* ==========================================================
+   21. DISABLED STATE
+========================================================== */
+
+.insights .ins-compact-filters button:disabled,
+.insights .ins-compact-filters input:disabled,
+.insights .ins-compact-filters select:disabled {
+  opacity: 0.45;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   22. PREMIUM REFRESH BUTTON
+========================================================== */
+
+.insights .ins-compact-filters > button:last-child,
+.insights .ins-compact-filters .ins-refresh-button {
+  min-width: 105px;
+
+  padding: 0 17px;
+
+  background: var(--filter-gradient);
+
+  color: #ffffff;
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  box-shadow:
+    0 6px 18px rgba(79, 70, 229, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+
+/* ==========================================================
+   23. REFRESH BUTTON HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .insights .ins-compact-filters
+  > button:last-child:hover:not(:disabled),
+
+  .insights .ins-compact-filters
+  .ins-refresh-button:hover:not(:disabled) {
+    background: linear-gradient(
+      135deg,
+      #3730a3,
+      #4338ca,
+      #7c3aed
+    );
+
+    transform:
+      perspective(700px)
+      translateY(-3px)
+      rotateX(5deg);
+
+    box-shadow:
+      0 12px 26px rgba(79, 70, 229, 0.32);
+  }
+
+  .insights .ins-compact-filters
+  > button:last-child:hover:not(:disabled) svg,
+
+  .insights .ins-compact-filters
+  .ins-refresh-button:hover:not(:disabled) svg {
+    transform: rotate(90deg);
+  }
+
+}
+
+
+/* ==========================================================
+   24. REFRESH LOADING ANIMATION
+========================================================== */
+
+.insights .ins-refresh-spinning,
+.insights .ins-refresh-button.is-refreshing svg,
+.insights .ins-compact-filters
+button[aria-busy="true"] svg {
+  animation:
+    rpplCompactRefreshSpin 0.85s linear infinite;
+}
+
+.insights .ins-compact-filters
+button[aria-busy="true"] {
+  cursor: wait;
+}
+
+
+/* ==========================================================
+   25. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.insights .ins-compact-filters button:focus-visible,
+.insights .ins-compact-filters input:focus-visible,
+.insights .ins-compact-filters select:focus-visible {
+  outline: 2px solid var(--filter-primary);
+
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   26. STAGGERED FIELD ANIMATIONS
+========================================================== */
+
+.insights .ins-compact-filters > * {
+  animation:
+    rpplCompactFieldEnter
+    0.45s cubic-bezier(0.22, 1, 0.36, 1)
+    backwards;
+}
+
+.insights .ins-compact-filters > :nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.insights .ins-compact-filters > :nth-child(2) {
+  animation-delay: 0.10s;
+}
+
+.insights .ins-compact-filters > :nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.insights .ins-compact-filters > :nth-child(4) {
+  animation-delay: 0.20s;
+}
+
+.insights .ins-compact-filters > :nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+.insights .ins-compact-filters > :nth-child(n + 6) {
+  animation-delay: 0.30s;
+}
+
+
+/* ==========================================================
+   27. CONTAINER ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes rpplCompactFilterEnter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.99;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   28. FIELD ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes rpplCompactFieldEnter {
+  from {
+    opacity: 0;
+    translate: 0 8px;
+    scale: 0.97;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   29. GRADIENT FLOW ANIMATION
+========================================================== */
+
+@keyframes rpplCompactGradient {
+  from {
+    background-position: 0% 50%;
+  }
+
+  to {
+    background-position: 200% 50%;
+  }
+}
+
+
+/* ==========================================================
+   30. REFRESH ROTATION
+========================================================== */
+
+@keyframes rpplCompactRefreshSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================================
+   31. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .insights {
+    --filter-height: 40px;
+  }
+
+  .insights .ins-compact-filters {
+    gap: 16px;
+
+    padding: 18px 22px;
+  }
+
+  .insights .ins-compact-filters input[type="date"] {
+    width: 160px;
+  }
+
+  .insights .ins-compact-filters select {
+    width: 140px;
+  }
+
+}
+
+
+/* ==========================================================
+   32. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .insights .ins-compact-filters {
+    gap: 12px;
+
+    padding: 15px 16px;
+  }
+
+  .insights .ins-compact-filters input[type="date"] {
+    width: 145px;
+  }
+
+  .insights .ins-compact-filters select {
+    width: 120px;
+  }
+
+}
+
+
+/* ==========================================================
+   33. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .insights .ins-compact-filters {
+    gap: 11px;
+
+    padding: 14px;
+
+    border-radius: 15px;
+  }
+
+  .insights .ins-compact-filters label {
+    flex: 0 1 auto;
+  }
+
+}
+
+
+/* ==========================================================
+   34. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 600px) {
+
+  .insights {
+    --filter-height: 40px;
+  }
+
+  .insights .ins-compact-filters {
+    gap: 10px;
+
+    padding: 12px;
+
+    margin-bottom: 16px;
+
+    border-radius: 14px;
+  }
+
+  .insights .ins-compact-filters label {
+    flex: 1 1 135px;
+
+    font-size: 11px;
+  }
+
+  .insights .ins-compact-filters input[type="date"],
+  .insights .ins-compact-filters select {
+    width: 100%;
+
+    font-size: 12px;
+  }
+
+  .insights .ins-day-navigation {
+    gap: 6px;
+
+    flex-wrap: wrap;
+  }
+
+  .insights .ins-day-navigation button {
+    width: 40px;
+    min-width: 40px;
+
+    padding: 0;
+  }
+
+  .insights .ins-compact-filters button {
+    font-size: 12px;
+  }
+
+  .insights .ins-compact-filters > button:last-child,
+  .insights .ins-compact-filters .ins-refresh-button {
+    flex: 1 1 auto;
+  }
+
+}
+
+
+/* ==========================================================
+   35. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .insights .ins-compact-filters {
+    gap: 9px;
+
+    padding: 11px;
+  }
+
+  .insights .ins-compact-filters label {
+    flex-basis: 120px;
+  }
+
+  .insights .ins-compact-filters input[type="date"],
+  .insights .ins-compact-filters select {
+    padding-left: 8px;
+
+    font-size: 12px;
+  }
+
+  .insights .ins-compact-filters select {
+    padding-right: 26px;
+  }
+
+}
+
+
+/* ==========================================================
+   36. EXTRA SMALL MOBILE
+========================================================== */
+
+@media (max-width: 360px) {
+
+  .insights .ins-compact-filters {
+    padding: 10px;
+  }
+
+  .insights .ins-compact-filters label {
+    flex-basis: 100%;
+  }
+
+  .insights .ins-compact-filters > button:last-child,
+  .insights .ins-compact-filters .ins-refresh-button {
+    flex-basis: 100%;
+  }
+
+}
+
+
+/* ==========================================================
+   37. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .insights .ins-compact-filters button:hover {
+    transform: none;
+  }
+
+  .insights .ins-compact-filters button::before {
+    display: none;
+  }
+
+}
+
+
+/* ==========================================================
+   38. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .insights .ins-compact-filters,
+  .insights .ins-compact-filters *,
+  .insights .ins-compact-filters::before,
+  .insights .ins-compact-filters::after,
+  .insights .ins-compact-filters *::before,
+  .insights .ins-compact-filters *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .insights .ins-compact-filters button:hover,
+  .insights .ins-compact-filters button:active,
+  .insights .ins-compact-filters button:hover svg,
+  .insights .ins-compact-filters input:hover,
+  .insights .ins-compact-filters select:hover {
+    transform: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   39. GLASSMORPHISM FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(20px)) or
+  (-webkit-backdrop-filter: blur(20px))
+) {
+
+  .insights .ins-compact-filters {
+    background: #f8faff;
+  }
+
+}
+
+
+/* ==========================================================
+   40. HIGH CONTRAST ACCESSIBILITY
+========================================================== */
+
+@media (forced-colors: active) {
+
+  .insights .ins-compact-filters,
+  .insights .ins-compact-filters button,
+  .insights .ins-compact-filters input,
+  .insights .ins-compact-filters select {
+    border: 1px solid CanvasText;
+  }
+
+  .insights .ins-compact-filters select {
+    appearance: auto;
+
+    background-image: none;
+  }
+
+  .insights .ins-compact-filters::before,
+  .insights .ins-compact-filters::after {
+    display: none;
+  }
+
+}
+
+
+/* ==========================================================
+   41. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .insights .ins-compact-filters {
+    background: #ffffff;
+
+    box-shadow: none;
+
+    animation: none;
+  }
+
+  .insights .ins-compact-filters::before,
+  .insights .ins-compact-filters::after,
+  .insights .ins-compact-filters button,
+  .insights .ins-day-navigation {
+    display: none !important;
+  }
+
+}
+
+
+

@@ -1,0 +1,2157 @@
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   TICKET-CALENDAR.CSS
+
+   PREMIUM TICKET CALENDAR DESIGN
+
+   Glassmorphism | 3D Effects | Gradient Colors
+   Smooth Transitions | Premium Animations
+========================================================== */
+
+
+/* ==========================================================
+   01. CALENDAR DESIGN TOKENS
+========================================================== */
+
+:root {
+  --cal-primary: #4f46e5;
+  --cal-secondary: #8b5cf6;
+  --cal-accent: #0891b2;
+
+  --cal-navy: #0b1426;
+  --cal-heading: #17233d;
+  --cal-text: #334155;
+  --cal-muted: #64748b;
+
+  --cal-blue: #2563eb;
+  --cal-green: #059669;
+  --cal-orange: #ea580c;
+  --cal-yellow: #d97706;
+  --cal-red: #e11d48;
+  --cal-purple: #7c3aed;
+
+  --cal-border: rgba(148, 163, 184, 0.25);
+
+  --cal-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #4f46e5,
+    #8b5cf6
+  );
+
+  --cal-surface: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(238, 242, 255, 0.88)
+  );
+
+  --cal-shadow:
+    0 8px 25px rgba(30, 41, 80, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --cal-hover-shadow:
+    0 12px 26px rgba(79, 70, 229, 0.16);
+
+  --cal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --cal-transition:
+    0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ==========================================================
+   02. MAIN CALENDAR CONTAINER
+========================================================== */
+
+.ticket-calendar {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 24px;
+
+  border: 1px solid var(--cal-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 22px;
+
+  background: var(--cal-surface);
+
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+
+  box-shadow: var(--cal-shadow);
+
+  color: var(--cal-text);
+
+  font-family: inherit;
+
+  animation:
+    calendarReveal
+    0.55s var(--cal-ease);
+}
+
+.ticket-calendar *,
+.ticket-calendar *::before,
+.ticket-calendar *::after {
+  box-sizing: border-box;
+}
+
+.ticket-calendar {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   03. PREMIUM CALENDAR TOP ACCENT
+========================================================== */
+
+.ticket-calendar::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 25px;
+  right: 25px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #818cf8,
+    #a78bfa,
+    transparent
+  );
+
+  opacity: 0.7;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   04. CALENDAR TOOLBAR
+========================================================== */
+
+.ticket-calendar .calendar-toolbar {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 18px;
+
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+
+  border-bottom: 1px solid var(--cal-border);
+
+  animation:
+    calendarToolbarReveal
+    0.5s var(--cal-ease) backwards;
+}
+
+
+/* ==========================================================
+   05. CALENDAR MONTH HEADING
+========================================================== */
+
+.ticket-calendar .calendar-toolbar h2 {
+  margin: 0 0 5px;
+
+  color: var(--cal-heading);
+
+  font-size: clamp(20px, 2.5vw, 26px);
+  font-weight: 800;
+
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+
+  transition: color var(--cal-transition);
+}
+
+.ticket-calendar .calendar-toolbar h2:hover {
+  color: var(--cal-primary);
+}
+
+.ticket-calendar .calendar-toolbar p,
+.ticket-calendar .calendar-toolbar small {
+  margin: 0;
+
+  color: var(--cal-muted);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+}
+
+
+/* ==========================================================
+   06. CALENDAR NAVIGATION CONTAINER
+========================================================== */
+
+.ticket-calendar .calendar-navigation,
+.ticket-calendar .calendar-nav,
+.ticket-calendar .calendar-controls,
+.ticket-calendar .calendar-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 9px;
+}
+
+
+/* ==========================================================
+   07. PREMIUM TOOLBAR BUTTONS
+========================================================== */
+
+.ticket-calendar .calendar-toolbar button {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-width: 40px;
+  min-height: 40px;
+
+  padding: 9px 14px;
+
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 11px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #eef2ff
+  );
+
+  color: var(--cal-primary);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 3px 9px rgba(30, 41, 80, 0.05);
+
+  transition:
+    transform var(--cal-transition),
+    background var(--cal-transition),
+    border-color var(--cal-transition),
+    color var(--cal-transition),
+    box-shadow var(--cal-transition);
+}
+
+.ticket-calendar .calendar-toolbar button svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  transition: transform var(--cal-transition);
+}
+
+.ticket-calendar .calendar-toolbar button:disabled {
+  opacity: 0.45;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   08. TOOLBAR BUTTON HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ticket-calendar .calendar-toolbar button:enabled:hover {
+    transform: translateY(-3px);
+
+    border-color: transparent;
+
+    background: var(--cal-gradient);
+
+    color: #ffffff;
+
+    box-shadow:
+      0 8px 18px rgba(79, 70, 229, 0.24);
+  }
+
+  .ticket-calendar .calendar-toolbar button:enabled:hover svg {
+    transform: scale(1.12);
+  }
+
+}
+
+.ticket-calendar .calendar-toolbar button:enabled:active {
+  transform: scale(0.95);
+}
+
+
+/* ==========================================================
+   09. TODAY BUTTON
+========================================================== */
+
+.ticket-calendar .calendar-today-button,
+.ticket-calendar .calendar-toolbar .today-button,
+.ticket-calendar .calendar-toolbar .primary-button {
+  border-color: transparent;
+
+  background: var(--cal-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 18px rgba(79, 70, 229, 0.2);
+}
+
+
+/* ==========================================================
+   10. CALENDAR GRID
+========================================================== */
+
+.ticket-calendar .calendar-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(7, minmax(0, 1fr));
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  transition: opacity var(--cal-transition);
+}
+
+
+/* ==========================================================
+   11. WEEKDAY HEADINGS
+========================================================== */
+
+.ticket-calendar .calendar-weekday {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+
+  padding: 12px 4px;
+
+  border: 1px solid rgba(129, 140, 248, 0.1);
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #e8edfa
+  );
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 750;
+
+  line-height: 1.4;
+  letter-spacing: 0.4px;
+
+  text-align: center;
+  text-transform: uppercase;
+
+  transition:
+    color var(--cal-transition),
+    background var(--cal-transition);
+}
+
+.ticket-calendar .calendar-weekday:hover {
+  background: #e0e7ff;
+
+  color: var(--cal-primary);
+}
+
+
+/* ==========================================================
+   12. PREMIUM CALENDAR DAY CELLS
+========================================================== */
+
+.ticket-calendar .calendar-day {
+  position: relative;
+
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 94px;
+
+  padding: 12px;
+
+  border: 1px solid var(--cal-border);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(245, 247, 255, 0.92)
+  );
+
+  color: var(--cal-text);
+
+  font: inherit;
+
+  text-align: left;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 3px 8px rgba(30, 41, 80, 0.025);
+
+  animation:
+    calendarDayReveal
+    0.45s var(--cal-ease) backwards;
+
+  transition:
+    transform var(--cal-transition),
+    background var(--cal-transition),
+    border-color var(--cal-transition),
+    box-shadow var(--cal-transition),
+    color var(--cal-transition);
+}
+
+
+/* ==========================================================
+   13. CALENDAR CELL AMBIENT GLOW
+========================================================== */
+
+.ticket-calendar .calendar-day::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: 0;
+
+  background: linear-gradient(
+    135deg,
+    rgba(79, 70, 229, 0.09),
+    rgba(139, 92, 246, 0.06),
+    rgba(8, 145, 178, 0.04)
+  );
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition: opacity var(--cal-transition);
+}
+
+
+/* ==========================================================
+   14. CALENDAR CELL SHINE EFFECT
+========================================================== */
+
+.ticket-calendar .calendar-day::after {
+  content: "";
+
+  position: absolute;
+
+  top: -50%;
+  left: -90%;
+
+  width: 45%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.5),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition: left 0.65s ease;
+}
+
+
+/* ==========================================================
+   15. PREMIUM 3D DAY HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ticket-calendar
+  .calendar-day:not(:disabled):not([aria-disabled="true"]):hover {
+    z-index: 2;
+
+    transform:
+      perspective(800px)
+      translateY(-4px)
+      rotateX(3deg);
+
+    border-color: rgba(99, 102, 241, 0.5);
+
+    background: #eef2ff;
+
+    box-shadow: var(--cal-hover-shadow);
+  }
+
+  .ticket-calendar
+  .calendar-day:not(:disabled):not([aria-disabled="true"]):hover::before {
+    opacity: 1;
+  }
+
+  .ticket-calendar
+  .calendar-day:not(:disabled):not([aria-disabled="true"]):hover::after {
+    left: 145%;
+  }
+
+}
+
+
+/* ==========================================================
+   16. CALENDAR DAY CLICK EFFECT
+========================================================== */
+
+.ticket-calendar
+.calendar-day:not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.97);
+}
+
+
+/* ==========================================================
+   17. CALENDAR DATE NUMBER
+========================================================== */
+
+.ticket-calendar .calendar-day strong {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 27px;
+  min-height: 27px;
+
+  color: var(--cal-heading);
+
+  font-size: 14px;
+  font-weight: 750;
+
+  line-height: 1;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    color var(--cal-transition),
+    transform var(--cal-transition),
+    background var(--cal-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ticket-calendar
+  .calendar-day:not(:disabled):not([aria-disabled="true"]):hover strong {
+    color: var(--cal-primary);
+
+    transform: scale(1.1);
+  }
+
+}
+
+
+/* ==========================================================
+   18. TODAY'S DATE CELL
+========================================================== */
+
+.ticket-calendar .calendar-day[aria-current="date"],
+.ticket-calendar .calendar-day.today {
+  border-color: rgba(79, 70, 229, 0.5);
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #e0e7ff
+  );
+
+  box-shadow:
+    inset 0 0 0 1px rgba(79, 70, 229, 0.08);
+}
+
+
+/* ==========================================================
+   19. TODAY'S DATE NUMBER
+========================================================== */
+
+.ticket-calendar
+.calendar-day[aria-current="date"] strong,
+.ticket-calendar
+.calendar-day.today strong {
+  min-width: 29px;
+  min-height: 29px;
+
+  padding: 4px;
+
+  border-radius: 9px;
+
+  background: var(--cal-gradient);
+
+  color: #ffffff;
+
+  text-decoration: none;
+
+  box-shadow:
+    0 4px 10px rgba(79, 70, 229, 0.22);
+}
+
+.ticket-calendar
+.calendar-day[aria-current="date"]:hover strong,
+.ticket-calendar
+.calendar-day.today:hover strong {
+  color: #ffffff;
+}
+
+
+/* ==========================================================
+   20. TODAY INDICATOR
+========================================================== */
+
+.ticket-calendar
+.calendar-day[aria-current="date"] strong::after,
+.ticket-calendar
+.calendar-day.today strong::after {
+  content: "";
+
+  position: absolute;
+
+  top: -2px;
+  right: -2px;
+
+  width: 7px;
+  height: 7px;
+
+  border: 1px solid #ffffff;
+  border-radius: 50%;
+
+  background: #22d3ee;
+
+  box-shadow:
+    0 0 6px rgba(34, 211, 238, 0.65);
+}
+
+
+/* ==========================================================
+   21. SELECTED DATE CELL
+========================================================== */
+
+.ticket-calendar .calendar-day[aria-pressed="true"],
+.ticket-calendar .calendar-day.selected {
+  z-index: 1;
+
+  border-color: var(--cal-primary);
+
+  background: var(--cal-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 9px 22px rgba(79, 70, 229, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.ticket-calendar
+.calendar-day[aria-pressed="true"] strong,
+.ticket-calendar
+.calendar-day.selected strong {
+  background: transparent;
+
+  color: #ffffff;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   22. SELECTED DATE HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ticket-calendar
+  .calendar-day[aria-pressed="true"]:not(:disabled):not([aria-disabled="true"]):hover,
+  .ticket-calendar
+  .calendar-day.selected:not(:disabled):not([aria-disabled="true"]):hover {
+    transform:
+      perspective(800px)
+      translateY(-5px)
+      rotateX(3deg);
+
+    border-color: #6366f1;
+
+    background: linear-gradient(
+      135deg,
+      #4338ca,
+      #6366f1,
+      #7c3aed
+    );
+
+    box-shadow:
+      0 14px 28px rgba(79, 70, 229, 0.3);
+  }
+
+  .ticket-calendar
+  .calendar-day[aria-pressed="true"]:hover strong,
+  .ticket-calendar
+  .calendar-day.selected:hover strong {
+    color: #ffffff;
+  }
+
+}
+
+
+/* ==========================================================
+   23. SELECTED DATE DECORATIVE INDICATOR
+========================================================== */
+
+.ticket-calendar
+.calendar-day[aria-pressed="true"]::before,
+.ticket-calendar
+.calendar-day.selected::before {
+  background: radial-gradient(
+    circle at top right,
+    rgba(255, 255, 255, 0.25),
+    transparent 70%
+  );
+
+  opacity: 1;
+}
+
+
+/* ==========================================================
+   24. TODAY AND SELECTED DATE COMBINATION
+========================================================== */
+
+.ticket-calendar
+.calendar-day[aria-current="date"][aria-pressed="true"],
+.ticket-calendar
+.calendar-day[aria-current="date"].selected {
+  border-color: #a5b4fc;
+
+  box-shadow:
+    0 0 0 2px rgba(129, 140, 248, 0.25),
+    0 9px 22px rgba(79, 70, 229, 0.25);
+}
+
+
+/* ==========================================================
+   25. DEFAULT TICKET COUNT
+========================================================== */
+
+.ticket-calendar .calendar-count {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  max-width: 100%;
+
+  color: var(--cal-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.4;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    color var(--cal-transition),
+    transform var(--cal-transition),
+    background var(--cal-transition);
+}
+
+
+/* ==========================================================
+   26. PREMIUM ACTIVE TICKET COUNT
+========================================================== */
+
+.ticket-calendar .calendar-count.has-tickets {
+  padding: 5px 9px;
+
+  border: 1px solid #a7f3d0;
+  border-radius: 7px;
+
+  background: linear-gradient(
+    135deg,
+    #ecfdf5,
+    #d1fae5
+  );
+
+  color: #047857;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+
+/* ==========================================================
+   27. ACTIVE TICKET COUNT DOT
+========================================================== */
+
+.ticket-calendar .calendar-count.has-tickets::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #10b981;
+
+  box-shadow:
+    0 0 0 3px rgba(16, 185, 129, 0.1);
+}
+
+
+/* ==========================================================
+   28. TICKET COUNT HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ticket-calendar
+  .calendar-day:not(:disabled):not([aria-disabled="true"]):hover
+  .calendar-count {
+    transform: translateY(-2px);
+  }
+
+  .ticket-calendar
+  .calendar-day:not(:disabled):not([aria-disabled="true"]):hover
+  .calendar-count.has-tickets {
+    background: #d1fae5;
+
+    color: #065f46;
+  }
+
+}
+
+
+/* ==========================================================
+   29. SELECTED DATE TICKET COUNT
+========================================================== */
+
+.ticket-calendar
+.calendar-day[aria-pressed="true"] .calendar-count,
+.ticket-calendar
+.calendar-day.selected .calendar-count {
+  color: #e0e7ff;
+}
+
+.ticket-calendar
+.calendar-day[aria-pressed="true"] .calendar-count.has-tickets,
+.ticket-calendar
+.calendar-day.selected .calendar-count.has-tickets,
+.ticket-calendar
+.calendar-day[aria-pressed="true"]:hover .calendar-count.has-tickets,
+.ticket-calendar
+.calendar-day.selected:hover .calendar-count.has-tickets {
+  border-color: rgba(255, 255, 255, 0.3);
+
+  background: rgba(255, 255, 255, 0.18);
+
+  color: #ffffff;
+}
+
+.ticket-calendar
+.calendar-day[aria-pressed="true"] .calendar-count.has-tickets::before,
+.ticket-calendar
+.calendar-day.selected .calendar-count.has-tickets::before {
+  background: #6ee7b7;
+
+  box-shadow:
+    0 0 0 3px rgba(110, 231, 183, 0.15);
+}
+
+
+/* ==========================================================
+   30. OPTIONAL DAYS WITH TICKETS
+========================================================== */
+
+.ticket-calendar .calendar-day.has-tickets:not([aria-pressed="true"]):not(.selected),
+.ticket-calendar .calendar-day.has-events:not([aria-pressed="true"]):not(.selected) {
+  border-color: rgba(5, 150, 105, 0.25);
+}
+
+@supports selector(:has(*)) {
+
+  .ticket-calendar
+  .calendar-day:has(.calendar-count.has-tickets):not([aria-pressed="true"]):not(.selected) {
+    border-color: rgba(5, 150, 105, 0.25);
+  }
+
+}
+
+
+/* ==========================================================
+   31. OPTIONAL WEEKEND STYLING
+========================================================== */
+
+.ticket-calendar
+.calendar-day.weekend:not([aria-pressed="true"]):not(.selected):not([aria-current="date"]):not(.today) {
+  background: linear-gradient(
+    145deg,
+    #f8fafc,
+    #f1f5f9
+  );
+}
+
+.ticket-calendar .calendar-weekday.weekend {
+  color: #7c3aed;
+}
+
+
+/* ==========================================================
+   32. OUTSIDE CURRENT MONTH
+========================================================== */
+
+.ticket-calendar
+.calendar-day.outside-month:not([aria-pressed="true"]):not(.selected),
+.ticket-calendar
+.calendar-day.other-month:not([aria-pressed="true"]):not(.selected),
+.ticket-calendar
+.calendar-day.is-outside:not([aria-pressed="true"]):not(.selected) {
+  background: rgba(241, 245, 249, 0.6);
+
+  border-color: rgba(148, 163, 184, 0.12);
+
+  box-shadow: none;
+}
+
+.ticket-calendar .calendar-day.outside-month strong,
+.ticket-calendar .calendar-day.other-month strong,
+.ticket-calendar .calendar-day.is-outside strong {
+  color: #64748b;
+}
+
+.ticket-calendar
+.calendar-day[aria-pressed="true"] strong,
+.ticket-calendar
+.calendar-day.selected strong {
+  color: #ffffff;
+}
+
+
+/* ==========================================================
+   33. EMPTY CALENDAR CELLS
+========================================================== */
+
+.ticket-calendar .calendar-empty,
+.ticket-calendar .calendar-day.empty,
+.ticket-calendar .calendar-day.is-empty {
+  min-height: 94px;
+
+  border: 1px dashed rgba(148, 163, 184, 0.16);
+  border-radius: 13px;
+
+  background: rgba(241, 245, 249, 0.35);
+
+  box-shadow: none;
+
+  cursor: default;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   34. DISABLED CALENDAR DAYS
+========================================================== */
+
+.ticket-calendar .calendar-day:disabled,
+.ticket-calendar .calendar-day[aria-disabled="true"] {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+.ticket-calendar .calendar-day:disabled::after,
+.ticket-calendar .calendar-day[aria-disabled="true"]::after {
+  display: none;
+}
+
+
+/* ==========================================================
+   35. OPTIONAL CALENDAR STATUS DOTS
+========================================================== */
+
+.ticket-calendar .calendar-status-dots,
+.ticket-calendar .calendar-ticket-dots {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 5px;
+}
+
+.ticket-calendar .calendar-status-dot {
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #64748b;
+
+  transition:
+    transform var(--cal-transition);
+}
+
+.ticket-calendar .calendar-status-dot:hover {
+  transform: scale(1.25);
+}
+
+.ticket-calendar .calendar-status-dot.new {
+  background: #4f46e5;
+}
+
+.ticket-calendar .calendar-status-dot.assigned {
+  background: #8b5cf6;
+}
+
+.ticket-calendar .calendar-status-dot.in-progress {
+  background: #0891b2;
+}
+
+.ticket-calendar .calendar-status-dot.pending-user {
+  background: #d97706;
+}
+
+.ticket-calendar .calendar-status-dot.on-hold {
+  background: #ea580c;
+}
+
+.ticket-calendar .calendar-status-dot.resolved {
+  background: #059669;
+}
+
+.ticket-calendar .calendar-status-dot.closed {
+  background: #64748b;
+}
+
+.ticket-calendar .calendar-status-dot.reopened,
+.ticket-calendar .calendar-status-dot.overdue {
+  background: #e11d48;
+}
+
+
+/* ==========================================================
+   36. OPTIONAL CALENDAR LEGEND
+========================================================== */
+
+.ticket-calendar .calendar-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px 20px;
+
+  margin-top: 22px;
+  padding: 15px;
+
+  border: 1px solid var(--cal-border);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.ticket-calendar .calendar-legend-item {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+
+  color: var(--cal-muted);
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ticket-calendar .calendar-legend-dot {
+  display: inline-block;
+
+  width: 10px;
+  height: 10px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #94a3b8;
+}
+
+.ticket-calendar .calendar-legend-dot.today {
+  background: #818cf8;
+}
+
+.ticket-calendar .calendar-legend-dot.selected {
+  background: #4f46e5;
+}
+
+.ticket-calendar .calendar-legend-dot.has-tickets {
+  background: #059669;
+}
+
+.ticket-calendar .calendar-legend-dot.overdue {
+  background: #e11d48;
+}
+
+
+/* ==========================================================
+   37. OPTIONAL SELECTED DATE DETAILS
+========================================================== */
+
+.ticket-calendar .calendar-details,
+.ticket-calendar .calendar-selected-details,
+.ticket-calendar .calendar-selected-date {
+  min-width: 0;
+
+  margin-top: 24px;
+  padding: 20px;
+
+  border: 1px solid var(--cal-border);
+  border-radius: 16px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  box-shadow:
+    0 6px 18px rgba(30, 41, 80, 0.05);
+
+  animation:
+    calendarDetailsReveal
+    0.4s var(--cal-ease);
+}
+
+.ticket-calendar .calendar-details h3,
+.ticket-calendar .calendar-selected-details h3,
+.ticket-calendar .calendar-selected-date h3 {
+  margin: 0 0 16px;
+
+  color: var(--cal-heading);
+
+  font-size: 16px;
+  font-weight: 750;
+
+  letter-spacing: -0.3px;
+}
+
+
+/* ==========================================================
+   38. OPTIONAL CALENDAR TICKET LIST
+========================================================== */
+
+.ticket-calendar .calendar-ticket-list {
+  display: grid;
+
+  gap: 10px;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.ticket-calendar .calendar-ticket-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  padding: 14px 16px;
+
+  border: 1px solid var(--cal-border);
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  transition:
+    transform var(--cal-transition),
+    border-color var(--cal-transition),
+    background var(--cal-transition),
+    box-shadow var(--cal-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ticket-calendar .calendar-ticket-item:hover {
+    transform: translateX(4px);
+
+    border-color: rgba(129, 140, 248, 0.35);
+
+    background: #f5f7ff;
+
+    box-shadow:
+      0 6px 16px rgba(79, 70, 229, 0.08);
+  }
+
+}
+
+.ticket-calendar .calendar-ticket-item a {
+  color: var(--cal-primary);
+
+  font-size: 13px;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+.ticket-calendar .calendar-ticket-item a:hover {
+  color: var(--cal-purple);
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* ==========================================================
+   39. OPTIONAL NO TICKETS MESSAGE
+========================================================== */
+
+.ticket-calendar .calendar-no-tickets,
+.ticket-calendar .calendar-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 130px;
+
+  padding: 24px;
+
+  border: 1px dashed rgba(129, 140, 248, 0.3);
+  border-radius: 14px;
+
+  background: rgba(238, 242, 255, 0.55);
+
+  color: var(--cal-muted);
+
+  font-size: 13px;
+  font-weight: 500;
+
+  line-height: 1.6;
+
+  text-align: center;
+}
+
+.ticket-calendar .calendar-empty-state svg {
+  width: 34px;
+  height: 34px;
+
+  color: #818cf8;
+
+  animation:
+    calendarIconFloat
+    3s ease-in-out 2;
+}
+
+
+/* ==========================================================
+   40. OPTIONAL CALENDAR LOADING
+========================================================== */
+
+.ticket-calendar .calendar-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 180px;
+
+  color: var(--cal-muted);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ticket-calendar .calendar-spinner {
+  display: inline-block;
+
+  width: 28px;
+  height: 28px;
+
+  border: 3px solid #e0e7ff;
+  border-top-color: var(--cal-primary);
+
+  border-radius: 50%;
+
+  animation:
+    calendarSpin
+    0.8s linear infinite;
+}
+
+
+/* ==========================================================
+   41. OPTIONAL MONTH AND YEAR DROPDOWNS
+========================================================== */
+
+.ticket-calendar .calendar-toolbar select {
+  width: auto;
+  max-width: 100%;
+
+  min-height: 40px;
+
+  padding: 9px 12px;
+
+  border: 1px solid var(--cal-border);
+  border-radius: 10px;
+
+  background-color: #ffffff;
+
+  color: var(--cal-heading);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--cal-transition),
+    box-shadow var(--cal-transition);
+}
+
+.ticket-calendar .calendar-toolbar select:focus {
+  border-color: var(--cal-primary);
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 4px rgba(79, 70, 229, 0.12);
+}
+
+
+/* ==========================================================
+   42. CALENDAR DATE INPUT
+========================================================== */
+
+.ticket-calendar input[type="date"] {
+  color: var(--cal-heading);
+
+  color-scheme: light;
+}
+
+.ticket-calendar
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 1;
+
+  filter: brightness(0);
+
+  cursor: pointer;
+}
+
+
+/* ==========================================================
+   43. STAGGERED CALENDAR CELL ANIMATIONS
+========================================================== */
+
+.ticket-calendar .calendar-day:nth-child(7n + 1) {
+  animation-delay: 0.02s;
+}
+
+.ticket-calendar .calendar-day:nth-child(7n + 2) {
+  animation-delay: 0.04s;
+}
+
+.ticket-calendar .calendar-day:nth-child(7n + 3) {
+  animation-delay: 0.06s;
+}
+
+.ticket-calendar .calendar-day:nth-child(7n + 4) {
+  animation-delay: 0.08s;
+}
+
+.ticket-calendar .calendar-day:nth-child(7n + 5) {
+  animation-delay: 0.10s;
+}
+
+.ticket-calendar .calendar-day:nth-child(7n + 6) {
+  animation-delay: 0.12s;
+}
+
+.ticket-calendar .calendar-day:nth-child(7n + 7) {
+  animation-delay: 0.14s;
+}
+
+
+/* ==========================================================
+   44. OPTIONAL MONTH CHANGE ANIMATION
+========================================================== */
+
+.ticket-calendar .calendar-grid.is-changing {
+  animation:
+    calendarMonthChange
+    0.35s var(--cal-ease);
+}
+
+
+/* ==========================================================
+   45. OPTIONAL SELECTED DATE POP ANIMATION
+========================================================== */
+
+.ticket-calendar .calendar-day.is-just-selected {
+  animation:
+    calendarSelectedPop
+    0.35s var(--cal-ease);
+}
+
+
+/* ==========================================================
+   46. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.ticket-calendar :is(
+  button,
+  a,
+  input,
+  select,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid var(--cal-primary);
+
+  outline-offset: 3px;
+}
+
+.ticket-calendar .calendar-day:focus-visible {
+  z-index: 3;
+
+  border-color: var(--cal-primary);
+
+  box-shadow:
+    0 0 0 4px rgba(79, 70, 229, 0.13);
+}
+
+
+/* ==========================================================
+   47. CALENDAR PAGE ENTRANCE
+========================================================== */
+
+@keyframes calendarReveal {
+  from {
+    opacity: 0;
+
+    translate: 0 14px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   48. TOOLBAR ENTRANCE
+========================================================== */
+
+@keyframes calendarToolbarReveal {
+  from {
+    opacity: 0;
+
+    translate: 0 -8px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   49. CALENDAR DAY ENTRANCE
+========================================================== */
+
+@keyframes calendarDayReveal {
+  from {
+    opacity: 0;
+
+    translate: 0 10px;
+
+    scale: 0.96;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   50. SELECTED DATE ANIMATION
+========================================================== */
+
+@keyframes calendarSelectedPop {
+  0% {
+    scale: 0.96;
+  }
+
+  60% {
+    scale: 1.035;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   51. CALENDAR DETAILS ENTRANCE
+========================================================== */
+
+@keyframes calendarDetailsReveal {
+  from {
+    opacity: 0;
+
+    translate: 0 10px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   52. MONTH CHANGE ANIMATION
+========================================================== */
+
+@keyframes calendarMonthChange {
+  from {
+    opacity: 0.4;
+
+    translate: 8px 0;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   53. FLOATING ICON ANIMATION
+========================================================== */
+
+@keyframes calendarIconFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -5px;
+  }
+}
+
+
+/* ==========================================================
+   54. LOADING SPINNER ANIMATION
+========================================================== */
+
+@keyframes calendarSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================================
+   55. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .ticket-calendar {
+    padding: 30px;
+  }
+
+  .ticket-calendar .calendar-grid {
+    gap: 10px;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-empty {
+    min-height: 112px;
+
+    padding: 14px;
+  }
+
+  .ticket-calendar .calendar-day strong {
+    font-size: 15px;
+  }
+
+  .ticket-calendar .calendar-count {
+    font-size: 12px;
+  }
+
+}
+
+
+/* ==========================================================
+   56. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .ticket-calendar {
+    padding: 22px;
+  }
+
+  .ticket-calendar .calendar-grid {
+    gap: 7px;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-empty {
+    min-height: 86px;
+
+    padding: 10px;
+  }
+
+  .ticket-calendar .calendar-count.has-tickets {
+    padding: 4px 7px;
+
+    font-size: 10px;
+  }
+
+}
+
+
+/* ==========================================================
+   57. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 1000px) {
+
+  .ticket-calendar {
+    padding: 20px;
+  }
+
+  .ticket-calendar .calendar-toolbar {
+    gap: 12px;
+  }
+
+  .ticket-calendar .calendar-grid {
+    gap: 6px;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-empty {
+    min-height: 78px;
+
+    padding: 8px;
+
+    border-radius: 10px;
+  }
+
+  .ticket-calendar .calendar-count {
+    font-size: 10px;
+  }
+
+  .ticket-calendar .calendar-count.has-tickets {
+    gap: 4px;
+
+    padding: 4px 6px;
+  }
+
+}
+
+
+/* ==========================================================
+   58. SMALL TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .ticket-calendar {
+    padding: 18px;
+
+    border-radius: 18px;
+  }
+
+  .ticket-calendar .calendar-toolbar {
+    margin-bottom: 18px;
+    padding-bottom: 16px;
+  }
+
+  .ticket-calendar .calendar-toolbar h2 {
+    font-size: 22px;
+  }
+
+  .ticket-calendar .calendar-weekday {
+    padding: 10px 2px;
+
+    font-size: 10px;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-empty {
+    min-height: 72px;
+
+    padding: 7px;
+  }
+
+  .ticket-calendar .calendar-day strong {
+    font-size: 13px;
+  }
+
+  .ticket-calendar .calendar-count.has-tickets {
+    font-size: 10px;
+  }
+
+}
+
+
+/* ==========================================================
+   59. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 650px) {
+
+  .ticket-calendar {
+    padding: 14px;
+
+    border-radius: 16px;
+  }
+
+  .ticket-calendar .calendar-toolbar {
+    gap: 12px;
+
+    margin-bottom: 16px;
+  }
+
+  .ticket-calendar .calendar-toolbar h2 {
+    font-size: 20px;
+  }
+
+  .ticket-calendar .calendar-toolbar button {
+    min-width: 36px;
+    min-height: 36px;
+
+    padding: 7px 10px;
+
+    border-radius: 9px;
+
+    font-size: 11px;
+  }
+
+  .ticket-calendar .calendar-toolbar button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .ticket-calendar .calendar-grid {
+    gap: 4px;
+  }
+
+  .ticket-calendar .calendar-weekday {
+    padding: 9px 2px;
+
+    border-radius: 6px;
+
+    font-size: 9px;
+
+    letter-spacing: 0;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-empty {
+    min-height: 60px;
+
+    gap: 5px;
+
+    padding: 5px;
+
+    border-radius: 8px;
+  }
+
+  .ticket-calendar .calendar-day {
+    animation-duration: 0.3s;
+  }
+
+  .ticket-calendar .calendar-day strong {
+    min-width: 21px;
+    min-height: 21px;
+
+    font-size: 12px;
+  }
+
+  .ticket-calendar
+  .calendar-day[aria-current="date"] strong,
+  .ticket-calendar
+  .calendar-day.today strong {
+    min-width: 23px;
+    min-height: 23px;
+
+    border-radius: 6px;
+  }
+
+  .ticket-calendar .calendar-count {
+    font-size: 10px;
+  }
+
+  .ticket-calendar .calendar-count.has-tickets {
+    gap: 3px;
+
+    padding: 3px 5px;
+
+    border-radius: 5px;
+
+    font-size: 9px;
+  }
+
+  .ticket-calendar .calendar-count.has-tickets::before {
+    width: 4px;
+    height: 4px;
+
+    box-shadow: none;
+  }
+
+  .ticket-calendar .calendar-count-word {
+    display: none;
+  }
+
+  .ticket-calendar .calendar-legend {
+    gap: 10px;
+
+    padding: 12px;
+  }
+
+  .ticket-calendar .calendar-details,
+  .ticket-calendar .calendar-selected-details,
+  .ticket-calendar .calendar-selected-date {
+    padding: 15px;
+  }
+
+  .ticket-calendar
+  .calendar-day:not(:disabled):not([aria-disabled="true"]):hover {
+    transform: none;
+  }
+
+}
+
+
+/* ==========================================================
+   60. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .ticket-calendar {
+    padding: 10px;
+  }
+
+  .ticket-calendar .calendar-toolbar {
+    align-items: flex-start;
+
+    gap: 10px;
+  }
+
+  .ticket-calendar .calendar-toolbar h2 {
+    font-size: 18px;
+  }
+
+  .ticket-calendar .calendar-toolbar p,
+  .ticket-calendar .calendar-toolbar small {
+    font-size: 11px;
+  }
+
+  .ticket-calendar .calendar-grid {
+    gap: 3px;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-empty {
+    min-height: 54px;
+
+    padding: 4px;
+
+    border-radius: 6px;
+  }
+
+  .ticket-calendar .calendar-weekday {
+    font-size: 8px;
+  }
+
+  .ticket-calendar .calendar-count.has-tickets {
+    padding: 3px 4px;
+
+    font-size: 9px;
+  }
+
+  .ticket-calendar .calendar-count.has-tickets::before {
+    display: none;
+  }
+
+  .ticket-calendar .calendar-status-dots,
+  .ticket-calendar .calendar-ticket-dots {
+    gap: 3px;
+  }
+
+  .ticket-calendar .calendar-status-dot {
+    width: 5px;
+    height: 5px;
+  }
+
+  .ticket-calendar .calendar-ticket-item {
+    padding: 12px;
+  }
+
+}
+
+
+/* ==========================================================
+   61. EXTRA SMALL MOBILE
+========================================================== */
+
+@media (max-width: 360px) {
+
+  .ticket-calendar {
+    padding: 8px;
+  }
+
+  .ticket-calendar .calendar-grid {
+    gap: 2px;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-empty {
+    min-height: 48px;
+
+    padding: 3px;
+  }
+
+  .ticket-calendar .calendar-day strong {
+    min-width: 18px;
+    min-height: 18px;
+
+    font-size: 11px;
+  }
+
+  .ticket-calendar .calendar-count {
+    font-size: 9px;
+  }
+
+}
+
+
+/* ==========================================================
+   62. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .ticket-calendar .calendar-day:hover,
+  .ticket-calendar .calendar-toolbar button:hover,
+  .ticket-calendar .calendar-ticket-item:hover,
+  .ticket-calendar .calendar-day:hover strong,
+  .ticket-calendar .calendar-day:hover .calendar-count {
+    transform: none;
+  }
+
+  .ticket-calendar .calendar-day::after {
+    display: none;
+  }
+
+}
+
+
+/* ==========================================================
+   63. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ticket-calendar,
+  .ticket-calendar *,
+  .ticket-calendar *::before,
+  .ticket-calendar *::after {
+    animation: none !important;
+
+    transition: none !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-day:hover,
+  .ticket-calendar .calendar-toolbar button:hover,
+  .ticket-calendar .calendar-day:hover strong,
+  .ticket-calendar .calendar-day:hover .calendar-count,
+  .ticket-calendar .calendar-ticket-item:hover {
+    transform: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   64. GLASSMORPHISM FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(24px)) or
+  (-webkit-backdrop-filter: blur(24px))
+) {
+
+  .ticket-calendar {
+    background: #f4f7ff;
+  }
+
+}
+
+
+/* ==========================================================
+   65. HIGH CONTRAST ACCESSIBILITY
+========================================================== */
+
+@media (forced-colors: active) {
+
+  .ticket-calendar .calendar-day[aria-pressed="true"],
+  .ticket-calendar .calendar-day.selected {
+    border: 2px solid Highlight;
+  }
+
+  .ticket-calendar .calendar-day[aria-current="date"] strong {
+    border: 1px solid Highlight;
+  }
+
+}
+
+
+/* ==========================================================
+   66. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .ticket-calendar,
+  .ticket-calendar *,
+  .ticket-calendar *::before,
+  .ticket-calendar *::after {
+    animation: none !important;
+
+    transition: none !important;
+
+    box-shadow: none !important;
+  }
+
+  .ticket-calendar {
+    padding: 10px;
+
+    border: 1px solid #cbd5e1;
+
+    background: #ffffff;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ticket-calendar .calendar-toolbar button,
+  .ticket-calendar .calendar-toolbar select {
+    display: none !important;
+  }
+
+  .ticket-calendar .calendar-grid {
+    gap: 4px;
+  }
+
+  .ticket-calendar .calendar-day {
+    min-height: 65px;
+
+    padding: 6px;
+
+    transform: none !important;
+
+    break-inside: avoid;
+  }
+
+  .ticket-calendar .calendar-day,
+  .ticket-calendar .calendar-weekday,
+  .ticket-calendar .calendar-count {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .ticket-calendar .calendar-day::after {
+    display: none;
+  }
+
+}
+
+
+

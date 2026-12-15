@@ -1,0 +1,2168 @@
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   05-ANIMATIONS.CSS
+
+   PREMIUM ENTERPRISE ANIMATION SYSTEM
+
+   2D Animations | 3D Animations | Glassmorphism
+   Hover Effects | Smooth Transitions | Micro Interactions
+   Loading Effects | Notifications | Accessibility
+========================================================== */
+
+
+/* ==========================================================
+   01. GLOBAL ANIMATION DESIGN TOKENS
+========================================================== */
+
+:root {
+  --motion-primary: #4f46e5;
+  --motion-secondary: #8b5cf6;
+  --motion-accent: #0891b2;
+
+  --motion-fast: 150ms;
+  --motion-normal: 250ms;
+  --motion-medium: 350ms;
+  --motion-slow: 500ms;
+  --motion-slower: 750ms;
+
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --motion-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --motion-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --motion-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --motion-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --motion-shadow-sm:
+    0 4px 12px rgba(30, 41, 80, 0.07);
+
+  --motion-shadow-md:
+    0 10px 25px rgba(30, 41, 80, 0.12);
+
+  --motion-shadow-lg:
+    0 22px 45px -12px rgba(30, 41, 80, 0.22);
+
+  --motion-shadow-glow:
+    0 8px 25px rgba(79, 70, 229, 0.25);
+
+  --motion-focus-ring:
+    0 0 0 4px rgba(99, 102, 241, 0.13);
+}
+
+
+/* ==========================================================
+   02. GLOBAL SMOOTH BEHAVIOR
+========================================================== */
+
+html {
+  scroll-behavior: smooth;
+}
+
+:where(
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  .card,
+  .panel,
+  .sidebar,
+  .topbar,
+  .ticket-card,
+  .kpi-card,
+  .status-badge
+) {
+  transition:
+    background-color var(--motion-normal) var(--motion-smooth),
+    color var(--motion-normal) var(--motion-smooth),
+    border-color var(--motion-normal) var(--motion-smooth),
+    box-shadow var(--motion-medium) var(--motion-ease),
+    transform var(--motion-medium) var(--motion-ease),
+    opacity var(--motion-normal) var(--motion-smooth);
+}
+
+
+/* ==========================================================
+   03. PAGE ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes rpplPageEnter {
+  from {
+    opacity: 0;
+    translate: 0 14px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/*
+  Animate only the main content container.
+
+  Avoid animating nested main elements and the entire
+  application layout simultaneously.
+*/
+
+:where(.main-content, .dashboard-content) {
+  animation:
+    rpplPageEnter
+    0.55s var(--motion-ease);
+}
+
+.main-content .dashboard-content {
+  animation: none;
+}
+
+main:not(.main-content):not(.dashboard-content) {
+  animation: none;
+}
+
+
+/* ==========================================================
+   04. FADE IN ANIMATION
+========================================================== */
+
+@keyframes rpplFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.rppl-fade-in {
+  animation:
+    rpplFadeIn
+    0.45s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   05. FADE UP ANIMATION
+========================================================== */
+
+@keyframes rpplFadeUp {
+  from {
+    opacity: 0;
+    translate: 0 22px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.rppl-fade-up {
+  animation:
+    rpplFadeUp
+    0.6s var(--motion-ease) backwards;
+}
+
+
+/* ==========================================================
+   06. FADE DOWN ANIMATION
+========================================================== */
+
+@keyframes rpplFadeDown {
+  from {
+    opacity: 0;
+    translate: 0 -18px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.rppl-fade-down {
+  animation:
+    rpplFadeDown
+    0.55s var(--motion-ease) backwards;
+}
+
+
+/* ==========================================================
+   07. SLIDE LEFT ANIMATION
+========================================================== */
+
+@keyframes rpplSlideLeft {
+  from {
+    opacity: 0;
+    translate: 25px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.rppl-slide-left {
+  animation:
+    rpplSlideLeft
+    0.55s var(--motion-ease) backwards;
+}
+
+
+/* ==========================================================
+   08. SLIDE RIGHT ANIMATION
+========================================================== */
+
+@keyframes rpplSlideRight {
+  from {
+    opacity: 0;
+    translate: -25px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.rppl-slide-right {
+  animation:
+    rpplSlideRight
+    0.55s var(--motion-ease) backwards;
+}
+
+
+/* ==========================================================
+   09. PREMIUM SCALE ENTRANCE
+========================================================== */
+
+@keyframes rpplScaleEnter {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.rppl-scale-in {
+  animation:
+    rpplScaleEnter
+    0.5s var(--motion-ease) backwards;
+}
+
+
+/* ==========================================================
+   10. PREMIUM 3D CARD ENTRANCE
+========================================================== */
+
+@keyframes rpplCardEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 20px;
+    scale: 0.98;
+    rotate: x -5deg;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+    scale: 1;
+    rotate: x 0deg;
+  }
+}
+
+:where(
+  .card,
+  .panel,
+  .kpi-card,
+  .ticket-card,
+  .dashboard-card
+) {
+  animation:
+    rpplCardEnter
+    0.6s var(--motion-ease) backwards;
+}
+
+.rppl-card-enter {
+  animation:
+    rpplCardEnter
+    0.65s var(--motion-ease) backwards;
+}
+
+
+/* ==========================================================
+   11. STAGGERED DASHBOARD CARD ANIMATIONS
+========================================================== */
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(4) {
+  animation-delay: 0.16s;
+}
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(5) {
+  animation-delay: 0.20s;
+}
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(6) {
+  animation-delay: 0.24s;
+}
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(7) {
+  animation-delay: 0.28s;
+}
+
+:where(.kpi-grid, .cards-grid, .dashboard-card-grid)
+  > :nth-child(8) {
+  animation-delay: 0.32s;
+}
+
+
+/* ==========================================================
+   12. PREMIUM CARD HOVER EFFECTS
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .kpi-card,
+    .ticket-card,
+    .dashboard-card,
+    .card
+  ):hover {
+    transform: translateY(-5px);
+
+    box-shadow: var(--motion-shadow-lg);
+  }
+
+  /*
+    Static panels receive elevation without movement.
+    Prevents charts, tables and forms from shifting.
+  */
+
+  :where(.panel):hover {
+    box-shadow: var(--motion-shadow-md);
+  }
+
+}
+
+
+/* ==========================================================
+   13. OPTIONAL 3D HOVER UTILITY
+========================================================== */
+
+.rppl-hover-3d {
+  transition:
+    transform 0.45s var(--motion-ease),
+    box-shadow 0.45s var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .rppl-hover-3d:hover {
+    transform:
+      perspective(1000px)
+      translateY(-7px)
+      rotateX(4deg)
+      rotateY(-3deg);
+
+    box-shadow: var(--motion-shadow-lg);
+  }
+
+  .rppl-hover-3d:active {
+    transform:
+      perspective(1000px)
+      translateY(-1px)
+      scale(0.98);
+  }
+
+}
+
+
+/* ==========================================================
+   14. PREMIUM LIFT EFFECT
+========================================================== */
+
+.rppl-hover-lift {
+  transition:
+    transform var(--motion-medium) var(--motion-ease),
+    box-shadow var(--motion-medium) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .rppl-hover-lift:hover {
+    transform: translateY(-6px);
+
+    box-shadow: var(--motion-shadow-lg);
+  }
+
+}
+
+
+/* ==========================================================
+   15. PREMIUM GLOW EFFECT
+========================================================== */
+
+.rppl-hover-glow {
+  transition:
+    box-shadow var(--motion-medium) var(--motion-ease),
+    border-color var(--motion-medium) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .rppl-hover-glow:hover {
+    border-color: rgba(129, 140, 248, 0.5);
+
+    box-shadow:
+      0 0 0 4px rgba(99, 102, 241, 0.06),
+      0 12px 30px rgba(79, 70, 229, 0.17);
+  }
+
+}
+
+
+/* ==========================================================
+   16. SIDEBAR ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes rpplSidebarEnter {
+  from {
+    opacity: 0;
+    translate: -18px 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+:where(.sidebar) {
+  animation:
+    rpplSidebarEnter
+    0.5s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   17. SIDEBAR NAVIGATION INTERACTIONS
+========================================================== */
+
+:where(
+  .sidebar .menu-link,
+  .sidebar .sidebar-dropdown-toggle,
+  .sidebar .logout-button
+) {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-normal) var(--motion-smooth),
+    color var(--motion-normal) var(--motion-smooth),
+    border-color var(--motion-normal) var(--motion-smooth),
+    box-shadow var(--motion-medium) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .sidebar .menu-link,
+    .sidebar .sidebar-dropdown-toggle
+  ):hover {
+    transform: translateX(3px);
+  }
+
+  :where(
+    .sidebar .menu-link,
+    .sidebar .sidebar-dropdown-toggle
+  ):active {
+    transform: scale(0.97);
+  }
+
+}
+
+
+/* ==========================================================
+   18. COLLAPSED SIDEBAR ANIMATIONS
+========================================================== */
+
+/*
+  Preserve icon alignment when the sidebar is closed.
+  Layout width transitions remain in 03-sidebar-employee.css.
+*/
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .app-layout.sidebar-closed,
+    .app-layout.sidebar-collapsed
+  ) .sidebar :where(
+    .menu-link,
+    .sidebar-dropdown-toggle
+  ):hover {
+    transform: translateY(-2px);
+  }
+
+  :where(
+    .app-layout.sidebar-closed,
+    .app-layout.sidebar-collapsed
+  ) .sidebar :where(
+    .menu-link,
+    .sidebar-dropdown-toggle
+  ):active {
+    transform: scale(0.95);
+  }
+
+}
+
+
+/* ==========================================================
+   19. TOPBAR ENTRANCE
+========================================================== */
+
+:where(.topbar) {
+  animation:
+    rpplFadeDown
+    0.45s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   20. PREMIUM BUTTON TRANSITIONS
+========================================================== */
+
+:where(
+  button,
+  .btn,
+  .primary-button,
+  .secondary-button
+) {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-medium) var(--motion-ease),
+    background-color var(--motion-normal) var(--motion-smooth),
+    color var(--motion-normal) var(--motion-smooth),
+    border-color var(--motion-normal) var(--motion-smooth),
+    opacity var(--motion-normal) var(--motion-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .btn,
+    .primary-button,
+    .secondary-button
+  ):not(:disabled):not([aria-disabled="true"]):hover {
+    transform: translateY(-2px);
+
+    box-shadow: var(--motion-shadow-md);
+  }
+
+}
+
+:where(
+  .btn,
+  .primary-button,
+  .secondary-button
+):not(:disabled):not([aria-disabled="true"]):active {
+  transform: translateY(0) scale(0.97);
+}
+
+:where(
+  button,
+  .btn,
+  .primary-button,
+  .secondary-button
+):is(:disabled, [aria-disabled="true"]) {
+  cursor: not-allowed;
+}
+
+
+/* ==========================================================
+   21. PREMIUM BUTTON SHINE EFFECT
+========================================================== */
+
+.rppl-shine {
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+}
+
+.rppl-shine::after {
+  content: "";
+
+  position: absolute;
+  z-index: 1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  transition:
+    left 0.75s var(--motion-ease);
+
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .rppl-shine:not(:disabled):not([aria-disabled="true"]):hover::after {
+    left: 140%;
+  }
+
+}
+
+
+/* ==========================================================
+   22. ANIMATED GRADIENT BACKGROUND
+========================================================== */
+
+@keyframes rpplGradientFlow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.rppl-gradient-flow {
+  background: linear-gradient(
+    135deg,
+    #0b1426,
+    #312e81,
+    #4f46e5,
+    #7c3aed
+  );
+
+  background-size: 300% 300%;
+
+  animation:
+    rpplGradientFlow
+    12s ease-in-out 2;
+}
+
+
+/* ==========================================================
+   23. ANIMATED GRADIENT TEXT
+========================================================== */
+
+.rppl-gradient-text {
+  color: #4f46e5;
+}
+
+@supports (background-clip: text) or
+  (-webkit-background-clip: text) {
+
+  .rppl-gradient-text {
+    background: linear-gradient(
+      90deg,
+      #4338ca,
+      #6366f1,
+      #8b5cf6,
+      #0891b2,
+      #4338ca
+    );
+
+    background-size: 300% 100%;
+
+    background-clip: text;
+    -webkit-background-clip: text;
+
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+
+    animation:
+      rpplGradientFlow
+      8s ease-in-out 2;
+  }
+
+}
+
+
+/* ==========================================================
+   24. PREMIUM FLOATING ANIMATION
+========================================================== */
+
+@keyframes rpplFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -8px;
+  }
+}
+
+.rppl-float {
+  animation:
+    rpplFloat
+    4.5s ease-in-out 3;
+}
+
+
+/* ==========================================================
+   25. PREMIUM 3D ICON ROTATION
+========================================================== */
+
+.rppl-icon-3d {
+  transition:
+    transform 0.45s var(--motion-ease),
+    filter var(--motion-medium) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .rppl-icon-3d:hover {
+    transform:
+      perspective(400px)
+      rotateY(-18deg)
+      rotateZ(-8deg)
+      translateY(-3px)
+      scale(1.08);
+
+    filter: drop-shadow(
+      0 5px 10px rgba(79, 70, 229, 0.15)
+    );
+  }
+
+}
+
+
+/* ==========================================================
+   26. PREMIUM PULSE ANIMATION
+========================================================== */
+
+@keyframes rpplPulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  50% {
+    scale: 1.05;
+  }
+}
+
+.rppl-pulse {
+  animation:
+    rpplPulse
+    2s ease-in-out 3;
+}
+
+
+/* ==========================================================
+   27. GLOW PULSE ANIMATION
+========================================================== */
+
+@keyframes rpplGlowPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgba(99, 102, 241, 0.2);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 8px rgba(99, 102, 241, 0);
+  }
+}
+
+.rppl-glow-pulse {
+  animation:
+    rpplGlowPulse
+    2s ease-in-out 3;
+}
+
+
+/* ==========================================================
+   28. PREMIUM BOUNCE ANIMATION
+========================================================== */
+
+@keyframes rpplBounce {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  40% {
+    translate: 0 -9px;
+  }
+
+  65% {
+    translate: 0 3px;
+  }
+
+  80% {
+    translate: 0 -3px;
+  }
+}
+
+.rppl-bounce {
+  animation:
+    rpplBounce
+    0.7s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   29. ERROR SHAKE ANIMATION
+========================================================== */
+
+@keyframes rpplShake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  20%,
+  60% {
+    translate: -5px 0;
+  }
+
+  40%,
+  80% {
+    translate: 5px 0;
+  }
+}
+
+.rppl-shake {
+  animation:
+    rpplShake
+    0.4s ease-in-out;
+}
+
+
+/* ==========================================================
+   30. PREMIUM TABLE ROW INTERACTIONS
+========================================================== */
+
+:where(table tbody tr) {
+  transition:
+    background-color var(--motion-normal) var(--motion-smooth),
+    box-shadow var(--motion-normal) var(--motion-smooth);
+}
+
+:where(table tbody tr):hover {
+  background-color: rgba(99, 102, 241, 0.045);
+}
+
+:where(table tbody tr):focus-within {
+  background-color: rgba(99, 102, 241, 0.065);
+}
+
+/*
+  Do not transform table rows.
+  Prevents alignment issues with table columns.
+*/
+
+
+/* ==========================================================
+   31. OPTIONAL TABLE ROW ENTRANCE
+========================================================== */
+
+@keyframes rpplTableRowEnter {
+  from {
+    opacity: 0;
+    translate: 0 5px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.rppl-animated-table tbody tr {
+  animation:
+    rpplTableRowEnter
+    0.35s var(--motion-ease) backwards;
+}
+
+.rppl-animated-table tbody tr:nth-child(1) {
+  animation-delay: 0.03s;
+}
+
+.rppl-animated-table tbody tr:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.rppl-animated-table tbody tr:nth-child(3) {
+  animation-delay: 0.09s;
+}
+
+.rppl-animated-table tbody tr:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.rppl-animated-table tbody tr:nth-child(5) {
+  animation-delay: 0.15s;
+}
+
+.rppl-animated-table tbody tr:nth-child(6) {
+  animation-delay: 0.18s;
+}
+
+
+/* ==========================================================
+   32. PREMIUM FORM FIELD TRANSITIONS
+========================================================== */
+
+:where(input, select, textarea) {
+  transition:
+    border-color var(--motion-normal) var(--motion-smooth),
+    box-shadow var(--motion-normal) var(--motion-smooth),
+    background-color var(--motion-normal) var(--motion-smooth),
+    color var(--motion-normal) var(--motion-smooth);
+}
+
+:where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+  select,
+  textarea
+):not(:disabled):not([readonly]):focus {
+  border-color: #818cf8;
+
+  box-shadow: var(--motion-focus-ring);
+}
+
+:where(input, select, textarea):disabled {
+  cursor: not-allowed;
+}
+
+/*
+  Do not animate native select elements on page entrance.
+  Avoids unnecessary movement of form controls.
+*/
+
+
+/* ==========================================================
+   33. PREMIUM STATUS BADGE INTERACTIONS
+========================================================== */
+
+:where(
+  .ticket-status,
+  .status-badge
+) {
+  transition:
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    background-color var(--motion-normal) var(--motion-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .ticket-status,
+    .status-badge
+  ):hover {
+    transform: translateY(-1px);
+
+    box-shadow: var(--motion-shadow-sm);
+  }
+
+}
+
+
+/* ==========================================================
+   34. ANIMATED STATUS INDICATOR
+========================================================== */
+
+@keyframes rpplStatusPulse {
+  0%,
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+
+  50% {
+    opacity: 0.55;
+    scale: 1.15;
+  }
+}
+
+.rppl-status-dot {
+  display: inline-block;
+
+  width: 8px;
+  height: 8px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.rppl-status-dot.is-active {
+  animation:
+    rpplStatusPulse
+    2s ease-in-out 3;
+}
+
+
+/* ==========================================================
+   35. PREMIUM DROPDOWN ANIMATION
+========================================================== */
+
+@keyframes rpplDropdownEnter {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+    scale: 0.98;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+:where(
+  .dropdown-menu,
+  .profile-dropdown,
+  .profile-menu,
+  .notification-dropdown
+):not([hidden]) {
+  transform-origin: top center;
+
+  animation:
+    rpplDropdownEnter
+    0.3s var(--motion-ease) backwards;
+}
+
+:where(.sidebar-submenu):not([hidden]) {
+  animation:
+    rpplDropdownEnter
+    0.3s var(--motion-ease) backwards;
+}
+
+
+/* ==========================================================
+   36. DROPDOWN MENU ITEM INTERACTIONS
+========================================================== */
+
+:where(
+  .dropdown-menu,
+  .profile-dropdown,
+  .profile-menu
+) :where(a, button) {
+  transition:
+    background-color var(--motion-fast) var(--motion-smooth),
+    color var(--motion-fast) var(--motion-smooth),
+    transform var(--motion-normal) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .dropdown-menu,
+    .profile-dropdown,
+    .profile-menu
+  ) :where(a, button):hover {
+    transform: translateX(2px);
+  }
+
+}
+
+
+/* ==========================================================
+   37. PREMIUM MODAL BACKDROP
+========================================================== */
+
+@keyframes rpplBackdropEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+:where(
+  .modal-backdrop,
+  .dialog-backdrop,
+  .modal-overlay
+) {
+  animation:
+    rpplBackdropEnter
+    0.25s var(--motion-smooth);
+}
+
+
+/* ==========================================================
+   38. PREMIUM 3D MODAL ENTRANCE
+========================================================== */
+
+@keyframes rpplModalEnter {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.96;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+/*
+  Animate the dialog content instead of both the
+  overlay and its child.
+*/
+
+:where(
+  .modal-content,
+  .dialog-content,
+  .dialog,
+  dialog[open]
+) {
+  animation:
+    rpplModalEnter
+    0.35s var(--motion-ease);
+}
+
+:where(.modal, .dialog, dialog[open])
+  :where(.modal-content, .dialog-content) {
+  animation:
+    rpplModalEnter
+    0.35s var(--motion-ease);
+}
+
+:where(.modal, .dialog, dialog[open]):has(
+  .modal-content,
+  .dialog-content
+) {
+  animation: none;
+}
+
+
+/* ==========================================================
+   39. OPTIONAL MODAL EXIT ANIMATION
+========================================================== */
+
+@keyframes rpplModalExit {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+
+  to {
+    opacity: 0;
+    translate: 0 12px;
+    scale: 0.97;
+  }
+}
+
+.rppl-modal-exit {
+  animation:
+    rpplModalExit
+    0.2s var(--motion-exit) forwards;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   40. PREMIUM LOGIN PAGE ENTRANCE
+========================================================== */
+
+@keyframes rpplLoginEnter {
+  from {
+    opacity: 0;
+    translate: 0 16px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+:where(.rppl-login) {
+  animation:
+    rpplLoginEnter
+    0.65s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   41. PREMIUM LOADING SPINNER
+========================================================== */
+
+@keyframes rpplSpin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+:where(
+  .spinner,
+  .loading-spinner,
+  .rppl-spin
+) {
+  animation:
+    rpplSpin
+    0.85s linear infinite;
+}
+
+.rppl-spinner {
+  display: inline-block;
+
+  width: 36px;
+  height: 36px;
+
+  box-sizing: border-box;
+
+  border: 3px solid rgba(99, 102, 241, 0.14);
+
+  border-top-color: #4f46e5;
+  border-right-color: #8b5cf6;
+
+  border-radius: 50%;
+
+  animation:
+    rpplSpin
+    0.85s linear infinite;
+}
+
+.rppl-spinner.small {
+  width: 18px;
+  height: 18px;
+
+  border-width: 2px;
+}
+
+.rppl-spinner.large {
+  width: 48px;
+  height: 48px;
+
+  border-width: 4px;
+}
+
+
+/* ==========================================================
+   42. PREMIUM SKELETON LOADING
+========================================================== */
+
+@keyframes rpplSkeletonShimmer {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 100% 0;
+  }
+}
+
+.rppl-skeleton {
+  position: relative;
+
+  min-height: 16px;
+
+  overflow: hidden;
+
+  border-radius: 8px;
+
+  background: #e2e8f0;
+}
+
+.rppl-skeleton::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+
+  animation:
+    rpplSkeletonShimmer
+    1.6s ease-in-out infinite;
+
+  pointer-events: none;
+}
+
+.rppl-skeleton-text {
+  width: 100%;
+  height: 14px;
+
+  margin-bottom: 10px;
+}
+
+.rppl-skeleton-title {
+  width: 60%;
+  height: 24px;
+
+  margin-bottom: 15px;
+}
+
+.rppl-skeleton-avatar {
+  width: 52px;
+  height: 52px;
+
+  border-radius: 50%;
+}
+
+.rppl-skeleton-card {
+  width: 100%;
+  min-height: 135px;
+
+  border-radius: 18px;
+}
+
+
+/* ==========================================================
+   43. PREMIUM LOADING DOTS
+========================================================== */
+
+@keyframes rpplLoadingDot {
+  0%,
+  60%,
+  100% {
+    translate: 0 0;
+    opacity: 0.5;
+  }
+
+  30% {
+    translate: 0 -6px;
+    opacity: 1;
+  }
+}
+
+.rppl-loading-dots {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+}
+
+.rppl-loading-dots > span {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: var(--motion-primary);
+
+  animation:
+    rpplLoadingDot
+    1.2s ease-in-out infinite;
+}
+
+.rppl-loading-dots > span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.rppl-loading-dots > span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+
+/* ==========================================================
+   44. PREMIUM NOTIFICATION ENTRANCE
+========================================================== */
+
+@keyframes rpplNotificationEnter {
+  from {
+    opacity: 0;
+    translate: 20px 0;
+    scale: 0.98;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+:where(
+  .notification,
+  .toast,
+  .alert
+) {
+  animation:
+    rpplNotificationEnter
+    0.4s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   45. NOTIFICATION EXIT ANIMATION
+========================================================== */
+
+@keyframes rpplNotificationExit {
+  from {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  to {
+    opacity: 0;
+    translate: 20px 0;
+  }
+}
+
+.rppl-notification-exit {
+  animation:
+    rpplNotificationExit
+    0.25s var(--motion-exit) forwards;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   46. PREMIUM NOTIFICATION BELL
+========================================================== */
+
+@keyframes rpplBellRing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+
+  15% {
+    rotate: 12deg;
+  }
+
+  30% {
+    rotate: -12deg;
+  }
+
+  45% {
+    rotate: 8deg;
+  }
+
+  60% {
+    rotate: -8deg;
+  }
+
+  75% {
+    rotate: 4deg;
+  }
+}
+
+.rppl-bell-ring {
+  transform-origin: top center;
+
+  animation:
+    rpplBellRing
+    0.7s ease-in-out;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .notification-button,
+    .notification-bell
+  ):hover > svg {
+    transform-origin: top center;
+
+    animation:
+      rpplBellRing
+      0.65s ease-in-out;
+  }
+
+}
+
+
+/* ==========================================================
+   47. NOTIFICATION BADGE PULSE
+========================================================== */
+
+@keyframes rpplBadgePulse {
+  0%,
+  100% {
+    scale: 1;
+
+    box-shadow:
+      0 0 0 0 rgba(225, 29, 72, 0.3);
+  }
+
+  50% {
+    scale: 1.08;
+
+    box-shadow:
+      0 0 0 5px rgba(225, 29, 72, 0);
+  }
+}
+
+.rppl-badge-pulse {
+  animation:
+    rpplBadgePulse
+    1.8s ease-in-out 3;
+}
+
+
+/* ==========================================================
+   48. SUCCESS MESSAGE ANIMATION
+========================================================== */
+
+@keyframes rpplSuccessEnter {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    scale: 0.97;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+:where(
+  .success-message,
+  .rppl-success-animation
+) {
+  animation:
+    rpplSuccessEnter
+    0.45s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   49. SUCCESS CHECKMARK ANIMATION
+========================================================== */
+
+@keyframes rpplCheckmarkPop {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+  }
+
+  65% {
+    opacity: 1;
+    scale: 1.12;
+  }
+
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.rppl-checkmark-pop {
+  animation:
+    rpplCheckmarkPop
+    0.55s var(--motion-spring);
+}
+
+
+/* ==========================================================
+   50. PREMIUM CALENDAR INTERACTIONS
+========================================================== */
+
+:where(
+  .calendar-day,
+  .calendar-cell
+) {
+  transition:
+    background-color var(--motion-normal) var(--motion-smooth),
+    color var(--motion-normal) var(--motion-smooth),
+    transform var(--motion-normal) var(--motion-ease),
+    box-shadow var(--motion-normal) var(--motion-ease),
+    border-color var(--motion-normal) var(--motion-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .calendar-day,
+    .calendar-cell
+  ):not([aria-disabled="true"]):not(:disabled):hover {
+    transform: scale(1.025);
+
+    box-shadow: var(--motion-shadow-sm);
+  }
+
+}
+
+:where(
+  .calendar-day,
+  .calendar-cell
+):not([aria-disabled="true"]):not(:disabled):active {
+  transform: scale(0.97);
+}
+
+
+/* ==========================================================
+   51. PREMIUM PROGRESS BAR ANIMATION
+========================================================== */
+
+@keyframes rpplProgressFill {
+  from {
+    scale: 0 1;
+  }
+
+  to {
+    scale: 1 1;
+  }
+}
+
+.rppl-progress-track {
+  height: 10px;
+
+  background: #e2e8f0;
+
+  border-radius: 999px;
+
+  overflow: hidden;
+}
+
+.rppl-progress-fill {
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: inherit;
+
+  background: var(--motion-gradient);
+
+  transform-origin: left center;
+
+  animation:
+    rpplProgressFill
+    1.1s var(--motion-ease) backwards;
+
+  transition:
+    width 0.7s var(--motion-ease);
+}
+
+
+/* ==========================================================
+   52. PREMIUM CHART ENTRANCE
+========================================================== */
+
+.rppl-chart-enter {
+  min-width: 0;
+
+  animation:
+    rpplFadeUp
+    0.7s var(--motion-ease) backwards;
+}
+
+/*
+  Recharts already handles data animations.
+  Do not override its SVG transform properties.
+*/
+
+:where(
+  .recharts-sector,
+  .recharts-rectangle,
+  .recharts-bar-rectangle
+) {
+  transition:
+    filter var(--motion-normal) var(--motion-ease),
+    opacity var(--motion-normal) var(--motion-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  :where(
+    .recharts-sector,
+    .recharts-rectangle
+  ):hover {
+    filter: brightness(1.08);
+  }
+
+}
+
+
+/* ==========================================================
+   53. PREMIUM GLASS EFFECT UTILITY
+========================================================== */
+
+.rppl-glass {
+  background: rgba(255, 255, 255, 0.82);
+
+  border: 1px solid rgba(148, 163, 184, 0.2);
+
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 20px;
+
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+
+  box-shadow:
+    0 12px 30px rgba(30, 41, 80, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+
+/* ==========================================================
+   54. PREMIUM AMBIENT LIGHTING
+========================================================== */
+
+@keyframes rpplAmbientLight {
+  0%,
+  100% {
+    translate: 0 0;
+    scale: 1;
+  }
+
+  50% {
+    translate: 20px 15px;
+    scale: 1.15;
+  }
+}
+
+.rppl-ambient {
+  position: relative;
+  isolation: isolate;
+
+  overflow: hidden;
+}
+
+.rppl-ambient::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -100px;
+  right: -100px;
+
+  width: 300px;
+  height: 300px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(129, 140, 248, 0.2),
+    transparent 70%
+  );
+
+  animation:
+    rpplAmbientLight
+    10s ease-in-out 2;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   55. PREMIUM BORDER HIGHLIGHT
+========================================================== */
+
+.rppl-border-highlight {
+  position: relative;
+}
+
+.rppl-border-highlight::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 12%;
+  right: 12%;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #6366f1,
+    #a78bfa,
+    transparent
+  );
+
+  opacity: 0.55;
+
+  transition:
+    opacity var(--motion-medium) var(--motion-ease);
+
+  pointer-events: none;
+}
+
+.rppl-border-highlight:hover::before {
+  opacity: 1;
+}
+
+
+/* ==========================================================
+   56. ANIMATION DELAY UTILITIES
+========================================================== */
+
+.rppl-delay-1 {
+  animation-delay: 0.05s;
+}
+
+.rppl-delay-2 {
+  animation-delay: 0.10s;
+}
+
+.rppl-delay-3 {
+  animation-delay: 0.15s;
+}
+
+.rppl-delay-4 {
+  animation-delay: 0.20s;
+}
+
+.rppl-delay-5 {
+  animation-delay: 0.25s;
+}
+
+.rppl-delay-6 {
+  animation-delay: 0.30s;
+}
+
+.rppl-delay-7 {
+  animation-delay: 0.35s;
+}
+
+.rppl-delay-8 {
+  animation-delay: 0.40s;
+}
+
+.rppl-delay-9 {
+  animation-delay: 0.45s;
+}
+
+.rppl-delay-10 {
+  animation-delay: 0.50s;
+}
+
+
+/* ==========================================================
+   57. ANIMATION DURATION UTILITIES
+========================================================== */
+
+.rppl-duration-fast {
+  animation-duration: 0.2s;
+}
+
+.rppl-duration-normal {
+  animation-duration: 0.4s;
+}
+
+.rppl-duration-medium {
+  animation-duration: 0.6s;
+}
+
+.rppl-duration-slow {
+  animation-duration: 0.9s;
+}
+
+.rppl-duration-slower {
+  animation-duration: 1.2s;
+}
+
+
+/* ==========================================================
+   58. ANIMATION CONTROL UTILITIES
+========================================================== */
+
+.rppl-animation-paused {
+  animation-play-state: paused;
+}
+
+.rppl-animation-running {
+  animation-play-state: running;
+}
+
+.rppl-animation-once {
+  animation-iteration-count: 1;
+}
+
+.rppl-animation-repeat {
+  animation-iteration-count: infinite;
+}
+
+.rppl-no-animation {
+  animation: none !important;
+}
+
+.rppl-no-transition {
+  transition: none !important;
+}
+
+.rppl-static {
+  animation: none !important;
+  transition: none !important;
+  transform: none !important;
+}
+
+
+/* ==========================================================
+   59. PREMIUM KEYBOARD ACCESSIBILITY
+========================================================== */
+
+:where(
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid #818cf8;
+
+  outline-offset: 3px;
+}
+
+.sidebar :where(
+  a,
+  button,
+  [tabindex]
+):focus-visible {
+  outline-color: #c7d2fe;
+}
+
+
+/* ==========================================================
+   60. MOBILE ANIMATION OPTIMIZATION
+========================================================== */
+
+@media (max-width: 768px) {
+
+  :root {
+    --motion-fast: 120ms;
+    --motion-normal: 200ms;
+    --motion-medium: 280ms;
+    --motion-slow: 400ms;
+    --motion-slower: 600ms;
+  }
+
+  .rppl-glass {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .rppl-ambient::before {
+    width: 200px;
+    height: 200px;
+  }
+
+  .rppl-hover-3d {
+    transform-style: flat;
+  }
+
+}
+
+
+/* ==========================================================
+   61. TOUCH DEVICE OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  :where(
+    .rppl-hover-3d,
+    .rppl-hover-lift,
+    .rppl-icon-3d
+  ):hover {
+    transform: none;
+  }
+
+  .rppl-shine::after {
+    transition: none;
+  }
+
+  .rppl-ambient::before {
+    animation: none;
+  }
+
+}
+
+
+/* ==========================================================
+   62. PERFORMANCE OPTIMIZATION
+========================================================== */
+
+/*
+  Pause optional decorative animations when requested
+  by the React component.
+
+  Example:
+  className="rppl-float rppl-animation-paused"
+*/
+
+.rppl-animation-paused,
+.rppl-animation-paused::before,
+.rppl-animation-paused::after {
+  animation-play-state: paused !important;
+}
+
+
+/* ==========================================================
+   63. BACKDROP FILTER FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(20px)) or
+  (-webkit-backdrop-filter: blur(20px))
+) {
+
+  .rppl-glass {
+    background: #f4f7ff;
+  }
+
+}
+
+
+/* ==========================================================
+   64. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+
+    animation-delay: 0ms !important;
+
+    animation-iteration-count: 1 !important;
+
+    transition-duration: 0.01ms !important;
+
+    transition-delay: 0ms !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  :where(
+    .card,
+    .kpi-card,
+    .ticket-card,
+    .dashboard-card,
+    .rppl-hover-3d,
+    .rppl-hover-lift,
+    .rppl-icon-3d,
+    .calendar-day,
+    .calendar-cell
+  ):hover {
+    transform: none !important;
+  }
+
+  .rppl-float,
+  .rppl-pulse,
+  .rppl-glow-pulse,
+  .rppl-gradient-flow,
+  .rppl-gradient-text,
+  .rppl-badge-pulse,
+  .rppl-bell-ring {
+    animation: none !important;
+  }
+
+  .rppl-ambient::before,
+  .rppl-skeleton::after {
+    animation: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   65. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+
+    text-shadow: none !important;
+    box-shadow: none !important;
+  }
+
+  .rppl-glass {
+    background: #ffffff;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .rppl-gradient-text {
+    background: none;
+
+    color: #17233d;
+    -webkit-text-fill-color: #17233d;
+  }
+
+  .rppl-ambient::before,
+  .rppl-shine::after,
+  .rppl-skeleton::after,
+  .rppl-spinner,
+  .rppl-loading-dots {
+    display: none !important;
+  }
+
+}
+
+

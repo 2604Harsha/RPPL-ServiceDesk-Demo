@@ -1,0 +1,16 @@
+fastapi
+uvicorn[standard]
+sqlalchemy
+psycopg[binary]
+python-dotenv
+pydantic
+email-validator
+pwdlib[argon2]
+PyJWT
+msal
+python-dotenv
+requests
+beautifulsoup4
+SQLAlchemy
+openpyxl
+python-multipart

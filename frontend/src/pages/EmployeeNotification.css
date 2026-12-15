@@ -1,0 +1,4208 @@
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   EMPLOYEE GLOBAL TOPBAR & NOTIFICATIONS
+
+   Premium UI | Glassmorphism | 3D Effects
+   Animations | Transitions | Responsive Design
+========================================================== */
+
+
+/* ==========================================================
+   01. DESIGN TOKENS
+========================================================== */
+
+:root {
+  --et-primary: #4f46e5;
+  --et-secondary: #8b5cf6;
+  --et-accent: #0891b2;
+
+  --et-navy: #0b1426;
+  --et-heading: #17233d;
+  --et-text: #334155;
+  --et-muted: #64748b;
+
+  --et-green: #059669;
+  --et-red: #e11d48;
+  --et-orange: #ea580c;
+  --et-blue: #2563eb;
+
+  --et-border: rgba(148, 163, 184, 0.25);
+
+  --et-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #4f46e5,
+    #8b5cf6
+  );
+
+  --et-dark-gradient: linear-gradient(
+    135deg,
+    #0b1426,
+    #1e1b4b,
+    #3730a3
+  );
+
+  --et-danger-gradient: linear-gradient(
+    135deg,
+    #be123c,
+    #e11d48,
+    #f43f5e
+  );
+
+  --et-surface: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  --et-shadow:
+    0 8px 24px rgba(30, 41, 80, 0.08);
+
+  --et-hover-shadow:
+    0 12px 28px rgba(79, 70, 229, 0.22);
+
+  --et-focus:
+    0 0 0 4px rgba(79, 70, 229, 0.13);
+
+  --et-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --et-transition:
+    0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ==========================================================
+   02. MAIN APPLICATION TOPBAR
+========================================================== */
+
+.topbar.employee-global-topbar {
+  position: relative;
+  z-index: 1000;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  min-height: 76px;
+
+  background: rgba(255, 255, 255, 0.88);
+
+  border-bottom: 1px solid var(--et-border);
+
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+
+  box-shadow:
+    0 5px 20px rgba(30, 41, 80, 0.04);
+
+  overflow: visible;
+
+  transition:
+    background var(--et-transition),
+    box-shadow var(--et-transition);
+}
+
+
+/* ==========================================================
+   03. TOPBAR RIGHT SECTION
+========================================================== */
+
+.rppl-topbar-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 18px;
+
+  margin-left: auto;
+
+  min-width: 0;
+
+  flex-shrink: 0;
+
+  overflow: visible;
+}
+
+.rppl-topbar-right > .profile {
+  position: relative;
+
+  margin: 0;
+
+  flex-shrink: 0;
+
+  overflow: visible;
+}
+
+
+/* ==========================================================
+   04. PROFILE HOVER EFFECT
+========================================================== */
+
+.rppl-topbar-right > .profile {
+  transition:
+    background var(--et-transition),
+    border-color var(--et-transition),
+    box-shadow var(--et-transition);
+}
+
+.rppl-topbar-right > .profile:hover {
+  background-color: rgba(238, 242, 255, 0.7);
+}
+
+.rppl-topbar-right .profile strong {
+  color: var(--et-heading);
+
+  font-weight: 700;
+
+  transition: color var(--et-transition);
+}
+
+.rppl-topbar-right .profile:hover strong {
+  color: var(--et-primary);
+}
+
+.rppl-topbar-right .profile small {
+  color: var(--et-muted);
+}
+
+
+/* ==========================================================
+   05. PROFILE DROPDOWN STACKING
+========================================================== */
+
+.rppl-topbar-right .profile-dropdown,
+.rppl-topbar-right .profile-menu {
+  z-index: 10001;
+}
+
+.rppl-topbar-right .profile-dropdown {
+  transform-origin: top right;
+
+  animation:
+    employee-notification-enter
+    0.3s var(--et-ease);
+}
+
+
+/* ==========================================================
+   06. EMPLOYEE DASHBOARD HEADING
+========================================================== */
+
+.employee-page-heading {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 18px;
+
+  min-width: 0;
+
+  margin-bottom: 24px;
+
+  overflow: visible;
+
+  animation:
+    employee-heading-enter
+    0.5s var(--et-ease);
+}
+
+.employee-page-heading h1,
+.employee-page-heading h2 {
+  margin: 0;
+
+  color: var(--et-heading);
+
+  font-size: clamp(23px, 3vw, 30px);
+  font-weight: 800;
+
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+}
+
+.employee-page-heading p {
+  margin: 6px 0 0;
+
+  color: var(--et-muted);
+
+  font-size: 13px;
+
+  line-height: 1.6;
+}
+
+
+/* ==========================================================
+   07. EMPLOYEE DASHBOARD ACTIONS
+========================================================== */
+
+.employee-topbar-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  gap: 12px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   08. PREMIUM CREATE TICKET BUTTON
+========================================================== */
+
+.employee-top-create {
+  position: relative;
+
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 44px;
+
+  padding: 11px 20px;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  background: var(--et-gradient);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 7px 18px rgba(79, 70, 229, 0.22);
+
+  transition:
+    transform var(--et-transition),
+    box-shadow var(--et-transition),
+    filter var(--et-transition);
+}
+
+.employee-top-create svg {
+  width: 18px;
+  height: 18px;
+
+  flex-shrink: 0;
+
+  transition:
+    transform var(--et-transition);
+}
+
+
+/* ==========================================================
+   09. CREATE TICKET BUTTON SHINE
+========================================================== */
+
+.employee-top-create::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.5),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition: left 0.65s ease;
+}
+
+
+/* ==========================================================
+   10. CREATE TICKET BUTTON HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-top-create:not(:disabled):not([aria-disabled="true"]):hover {
+    transform:
+      perspective(800px)
+      translateY(-3px)
+      rotateX(3deg);
+
+    color: #ffffff;
+
+    filter: brightness(1.06);
+
+    box-shadow: var(--et-hover-shadow);
+  }
+
+  .employee-top-create:not(:disabled):not([aria-disabled="true"]):hover::after {
+    left: 145%;
+  }
+
+  .employee-top-create:hover svg {
+    transform: scale(1.12);
+  }
+
+}
+
+.employee-top-create:not(:disabled):not([aria-disabled="true"]):active {
+  transform: scale(0.96);
+}
+
+.employee-top-create:disabled,
+.employee-top-create[aria-disabled="true"] {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   11. PREMIUM DASHBOARD REFRESH BUTTON
+========================================================== */
+
+.employee-top-refresh {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #eef2ff
+  );
+
+  color: var(--et-primary);
+
+  cursor: pointer;
+
+  box-shadow:
+    0 4px 12px rgba(30, 41, 80, 0.06);
+
+  transition:
+    background var(--et-transition),
+    color var(--et-transition),
+    border-color var(--et-transition),
+    transform var(--et-transition),
+    box-shadow var(--et-transition);
+}
+
+.employee-top-refresh svg {
+  width: 19px;
+  height: 19px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   12. REFRESH BUTTON HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-top-refresh:not(:disabled):hover {
+    transform:
+      perspective(800px)
+      translateY(-3px)
+      rotateX(3deg);
+
+    border-color: transparent;
+
+    background: var(--et-gradient);
+
+    color: #ffffff;
+
+    box-shadow: var(--et-hover-shadow);
+  }
+
+}
+
+.employee-top-refresh:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.employee-top-refresh:disabled {
+  cursor: wait;
+
+  opacity: 0.6;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   13. REFRESH SPINNING ANIMATION
+========================================================== */
+
+.employee-refresh-spinning {
+  animation:
+    employee-refresh-spin
+    0.85s linear infinite;
+}
+
+@keyframes employee-refresh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================================
+   14. GLOBAL NOTIFICATION WRAPPER
+========================================================== */
+
+.rppl-topbar-right
+.employee-notification-wrapper {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  min-width: 0;
+
+  overflow: visible;
+}
+
+
+/* ==========================================================
+   15. PREMIUM GLOBAL NOTIFICATION BELL
+========================================================== */
+
+.employee-top-bell {
+  position: relative;
+
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 46px;
+
+  padding: 0;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(238, 242, 255, 0.92)
+  );
+
+  color: var(--et-primary);
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  cursor: pointer;
+
+  overflow: visible;
+
+  box-shadow:
+    0 5px 14px rgba(30, 41, 80, 0.06);
+
+  transition:
+    background var(--et-transition),
+    color var(--et-transition),
+    border-color var(--et-transition),
+    box-shadow var(--et-transition),
+    transform var(--et-transition);
+}
+
+.employee-top-bell svg {
+  width: 21px;
+  height: 21px;
+
+  flex-shrink: 0;
+
+  transform-origin: top center;
+}
+
+
+/* ==========================================================
+   16. BELL AMBIENT GLOW
+========================================================== */
+
+.employee-top-bell::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: -4px;
+
+  border-radius: 17px;
+
+  background: rgba(79, 70, 229, 0.12);
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition:
+    opacity var(--et-transition),
+    transform var(--et-transition);
+}
+
+
+/* ==========================================================
+   17. NOTIFICATION BELL HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-top-bell:not(:disabled):hover {
+    transform:
+      perspective(800px)
+      translateY(-3px)
+      rotateX(4deg);
+
+    border-color: transparent;
+
+    background: var(--et-gradient);
+
+    color: #ffffff;
+
+    box-shadow: var(--et-hover-shadow);
+  }
+
+  .employee-top-bell:not(:disabled):hover::before {
+    opacity: 1;
+
+    transform: scale(1.1);
+  }
+
+  .employee-top-bell:not(:disabled):hover svg {
+    animation:
+      employee-bell-ring
+      0.65s ease-in-out;
+  }
+
+}
+
+
+/* ==========================================================
+   18. ACTIVE NOTIFICATION BELL
+========================================================== */
+
+.employee-top-bell.active,
+.employee-top-bell.is-active,
+.employee-top-bell[aria-expanded="true"] {
+  border-color: transparent;
+
+  background: var(--et-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 8px 22px rgba(79, 70, 229, 0.25);
+}
+
+.employee-top-bell:not(:disabled):active {
+  transform: scale(0.94);
+}
+
+.employee-top-bell:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   19. PREMIUM BELL RING ANIMATION
+========================================================== */
+
+@keyframes employee-bell-ring {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+
+  15% {
+    rotate: 18deg;
+  }
+
+  30% {
+    rotate: -16deg;
+  }
+
+  45% {
+    rotate: 12deg;
+  }
+
+  60% {
+    rotate: -9deg;
+  }
+
+  75% {
+    rotate: 5deg;
+  }
+
+  90% {
+    rotate: -3deg;
+  }
+}
+
+
+/* ==========================================================
+   20. PREMIUM NOTIFICATION COUNT BADGE
+========================================================== */
+
+.employee-top-bell-count {
+  position: absolute;
+
+  top: -6px;
+  right: -6px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 23px;
+  height: 23px;
+
+  padding: 0 6px;
+
+  box-sizing: border-box;
+
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+
+  background: var(--et-danger-gradient);
+
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  line-height: 1;
+
+  font-variant-numeric: tabular-nums;
+
+  box-shadow:
+    0 4px 10px rgba(225, 29, 72, 0.25);
+
+  pointer-events: none;
+
+  animation:
+    employee-badge-enter
+    0.4s var(--et-ease);
+}
+
+
+/* ==========================================================
+   21. OPTIONAL NEW NOTIFICATION PULSE
+========================================================== */
+
+.employee-top-bell-count.is-new {
+  animation:
+    employee-badge-enter
+    0.4s var(--et-ease),
+    employee-badge-pulse
+    1.8s ease-in-out 3;
+}
+
+.employee-top-bell.has-unread::before {
+  background: rgba(225, 29, 72, 0.15);
+
+  animation:
+    employee-bell-pulse
+    2s ease-out 3;
+}
+
+
+/* ==========================================================
+   22. PREMIUM NOTIFICATION POPUP
+========================================================== */
+
+.employee-notification-popup {
+  position: absolute;
+
+  top: calc(100% + 16px);
+  right: 0;
+
+  z-index: 9999;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 430px;
+  max-width: calc(100vw - 32px);
+
+  max-height: min(650px, 78vh);
+  max-height: min(650px, 78dvh);
+
+  min-width: 0;
+
+  box-sizing: border-box;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 21px;
+
+  background: rgba(255, 255, 255, 0.98);
+
+  color: var(--et-text);
+
+  backdrop-filter: blur(26px) saturate(140%);
+  -webkit-backdrop-filter: blur(26px) saturate(140%);
+
+  box-shadow:
+    0 30px 80px rgba(11, 20, 38, 0.2),
+    0 8px 24px rgba(79, 70, 229, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  overflow: hidden;
+
+  transform-origin: top right;
+
+  animation:
+    employee-notification-enter
+    0.35s var(--et-ease);
+}
+
+.employee-notification-popup *,
+.employee-notification-popup *::before,
+.employee-notification-popup *::after {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   23. NOTIFICATION POPUP ENTRANCE
+========================================================== */
+
+@keyframes employee-notification-enter {
+  from {
+    opacity: 0;
+
+    transform:
+      perspective(1000px)
+      translateY(-12px)
+      rotateX(-4deg)
+      scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      perspective(1000px)
+      translateY(0)
+      rotateX(0)
+      scale(1);
+  }
+}
+
+
+/* ==========================================================
+   24. PREMIUM POPUP HEADER
+========================================================== */
+
+.employee-popup-header {
+  position: relative;
+
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex: 0 0 auto;
+
+  gap: 14px;
+
+  min-height: 92px;
+
+  padding: 22px 20px;
+
+  border-bottom:
+    1px solid rgba(129, 140, 248, 0.2);
+
+  background: var(--et-dark-gradient);
+
+  color: #ffffff;
+
+  overflow: hidden;
+}
+
+
+/* ==========================================================
+   25. POPUP HEADER AMBIENT LIGHT
+========================================================== */
+
+.employee-popup-header::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -110px;
+  right: -60px;
+
+  width: 260px;
+  height: 260px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.5),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  animation:
+    employee-ambient-float
+    6s ease-in-out 2;
+}
+
+.employee-popup-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  bottom: -100px;
+  left: -70px;
+
+  width: 220px;
+  height: 220px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(8, 145, 178, 0.28),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   26. POPUP TITLE
+========================================================== */
+
+.employee-popup-title {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   27. PREMIUM POPUP BELL ICON
+========================================================== */
+
+.employee-popup-bell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+
+  background: rgba(255, 255, 255, 0.13);
+
+  color: #ffffff;
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.12);
+
+  animation:
+    employee-icon-enter
+    0.5s var(--et-ease);
+}
+
+.employee-popup-bell svg {
+  width: 23px;
+  height: 23px;
+
+  stroke-width: 1.8;
+}
+
+
+/* ==========================================================
+   28. POPUP HEADER TYPOGRAPHY
+========================================================== */
+
+.employee-popup-title h3 {
+  margin: 0 0 5px;
+
+  color: #ffffff;
+
+  font-size: 19px;
+  font-weight: 800;
+
+  line-height: 1.35;
+  letter-spacing: -0.4px;
+
+  overflow-wrap: anywhere;
+}
+
+.employee-popup-title p {
+  margin: 0;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================
+   29. PREMIUM POPUP CLOSE BUTTON
+========================================================== */
+
+.employee-popup-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.1);
+
+  color: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    color var(--et-transition),
+    background var(--et-transition),
+    border-color var(--et-transition),
+    transform var(--et-transition),
+    box-shadow var(--et-transition);
+}
+
+.employee-popup-close svg {
+  width: 18px;
+  height: 18px;
+
+  transition:
+    transform var(--et-transition);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-popup-close:not(:disabled):hover {
+    transform: translateY(-2px);
+
+    border-color: rgba(255, 255, 255, 0.3);
+
+    background: #e11d48;
+
+    color: #ffffff;
+
+    box-shadow:
+      0 5px 14px rgba(225, 29, 72, 0.25);
+  }
+
+  .employee-popup-close:not(:disabled):hover svg {
+    transform: rotate(90deg);
+  }
+
+}
+
+.employee-popup-close:not(:disabled):active {
+  transform: scale(0.93);
+}
+
+
+/* ==========================================================
+   30. NOTIFICATION TOOLBAR
+========================================================== */
+
+.employee-popup-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex: 0 0 auto;
+
+  gap: 12px;
+
+  padding: 13px 18px;
+
+  border-bottom: 1px solid var(--et-border);
+
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.employee-popup-toolbar > span {
+  color: var(--et-muted);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.5;
+}
+
+
+/* ==========================================================
+   31. PREMIUM CLEAR NOTIFICATIONS BUTTON
+========================================================== */
+
+.employee-popup-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 32px;
+
+  padding: 7px 11px;
+
+  border: 1px solid #fecdd3;
+  border-radius: 8px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background var(--et-transition),
+    color var(--et-transition),
+    border-color var(--et-transition),
+    box-shadow var(--et-transition),
+    transform var(--et-transition);
+}
+
+.employee-popup-clear:not(:disabled):hover {
+  border-color: transparent;
+
+  background: var(--et-danger-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 12px rgba(225, 29, 72, 0.2);
+}
+
+.employee-popup-clear:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.employee-popup-clear:disabled {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   32. NOTIFICATION LIST CONTAINER
+========================================================== */
+
+.employee-popup-body {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 auto;
+
+  gap: 11px;
+
+  min-width: 0;
+  min-height: 0;
+
+  max-height: min(420px, 50vh);
+  max-height: min(420px, 50dvh);
+
+  padding: 13px;
+
+  background: linear-gradient(
+    180deg,
+    #f8faff,
+    #eef2ff
+  );
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #eef2ff;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* ==========================================================
+   33. PREMIUM CUSTOM SCROLLBAR
+========================================================== */
+
+.employee-popup-body::-webkit-scrollbar {
+  width: 6px;
+}
+
+.employee-popup-body::-webkit-scrollbar-track {
+  background: #eef2ff;
+
+  border-radius: 999px;
+}
+
+.employee-popup-body::-webkit-scrollbar-thumb {
+  border: 1px solid #eef2ff;
+  border-radius: 999px;
+
+  background: #a5b4fc;
+}
+
+.employee-popup-body::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+
+/* ==========================================================
+   34. PREMIUM INDIVIDUAL NOTIFICATION CARD
+========================================================== */
+
+.employee-popup-item {
+  position: relative;
+
+  isolation: isolate;
+
+  display: flex;
+  align-items: flex-start;
+
+  flex-shrink: 0;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  padding: 16px;
+
+  border: 1px solid var(--et-border);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8faff
+  );
+
+  color: inherit;
+
+  text-decoration: none;
+
+  overflow: hidden;
+  overflow-wrap: anywhere;
+
+  box-shadow:
+    0 4px 12px rgba(30, 41, 80, 0.04);
+
+  animation:
+    employee-notification-item-enter
+    0.45s var(--et-ease) backwards;
+
+  transition:
+    background var(--et-transition),
+    border-color var(--et-transition),
+    box-shadow var(--et-transition),
+    transform var(--et-transition);
+}
+
+.employee-popup-item:last-child {
+  border-bottom: 1px solid var(--et-border);
+}
+
+
+/* ==========================================================
+   35. NOTIFICATION CARD LEFT ACCENT
+========================================================== */
+
+.employee-popup-item::before {
+  content: "";
+
+  position: absolute;
+
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+
+  width: 3px;
+
+  border-radius: 0 4px 4px 0;
+
+  background: var(--et-gradient);
+
+  opacity: 0;
+
+  transform: scaleY(0.5);
+
+  pointer-events: none;
+
+  transition:
+    opacity var(--et-transition),
+    transform var(--et-transition);
+}
+
+
+/* ==========================================================
+   36. NOTIFICATION CARD SHINE EFFECT
+========================================================== */
+
+.employee-popup-item::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -90%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.7),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition:
+    left 0.65s ease;
+}
+
+
+/* ==========================================================
+   37. PREMIUM 3D NOTIFICATION CARD HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-popup-item:hover {
+    transform:
+      perspective(800px)
+      translateY(-3px)
+      rotateX(1deg);
+
+    border-color: rgba(129, 140, 248, 0.45);
+
+    background: #eef2ff;
+
+    box-shadow:
+      0 10px 22px rgba(79, 70, 229, 0.12);
+  }
+
+  .employee-popup-item:hover::before {
+    opacity: 1;
+
+    transform: scaleY(1);
+  }
+
+  .employee-popup-item:hover::after {
+    left: 145%;
+  }
+
+}
+
+.employee-popup-item:active {
+  transform: scale(0.985);
+}
+
+
+/* ==========================================================
+   38. PREMIUM NOTIFICATION ITEM ICON
+========================================================== */
+
+.employee-popup-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid rgba(129, 140, 248, 0.15);
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    #e0e7ff,
+    #ede9fe
+  );
+
+  color: var(--et-primary);
+
+  transition:
+    background var(--et-transition),
+    color var(--et-transition),
+    transform var(--et-transition),
+    box-shadow var(--et-transition);
+}
+
+.employee-popup-item-icon svg {
+  width: 19px;
+  height: 19px;
+
+  stroke-width: 1.9;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-popup-item:hover
+  .employee-popup-item-icon {
+    transform: rotate(-6deg) scale(1.06);
+
+    background: var(--et-gradient);
+
+    color: #ffffff;
+
+    box-shadow:
+      0 5px 12px rgba(79, 70, 229, 0.2);
+  }
+
+}
+
+
+/* ==========================================================
+   39. OPTIONAL ICON COLOR VARIATIONS
+========================================================== */
+
+.employee-popup-item-icon.blue {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.employee-popup-item-icon.purple {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.employee-popup-item-icon.cyan {
+  background: #cffafe;
+  color: #0e7490;
+}
+
+.employee-popup-item-icon.green {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.employee-popup-item-icon.orange {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.employee-popup-item-icon.red {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.employee-popup-item-icon.gray {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+
+/* ==========================================================
+   40. NOTIFICATION ITEM CONTENT
+========================================================== */
+
+.employee-popup-item-content {
+  flex: 1;
+
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   41. PREMIUM TICKET NUMBER
+========================================================== */
+
+.employee-popup-item-content strong {
+  display: block;
+
+  width: fit-content;
+  max-width: 100%;
+
+  margin-bottom: 7px;
+
+  padding: 4px 8px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 6px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  line-height: 1.5;
+  letter-spacing: 0.2px;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    background var(--et-transition),
+    color var(--et-transition),
+    border-color var(--et-transition);
+}
+
+.employee-popup-item:hover
+.employee-popup-item-content strong {
+  border-color: transparent;
+
+  background: var(--et-gradient);
+
+  color: #ffffff;
+}
+
+
+/* ==========================================================
+   42. NOTIFICATION TICKET SUBJECT
+========================================================== */
+
+.employee-popup-item-content h4 {
+  margin: 0 0 6px;
+
+  color: var(--et-heading);
+
+  font-size: 13px;
+  font-weight: 700;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    color var(--et-transition);
+}
+
+.employee-popup-item:hover
+.employee-popup-item-content h4 {
+  color: #3730a3;
+}
+
+
+/* ==========================================================
+   43. NOTIFICATION DESCRIPTION
+========================================================== */
+
+.employee-popup-item-content p {
+  margin: 0 0 8px;
+
+  color: var(--et-text);
+
+  font-size: 12px;
+  font-weight: 400;
+
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================
+   44. NOTIFICATION DATE AND TIME
+========================================================== */
+
+.employee-popup-item-content small {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: var(--et-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.5;
+}
+
+.employee-popup-item-content small svg {
+  width: 12px;
+  height: 12px;
+
+  flex-shrink: 0;
+
+  color: #818cf8;
+}
+
+
+/* ==========================================================
+   45. PREMIUM UNREAD NOTIFICATION DOT
+========================================================== */
+
+.employee-popup-dot {
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  margin-top: 8px;
+
+  border-radius: 50%;
+
+  background: var(--et-primary);
+
+  box-shadow:
+    0 0 0 4px rgba(79, 70, 229, 0.1);
+
+  animation:
+    employee-dot-pulse
+    2s ease-in-out 3;
+}
+
+
+/* ==========================================================
+   46. UNREAD NOTIFICATION CARD
+========================================================== */
+
+.employee-popup-item.unread,
+.employee-popup-item.is-unread {
+  border-color: rgba(129, 140, 248, 0.35);
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #e8edff
+  );
+}
+
+.employee-popup-item.unread::before,
+.employee-popup-item.is-unread::before {
+  opacity: 1;
+
+  transform: scaleY(1);
+}
+
+
+/* Automatically highlight cards containing an unread dot */
+
+@supports selector(:has(*)) {
+
+  .employee-popup-item:has(.employee-popup-dot) {
+    border-color: rgba(129, 140, 248, 0.35);
+
+    background: linear-gradient(
+      145deg,
+      #ffffff,
+      #eef2ff
+    );
+  }
+
+  .employee-popup-item:has(.employee-popup-dot)::before {
+    opacity: 1;
+
+    transform: scaleY(1);
+  }
+
+}
+
+
+/* ==========================================================
+   47. OPTIONAL NOTIFICATION STATUS BADGES
+========================================================== */
+
+.employee-popup-status {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  width: fit-content;
+
+  padding: 4px 9px;
+
+  border-radius: 999px;
+
+  background: #f1f5f9;
+
+  color: #475569;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  line-height: 1.4;
+}
+
+.employee-popup-status::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.employee-popup-status.new {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.employee-popup-status.assigned {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.employee-popup-status.in-progress {
+  background: #cffafe;
+  color: #0e7490;
+}
+
+.employee-popup-status.pending-user {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.employee-popup-status.on-hold {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.employee-popup-status.resolved {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.employee-popup-status.closed {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.employee-popup-status.reopened {
+  background: #ffe4e6;
+  color: #be123c;
+}
+
+.employee-popup-status.archived {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+
+/* ==========================================================
+   48. STAGGERED NOTIFICATION CARD ANIMATIONS
+========================================================== */
+
+.employee-popup-item:nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+.employee-popup-item:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.employee-popup-item:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.employee-popup-item:nth-child(4) {
+  animation-delay: 0.16s;
+}
+
+.employee-popup-item:nth-child(5) {
+  animation-delay: 0.20s;
+}
+
+.employee-popup-item:nth-child(6) {
+  animation-delay: 0.24s;
+}
+
+.employee-popup-item:nth-child(7) {
+  animation-delay: 0.28s;
+}
+
+.employee-popup-item:nth-child(8) {
+  animation-delay: 0.32s;
+}
+
+.employee-popup-item:nth-child(n + 9) {
+  animation-delay: 0.35s;
+}
+
+
+/* ==========================================================
+   49. PREMIUM EMPTY NOTIFICATION STATE
+========================================================== */
+
+.employee-popup-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  min-height: 230px;
+
+  padding: 30px 20px;
+
+  border: 1px dashed rgba(129, 140, 248, 0.3);
+  border-radius: 16px;
+
+  background: rgba(255, 255, 255, 0.7);
+
+  text-align: center;
+
+  animation:
+    employee-heading-enter
+    0.5s var(--et-ease);
+}
+
+
+/* ==========================================================
+   50. FLOATING EMPTY NOTIFICATION ICON
+========================================================== */
+
+.employee-empty-icon {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 76px;
+  height: 76px;
+
+  margin-bottom: 20px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 24px;
+
+  background: linear-gradient(
+    145deg,
+    #e0e7ff,
+    #ede9fe
+  );
+
+  color: var(--et-primary);
+
+  box-shadow:
+    0 10px 25px rgba(79, 70, 229, 0.12);
+
+  animation:
+    employee-empty-float
+    3s ease-in-out 3;
+}
+
+.employee-empty-icon svg {
+  width: 32px;
+  height: 32px;
+
+  stroke-width: 1.7;
+}
+
+.employee-empty-icon::after {
+  content: "";
+
+  position: absolute;
+
+  inset: -6px;
+
+  border: 1px solid rgba(129, 140, 248, 0.15);
+  border-radius: 29px;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   51. EMPTY NOTIFICATION TYPOGRAPHY
+========================================================== */
+
+.employee-popup-empty h4 {
+  margin: 0 0 9px;
+
+  color: var(--et-heading);
+
+  font-size: 17px;
+  font-weight: 750;
+
+  line-height: 1.4;
+}
+
+.employee-popup-empty p {
+  max-width: 260px;
+
+  margin: 0;
+
+  color: var(--et-muted);
+
+  font-size: 12px;
+
+  line-height: 1.75;
+}
+
+
+/* ==========================================================
+   52. SUCCESS AND ERROR MESSAGES
+========================================================== */
+
+.employee-popup-success,
+.employee-popup-error {
+  margin: 10px 14px;
+
+  padding: 13px 15px;
+
+  border-radius: 10px;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.employee-popup-success {
+  border: 1px solid #a7f3d0;
+  border-left: 4px solid #059669;
+
+  background: linear-gradient(
+    145deg,
+    #f0fdf4,
+    #ecfdf5
+  );
+
+  color: #047857;
+
+  animation:
+    employee-success-enter
+    0.4s var(--et-ease);
+}
+
+.employee-popup-error {
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+
+  background: linear-gradient(
+    145deg,
+    #fff1f2,
+    #ffe4e6
+  );
+
+  color: #be123c;
+
+  animation:
+    employee-error-shake
+    0.4s ease;
+}
+
+
+/* ==========================================================
+   53. PREMIUM NOTIFICATION FOOTER
+========================================================== */
+
+.employee-popup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 auto;
+
+  gap: 10px;
+
+  padding: 15px;
+
+  border-top: 1px solid var(--et-border);
+
+  background: rgba(255, 255, 255, 0.96);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  box-shadow:
+    0 -5px 20px rgba(30, 41, 80, 0.04);
+}
+
+
+/* ==========================================================
+   54. PREMIUM NOTIFICATION FOOTER BUTTON
+========================================================== */
+
+.employee-popup-footer button {
+  position: relative;
+
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  width: 100%;
+  min-height: 42px;
+
+  padding: 11px 16px;
+
+  border: 1px solid transparent;
+  border-radius: 11px;
+
+  background: var(--et-gradient);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 7px 18px rgba(79, 70, 229, 0.2);
+
+  transition:
+    background var(--et-transition),
+    color var(--et-transition),
+    box-shadow var(--et-transition),
+    transform var(--et-transition),
+    filter var(--et-transition);
+}
+
+.employee-popup-footer button svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  transition:
+    transform var(--et-transition);
+}
+
+
+/* ==========================================================
+   55. FOOTER BUTTON SHINE EFFECT
+========================================================== */
+
+.employee-popup-footer button::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition:
+    left 0.65s ease;
+}
+
+
+/* ==========================================================
+   56. FOOTER BUTTON HOVER EFFECT
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-popup-footer button:not(:disabled):hover {
+    transform: translateY(-3px);
+
+    filter: brightness(1.07);
+
+    box-shadow: var(--et-hover-shadow);
+  }
+
+  .employee-popup-footer button:not(:disabled):hover::after {
+    left: 145%;
+  }
+
+  .employee-popup-footer button:not(:disabled):hover svg {
+    transform: translateX(3px);
+  }
+
+}
+
+.employee-popup-footer button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.employee-popup-footer button:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   57. OPTIONAL NOTIFICATION FILTERS
+========================================================== */
+
+.employee-popup-filters {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  margin: 0 0 2px;
+
+  padding: 5px;
+
+  border: 1px solid var(--et-border);
+  border-radius: 11px;
+
+  background: #e8edfa;
+}
+
+.employee-popup-filters button {
+  flex: 1;
+
+  min-height: 34px;
+
+  padding: 7px 10px;
+
+  border: 0;
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: var(--et-muted);
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background var(--et-transition),
+    color var(--et-transition),
+    box-shadow var(--et-transition);
+}
+
+.employee-popup-filters button:not(:disabled):hover {
+  color: var(--et-primary);
+}
+
+.employee-popup-filters button.active,
+.employee-popup-filters button[aria-pressed="true"] {
+  background: var(--et-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, 0.2);
+}
+
+
+/* ==========================================================
+   58. OPTIONAL LOADING STATE
+========================================================== */
+
+.employee-popup-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 180px;
+
+  color: var(--et-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.employee-popup-spinner {
+  display: inline-block;
+
+  width: 26px;
+  height: 26px;
+
+  border: 3px solid #e0e7ff;
+  border-top-color: var(--et-primary);
+
+  border-radius: 50%;
+
+  animation:
+    employee-refresh-spin
+    0.8s linear infinite;
+}
+
+
+/* ==========================================================
+   59. OPTIONAL SKELETON LOADING CARDS
+========================================================== */
+
+.employee-popup-skeleton {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  padding: 16px;
+
+  border: 1px solid var(--et-border);
+  border-radius: 14px;
+
+  background: #ffffff;
+}
+
+.employee-popup-skeleton-icon {
+  width: 42px;
+  height: 42px;
+
+  flex-shrink: 0;
+
+  border-radius: 12px;
+}
+
+.employee-popup-skeleton-content {
+  display: grid;
+
+  flex: 1;
+
+  gap: 10px;
+
+  min-width: 0;
+}
+
+.employee-popup-skeleton-content span {
+  display: block;
+
+  width: 100%;
+  height: 11px;
+
+  border-radius: 6px;
+}
+
+.employee-popup-skeleton-content span:first-child {
+  width: 45%;
+}
+
+.employee-popup-skeleton-content span:last-child {
+  width: 65%;
+}
+
+.employee-popup-skeleton-icon,
+.employee-popup-skeleton-content span {
+  background: linear-gradient(
+    90deg,
+    #e2e8f0 25%,
+    #f8fafc 50%,
+    #e2e8f0 75%
+  );
+
+  background-size: 200% 100%;
+
+  animation:
+    employee-skeleton-shimmer
+    1.5s linear infinite;
+}
+
+
+/* ==========================================================
+   60. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.employee-notification-wrapper button:focus-visible,
+.employee-popup-item:focus-visible,
+.employee-top-refresh:focus-visible,
+.employee-top-create:focus-visible,
+.employee-top-bell:focus-visible {
+  outline: 2px solid var(--et-primary);
+
+  outline-offset: 3px;
+}
+
+.employee-popup-close:focus-visible {
+  outline-color: #ffffff;
+}
+
+.employee-popup-item:focus-visible {
+  outline-offset: -3px;
+
+  border-color: var(--et-primary);
+
+  box-shadow: var(--et-focus);
+}
+
+
+/* ==========================================================
+   61. DISABLED STATES
+========================================================== */
+
+.employee-notification-wrapper button:disabled,
+.employee-popup-filters button:disabled,
+.employee-popup-close:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   62. PAGE HEADING ENTRANCE
+========================================================== */
+
+@keyframes employee-heading-enter {
+  from {
+    opacity: 0;
+
+    translate: 0 12px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   63. NOTIFICATION CARD ENTRANCE
+========================================================== */
+
+@keyframes employee-notification-item-enter {
+  from {
+    opacity: 0;
+
+    translate: 12px 0;
+
+    scale: 0.98;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   64. NOTIFICATION BADGE ENTRANCE
+========================================================== */
+
+@keyframes employee-badge-enter {
+  0% {
+    opacity: 0;
+
+    scale: 0.5;
+  }
+
+  65% {
+    opacity: 1;
+
+    scale: 1.15;
+  }
+
+  100% {
+    opacity: 1;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   65. NOTIFICATION BADGE PULSE
+========================================================== */
+
+@keyframes employee-badge-pulse {
+  0%,
+  100% {
+    scale: 1;
+  }
+
+  50% {
+    scale: 1.12;
+  }
+}
+
+
+/* ==========================================================
+   66. BELL AMBIENT PULSE
+========================================================== */
+
+@keyframes employee-bell-pulse {
+  0% {
+    opacity: 0.7;
+
+    transform: scale(0.9);
+  }
+
+  75%,
+  100% {
+    opacity: 0;
+
+    transform: scale(1.6);
+  }
+}
+
+
+/* ==========================================================
+   67. UNREAD DOT PULSE
+========================================================== */
+
+@keyframes employee-dot-pulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 3px rgba(79, 70, 229, 0.1);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 6px rgba(79, 70, 229, 0.06);
+  }
+}
+
+
+/* ==========================================================
+   68. HEADER AMBIENT ANIMATION
+========================================================== */
+
+@keyframes employee-ambient-float {
+  0%,
+  100% {
+    transform:
+      translate(0, 0)
+      scale(1);
+  }
+
+  50% {
+    transform:
+      translate(-14px, 12px)
+      scale(1.15);
+  }
+}
+
+
+/* ==========================================================
+   69. ICON ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes employee-icon-enter {
+  from {
+    opacity: 0;
+
+    scale: 0.85;
+
+    rotate: -8deg;
+  }
+
+  to {
+    opacity: 1;
+
+    scale: 1;
+
+    rotate: 0deg;
+  }
+}
+
+
+/* ==========================================================
+   70. EMPTY STATE FLOATING ANIMATION
+========================================================== */
+
+@keyframes employee-empty-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+
+/* ==========================================================
+   71. SUCCESS MESSAGE ANIMATION
+========================================================== */
+
+@keyframes employee-success-enter {
+  from {
+    opacity: 0;
+
+    translate: 0 8px;
+
+    scale: 0.98;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   72. ERROR SHAKE ANIMATION
+========================================================== */
+
+@keyframes employee-error-shake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  25% {
+    translate: -4px 0;
+  }
+
+  50% {
+    translate: 4px 0;
+  }
+
+  75% {
+    translate: -2px 0;
+  }
+}
+
+
+/* ==========================================================
+   73. SKELETON SHIMMER ANIMATION
+========================================================== */
+
+@keyframes employee-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+
+/* ==========================================================
+   74. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .topbar.employee-global-topbar {
+    min-height: 80px;
+  }
+
+  .rppl-topbar-right {
+    gap: 20px;
+  }
+
+  .employee-notification-popup {
+    width: 460px;
+  }
+
+  .employee-popup-header {
+    padding: 24px;
+  }
+
+  .employee-popup-body {
+    padding: 16px;
+
+    max-height: min(480px, 50vh);
+  }
+
+  .employee-popup-item {
+    padding: 18px;
+  }
+
+  .employee-popup-item-content h4 {
+    font-size: 14px;
+  }
+
+}
+
+
+/* ==========================================================
+   75. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .rppl-topbar-right {
+    gap: 14px;
+  }
+
+  .employee-topbar-actions {
+    gap: 10px;
+  }
+
+  .employee-notification-popup {
+    width: 410px;
+  }
+
+}
+
+
+/* ==========================================================
+   76. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 1024px) {
+
+  .rppl-topbar-right {
+    gap: 12px;
+  }
+
+  .employee-top-bell {
+    width: 42px;
+    height: 42px;
+  }
+
+  .employee-top-bell svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .employee-notification-popup {
+    width: 380px;
+  }
+
+  .employee-popup-header {
+    padding: 20px 18px;
+  }
+
+}
+
+
+/* ==========================================================
+   77. SMALL TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .topbar.employee-global-topbar {
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    min-height: 68px;
+
+    overflow: visible;
+  }
+
+  .rppl-topbar-right {
+    gap: 10px;
+  }
+
+  .employee-page-heading {
+    gap: 12px;
+
+    margin-bottom: 18px;
+  }
+
+  .employee-topbar-actions {
+    gap: 9px;
+  }
+
+  .employee-top-bell,
+  .employee-top-refresh {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 11px;
+  }
+
+  .employee-top-bell svg,
+  .employee-top-refresh svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .employee-top-create {
+    min-height: 40px;
+
+    padding: 10px 15px;
+
+    font-size: 12px;
+  }
+
+  .rppl-topbar-right
+  .employee-notification-wrapper {
+    position: static;
+  }
+
+  .employee-notification-popup {
+    top: calc(100% + 10px);
+    right: 10px;
+
+    width: 360px;
+    max-width: calc(100% - 20px);
+
+    border-radius: 18px;
+  }
+
+  .employee-popup-header {
+    min-height: 85px;
+
+    padding: 18px;
+  }
+
+  .employee-popup-title h3 {
+    font-size: 18px;
+  }
+
+  .employee-popup-bell {
+    width: 43px;
+    height: 43px;
+
+    border-radius: 12px;
+  }
+
+}
+
+
+/* ==========================================================
+   78. MOBILE RESPONSIVE DESIGN
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .employee-global-topbar
+  .rppl-topbar-right {
+    width: 100%;
+
+    justify-content: flex-end;
+
+    gap: 10px;
+  }
+
+  .employee-global-topbar
+  .rppl-topbar-right > .profile {
+    min-width: 0;
+
+    flex-shrink: 1;
+  }
+
+  .employee-global-topbar
+  .profile strong {
+    font-size: 11px;
+
+    overflow-wrap: anywhere;
+  }
+
+  .employee-global-topbar
+  .profile small {
+    font-size: 10px;
+  }
+
+  .employee-page-heading {
+    align-items: flex-start;
+
+    gap: 14px;
+  }
+
+  .employee-page-heading h1,
+  .employee-page-heading h2 {
+    font-size: 23px;
+  }
+
+  .employee-topbar-actions {
+    margin-left: auto;
+  }
+
+  .employee-top-create {
+    gap: 6px;
+
+    padding: 10px 13px;
+
+    font-size: 11px;
+  }
+
+  .employee-top-create svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .employee-notification-popup {
+    top: calc(100% + 10px);
+
+    left: 10px;
+    right: 10px;
+
+    width: auto;
+    max-width: none;
+
+    max-height: 70vh;
+    max-height: 70dvh;
+
+    border-radius: 16px;
+  }
+
+  .employee-popup-header {
+    min-height: 80px;
+
+    padding: 15px;
+  }
+
+  .employee-popup-title {
+    gap: 10px;
+  }
+
+  .employee-popup-title h3 {
+    font-size: 17px;
+  }
+
+  .employee-popup-title p {
+    font-size: 11px;
+  }
+
+  .employee-popup-bell {
+    width: 40px;
+    height: 40px;
+  }
+
+  .employee-popup-bell svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .employee-popup-close {
+    width: 33px;
+    height: 33px;
+  }
+
+  .employee-popup-toolbar {
+    padding: 12px 14px;
+  }
+
+  .employee-popup-body {
+    max-height: 45vh;
+    max-height: 45dvh;
+
+    padding: 10px;
+
+    gap: 9px;
+  }
+
+  .employee-popup-item {
+    gap: 10px;
+
+    padding: 13px;
+
+    border-radius: 12px;
+  }
+
+  .employee-popup-item-icon {
+    width: 36px;
+    height: 36px;
+
+    border-radius: 10px;
+  }
+
+  .employee-popup-item-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .employee-popup-item-content h4 {
+    font-size: 12px;
+  }
+
+  .employee-popup-item-content p {
+    font-size: 11px;
+  }
+
+  .employee-popup-item-content small {
+    font-size: 10px;
+  }
+
+  .employee-popup-footer {
+    padding: 12px;
+  }
+
+  .employee-top-bell-count {
+    min-width: 20px;
+    height: 20px;
+
+    font-size: 9px;
+  }
+
+  .employee-popup-empty {
+    min-height: 210px;
+
+    padding: 24px 15px;
+  }
+
+  .employee-empty-icon {
+    width: 65px;
+    height: 65px;
+
+    border-radius: 20px;
+  }
+
+  .employee-empty-icon svg {
+    width: 28px;
+    height: 28px;
+  }
+
+}
+
+
+/* ==========================================================
+   79. EXTRA SMALL MOBILE
+========================================================== */
+
+@media (max-width: 360px) {
+
+  .rppl-topbar-right {
+    gap: 8px;
+  }
+
+  .employee-top-bell,
+  .employee-top-refresh {
+    width: 36px;
+    height: 36px;
+  }
+
+  .employee-top-bell svg,
+  .employee-top-refresh svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .employee-notification-popup {
+    left: 6px;
+    right: 6px;
+  }
+
+  .employee-popup-header {
+    padding: 13px;
+  }
+
+  .employee-popup-title h3 {
+    font-size: 16px;
+  }
+
+  .employee-popup-title p {
+    font-size: 10px;
+  }
+
+  .employee-popup-item {
+    gap: 8px;
+
+    padding: 11px;
+  }
+
+  .employee-popup-item-icon {
+    width: 33px;
+    height: 33px;
+  }
+
+  .employee-popup-body {
+    padding: 8px;
+  }
+
+}
+
+
+/* ==========================================================
+   80. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .employee-top-bell:hover,
+  .employee-top-refresh:hover,
+  .employee-top-create:hover,
+  .employee-popup-item:hover,
+  .employee-popup-close:hover,
+  .employee-popup-footer button:hover {
+    transform: none;
+  }
+
+  .employee-top-bell:hover svg {
+    animation: none;
+  }
+
+  .employee-popup-item:hover
+  .employee-popup-item-icon {
+    transform: none;
+  }
+
+  .employee-top-create::after,
+  .employee-popup-item::after,
+  .employee-popup-footer button::after {
+    display: none;
+  }
+
+}
+
+
+/* ==========================================================
+   81. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .employee-global-topbar,
+  .employee-global-topbar *,
+  .employee-global-topbar *::before,
+  .employee-global-topbar *::after,
+
+  .employee-page-heading,
+  .employee-page-heading *,
+  .employee-page-heading *::before,
+  .employee-page-heading *::after,
+
+  .employee-notification-popup,
+  .employee-notification-popup *,
+  .employee-notification-popup *::before,
+  .employee-notification-popup *::after,
+
+  .employee-refresh-spinning {
+    animation: none !important;
+
+    transition: none !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  .employee-top-bell:hover,
+  .employee-top-refresh:hover,
+  .employee-top-create:hover,
+  .employee-popup-item:hover,
+  .employee-popup-close:hover,
+  .employee-popup-footer button:hover,
+
+  .employee-popup-item:hover
+  .employee-popup-item-icon,
+
+  .employee-popup-close:hover svg {
+    transform: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   82. GLASSMORPHISM FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(24px)) or
+  (-webkit-backdrop-filter: blur(24px))
+) {
+
+  .topbar.employee-global-topbar {
+    background: #ffffff;
+  }
+
+  .employee-notification-popup {
+    background: #ffffff;
+  }
+
+  .employee-top-bell {
+    background: #eef2ff;
+  }
+
+  .employee-top-bell.active,
+  .employee-top-bell[aria-expanded="true"] {
+    background: var(--et-gradient);
+  }
+
+  .employee-popup-footer {
+    background: #ffffff;
+  }
+
+}
+
+
+/* ==========================================================
+   83. HIGH CONTRAST ACCESSIBILITY
+========================================================== */
+
+@media (forced-colors: active) {
+
+  .employee-top-bell,
+  .employee-top-refresh,
+  .employee-top-create,
+  .employee-popup-close,
+  .employee-popup-item,
+  .employee-popup-footer button {
+    border: 1px solid ButtonText;
+  }
+
+  .employee-notification-popup {
+    border: 1px solid CanvasText;
+  }
+
+  .employee-popup-dot {
+    background: Highlight;
+  }
+
+  .employee-popup-item.unread,
+  .employee-popup-item.is-unread {
+    border-inline-start: 4px solid Highlight;
+  }
+
+}
+
+
+/* ==========================================================
+   84. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .employee-notification-wrapper,
+  .employee-notification-popup,
+  .employee-topbar-actions,
+  .employee-top-refresh,
+  .employee-top-create {
+    display: none !important;
+  }
+
+  .topbar.employee-global-topbar {
+    background: #ffffff;
+
+    box-shadow: none;
+  }
+
+  .employee-page-heading {
+    animation: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   STAFF NOTIFICATION SYSTEM
+
+========================================================== */
+
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   STAFF NOTIFICATION SYSTEM
+
+   ADMIN | MANAGER | AGENT
+========================================================== */
+
+.staff-notification-wrapper {
+  --staff-primary: #4f46e5;
+  --staff-secondary: #8b5cf6;
+  --staff-heading: #17233d;
+  --staff-text: #334155;
+  --staff-muted: #64748b;
+  --staff-border: #e2e8f0;
+
+  --staff-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --staff-transition:
+    0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================
+   01. GLOBAL TOPBAR ALIGNMENT
+========================================================== */
+
+.topbar.employee-global-topbar {
+  position: relative;
+  z-index: 1000;
+  overflow: visible !important;
+}
+
+.topbar .rppl-topbar-right {
+  position: relative;
+
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+
+  gap: 20px !important;
+
+  flex: 0 0 auto;
+
+  width: auto !important;
+  min-width: 0;
+
+  margin-left: auto;
+  padding: 0;
+
+  overflow: visible !important;
+
+  box-sizing: border-box;
+}
+
+/* ==========================================================
+   02. STAFF NOTIFICATION WRAPPER
+========================================================== */
+
+.topbar .rppl-topbar-right
+.staff-notification-wrapper {
+  position: relative !important;
+
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 46px !important;
+
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+
+  height: 46px !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  overflow: visible !important;
+
+  box-sizing: border-box;
+
+  transform: none !important;
+}
+
+/* ==========================================================
+   03. STAFF NOTIFICATION BELL
+========================================================== */
+
+.topbar .rppl-topbar-right
+.staff-top-bell {
+  position: relative !important;
+
+  inset: auto !important;
+
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  flex: 0 0 46px !important;
+
+  width: 46px !important;
+  min-width: 46px !important;
+  max-width: 46px !important;
+
+  height: 46px !important;
+  min-height: 46px !important;
+
+  padding: 0 !important;
+  margin: 0 !important;
+
+  border: 1px solid #dddff5;
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f0f0ff
+  );
+
+  color: #4f46e5;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  overflow: visible !important;
+
+  box-shadow:
+    0 4px 12px rgba(30, 41, 80, 0.06);
+
+  transition:
+    background var(--staff-transition),
+    color var(--staff-transition),
+    border-color var(--staff-transition),
+    box-shadow var(--staff-transition),
+    transform var(--staff-transition);
+}
+
+/* ==========================================================
+   04. BELL ICON
+========================================================== */
+
+.staff-top-bell > svg {
+  display: block;
+
+  width: 22px;
+  height: 22px;
+
+  margin: 0;
+
+  flex-shrink: 0;
+
+  stroke-width: 1.8;
+
+  transform-origin: top center;
+}
+
+/* ==========================================================
+   05. BELL HOVER AND ACTIVE STATE
+========================================================== */
+
+.staff-top-bell:hover,
+.staff-top-bell.staff-bell-active {
+  background: var(--staff-gradient);
+
+  color: #ffffff;
+
+  border-color: transparent;
+
+  box-shadow:
+    0 6px 18px rgba(79, 70, 229, 0.24);
+}
+
+.staff-top-bell:hover > svg {
+  animation: staff-bell-ring 0.6s ease;
+}
+
+.staff-top-bell:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.4);
+  outline-offset: 3px;
+}
+
+@keyframes staff-bell-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+
+  20% {
+    transform: rotate(12deg);
+  }
+
+  40% {
+    transform: rotate(-12deg);
+  }
+
+  60% {
+    transform: rotate(8deg);
+  }
+
+  80% {
+    transform: rotate(-8deg);
+  }
+}
+
+/* ==========================================================
+   06. NOTIFICATION COUNT
+========================================================== */
+
+.staff-bell-count {
+  position: absolute !important;
+
+  top: -6px !important;
+  right: -6px !important;
+
+  left: auto !important;
+  bottom: auto !important;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 21px;
+  height: 21px;
+
+  padding: 0 5px;
+
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+
+  background: linear-gradient(
+    135deg,
+    #e11d48,
+    #f43f5e
+  );
+
+  color: #ffffff;
+
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+
+  white-space: nowrap;
+
+  pointer-events: none;
+
+  box-sizing: border-box;
+
+  z-index: 5;
+
+  box-shadow:
+    0 3px 8px rgba(225, 29, 72, 0.2);
+}
+
+/* ==========================================================
+   07. PROFILE SEPARATION
+========================================================== */
+
+.topbar .rppl-topbar-right
+.rppl-profile-wrapper {
+  position: relative !important;
+
+  display: flex !important;
+  align-items: center;
+
+  flex: 0 0 auto !important;
+
+  width: auto !important;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  overflow: visible !important;
+}
+
+.topbar .rppl-topbar-right
+.rppl-profile-trigger {
+  position: relative !important;
+
+  inset: auto !important;
+
+  flex-shrink: 0;
+
+  margin: 0 !important;
+
+  box-sizing: border-box;
+}
+
+/* ==========================================================
+   08. NOTIFICATION POPUP
+========================================================== */
+
+.topbar .staff-notification-wrapper
+#staff-notification-popup {
+  position: absolute !important;
+
+  top: calc(100% + 16px) !important;
+
+  right: 0 !important;
+  left: auto !important;
+  bottom: auto !important;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 420px !important;
+
+  max-width: calc(100vw - 32px);
+
+  max-height: 75vh;
+  max-height: 75dvh;
+
+  margin: 0 !important;
+  padding: 0;
+
+  background: rgba(255, 255, 255, 0.98);
+
+  border: 1px solid rgba(148, 163, 184, 0.22);
+
+  border-radius: 18px;
+
+  box-shadow:
+    0 25px 70px rgba(15, 23, 42, 0.18),
+    0 8px 20px rgba(79, 70, 229, 0.08);
+
+  backdrop-filter: blur(24px);
+
+  -webkit-backdrop-filter: blur(24px);
+
+  overflow: hidden;
+
+  box-sizing: border-box;
+
+  z-index: 10000 !important;
+
+  transform-origin: top right;
+
+  animation:
+    staff-popup-enter 0.25s ease-out;
+}
+
+@keyframes staff-popup-enter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(-8px)
+      scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+/* ==========================================================
+   09. POPUP HEADER
+========================================================== */
+
+.staff-popup-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 20px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #eef2ff
+  );
+
+  border-bottom: 1px solid #e2e8f0;
+
+  flex-shrink: 0;
+}
+
+.staff-popup-title {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.staff-popup-bell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 46px;
+
+  width: 46px;
+  height: 46px;
+
+  border-radius: 13px;
+
+  background: var(--staff-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 6px 16px rgba(79, 70, 229, 0.2);
+}
+
+.staff-popup-title h3 {
+  margin: 0;
+
+  color: var(--staff-heading);
+
+  font-size: 17px;
+  font-weight: 750;
+
+  line-height: 1.4;
+}
+
+.staff-popup-title p {
+  margin: 4px 0 0;
+
+  color: var(--staff-muted);
+
+  font-size: 12px;
+}
+
+/* ==========================================================
+   10. CLOSE BUTTON
+========================================================== */
+
+.staff-popup-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 34px;
+
+  width: 34px;
+  height: 34px;
+
+  padding: 0;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  transition:
+    background var(--staff-transition),
+    color var(--staff-transition);
+}
+
+.staff-popup-close:hover {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* ==========================================================
+   11. POPUP TOOLBAR
+========================================================== */
+
+.staff-popup-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 13px 18px;
+
+  border-bottom: 1px solid #e2e8f0;
+
+  flex-shrink: 0;
+}
+
+.staff-popup-toolbar > span {
+  color: var(--staff-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   12. CLEAR ALL BUTTON
+========================================================== */
+
+.staff-popup-clear {
+  padding: 7px 12px;
+
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+
+  background: #f5f3ff;
+
+  color: #4f46e5;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--staff-transition),
+    color var(--staff-transition);
+}
+
+.staff-popup-clear:hover:not(:disabled) {
+  background: #4f46e5;
+  color: #ffffff;
+}
+
+.staff-popup-clear:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   13. NOTIFICATION BODY
+========================================================== */
+
+.staff-popup-body {
+  flex: 1 1 auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  max-height: 420px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+}
+
+.staff-popup-body::-webkit-scrollbar {
+  width: 5px;
+}
+
+.staff-popup-body::-webkit-scrollbar-thumb {
+  background: #a5b4fc;
+  border-radius: 10px;
+}
+
+.staff-popup-body::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+/* ==========================================================
+   14. NOTIFICATION LIST
+========================================================== */
+
+.staff-notification-list {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================
+   15. NOTIFICATION ITEM
+========================================================== */
+
+.staff-notification-item {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  padding: 17px 18px;
+
+  border-bottom: 1px solid #edf0f5;
+
+  background: #ffffff;
+
+  transition:
+    background var(--staff-transition);
+}
+
+.staff-notification-item:last-child {
+  border-bottom: 0;
+}
+
+.staff-notification-item:hover {
+  background: #f5f7ff;
+}
+
+/* ==========================================================
+   16. NOTIFICATION ICON
+========================================================== */
+
+.staff-notification-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 39px;
+
+  width: 39px;
+  height: 39px;
+
+  border-radius: 11px;
+
+  background: #eef2ff;
+
+  color: #4f46e5;
+}
+
+/* ==========================================================
+   17. NOTIFICATION CONTENT
+========================================================== */
+
+.staff-notification-content {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 auto;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   18. TICKET LINK
+========================================================== */
+
+.staff-ticket-link {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  text-decoration: none;
+}
+
+.staff-ticket-link strong {
+  color: #4f46e5;
+
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.staff-ticket-link > span {
+  color: #17233d;
+
+  font-size: 13px;
+  font-weight: 650;
+
+  line-height: 1.5;
+}
+
+.staff-ticket-link:hover > span {
+  color: #4f46e5;
+}
+
+/* ==========================================================
+   19. TICKET BADGES
+========================================================== */
+
+.staff-ticket-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+
+  gap: 6px;
+}
+
+.staff-status-badge,
+.staff-priority-badge {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 4px 8px;
+
+  border-radius: 6px;
+
+  font-size: 10px;
+  font-weight: 700;
+
+  line-height: 1.4;
+}
+
+.staff-status-badge {
+  background: #e0e7ff;
+  color: #4338ca;
+}
+
+.staff-priority-badge {
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.staff-priority-badge.priority-critical,
+.staff-priority-badge.priority-urgent {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.staff-priority-badge.priority-high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.staff-priority-badge.priority-medium,
+.staff-priority-badge.priority-normal {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.staff-priority-badge.priority-low {
+  background: #d1fae5;
+  color: #047857;
+}
+
+/* ==========================================================
+   20. REQUESTER AND DATE
+========================================================== */
+
+.staff-requester {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.staff-notification-time {
+  color: #64748b;
+
+  font-size: 11px;
+
+  line-height: 1.4;
+}
+
+/* ==========================================================
+   21. UNREAD INDICATOR
+========================================================== */
+
+.staff-unread-dot {
+  flex: 0 0 7px;
+
+  width: 7px;
+  height: 7px;
+
+  margin-top: 6px;
+
+  border-radius: 50%;
+
+  background: #6366f1;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* ==========================================================
+   22. EMPTY NOTIFICATIONS
+========================================================== */
+
+.staff-popup-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 210px;
+
+  gap: 10px;
+
+  padding: 28px 18px;
+
+  text-align: center;
+}
+
+.staff-empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 66px;
+  height: 66px;
+
+  border-radius: 50%;
+
+  background: #dcfce7;
+
+  color: #16a34a;
+}
+
+.staff-popup-empty h3 {
+  margin: 0;
+
+  color: #17233d;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.staff-popup-empty p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+/* ==========================================================
+   23. LOADING ANIMATION
+========================================================== */
+
+.staff-loading-icon {
+  color: #4f46e5;
+
+  animation:
+    staff-loading-spin 0.8s linear infinite;
+}
+
+@keyframes staff-loading-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================
+   24. ERROR MESSAGE
+========================================================== */
+
+.staff-popup-error {
+  margin: 12px;
+
+  padding: 10px 12px;
+
+  background: #fef2f2;
+
+  color: #b91c1c;
+
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+
+  font-size: 12px;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   25. POPUP FOOTER
+========================================================== */
+
+.staff-popup-footer {
+  padding: 15px 18px;
+
+  border-top: 1px solid #e2e8f0;
+
+  background: #f8faff;
+
+  flex-shrink: 0;
+}
+
+.staff-popup-footer > a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  color: #4f46e5;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    color var(--staff-transition);
+}
+
+.staff-popup-footer > a:hover {
+  color: #3730a3;
+}
+
+.staff-popup-footer > a > svg {
+  transition:
+    transform var(--staff-transition);
+}
+
+.staff-popup-footer > a:hover > svg {
+  transform: translateX(4px);
+}
+
+/* ==========================================================
+   26. TABLET RESPONSIVE DESIGN
+========================================================== */
+
+@media (max-width: 1024px) {
+
+  .topbar .rppl-topbar-right {
+    gap: 16px !important;
+  }
+
+}
+
+/* ==========================================================
+   27. MOBILE RESPONSIVE DESIGN
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .topbar .rppl-topbar-right {
+    gap: 12px !important;
+  }
+
+  .topbar .rppl-topbar-right
+  .staff-notification-wrapper,
+
+  .topbar .rppl-topbar-right
+  .staff-top-bell {
+    flex-basis: 42px !important;
+
+    width: 42px !important;
+    min-width: 42px !important;
+    max-width: 42px !important;
+
+    height: 42px !important;
+    min-height: 42px !important;
+  }
+
+}
+
+/* ==========================================================
+   28. SMALL MOBILE RESPONSIVE DESIGN
+========================================================== */
+
+@media (max-width: 600px) {
+
+  .topbar .rppl-topbar-right {
+    gap: 10px !important;
+  }
+
+  .topbar .rppl-topbar-right
+  .staff-notification-wrapper {
+    position: static !important;
+  }
+
+  .topbar .staff-notification-wrapper
+  #staff-notification-popup {
+    position: absolute !important;
+
+    top: calc(100% + 16px) !important;
+
+    right: 0 !important;
+    left: auto !important;
+
+    width: min(
+      360px,
+      calc(100vw - 32px)
+    ) !important;
+
+    max-width: calc(100vw - 32px);
+
+    max-height: 75dvh;
+  }
+
+  .staff-popup-header {
+    padding: 15px;
+  }
+
+  .staff-popup-toolbar {
+    padding: 12px 15px;
+  }
+
+  .staff-notification-item {
+    padding: 14px;
+  }
+
+  .staff-popup-body {
+    max-height: 50vh;
+  }
+
+}
+
+/* ==========================================================
+   29. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .staff-notification-wrapper,
+  .staff-notification-wrapper *,
+  .staff-notification-wrapper *::before,
+  .staff-notification-wrapper *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+}

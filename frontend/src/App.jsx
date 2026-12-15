@@ -1,0 +1,1235 @@
+import React, {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  PanelLeftOpen,
+  PanelLeftClose,
+  ChevronDown,
+  UserRound,
+  KeyRound,
+  LogOut,
+} from "lucide-react";
+
+import {
+  Link,
+  Navigate,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+  useSearchParams,
+  useLocation,
+} from "react-router-dom";
+
+import api, { errorMessage } from "./api";
+
+import Sidebar from "./components/SideBar";
+
+import StaffNotificationBell from "./components/StaffNotificationBell";
+
+import EmployeeDashboard, {
+  EmployeeSidebar,
+  EmployeeNotificationBell,
+} from "./pages/EmployeeDashboard";
+
+import EmployeeProfile from "./pages/EmployeeProfile";
+
+import Login from "./pages/Login";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
+
+import Feedback from "./pages/Feedback";
+import FeedbackResults from "./pages/FeedbackResults";
+import ProfilePage from "./pages/ProfilePage";
+
+import ITDashboard from "./pages/ITDashboard";
+import HRDashboard from "./pages/HRDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
+import AgentDashboard from "./pages/AgentDashboard";
+import AgentProfile from "./pages/AgentProfile";
+
+import CreateTicket from "./pages/CreateTicket";
+import Tickets from "./pages/Tickets";
+import TicketDetails from "./pages/TicketDetails";
+import TicketCalendar from "./pages/TicketCalendar";
+
+import ServiceDeskInsights from "./pages/ServiceDeskInsights";
+import AllDepartments from "./pages/AllDepartments";
+import UserManagement from "./pages/UserManagement";
+
+import ITAssets, {
+  isITSupport,
+} from "./pages/ITAssets";
+
+import "./pages/EmployeeNotification.css";
+import "./pages/ProfileDropdown.css";
+
+const NOTIFICATION_REFRESH_MS = 15000;
+
+/* =========================================
+   COMMON PROFILE DROPDOWN
+
+   ADMIN    - PROFILE, LOGOUT
+   MANAGER  - PROFILE, LOGOUT
+   AGENT    - PROFILE, LOGOUT
+   EMPLOYEE - PROFILE, PASSWORD, LOGOUT
+========================================= */
+
+function EmployeeProfileDropdown({
+  user,
+  logout,
+}) {
+  const [open, setOpen] = useState(false);
+
+  const [loggingOut, setLoggingOut] =
+    useState(false);
+
+  const dropdownRef = useRef(null);
+  const buttonRef = useRef(null);
+
+  const location = useLocation();
+
+  /* USER ROLES */
+
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
+
+  const isEmployee = role === "employee";
+  const isAdmin = role === "admin";
+  const isAgent = role === "agent";
+
+  const isManager =
+    role === "manager" ||
+    role === "ho_admin";
+
+  /* PROFILE AVATAR INITIAL */
+
+  const initial =
+    String(user?.full_name || "")
+      .trim()
+      .charAt(0)
+      .toUpperCase() || "U";
+
+  /* ROLE LABEL */
+
+  const roleLabel = isAdmin
+    ? "System Administrator"
+    : isManager
+    ? "Department Manager"
+    : isAgent
+    ? "Support Agent"
+    : isEmployee
+    ? "Employee"
+    : user.role;
+
+  /* DEPARTMENT LABEL */
+
+  const departmentLabel = isAdmin
+    ? "All Departments"
+    : user.department || roleLabel;
+
+  /* PROFILE ROUTES */
+
+  const profilePath = isEmployee
+    ? "/employee/profile"
+    : isAgent
+    ? "/agent/profile"
+    : "/profile";
+
+  /* CLOSE WHEN PAGE CHANGES */
+
+  useEffect(() => {
+    setOpen(false);
+  }, [
+    location.pathname,
+    location.search,
+  ]);
+
+  /* CLOSE WHEN CLICKING OUTSIDE */
+
+  useEffect(() => {
+    if (!open) return;
+
+    function handleOutsideClick(event) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(
+          event.target
+        )
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleEscape(event) {
+      if (event.key === "Escape") {
+        setOpen(false);
+
+        buttonRef.current?.focus();
+      }
+    }
+
+    document.addEventListener(
+      "pointerdown",
+      handleOutsideClick
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "pointerdown",
+        handleOutsideClick
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, [open]);
+
+  /* DIRECT LOGOUT WITHOUT CONFIRMATION */
+
+  async function handleLogout() {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+    setOpen(false);
+
+    try {
+      await logout();
+    } finally {
+      setLoggingOut(false);
+    }
+  }
+
+  return (
+    <div
+      className="rppl-profile-wrapper"
+      ref={dropdownRef}
+    >
+
+      {/* CLICKABLE PROFILE NAME */}
+
+      <button
+        ref={buttonRef}
+        type="button"
+        className={`profile rppl-profile-trigger ${
+          open ? "is-open" : ""
+        }`}
+        onClick={() =>
+          setOpen((previous) => !previous)
+        }
+        aria-expanded={open}
+        aria-controls="rppl-profile-dropdown"
+        aria-label="Open profile options"
+        disabled={loggingOut}
+      >
+
+        <div className="avatar">
+          {initial}
+        </div>
+
+        <div className="rppl-profile-trigger-info">
+
+          <strong>
+            {user.full_name}
+          </strong>
+
+          <small>
+            {departmentLabel}
+          </small>
+
+        </div>
+
+        <ChevronDown
+          size={17}
+          className={`rppl-profile-chevron ${
+            open ? "rotated" : ""
+          }`}
+        />
+
+      </button>
+
+      {/* PROFILE DROPDOWN */}
+
+      {open && (
+        <section
+          id="rppl-profile-dropdown"
+          className="rppl-profile-dropdown"
+          aria-label="Profile options"
+        >
+
+          {/* PROFILE INFORMATION */}
+
+          <div className="rppl-dropdown-header">
+
+            <div className="rppl-dropdown-avatar">
+              {initial}
+            </div>
+
+            <div className="rppl-dropdown-user-info">
+
+              <h4>
+                {user.full_name}
+              </h4>
+
+              <p>
+                {departmentLabel}
+              </p>
+
+              <small>
+                {user.email}
+              </small>
+
+              <span className="rppl-dropdown-role">
+                {roleLabel}
+              </span>
+
+            </div>
+
+          </div>
+
+          {/* ACCOUNT MENU */}
+
+          <div className="rppl-dropdown-menu">
+
+            {/* PROFILE MANAGEMENT - ALL USERS */}
+
+            <Link
+              to={profilePath}
+              className="rppl-dropdown-item"
+              onClick={() => setOpen(false)}
+            >
+
+              <span className="rppl-dropdown-icon">
+                <UserRound size={19} />
+              </span>
+
+              <span className="rppl-dropdown-item-text">
+
+                <strong>
+                  Profile Management
+                </strong>
+
+                <small>
+                  View and update your profile
+                </small>
+
+              </span>
+
+            </Link>
+
+            {/* CHANGE PASSWORD - EMPLOYEE ONLY */}
+
+            {isEmployee && (
+              <Link
+                to="/employee/password"
+                className="rppl-dropdown-item"
+                onClick={() => setOpen(false)}
+              >
+
+                <span className="rppl-dropdown-icon">
+                  <KeyRound size={19} />
+                </span>
+
+                <span className="rppl-dropdown-item-text">
+
+                  <strong>
+                    Change Password
+                  </strong>
+
+                  <small>
+                    Manage your account security
+                  </small>
+
+                </span>
+
+              </Link>
+            )}
+
+          </div>
+
+          {/* DIRECT LOGOUT - ALL USERS */}
+
+          <div className="rppl-dropdown-footer">
+
+            <button
+              type="button"
+              className="rppl-dropdown-item rppl-dropdown-logout"
+              onClick={handleLogout}
+              disabled={loggingOut}
+            >
+
+              <span className="rppl-dropdown-icon">
+                <LogOut size={19} />
+              </span>
+
+              <span className="rppl-dropdown-item-text">
+
+                <strong>
+                  {loggingOut
+                    ? "Logging out..."
+                    : "Logout"}
+                </strong>
+
+                <small>
+                  Sign out of your account
+                </small>
+
+              </span>
+
+            </button>
+
+          </div>
+
+        </section>
+      )}
+
+    </div>
+  );
+}
+
+/* =========================================
+   COMMON APP LAYOUT
+========================================= */
+
+function AppLayout({ user, logout }) {
+  const location = useLocation();
+
+  const [sidebarOpen, setSidebarOpen] =
+    useState(true);
+
+  const [notifications, setNotifications] =
+    useState([]);
+
+  const [
+    notificationLoading,
+    setNotificationLoading,
+  ] = useState(true);
+
+  const [
+    notificationError,
+    setNotificationError,
+  ] = useState("");
+
+  const [
+    notificationRevision,
+    setNotificationRevision,
+  ] = useState(0);
+
+  /* =====================================
+     USER ROLES
+  ===================================== */
+
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
+
+  const isEmployee = role === "employee";
+
+  const isAgent = role === "agent";
+
+  const isManager =
+    role === "manager" ||
+    role === "ho_admin";
+
+  /* =====================================
+     STAFF NOTIFICATION PERMISSION
+
+     AGENT   - ENABLED
+     MANAGER - ENABLED
+     ADMIN   - DISABLED
+  ===================================== */
+
+  const showStaffNotifications =
+    isAgent || isManager;
+
+  /* SIDEBAR TOGGLE */
+
+  function toggleSidebar() {
+    setSidebarOpen(
+      (previous) => !previous
+    );
+  }
+
+  /* REFRESH EMPLOYEE NOTIFICATIONS */
+
+  function reloadNotifications() {
+    setNotificationRevision(
+      (previous) => previous + 1
+    );
+  }
+
+  /* =====================================
+     LOAD EMPLOYEE NOTIFICATIONS
+  ===================================== */
+
+  useEffect(() => {
+    if (!isEmployee) {
+      setNotifications([]);
+      setNotificationLoading(false);
+      setNotificationError("");
+      return;
+    }
+
+    const controller = new AbortController();
+
+    let requestRunning = false;
+
+    async function loadNotifications(
+      showLoading = false
+    ) {
+      if (
+        requestRunning ||
+        controller.signal.aborted
+      ) {
+        return;
+      }
+
+      requestRunning = true;
+
+      if (showLoading) {
+        setNotificationLoading(true);
+      }
+
+      try {
+        const { data } = await api.get(
+          "/employee/workspace",
+          {
+            signal: controller.signal,
+          }
+        );
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        const items = Array.isArray(
+          data.notifications
+        )
+          ? data.notifications
+          : [];
+
+        setNotifications(items);
+        setNotificationError("");
+
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setNotificationError(
+            errorMessage(error)
+          );
+
+          console.error(
+            "Notification loading failed:",
+            error
+          );
+        }
+
+      } finally {
+        requestRunning = false;
+
+        if (!controller.signal.aborted) {
+          setNotificationLoading(false);
+        }
+      }
+    }
+
+    loadNotifications(true);
+
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        loadNotifications();
+      }
+    }, NOTIFICATION_REFRESH_MS);
+
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+    };
+
+  }, [
+    user.id,
+    isEmployee,
+    notificationRevision,
+    location.pathname,
+    location.search,
+  ]);
+
+  return (
+    <div
+      className={`app-layout ${
+        sidebarOpen
+          ? "sidebar-open"
+          : "sidebar-closed"
+      }`}
+    >
+
+      {/* =================================
+          SIDEBAR
+      ================================= */}
+
+      {isEmployee ? (
+        <EmployeeSidebar
+          user={user}
+          logout={logout}
+        />
+      ) : (
+        <Sidebar
+          user={user}
+          logout={logout}
+          hideAccountMenu={true}
+        />
+      )}
+
+      {/* =================================
+          MAIN CONTENT
+      ================================= */}
+
+      <main className="main-content">
+
+        <header className="topbar employee-global-topbar">
+
+          {/* TOP BAR LEFT */}
+
+          <div className="topbar-left">
+
+            {/* SIDEBAR TOGGLE BUTTON */}
+
+            <button
+              type="button"
+              className="sidebar-toggle-button"
+              onClick={toggleSidebar}
+              aria-expanded={sidebarOpen}
+              aria-label={
+                sidebarOpen
+                  ? "Close sidebar"
+                  : "Open sidebar"
+              }
+              title={
+                sidebarOpen
+                  ? "Close sidebar"
+                  : "Open sidebar"
+              }
+            >
+
+              {sidebarOpen ? (
+                <PanelLeftClose size={22} />
+              ) : (
+                <PanelLeftOpen size={22} />
+              )}
+
+            </button>
+
+            {/* APPLICATION TITLE */}
+
+            <div className="topbar-title">
+
+              <h2>
+                RPPL Service Desk
+              </h2>
+
+              <small>
+                Enterprise Ticket Management
+              </small>
+
+            </div>
+
+          </div>
+
+          {/* =================================
+              TOP BAR RIGHT
+          ================================= */}
+
+          <div className="rppl-topbar-right">
+
+            {/* EMPLOYEE NOTIFICATION BELL */}
+
+            {isEmployee && (
+              <EmployeeNotificationBell
+                key={`employee-notifications-${user.id}`}
+                items={notifications}
+                reload={reloadNotifications}
+                loading={notificationLoading}
+                loadError={notificationError}
+              />
+            )}
+
+            {/* AGENT AND MANAGER NOTIFICATION BELL */}
+
+            {showStaffNotifications && (
+              <StaffNotificationBell
+                key={`staff-notifications-${user.id}`}
+                user={user}
+              />
+            )}
+
+            {/* COMMON PROFILE DROPDOWN */}
+
+            <EmployeeProfileDropdown
+              key={`profile-${user.id}`}
+              user={user}
+              logout={logout}
+            />
+
+          </div>
+
+        </header>
+
+        {/* PAGE CONTENT */}
+
+        <Outlet />
+
+      </main>
+
+    </div>
+  );
+}
+
+/* =========================================
+   IT ASSETS ROUTE PERMISSION
+
+   ADMIN      - VIEW REGISTER ONLY
+   IT MANAGER - VIEW REGISTER ONLY
+   IT AGENT   - FULL ACCESS
+========================================= */
+
+function ITAssetsRoute({ user }) {
+  const [searchParams] = useSearchParams();
+
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
+
+  const isAdmin = role === "admin";
+  const isManager = role === "manager";
+  const isAgent = role === "agent";
+
+  /* CHECK ACTIVE USER */
+
+  if (!user || user.is_active === false) {
+    return (
+      <Navigate
+        to="/dashboard"
+        replace
+      />
+    );
+  }
+
+  /* ADMIN AND IT SUPPORT MANAGER */
+
+  if (
+    isAdmin ||
+    (isManager && isITSupport(user))
+  ) {
+    if (
+      searchParams.get("view") !== "register"
+    ) {
+      return (
+        <Navigate
+          to="/it-assets?view=register"
+          replace
+        />
+      );
+    }
+
+    return (
+      <ITAssets readOnly={true} />
+    );
+  }
+
+  /* IT SUPPORT AGENT */
+
+  if (isAgent && isITSupport(user)) {
+    return (
+      <ITAssets readOnly={false} />
+    );
+  }
+
+  /* OTHER USERS */
+
+  return (
+    <Navigate
+      to="/dashboard"
+      replace
+    />
+  );
+}
+
+/* =========================================
+   STAFF DASHBOARD
+========================================= */
+
+function StaffDashboard({ user }) {
+  if (user.role === "agent") {
+    return <AgentDashboard user={user} />;
+  }
+
+  if (user.role === "admin") {
+    return <AdminDashboard />;
+  }
+
+  if (isITSupport(user)) {
+    return <ITDashboard user={user} />;
+  }
+
+  if (user.department_code === "HR") {
+    return <HRDashboard user={user} />;
+  }
+
+  return <p>Department is not configured.</p>;
+}
+
+/* =========================================
+   MAIN APPLICATION
+========================================= */
+
+export default function App() {
+  const navigate = useNavigate();
+
+  const [user, setUser] = useState(null);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  /* =====================================
+     LOAD LOGGED-IN USER
+  ===================================== */
+
+  useEffect(() => {
+    if (!sessionStorage.getItem("token")) {
+      setLoading(false);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function loadUser() {
+      try {
+        const { data } = await api.get(
+          "/auth/me",
+          {
+            signal: controller.signal,
+          }
+        );
+
+        if (!controller.signal.aborted) {
+          setUser(data);
+        }
+
+      } catch {
+        if (!controller.signal.aborted) {
+          sessionStorage.clear();
+          setUser(null);
+        }
+
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadUser();
+
+    return () => controller.abort();
+  }, []);
+
+  /* =====================================
+     END SESSION
+  ===================================== */
+
+  function endSession() {
+    sessionStorage.clear();
+
+    setUser(null);
+
+    navigate("/login", {
+      replace: true,
+    });
+  }
+
+  /* =====================================
+     DIRECT LOGOUT
+     NO CONFIRMATION POPUP
+  ===================================== */
+
+  async function logout() {
+    try {
+      await api.post("/auth/logout", null, {
+        timeout: 5000,
+      });
+
+    } catch (error) {
+      console.error(
+        "Logout failed:",
+        error
+      );
+
+    } finally {
+      endSession();
+    }
+  }
+
+  /* =====================================
+     LOADING
+  ===================================== */
+
+  if (loading) {
+    return (
+      <div className="loading">
+        Loading...
+      </div>
+    );
+  }
+
+  /* =====================================
+     USER ROLES
+  ===================================== */
+
+  const isEmployee =
+    user?.role === "employee";
+
+  const isAdmin =
+    user?.role === "admin";
+
+  const isAgent =
+    user?.role === "agent";
+
+  const homePath = user
+    ? "/dashboard"
+    : "/login";
+
+  /* =====================================
+     EMPLOYEE PAGE
+  ===================================== */
+
+  const employeePage = isEmployee ? (
+    <EmployeeDashboard
+      key={user.id}
+      user={user}
+      onUserChange={setUser}
+      onPasswordChanged={endSession}
+    />
+  ) : null;
+
+  return (
+    <Routes>
+
+      {/* =================================
+          PUBLIC ROUTES
+      ================================= */}
+
+      <Route
+        path="/login"
+        element={
+          user ? (
+            <Navigate
+              to="/dashboard"
+              replace
+            />
+          ) : (
+            <Login onLogin={setUser} />
+          )
+        }
+      />
+
+      <Route
+        path="/forgot-password"
+        element={<ForgotPassword />}
+      />
+
+      <Route
+        path="/reset-password"
+        element={<ResetPassword />}
+      />
+
+      <Route
+        path="/feedback"
+        element={<Feedback />}
+      />
+
+      {/* =================================
+          AUTHENTICATED ROUTES
+      ================================= */}
+
+      {user && (
+        <Route
+          element={
+            <AppLayout
+              key={user.id}
+              user={user}
+              logout={logout}
+            />
+          }
+        >
+
+          {/* DASHBOARD */}
+
+          <Route
+            path="/dashboard"
+            element={
+              isEmployee ? (
+                employeePage
+              ) : (
+                <StaffDashboard user={user} />
+              )
+            }
+          />
+
+          {/* COMMON PROFILE MANAGEMENT */}
+
+          <Route
+            path="/profile"
+            element={
+              <ProfilePage
+                user={user}
+                onUserUpdate={setUser}
+              />
+            }
+          />
+
+          {/* IT ASSETS */}
+
+          <Route
+            path="/it-assets"
+            element={
+              <ITAssetsRoute user={user} />
+            }
+          />
+
+          {/* CREATE TICKET */}
+
+          <Route
+            path="/tickets/create"
+            element={
+              isEmployee ? (
+                <CreateTicket user={user} />
+              ) : (
+                <Navigate
+                  to="/dashboard"
+                  replace
+                />
+              )
+            }
+          />
+
+          {/* =================================
+              EMPLOYEE ROUTES
+          ================================= */}
+
+          {isEmployee && (
+            <>
+
+              <Route
+                path="/employee/profile"
+                element={
+                  <EmployeeProfile
+                    key={user.id}
+                    user={user}
+                    onUserChange={setUser}
+                  />
+                }
+              />
+
+              <Route
+                path="/employee/calendar"
+                element={
+                  <TicketCalendar employee />
+                }
+              />
+
+              <Route
+                path="/employee/:view"
+                element={employeePage}
+              />
+
+            </>
+          )}
+
+          {/* =================================
+              AGENT ROUTES
+          ================================= */}
+
+          {isAgent && (
+            <>
+
+              <Route
+                path="/tickets"
+                element={
+                  <Tickets user={user} />
+                }
+              />
+
+              <Route
+                path="/tickets/:id"
+                element={
+                  <TicketDetails user={user} />
+                }
+              />
+
+              <Route
+                path="/ticket-calendar"
+                element={<TicketCalendar />}
+              />
+
+              <Route
+                path="/reports"
+                element={
+                  <ServiceDeskInsights
+                    key="agent-reports"
+                    view="reports"
+                  />
+                }
+              />
+
+              <Route
+                path="/analytics"
+                element={
+                  <ServiceDeskInsights
+                    key="agent-analytics"
+                    view="analytics"
+                  />
+                }
+              />
+
+              <Route
+                path="/sla-measurement"
+                element={
+                  <ServiceDeskInsights
+                    key="agent-sla"
+                    view="sla-measurement"
+                  />
+                }
+              />
+
+              <Route
+                path="/feedback-results"
+                element={<FeedbackResults />}
+              />
+
+              <Route
+                path="/agent/profile"
+                element={
+                  <AgentProfile
+                    user={user}
+                    onUserUpdate={setUser}
+                  />
+                }
+              />
+
+            </>
+          )}
+
+          {/* =================================
+              ADMIN AND MANAGER ROUTES
+          ================================= */}
+
+          {!isEmployee && !isAgent && (
+            <>
+
+              <Route
+                path="/tickets"
+                element={
+                  <Tickets user={user} />
+                }
+              />
+
+              <Route
+                path="/tickets/:id"
+                element={
+                  <TicketDetails user={user} />
+                }
+              />
+
+              <Route
+                path="/ticket-calendar"
+                element={<TicketCalendar />}
+              />
+
+              <Route
+                path="/reports"
+                element={
+                  <ServiceDeskInsights
+                    key="reports"
+                    view="reports"
+                  />
+                }
+              />
+
+              <Route
+                path="/analytics"
+                element={
+                  <ServiceDeskInsights
+                    key="analytics"
+                    view="analytics"
+                  />
+                }
+              />
+
+              <Route
+                path="/sla-measurement"
+                element={
+                  <ServiceDeskInsights
+                    key="sla"
+                    view="sla-measurement"
+                  />
+                }
+              />
+
+              <Route
+                path="/feedback-results"
+                element={<FeedbackResults />}
+              />
+
+            </>
+          )}
+
+          {/* =================================
+              ADMIN ONLY ROUTES
+          ================================= */}
+
+          {isAdmin && (
+            <>
+
+              <Route
+                path="/admin/departments"
+                element={<AllDepartments />}
+              />
+
+              <Route
+                path="/admin/users"
+                element={<UserManagement />}
+              />
+
+            </>
+          )}
+
+        </Route>
+      )}
+
+      {/* =================================
+          FALLBACK ROUTE
+      ================================= */}
+
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to={homePath}
+            replace
+          />
+        }
+      />
+
+    </Routes>
+  );
+}

@@ -1,0 +1,1989 @@
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   07-NOTIFICATIONS-CALENDAR.CSS
+
+   PREMIUM ENTERPRISE UI
+
+   Notifications | Employee Calendar | Glassmorphism
+   3D Effects | Animations | Transitions | Hover Effects
+========================================================== */
+
+
+/* ==========================================================
+   01. DESIGN TOKENS
+========================================================== */
+
+:root {
+  --nc-primary: #4f46e5;
+  --nc-secondary: #8b5cf6;
+  --nc-accent: #0891b2;
+
+  --nc-navy: #0b1426;
+  --nc-heading: #17233d;
+  --nc-text: #334155;
+  --nc-muted: #64748b;
+
+  --nc-success: #059669;
+  --nc-warning: #d97706;
+  --nc-danger: #e11d48;
+
+  --nc-border: rgba(148, 163, 184, 0.25);
+
+  --nc-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #4f46e5,
+    #8b5cf6
+  );
+
+  --nc-danger-gradient: linear-gradient(
+    135deg,
+    #f43f5e,
+    #e11d48,
+    #be123c
+  );
+
+  --nc-surface: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(238, 242, 255, 0.85)
+  );
+
+  --nc-shadow:
+    0 6px 18px rgba(30, 41, 80, 0.07);
+
+  --nc-shadow-hover:
+    0 15px 30px -8px rgba(79, 70, 229, 0.20);
+
+  --nc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --nc-transition:
+    0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ==========================================================
+   02. SIDEBAR NOTIFICATION POSITION
+========================================================== */
+
+.menu-link {
+  position: relative;
+}
+
+
+/* ==========================================================
+   03. PREMIUM NOTIFICATION COUNT BADGE
+========================================================== */
+
+.notification-count-badge {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 23px;
+  height: 23px;
+
+  padding: 0 7px;
+  margin-left: auto;
+
+  flex-shrink: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+
+  background: var(--nc-danger-gradient);
+
+  color: #ffffff;
+
+  font-size: 10.5px;
+  font-weight: 800;
+
+  line-height: 1;
+  letter-spacing: 0.1px;
+
+  font-variant-numeric: tabular-nums;
+
+  white-space: nowrap;
+
+  box-sizing: border-box;
+
+  box-shadow:
+    0 4px 12px rgba(225, 29, 72, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+
+  animation:
+    rpplNCBadgeEnter
+    0.45s var(--nc-ease);
+
+  transition:
+    transform var(--nc-transition),
+    box-shadow var(--nc-transition),
+    background var(--nc-transition);
+}
+
+
+/* ==========================================================
+   04. NOTIFICATION BADGE LIGHT EFFECT
+========================================================== */
+
+.notification-count-badge::before {
+  content: "";
+
+  position: absolute;
+
+  top: 2px;
+  left: 20%;
+  right: 20%;
+
+  height: 5px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   05. NOTIFICATION BADGE HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .menu-link:hover .notification-count-badge {
+    scale: 1.08;
+
+    box-shadow:
+      0 6px 16px rgba(225, 29, 72, 0.35),
+      0 0 0 4px rgba(244, 63, 94, 0.08);
+  }
+
+}
+
+
+/* ==========================================================
+   06. NEW NOTIFICATION PULSE
+========================================================== */
+
+.notification-count-badge.is-new,
+.notification-count-badge.has-unread {
+  animation:
+    rpplNCBadgeEnter 0.45s var(--nc-ease),
+    rpplNCBadgePulse 1.8s ease-in-out 3;
+}
+
+.notification-count-badge:empty {
+  display: none;
+}
+
+
+/* ==========================================================
+   07. COLLAPSED SIDEBAR NOTIFICATION BADGE
+========================================================== */
+
+:is(
+  .app-layout.sidebar-closed,
+  .app-layout.sidebar-collapsed
+) .sidebar .notification-count-badge,
+
+.sidebar.collapsed .notification-count-badge {
+  position: absolute;
+
+  top: 3px;
+  right: 4px;
+
+  z-index: 2;
+
+  min-width: 18px;
+  height: 18px;
+
+  padding: 0 4px;
+  margin: 0;
+
+  border: 2px solid #17233d;
+
+  font-size: 8.5px;
+  font-weight: 800;
+
+  box-shadow:
+    0 3px 8px rgba(225, 29, 72, 0.3);
+}
+
+
+/* ==========================================================
+   08. PREMIUM TOPBAR NOTIFICATION BUTTON
+========================================================== */
+
+:is(
+  .notification-button,
+  .notification-bell
+) {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  flex-shrink: 0;
+
+  padding: 0;
+
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #eef2ff
+  );
+
+  color: var(--nc-primary);
+
+  cursor: pointer;
+
+  box-shadow:
+    0 4px 12px rgba(30, 41, 80, 0.06);
+
+  transition:
+    transform var(--nc-transition),
+    background var(--nc-transition),
+    color var(--nc-transition),
+    border-color var(--nc-transition),
+    box-shadow var(--nc-transition);
+}
+
+:is(
+  .notification-button,
+  .notification-bell
+) > svg {
+  width: 21px;
+  height: 21px;
+
+  flex-shrink: 0;
+
+  transform-origin: top center;
+}
+
+
+/* ==========================================================
+   09. NOTIFICATION BUTTON INTERACTIONS
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  :is(
+    .notification-button,
+    .notification-bell
+  ):not(:disabled):hover {
+    transform: translateY(-2px);
+
+    background: var(--nc-gradient);
+
+    color: #ffffff;
+
+    border-color: transparent;
+
+    box-shadow:
+      0 10px 24px rgba(79, 70, 229, 0.22);
+  }
+
+  :is(
+    .notification-button,
+    .notification-bell
+  ):not(:disabled):hover > svg {
+    animation:
+      rpplNCBellRing
+      0.65s ease-in-out;
+  }
+
+}
+
+:is(
+  .notification-button,
+  .notification-bell
+):not(:disabled):active {
+  transform: scale(0.96);
+}
+
+:is(
+  .notification-button,
+  .notification-bell
+)[aria-expanded="true"] {
+  background: var(--nc-gradient);
+
+  color: #ffffff;
+
+  border-color: transparent;
+}
+
+
+/* ==========================================================
+   10. TOPBAR NOTIFICATION COUNT
+========================================================== */
+
+:is(
+  .notification-button,
+  .notification-bell
+) :is(
+  .notification-badge,
+  .notification-count-badge
+) {
+  position: absolute;
+
+  top: -5px;
+  right: -5px;
+
+  z-index: 2;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 20px;
+  height: 20px;
+
+  padding: 0 5px;
+  margin: 0;
+
+  border: 2px solid #ffffff;
+  border-radius: 999px;
+
+  background: var(--nc-danger-gradient);
+
+  color: #ffffff;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  line-height: 1;
+
+  box-shadow:
+    0 4px 10px rgba(225, 29, 72, 0.22);
+
+  box-sizing: border-box;
+}
+
+:is(
+  .notification-button,
+  .notification-bell
+) :is(
+  .notification-badge,
+  .notification-count-badge
+):empty {
+  display: none;
+}
+
+
+/* ==========================================================
+   11. PREMIUM NOTIFICATION DROPDOWN
+========================================================== */
+
+.notification-dropdown {
+  width: min(390px, calc(100vw - 32px));
+
+  max-height: min(540px, 75vh);
+
+  overflow-y: auto;
+
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 20px;
+
+  background: rgba(255, 255, 255, 0.97);
+
+  color: var(--nc-text);
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+
+  box-shadow:
+    0 24px 55px -12px rgba(15, 23, 42, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  transform-origin: top right;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #eef2ff;
+}
+
+.notification-dropdown:not([hidden]) {
+  animation:
+    rpplNCDropdownEnter
+    0.3s var(--nc-ease);
+}
+
+
+/* ==========================================================
+   12. NOTIFICATION DROPDOWN HEADER
+========================================================== */
+
+.notification-dropdown .notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 18px;
+
+  border-bottom: 1px solid var(--nc-border);
+
+  background: linear-gradient(
+    135deg,
+    #f8faff,
+    #eef2ff
+  );
+}
+
+.notification-dropdown .notification-header h3 {
+  margin: 0;
+
+  color: var(--nc-heading);
+
+  font-size: 16px;
+  font-weight: 800;
+
+  letter-spacing: -0.35px;
+}
+
+
+/* ==========================================================
+   13. NOTIFICATION LIST ITEMS
+========================================================== */
+
+.notification-dropdown .notification-item {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  width: 100%;
+
+  padding: 15px 17px;
+
+  border: 0;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+
+  background: transparent;
+
+  color: var(--nc-text);
+
+  text-align: left;
+  text-decoration: none;
+
+  box-sizing: border-box;
+
+  transition:
+    background var(--nc-transition),
+    box-shadow var(--nc-transition);
+}
+
+.notification-dropdown .notification-item:last-child {
+  border-bottom: none;
+}
+
+.notification-dropdown .notification-item:hover {
+  background: #eef2ff;
+}
+
+.notification-dropdown .notification-item.unread,
+.notification-dropdown .notification-item.is-unread {
+  background: rgba(224, 231, 255, 0.55);
+
+  box-shadow:
+    inset 3px 0 0 var(--nc-primary);
+}
+
+.notification-dropdown .notification-item strong {
+  color: var(--nc-heading);
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.notification-dropdown .notification-item small {
+  color: var(--nc-muted);
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* ==========================================================
+   14. NOTIFICATION EMPTY STATE
+========================================================== */
+
+.notification-dropdown .notification-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 180px;
+
+  padding: 25px;
+
+  color: var(--nc-muted);
+
+  font-size: 13px;
+
+  text-align: center;
+}
+
+.notification-dropdown .notification-empty svg {
+  width: 38px;
+  height: 38px;
+
+  color: #a5b4fc;
+}
+
+
+/* ==========================================================
+   15. EMPLOYEE CALENDAR CONTAINER
+========================================================== */
+
+.employee-calendar {
+  width: 100%;
+  min-width: 0;
+
+  padding: 24px;
+
+  border: 1px solid var(--nc-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 22px;
+
+  background: var(--nc-surface);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: var(--nc-shadow);
+
+  box-sizing: border-box;
+
+  animation:
+    rpplNCCalendarEnter
+    0.6s var(--nc-ease);
+}
+
+
+/* ==========================================================
+   16. EMPLOYEE CALENDAR HEADER
+========================================================== */
+
+.employee-calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  margin-bottom: 18px;
+}
+
+.employee-calendar-header h2,
+.employee-calendar-header h3 {
+  margin: 0;
+
+  color: var(--nc-heading);
+
+  font-size: 19px;
+  font-weight: 800;
+
+  letter-spacing: -0.5px;
+}
+
+.employee-calendar-header p {
+  margin: 6px 0 0;
+
+  color: var(--nc-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ==========================================================
+   17. CALENDAR NAVIGATION
+========================================================== */
+
+.employee-calendar-navigation {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.employee-calendar-navigation button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 36px;
+  height: 36px;
+
+  padding: 8px;
+
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 10px;
+
+  background: #eef2ff;
+
+  color: var(--nc-primary);
+
+  cursor: pointer;
+
+  transition:
+    background var(--nc-transition),
+    color var(--nc-transition),
+    transform var(--nc-transition),
+    box-shadow var(--nc-transition);
+}
+
+.employee-calendar-navigation button svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-calendar-navigation button:not(:disabled):hover {
+    background: var(--nc-gradient);
+
+    color: #ffffff;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 7px 16px rgba(79, 70, 229, 0.2);
+  }
+
+}
+
+.employee-calendar-navigation button:not(:disabled):active {
+  transform: scale(0.96);
+}
+
+.employee-calendar-navigation button:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+
+/* ==========================================================
+   18. PREMIUM EMPLOYEE CALENDAR GRID
+========================================================== */
+
+.employee-calendar-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(7, minmax(0, 1fr));
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 18px 0;
+
+  perspective: 1200px;
+
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   19. CALENDAR WEEKDAY HEADINGS
+========================================================== */
+
+.employee-calendar-grid :is(
+  .employee-calendar-weekday,
+  .calendar-weekday,
+  .weekday
+) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 36px;
+
+  padding: 7px 3px;
+
+  border-radius: 9px;
+
+  background: rgba(224, 231, 255, 0.65);
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 750;
+
+  text-align: center;
+  text-transform: uppercase;
+
+  letter-spacing: 0.4px;
+}
+
+
+/* ==========================================================
+   20. PREMIUM CALENDAR DAY CELLS
+========================================================== */
+
+.employee-calendar-day {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 72px;
+
+  padding: 9px 5px;
+
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f1f5ff
+  );
+
+  color: var(--nc-heading);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  line-height: 1.3;
+
+  text-align: center;
+
+  cursor: pointer;
+
+  box-sizing: border-box;
+
+  box-shadow:
+    0 3px 9px rgba(30, 41, 80, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  animation:
+    rpplNCDayEnter
+    0.45s var(--nc-ease) backwards;
+
+  transition:
+    background var(--nc-transition),
+    color var(--nc-transition),
+    border-color var(--nc-transition),
+    transform var(--nc-transition),
+    box-shadow var(--nc-transition);
+}
+
+
+/* ==========================================================
+   21. CALENDAR DAY GRADIENT HIGHLIGHT
+========================================================== */
+
+.employee-calendar-day::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 15%;
+  right: 15%;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #818cf8,
+    transparent
+  );
+
+  opacity: 0;
+
+  pointer-events: none;
+
+  transition:
+    opacity var(--nc-transition);
+}
+
+
+/* ==========================================================
+   22. PREMIUM CALENDAR DAY HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-calendar-day:not(:disabled)
+  :not([aria-disabled="true"]) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .employee-calendar-day:not(:disabled)
+  :not([aria-disabled="true"]):focus-visible {
+    outline-color: var(--nc-primary);
+  }
+
+  .employee-calendar-day:not(:disabled):not(
+    [aria-disabled="true"]
+  ):hover {
+    z-index: 2;
+
+    background: linear-gradient(
+      145deg,
+      #eef2ff,
+      #e0e7ff
+    );
+
+    color: var(--nc-primary);
+
+    border-color: #a5b4fc;
+
+    transform:
+      translateY(-4px)
+      rotateX(4deg)
+      scale(1.025);
+
+    box-shadow: var(--nc-shadow-hover);
+  }
+
+  .employee-calendar-day:not(:disabled):not(
+    [aria-disabled="true"]
+  ):hover::before {
+    opacity: 1;
+  }
+
+}
+
+.employee-calendar-day:not(:disabled):not(
+  [aria-disabled="true"]
+):active {
+  transform: scale(0.96);
+}
+
+
+/* ==========================================================
+   23. PREMIUM SELECTED CALENDAR DATE
+========================================================== */
+
+.employee-calendar-day.selected,
+.employee-calendar-day[aria-selected="true"],
+.employee-calendar-day[aria-pressed="true"] {
+  border: 1px solid #6366f1;
+
+  background: var(--nc-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 9px 22px rgba(79, 70, 229, 0.25),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+  animation:
+    rpplNCSelectedPop
+    0.35s var(--nc-ease);
+}
+
+.employee-calendar-day.selected::before,
+.employee-calendar-day[aria-selected="true"]::before,
+.employee-calendar-day[aria-pressed="true"]::before {
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.85),
+    transparent
+  );
+
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-calendar-day.selected:not(:disabled):hover,
+  .employee-calendar-day[aria-selected="true"]:not(:disabled):hover,
+  .employee-calendar-day[aria-pressed="true"]:not(:disabled):hover {
+    background: linear-gradient(
+      135deg,
+      #3730a3,
+      #4f46e5,
+      #7c3aed
+    );
+
+    color: #ffffff;
+
+    border-color: #818cf8;
+
+    box-shadow:
+      0 12px 26px rgba(79, 70, 229, 0.32);
+  }
+
+}
+
+
+/* ==========================================================
+   24. CURRENT DATE INDICATOR
+========================================================== */
+
+.employee-calendar-day.today,
+.employee-calendar-day[aria-current="date"] {
+  border-color: #818cf8;
+
+  box-shadow:
+    inset 0 0 0 1px #818cf8,
+    0 4px 12px rgba(79, 70, 229, 0.08);
+}
+
+.employee-calendar-day.today::after,
+.employee-calendar-day[aria-current="date"]::after {
+  content: "";
+
+  position: absolute;
+
+  top: 6px;
+  right: 6px;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: var(--nc-primary);
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+
+  pointer-events: none;
+}
+
+.employee-calendar-day.selected.today::after,
+.employee-calendar-day.selected[aria-current="date"]::after,
+.employee-calendar-day[aria-selected="true"][aria-current="date"]::after,
+.employee-calendar-day[aria-pressed="true"][aria-current="date"]::after {
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.2);
+}
+
+
+/* ==========================================================
+   25. CALENDAR DAY TICKET INFORMATION
+========================================================== */
+
+.employee-calendar-day small {
+  display: block;
+
+  max-width: 100%;
+
+  color: var(--nc-muted);
+
+  font-size: 10px;
+  font-weight: 600;
+
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    color var(--nc-transition);
+}
+
+.employee-calendar-day.selected small,
+.employee-calendar-day[aria-selected="true"] small,
+.employee-calendar-day[aria-pressed="true"] small {
+  color: #e0e7ff;
+}
+
+
+/* ==========================================================
+   26. CALENDAR TICKET COUNT INDICATOR
+========================================================== */
+
+.employee-calendar-day :is(
+  .calendar-ticket-count,
+  .employee-ticket-count,
+  .ticket-count
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 21px;
+  min-height: 19px;
+
+  padding: 3px 6px;
+
+  border-radius: 6px;
+
+  background: #e0e7ff;
+
+  color: #4338ca;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  line-height: 1;
+
+  box-sizing: border-box;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.employee-calendar-day:is(
+  .selected,
+  [aria-selected="true"],
+  [aria-pressed="true"]
+) :is(
+  .calendar-ticket-count,
+  .employee-ticket-count,
+  .ticket-count
+) {
+  background: rgba(255, 255, 255, 0.22);
+
+  color: #ffffff;
+}
+
+
+/* ==========================================================
+   27. DATES WITH TICKETS
+========================================================== */
+
+.employee-calendar-day.has-tickets:not(.selected):not(
+  [aria-selected="true"]
+):not([aria-pressed="true"]) {
+  border-color: rgba(99, 102, 241, 0.28);
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #eef2ff
+  );
+}
+
+.employee-calendar-day.has-tickets::before {
+  opacity: 0.8;
+}
+
+
+/* ==========================================================
+   28. TICKET STATUS DOTS
+========================================================== */
+
+.calendar-ticket-dot {
+  display: inline-block;
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--nc-primary);
+
+  box-shadow:
+    0 0 0 2px rgba(99, 102, 241, 0.1);
+}
+
+.calendar-ticket-dot.new {
+  background: #2563eb;
+}
+
+.calendar-ticket-dot.assigned {
+  background: #7c3aed;
+}
+
+.calendar-ticket-dot.in-progress {
+  background: #0891b2;
+}
+
+.calendar-ticket-dot.pending-user {
+  background: #ea580c;
+}
+
+.calendar-ticket-dot.on-hold {
+  background: #d97706;
+}
+
+.calendar-ticket-dot.resolved {
+  background: #059669;
+}
+
+.calendar-ticket-dot.closed {
+  background: #64748b;
+}
+
+.calendar-ticket-dot.reopened {
+  background: #e11d48;
+}
+
+.calendar-ticket-dot.archived {
+  background: #94a3b8;
+}
+
+
+/* ==========================================================
+   29. CALENDAR WEEKEND STYLING
+========================================================== */
+
+.employee-calendar-day.weekend:not(.selected):not(
+  [aria-selected="true"]
+):not([aria-pressed="true"]) {
+  background: linear-gradient(
+    145deg,
+    #fafaff,
+    #f3f0ff
+  );
+
+  color: #7c3aed;
+}
+
+
+/* ==========================================================
+   30. OUTSIDE MONTH AND DISABLED DATES
+========================================================== */
+
+.employee-calendar-day.outside-month,
+.employee-calendar-day.other-month {
+  background: #f8fafc;
+
+  color: #64748b;
+
+  border-color: rgba(148, 163, 184, 0.12);
+
+  box-shadow: none;
+}
+
+.employee-calendar-day:disabled,
+.employee-calendar-day[aria-disabled="true"] {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+
+  animation: none;
+}
+
+.employee-calendar-day.empty {
+  background: transparent;
+
+  border-color: transparent;
+
+  box-shadow: none;
+
+  cursor: default;
+
+  animation: none;
+}
+
+.employee-calendar-day.empty::before {
+  display: none;
+}
+
+.employee-calendar-day.empty:hover {
+  background: transparent;
+
+  border-color: transparent;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   31. STAGGERED CALENDAR ENTRANCE
+========================================================== */
+
+.employee-calendar-grid
+.employee-calendar-day:nth-child(7n + 1) {
+  animation-delay: 0.02s;
+}
+
+.employee-calendar-grid
+.employee-calendar-day:nth-child(7n + 2) {
+  animation-delay: 0.04s;
+}
+
+.employee-calendar-grid
+.employee-calendar-day:nth-child(7n + 3) {
+  animation-delay: 0.06s;
+}
+
+.employee-calendar-grid
+.employee-calendar-day:nth-child(7n + 4) {
+  animation-delay: 0.08s;
+}
+
+.employee-calendar-grid
+.employee-calendar-day:nth-child(7n + 5) {
+  animation-delay: 0.10s;
+}
+
+.employee-calendar-grid
+.employee-calendar-day:nth-child(7n + 6) {
+  animation-delay: 0.12s;
+}
+
+.employee-calendar-grid
+.employee-calendar-day:nth-child(7n + 7) {
+  animation-delay: 0.14s;
+}
+
+
+/* ==========================================================
+   32. SELECTED DATE TICKET DETAILS
+========================================================== */
+
+.employee-calendar-details {
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 20px;
+
+  padding: 20px;
+
+  border: 1px solid var(--nc-border);
+  border-radius: 17px;
+
+  background: rgba(255, 255, 255, 0.8);
+
+  box-shadow: var(--nc-shadow);
+
+  box-sizing: border-box;
+
+  animation:
+    rpplNCCalendarEnter
+    0.45s var(--nc-ease);
+}
+
+.employee-calendar-details h3 {
+  margin: 0 0 14px;
+
+  color: var(--nc-heading);
+
+  font-size: 16px;
+  font-weight: 800;
+
+  letter-spacing: -0.3px;
+}
+
+.employee-calendar-details p {
+  color: var(--nc-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* ==========================================================
+   33. CALENDAR TICKET LIST
+========================================================== */
+
+.employee-calendar-ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  padding: 14px;
+
+  margin-bottom: 10px;
+
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 12px;
+
+  background: var(--nc-surface);
+
+  color: var(--nc-text);
+
+  text-decoration: none;
+
+  transition:
+    background var(--nc-transition),
+    border-color var(--nc-transition),
+    transform var(--nc-transition),
+    box-shadow var(--nc-transition);
+}
+
+.employee-calendar-ticket:last-child {
+  margin-bottom: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .employee-calendar-ticket:hover {
+    background: #eef2ff;
+
+    border-color: #c7d2fe;
+
+    transform: translateY(-2px);
+
+    box-shadow: var(--nc-shadow-hover);
+  }
+
+}
+
+.employee-calendar-ticket strong {
+  color: var(--nc-heading);
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.employee-calendar-ticket small {
+  color: var(--nc-muted);
+
+  font-size: 11px;
+}
+
+
+/* ==========================================================
+   34. CALENDAR LEGEND
+========================================================== */
+
+.employee-calendar-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px 18px;
+
+  margin-top: 16px;
+
+  padding: 13px 15px;
+
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 12px;
+
+  background: rgba(238, 242, 255, 0.6);
+
+  color: var(--nc-muted);
+
+  font-size: 11px;
+}
+
+.employee-calendar-legend > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+}
+
+
+/* ==========================================================
+   35. CALENDAR EMPTY STATE
+========================================================== */
+
+.employee-calendar-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 120px;
+
+  padding: 20px;
+
+  border: 1px dashed #c7d2fe;
+  border-radius: 14px;
+
+  background: rgba(238, 242, 255, 0.4);
+
+  color: var(--nc-muted);
+
+  font-size: 12px;
+
+  text-align: center;
+}
+
+.employee-calendar-empty svg {
+  width: 32px;
+  height: 32px;
+
+  color: #818cf8;
+}
+
+
+/* ==========================================================
+   36. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+:is(
+  .employee-calendar-day,
+  .notification-button,
+  .notification-bell,
+  .employee-calendar-navigation button,
+  .employee-calendar-ticket,
+  .notification-dropdown a,
+  .notification-dropdown button
+):focus-visible {
+  outline: 2px solid #6366f1;
+
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   37. PREMIUM ANIMATION LIBRARY
+========================================================== */
+
+
+/* NOTIFICATION BADGE ENTRANCE */
+
+@keyframes rpplNCBadgeEnter {
+  0% {
+    opacity: 0;
+
+    scale: 0.5;
+  }
+
+  65% {
+    opacity: 1;
+
+    scale: 1.15;
+  }
+
+  100% {
+    opacity: 1;
+
+    scale: 1;
+  }
+}
+
+
+/* NOTIFICATION BADGE PULSE */
+
+@keyframes rpplNCBadgePulse {
+  0%,
+  100% {
+    scale: 1;
+
+    box-shadow:
+      0 0 0 0 rgba(225, 29, 72, 0.3);
+  }
+
+  50% {
+    scale: 1.08;
+
+    box-shadow:
+      0 0 0 7px rgba(225, 29, 72, 0);
+  }
+}
+
+
+/* NOTIFICATION BELL ROTATION */
+
+@keyframes rpplNCBellRing {
+  0%,
+  100% {
+    rotate: 0deg;
+  }
+
+  15% {
+    rotate: 14deg;
+  }
+
+  30% {
+    rotate: -14deg;
+  }
+
+  45% {
+    rotate: 9deg;
+  }
+
+  60% {
+    rotate: -9deg;
+  }
+
+  75% {
+    rotate: 4deg;
+  }
+}
+
+
+/* NOTIFICATION DROPDOWN */
+
+@keyframes rpplNCDropdownEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 -10px;
+    scale: 0.97;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+
+/* CALENDAR CONTAINER ENTRANCE */
+
+@keyframes rpplNCCalendarEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 16px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* CALENDAR DAY 3D ENTRANCE */
+
+@keyframes rpplNCDayEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 10px;
+    scale: 0.96;
+    rotate: x -4deg;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+    scale: 1;
+    rotate: x 0deg;
+  }
+}
+
+
+/* SELECTED DATE POP */
+
+@keyframes rpplNCSelectedPop {
+  0% {
+    scale: 0.96;
+  }
+
+  65% {
+    scale: 1.04;
+  }
+
+  100% {
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   38. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .employee-calendar {
+    padding: 28px;
+  }
+
+  .employee-calendar-grid {
+    gap: 10px;
+  }
+
+  .employee-calendar-day {
+    min-height: 85px;
+
+    font-size: 14px;
+
+    border-radius: 15px;
+  }
+
+  .employee-calendar-day small {
+    font-size: 11px;
+  }
+
+}
+
+
+/* ==========================================================
+   39. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 1100px) {
+
+  .employee-calendar {
+    padding: 20px;
+  }
+
+  .employee-calendar-grid {
+    gap: 6px;
+  }
+
+  .employee-calendar-day {
+    min-height: 65px;
+
+    padding: 8px 4px;
+
+    border-radius: 11px;
+  }
+
+}
+
+
+/* ==========================================================
+   40. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .employee-calendar {
+    padding: 16px;
+
+    border-radius: 18px;
+  }
+
+  .employee-calendar-header {
+    gap: 12px;
+  }
+
+  .employee-calendar-header h2,
+  .employee-calendar-header h3 {
+    font-size: 16px;
+  }
+
+  .employee-calendar-grid {
+    gap: 5px;
+
+    margin: 14px 0;
+  }
+
+  .employee-calendar-day {
+    min-height: 55px;
+
+    padding: 6px 3px;
+
+    gap: 3px;
+
+    border-radius: 9px;
+
+    font-size: 12px;
+  }
+
+  .employee-calendar-day small {
+    font-size: 9px;
+  }
+
+  .employee-calendar-navigation button {
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .employee-calendar-details {
+    padding: 15px;
+
+    border-radius: 14px;
+  }
+
+  :is(
+    .notification-button,
+    .notification-bell
+  ) {
+    width: 39px;
+    height: 39px;
+
+    border-radius: 11px;
+  }
+
+  :is(
+    .notification-button,
+    .notification-bell
+  ) > svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .notification-dropdown {
+    width: min(350px, calc(100vw - 24px));
+
+    border-radius: 16px;
+  }
+
+}
+
+
+/* ==========================================================
+   41. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .employee-calendar {
+    padding: 12px;
+  }
+
+  .employee-calendar-grid {
+    gap: 3px;
+  }
+
+  .employee-calendar-day {
+    min-height: 46px;
+
+    padding: 5px 2px;
+
+    border-radius: 7px;
+
+    font-size: 11px;
+  }
+
+  .employee-calendar-day small {
+    font-size: 8px;
+  }
+
+  .employee-calendar-day.today::after,
+  .employee-calendar-day[aria-current="date"]::after {
+    top: 4px;
+    right: 4px;
+
+    width: 4px;
+    height: 4px;
+  }
+
+  .employee-calendar-grid :is(
+    .employee-calendar-weekday,
+    .calendar-weekday,
+    .weekday
+  ) {
+    min-height: 29px;
+
+    font-size: 9px;
+
+    letter-spacing: 0;
+  }
+
+  .employee-calendar-day :is(
+    .calendar-ticket-count,
+    .employee-ticket-count,
+    .ticket-count
+  ) {
+    min-width: 16px;
+    min-height: 15px;
+
+    padding: 2px 3px;
+
+    font-size: 8px;
+  }
+
+  .employee-calendar-legend {
+    gap: 9px;
+
+    padding: 10px;
+
+    font-size: 10px;
+  }
+
+  .notification-count-badge {
+    min-width: 19px;
+    height: 19px;
+
+    font-size: 9px;
+  }
+
+}
+
+
+/* ==========================================================
+   42. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .employee-calendar-day:hover,
+  .employee-calendar-ticket:hover,
+  .employee-calendar-navigation button:hover {
+    transform: none;
+  }
+
+  :is(
+    .notification-button,
+    .notification-bell
+  ):hover {
+    transform: none;
+  }
+
+  :is(
+    .notification-button,
+    .notification-bell
+  ):hover > svg {
+    animation: none;
+  }
+
+}
+
+
+/* ==========================================================
+   43. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .notification-count-badge,
+  .notification-count-badge::before,
+  .notification-dropdown,
+  .notification-dropdown *,
+  .employee-calendar,
+  .employee-calendar *,
+  .employee-calendar-grid,
+  .employee-calendar-day,
+  .employee-calendar-day::before,
+  .employee-calendar-day::after,
+  .employee-calendar-details,
+  .employee-calendar-ticket,
+  .employee-calendar-navigation button,
+  .menu-link:hover .notification-count-badge,
+  .notification-button,
+  .notification-bell,
+  .notification-button svg,
+  .notification-bell svg {
+    animation: none !important;
+
+    transition: none !important;
+  }
+
+  .employee-calendar-day:hover,
+  .employee-calendar-ticket:hover,
+  .notification-button:hover,
+  .notification-bell:hover {
+    transform: none !important;
+  }
+
+  .menu-link:hover .notification-count-badge {
+    scale: 1 !important;
+  }
+
+}
+
+
+/* ==========================================================
+   44. GLASSMORPHISM FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(18px)) or
+  (-webkit-backdrop-filter: blur(18px))
+) {
+
+  .employee-calendar {
+    background: #f4f7ff;
+  }
+
+  .notification-dropdown {
+    background: #ffffff;
+  }
+
+}
+
+
+/* ==========================================================
+   45. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .notification-count-badge,
+  .notification-button,
+  .notification-bell,
+  .notification-dropdown,
+  .employee-calendar-navigation {
+    display: none !important;
+  }
+
+  .employee-calendar,
+  .employee-calendar-grid,
+  .employee-calendar-day,
+  .employee-calendar-details,
+  .employee-calendar-ticket {
+    animation: none !important;
+
+    transition: none !important;
+
+    box-shadow: none !important;
+
+    transform: none !important;
+  }
+
+  .employee-calendar {
+    padding: 10px;
+
+    background: #ffffff;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .employee-calendar-day {
+    background: #ffffff;
+
+    color: #17233d;
+
+    border-color: #cbd5e1;
+
+    break-inside: avoid;
+  }
+
+  .employee-calendar-day.selected,
+  .employee-calendar-day[aria-selected="true"],
+  .employee-calendar-day[aria-pressed="true"] {
+    background: #e0e7ff;
+
+    color: #4338ca;
+
+    border-color: #6366f1;
+  }
+
+  .employee-calendar-day small,
+  .employee-calendar-day.selected small {
+    color: #475569;
+  }
+
+}
+
+

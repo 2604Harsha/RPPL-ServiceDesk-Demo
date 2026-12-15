@@ -1,0 +1,3090 @@
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   ITASSETS.CSS
+
+   PREMIUM IT ASSET MANAGEMENT
+
+   Glassmorphism | 3D Effects | Premium Tables
+   Asset Register | Excel Upload | Asset Details
+   Animations | Transitions | Responsive Design
+========================================================== */
+
+
+/* ==========================================================
+   01. DESIGN TOKENS
+========================================================== */
+
+:root {
+  --asset-primary: #4f46e5;
+  --asset-secondary: #8b5cf6;
+  --asset-accent: #0891b2;
+
+  --asset-navy: #0b1426;
+  --asset-heading: #17233d;
+  --asset-text: #334155;
+  --asset-muted: #64748b;
+
+  --asset-blue: #2563eb;
+  --asset-purple: #7c3aed;
+  --asset-green: #059669;
+  --asset-cyan: #0891b2;
+  --asset-orange: #ea580c;
+  --asset-yellow: #d97706;
+  --asset-red: #e11d48;
+
+  --asset-border: rgba(148, 163, 184, 0.25);
+
+  --asset-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #4f46e5,
+    #8b5cf6
+  );
+
+  --asset-success-gradient: linear-gradient(
+    135deg,
+    #047857,
+    #059669,
+    #10b981
+  );
+
+  --asset-surface: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.97),
+    rgba(238, 242, 255, 0.88)
+  );
+
+  --asset-shadow:
+    0 8px 25px rgba(30, 41, 80, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --asset-hover-shadow:
+    0 22px 45px -12px rgba(30, 41, 80, 0.18);
+
+  --asset-focus:
+    0 0 0 4px rgba(79, 70, 229, 0.13);
+
+  --asset-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --asset-transition:
+    0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ==========================================================
+   02. MAIN IT ASSETS PAGE
+========================================================== */
+
+.it-assets {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  box-sizing: border-box;
+
+  color: var(--asset-text);
+
+  font-family: inherit;
+
+  animation:
+    rpplAssetPageEnter
+    0.55s var(--asset-ease);
+}
+
+.it-assets *,
+.it-assets *::before,
+.it-assets *::after {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   03. ASSET PAGE HEADING
+========================================================== */
+
+.it-assets .asset-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  margin-bottom: 24px;
+}
+
+.it-assets h2,
+.it-assets h3 {
+  margin: 0;
+
+  color: var(--asset-heading);
+
+  font-weight: 750;
+
+  letter-spacing: -0.4px;
+}
+
+.it-assets .asset-heading h2 {
+  font-size: clamp(23px, 3vw, 30px);
+
+  font-weight: 800;
+
+  line-height: 1.3;
+}
+
+.it-assets .asset-heading p {
+  margin: 6px 0 0;
+
+  color: var(--asset-muted);
+
+  font-size: 13px;
+
+  line-height: 1.6;
+}
+
+
+/* ==========================================================
+   04. ASSET REGISTER SUMMARY GRID
+========================================================== */
+
+.it-assets .asset-register-summary {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 18px;
+
+  margin: 24px 0 28px;
+
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   05. PREMIUM ASSET SUMMARY CARDS
+========================================================== */
+
+.it-assets .asset-register-card {
+  --card-accent: #4f46e5;
+  --card-soft: #eef2ff;
+
+  position: relative;
+
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 14px;
+
+  min-width: 0;
+  min-height: 132px;
+
+  padding: 24px;
+
+  border: 1px solid var(--asset-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 18px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    var(--card-soft)
+  );
+
+  box-shadow: var(--asset-shadow);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  overflow: hidden;
+
+  animation:
+    rpplAssetCardEnter
+    0.6s var(--asset-ease) backwards;
+
+  transition:
+    transform var(--asset-transition),
+    box-shadow var(--asset-transition),
+    border-color var(--asset-transition);
+}
+
+
+/* ==========================================================
+   06. SUMMARY CARD COLOR VARIATIONS
+========================================================== */
+
+.it-assets .asset-register-card:nth-child(1) {
+  --card-accent: #4f46e5;
+  --card-soft: #eef2ff;
+
+  animation-delay: 0.05s;
+}
+
+.it-assets .asset-register-card:nth-child(2) {
+  --card-accent: #0891b2;
+  --card-soft: #ecfeff;
+
+  animation-delay: 0.10s;
+}
+
+.it-assets .asset-register-card:nth-child(3) {
+  --card-accent: #7c3aed;
+  --card-soft: #f5f3ff;
+
+  animation-delay: 0.15s;
+}
+
+.it-assets .asset-register-card:nth-child(4) {
+  --card-accent: #059669;
+  --card-soft: #ecfdf5;
+
+  animation-delay: 0.20s;
+}
+
+
+/* ==========================================================
+   07. SUMMARY CARD TOP ACCENT
+========================================================== */
+
+.it-assets .asset-register-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  right: 0;
+  left: 0;
+
+  height: 3px;
+
+  background: linear-gradient(
+    90deg,
+    var(--card-accent),
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   08. SUMMARY CARD AMBIENT GLOW
+========================================================== */
+
+.it-assets .asset-register-card::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -45px;
+  right: -45px;
+
+  width: 140px;
+  height: 140px;
+
+  border-radius: 50%;
+
+  background: var(--card-accent);
+
+  opacity: 0.07;
+
+  filter: blur(10px);
+
+  pointer-events: none;
+
+  transition:
+    transform 0.5s var(--asset-ease),
+    opacity var(--asset-transition);
+}
+
+
+/* ==========================================================
+   09. PREMIUM SUMMARY CARD 3D HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .it-assets .asset-register-card:hover {
+    transform:
+      perspective(900px)
+      translateY(-6px)
+      rotateX(3deg);
+
+    border-color: var(--card-accent);
+
+    box-shadow: var(--asset-hover-shadow);
+  }
+
+  .it-assets .asset-register-card:hover::after {
+    transform: scale(1.4);
+
+    opacity: 0.12;
+  }
+
+}
+
+
+/* ==========================================================
+   10. SUMMARY CARD LABELS
+========================================================== */
+
+.it-assets .asset-register-card span {
+  color: var(--asset-muted);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+
+  transition: color var(--asset-transition);
+}
+
+.it-assets .asset-register-card:hover span {
+  color: var(--card-accent);
+}
+
+
+/* ==========================================================
+   11. SUMMARY CARD VALUES
+========================================================== */
+
+.it-assets .asset-register-card strong {
+  color: var(--card-accent);
+
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+
+  animation:
+    rpplAssetValueEnter
+    0.7s var(--asset-ease) backwards;
+
+  transition: transform var(--asset-transition);
+}
+
+.it-assets .asset-register-card:hover strong {
+  transform: translateX(3px);
+}
+
+
+/* ==========================================================
+   12. OPTIONAL SUMMARY CARD ICONS
+========================================================== */
+
+.it-assets .asset-register-card > svg,
+.it-assets .asset-register-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 42px;
+  height: 42px;
+
+  padding: 10px;
+
+  border-radius: 12px;
+
+  background: var(--card-soft);
+
+  color: var(--card-accent);
+
+  transition:
+    transform var(--asset-transition),
+    box-shadow var(--asset-transition);
+}
+
+.it-assets .asset-register-card:hover > svg,
+.it-assets .asset-register-card:hover .asset-register-icon {
+  transform: rotate(-7deg) scale(1.08);
+}
+
+
+/* ==========================================================
+   13. ASSET CREATION AND UPLOAD GRID
+========================================================== */
+
+.it-assets .asset-entry-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 2fr)
+    minmax(240px, 1fr);
+
+  align-items: start;
+
+  gap: 22px;
+
+  min-width: 0;
+
+  margin-bottom: 24px;
+}
+
+
+/* ==========================================================
+   14. PREMIUM GLASS ASSET PANELS
+========================================================== */
+
+.it-assets .asset-box {
+  position: relative;
+
+  min-width: 0;
+
+  padding: 24px;
+
+  border: 1px solid var(--asset-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 20px;
+
+  background: var(--asset-surface);
+
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+
+  box-shadow: var(--asset-shadow);
+
+  animation:
+    rpplAssetCardEnter
+    0.6s var(--asset-ease) backwards;
+
+  transition:
+    border-color var(--asset-transition),
+    box-shadow var(--asset-transition);
+}
+
+.it-assets .asset-box::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 20px;
+  right: 20px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #818cf8,
+    #a78bfa,
+    transparent
+  );
+
+  opacity: 0.65;
+
+  pointer-events: none;
+}
+
+.it-assets .asset-box:hover {
+  border-color: rgba(129, 140, 248, 0.35);
+
+  box-shadow:
+    0 15px 32px rgba(30, 41, 80, 0.09);
+}
+
+.it-assets .asset-box h2,
+.it-assets .asset-box h3 {
+  font-size: 17px;
+
+  font-weight: 750;
+
+  line-height: 1.4;
+}
+
+
+/* ==========================================================
+   15. ASSET CREATION FORM
+========================================================== */
+
+.it-assets .asset-form {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 18px;
+
+  margin-top: 22px;
+}
+
+.it-assets label,
+.it-assets .asset-upload {
+  display: grid;
+
+  gap: 9px;
+
+  min-width: 0;
+}
+
+.it-assets label {
+  margin: 0;
+
+  color: var(--asset-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.5;
+
+  transition: color var(--asset-transition);
+}
+
+.it-assets label:focus-within {
+  color: var(--asset-primary);
+}
+
+
+/* ==========================================================
+   16. PREMIUM INPUTS AND SELECTS
+========================================================== */
+
+.it-assets input,
+.it-assets select,
+.it-assets textarea {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: 44px;
+
+  padding: 11px 14px;
+
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 11px;
+
+  background-color: rgba(255, 255, 255, 0.95);
+
+  color: var(--asset-heading);
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  outline: none;
+
+  transition:
+    border-color var(--asset-transition),
+    background-color var(--asset-transition),
+    box-shadow var(--asset-transition);
+}
+
+.it-assets input:hover,
+.it-assets select:hover,
+.it-assets textarea:hover {
+  border-color: #a5b4fc;
+}
+
+.it-assets input:focus,
+.it-assets select:focus,
+.it-assets textarea:focus {
+  border-color: var(--asset-primary);
+
+  background-color: #ffffff;
+
+  box-shadow: var(--asset-focus);
+}
+
+.it-assets input::placeholder,
+.it-assets textarea::placeholder {
+  color: #94a3b8;
+}
+
+.it-assets input:disabled,
+.it-assets select:disabled,
+.it-assets input[readonly],
+.it-assets textarea[readonly] {
+  background-color: #f1f5f9;
+
+  color: #64748b;
+
+  cursor: default;
+}
+
+.it-assets textarea {
+  min-height: 100px;
+
+  resize: vertical;
+}
+
+
+/* ==========================================================
+   17. PREMIUM DROPDOWN SELECTS
+========================================================== */
+
+.it-assets select {
+  padding-right: 36px;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px;
+
+  cursor: pointer;
+}
+
+.it-assets select option {
+  background: #ffffff;
+
+  color: var(--asset-heading);
+}
+
+
+/* ==========================================================
+   18. DATE INPUT CALENDAR ICON
+========================================================== */
+
+.it-assets input[type="date"] {
+  color-scheme: light;
+}
+
+.it-assets
+input[type="date"]::-webkit-calendar-picker-indicator {
+  opacity: 1;
+
+  filter: brightness(0);
+
+  cursor: pointer;
+}
+
+
+/* ==========================================================
+   19. STAGGERED FORM ANIMATIONS
+========================================================== */
+
+.it-assets .asset-form > label {
+  animation:
+    rpplAssetFieldEnter
+    0.45s var(--asset-ease) backwards;
+}
+
+.it-assets .asset-form > label:nth-child(1) {
+  animation-delay: 0.03s;
+}
+
+.it-assets .asset-form > label:nth-child(2) {
+  animation-delay: 0.06s;
+}
+
+.it-assets .asset-form > label:nth-child(3) {
+  animation-delay: 0.09s;
+}
+
+.it-assets .asset-form > label:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.it-assets .asset-form > label:nth-child(5) {
+  animation-delay: 0.15s;
+}
+
+.it-assets .asset-form > label:nth-child(6) {
+  animation-delay: 0.18s;
+}
+
+.it-assets .asset-form > label:nth-child(7) {
+  animation-delay: 0.21s;
+}
+
+
+/* ==========================================================
+   20. FORM ACTIONS
+========================================================== */
+
+.it-assets .asset-form-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  grid-column: 1 / -1;
+
+  gap: 12px;
+
+  margin-top: 6px;
+  padding-top: 16px;
+
+  border-top: 1px solid var(--asset-border);
+}
+
+
+/* ==========================================================
+   21. PREMIUM EXCEL UPLOAD PANEL
+========================================================== */
+
+.it-assets .asset-upload {
+  margin-top: 20px;
+
+  gap: 16px;
+}
+
+.it-assets .asset-upload p {
+  margin: 0;
+
+  color: var(--asset-muted);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+
+/* ==========================================================
+   22. PREMIUM FILE INPUT
+========================================================== */
+
+.it-assets input[type="file"] {
+  min-height: 64px;
+
+  padding: 12px;
+
+  border: 1px dashed rgba(99, 102, 241, 0.4);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #f5f7ff,
+    #eef2ff
+  );
+
+  color: var(--asset-muted);
+
+  font-size: 12px;
+
+  cursor: pointer;
+}
+
+.it-assets input[type="file"]:hover {
+  border-color: var(--asset-primary);
+
+  background: #e8edff;
+}
+
+.it-assets input[type="file"]::file-selector-button {
+  margin-right: 10px;
+
+  padding: 10px 13px;
+
+  border: 0;
+  border-radius: 8px;
+
+  background: var(--asset-gradient);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    filter var(--asset-transition),
+    box-shadow var(--asset-transition);
+}
+
+.it-assets
+input[type="file"]::file-selector-button:hover {
+  filter: brightness(1.1);
+
+  box-shadow:
+    0 5px 12px rgba(79, 70, 229, 0.2);
+}
+
+
+/* ==========================================================
+   23. OPTIONAL DRAG AND DROP UPLOAD AREA
+========================================================== */
+
+.it-assets .asset-dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 170px;
+
+  padding: 24px;
+
+  border: 2px dashed rgba(129, 140, 248, 0.4);
+  border-radius: 16px;
+
+  background: rgba(238, 242, 255, 0.6);
+
+  color: var(--asset-muted);
+
+  text-align: center;
+
+  transition:
+    background var(--asset-transition),
+    border-color var(--asset-transition);
+}
+
+.it-assets .asset-dropzone:hover,
+.it-assets .asset-dropzone.is-dragging {
+  border-color: var(--asset-primary);
+
+  background: #e0e7ff;
+}
+
+.it-assets .asset-dropzone svg {
+  width: 36px;
+  height: 36px;
+
+  color: var(--asset-primary);
+}
+
+
+/* ==========================================================
+   24. GENERAL ASSET BUTTONS
+========================================================== */
+
+.it-assets .asset-action,
+.it-assets .asset-link,
+.it-assets .asset-dialog button,
+.it-assets .asset-demo-download,
+.it-assets .asset-export-btn {
+  position: relative;
+
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  width: fit-content;
+  max-width: 100%;
+
+  min-height: 40px;
+
+  padding: 10px 17px;
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  background: var(--asset-gradient);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 7px 18px rgba(79, 70, 229, 0.2);
+
+  transition:
+    transform var(--asset-transition),
+    box-shadow var(--asset-transition),
+    background var(--asset-transition),
+    border-color var(--asset-transition),
+    color var(--asset-transition),
+    filter var(--asset-transition);
+}
+
+
+/* ==========================================================
+   25. BUTTON ICONS
+========================================================== */
+
+.it-assets .asset-action svg,
+.it-assets .asset-link svg,
+.it-assets .asset-export-btn svg,
+.it-assets .asset-demo-download svg,
+.it-assets .asset-close-btn svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  transition: transform var(--asset-transition);
+}
+
+
+/* ==========================================================
+   26. BUTTON SHINE EFFECT
+========================================================== */
+
+.it-assets .asset-action::after,
+.it-assets .asset-link::after,
+.it-assets .asset-export-btn::after,
+.it-assets .asset-demo-download::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition: left 0.65s ease;
+}
+
+
+/* ==========================================================
+   27. BUTTON HOVER AND CLICK
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .it-assets .asset-action:not(:disabled):not([aria-disabled="true"]):hover,
+  .it-assets .asset-link:not([aria-disabled="true"]):hover,
+  .it-assets .asset-export-btn:not(:disabled):hover,
+  .it-assets .asset-demo-download:not([aria-disabled="true"]):hover {
+    transform: translateY(-3px);
+
+    filter: brightness(1.06);
+
+    box-shadow:
+      0 12px 25px rgba(79, 70, 229, 0.24);
+  }
+
+  .it-assets .asset-action:not(:disabled):hover::after,
+  .it-assets .asset-link:hover::after,
+  .it-assets .asset-export-btn:not(:disabled):hover::after,
+  .it-assets .asset-demo-download:hover::after {
+    left: 145%;
+  }
+
+  .it-assets .asset-action:hover svg,
+  .it-assets .asset-link:hover svg,
+  .it-assets .asset-export-btn:hover svg,
+  .it-assets .asset-demo-download:hover svg {
+    transform: scale(1.12);
+  }
+
+}
+
+.it-assets button:enabled:active,
+.it-assets .asset-link:active,
+.it-assets .asset-demo-download:active {
+  transform: scale(0.97);
+}
+
+.it-assets button:disabled,
+.it-assets [aria-disabled="true"] {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   28. PREMIUM EXCEL EXPORT BUTTON
+========================================================== */
+
+.it-assets .asset-export-btn,
+.it-assets .asset-dialog .asset-export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  border-color: transparent;
+
+  background: var(--asset-success-gradient);
+
+  color: #ffffff;
+
+  white-space: nowrap;
+
+  box-shadow:
+    0 7px 18px rgba(5, 150, 105, 0.2);
+}
+
+.it-assets .asset-export-btn:enabled:hover {
+  background: linear-gradient(
+    135deg,
+    #065f46,
+    #059669
+  );
+
+  box-shadow:
+    0 12px 24px rgba(5, 150, 105, 0.25);
+}
+
+.it-assets .asset-export-btn:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ==========================================================
+   29. DEMO EXCEL DOWNLOAD SECTION
+========================================================== */
+
+.it-assets .asset-demo-section {
+  margin: 20px 0;
+
+  padding: 16px;
+
+  border: 1px solid rgba(5, 150, 105, 0.15);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #f0fdf4,
+    #ecfdf5
+  );
+
+  transition:
+    border-color var(--asset-transition),
+    box-shadow var(--asset-transition);
+}
+
+.it-assets .asset-demo-section:hover {
+  border-color: rgba(5, 150, 105, 0.3);
+
+  box-shadow:
+    0 6px 16px rgba(5, 150, 105, 0.07);
+}
+
+
+/* ==========================================================
+   30. DEMO EXCEL DOWNLOAD BUTTON
+========================================================== */
+
+.it-assets .asset-demo-download {
+  background: var(--asset-success-gradient);
+
+  color: #ffffff;
+
+  text-decoration: none;
+
+  box-shadow:
+    0 6px 16px rgba(5, 150, 105, 0.18);
+}
+
+.it-assets .asset-demo-download:hover {
+  text-decoration: none;
+
+  box-shadow:
+    0 10px 22px rgba(5, 150, 105, 0.24);
+}
+
+.it-assets .asset-demo-note {
+  margin-top: 10px;
+
+  color: #047857;
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.7;
+
+  opacity: 1;
+}
+
+
+/* ==========================================================
+   31. PREMIUM ASSET REGISTER TABLE CONTAINER
+========================================================== */
+
+.it-assets .asset-scroll {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  height: 65vh;
+  max-height: 650px;
+
+  overflow-x: auto;
+  overflow-y: auto;
+
+  border: 1px solid var(--asset-border);
+  border-radius: 15px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 5px 18px rgba(30, 41, 80, 0.04);
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #eef2ff;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+
+/* ==========================================================
+   32. ASSET REGISTER TABLE
+========================================================== */
+
+.it-assets .asset-scroll table {
+  width: 100%;
+  min-width: 1250px;
+
+  max-width: none;
+
+  margin: 0;
+
+  table-layout: fixed;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  font-size: 12px;
+}
+
+
+/* ==========================================================
+   33. ASSET REGISTER TABLE CELLS
+========================================================== */
+
+.it-assets .asset-scroll th,
+.it-assets .asset-scroll td {
+  padding: 12px 7px;
+
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+
+  text-align: center;
+  vertical-align: middle;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+
+/* ==========================================================
+   34. PREMIUM STICKY TABLE HEADER
+========================================================== */
+
+.it-assets .asset-scroll thead th {
+  position: sticky;
+
+  top: 0;
+  z-index: 5;
+
+  height: 56px;
+
+  padding: 13px 7px;
+
+  border-bottom: 1px solid #c7d2fe;
+
+  background: #e0e7ff;
+
+  color: #3730a3;
+
+  font-size: 10.5px;
+  font-weight: 800;
+
+  line-height: 1.5;
+  letter-spacing: 0.3px;
+
+  text-transform: uppercase;
+
+  white-space: normal;
+
+  box-shadow:
+    0 2px 3px rgba(30, 41, 80, 0.03);
+}
+
+
+/* ==========================================================
+   35. SERIAL NUMBER COLUMN
+========================================================== */
+
+.it-assets .asset-scroll th:first-child,
+.it-assets .asset-scroll td:first-child {
+  width: 55px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ==========================================================
+   36. SITE NAME COLUMN
+========================================================== */
+
+.it-assets .asset-scroll th:nth-child(2),
+.it-assets .asset-scroll td:nth-child(2) {
+  width: 150px;
+
+  padding-left: 13px;
+
+  text-align: left;
+}
+
+.it-assets .asset-scroll tbody th[scope="row"] {
+  background: #eef2ff;
+
+  color: #3730a3;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  text-align: left;
+
+  white-space: normal;
+
+  transition: background var(--asset-transition);
+}
+
+
+/* ==========================================================
+   37. ASSET REGISTER DATA ROWS
+========================================================== */
+
+.it-assets .asset-scroll tbody td {
+  height: 46px;
+
+  background: #ffffff;
+
+  color: var(--asset-text);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    background-color var(--asset-transition),
+    color var(--asset-transition);
+}
+
+.it-assets .asset-scroll tbody tr:nth-child(even) td {
+  background: #f8fafc;
+}
+
+.it-assets .asset-scroll tbody tr:hover td,
+.it-assets .asset-scroll tbody tr:focus-within td {
+  background: #eef2ff;
+}
+
+.it-assets .asset-scroll tbody tr:hover th[scope="row"] {
+  background: #e0e7ff;
+}
+
+
+/* ==========================================================
+   38. PREMIUM STICKY TOTAL ROW
+========================================================== */
+
+.it-assets .asset-scroll tfoot th,
+.it-assets .asset-scroll tfoot td {
+  position: sticky;
+
+  bottom: 0;
+  z-index: 3;
+
+  min-height: 46px;
+
+  padding: 13px 7px;
+
+  border-top: 2px solid #a5b4fc;
+  border-bottom: 0;
+
+  background: #e0e7ff;
+
+  color: #312e81;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  font-variant-numeric: tabular-nums;
+
+  box-shadow:
+    0 -3px 8px rgba(30, 41, 80, 0.04);
+}
+
+
+/* ==========================================================
+   39. TABLE BORDER CLEANUP
+========================================================== */
+
+.it-assets .asset-scroll th:last-child,
+.it-assets .asset-scroll td:last-child {
+  border-right: 0;
+}
+
+.it-assets .asset-scroll tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+
+/* ==========================================================
+   40. PREMIUM CLICKABLE ASSET COUNTS
+========================================================== */
+
+.it-assets .asset-count,
+.it-assets .asset-dialog .asset-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  width: auto;
+
+  min-width: 30px;
+  min-height: 29px;
+
+  padding: 5px 8px;
+
+  border: 1px solid rgba(129, 140, 248, 0.16);
+  border-radius: 8px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+
+  line-height: 1.3;
+
+  font-variant-numeric: tabular-nums;
+
+  text-decoration: none;
+
+  cursor: pointer;
+
+  box-shadow: none;
+
+  transition:
+    transform var(--asset-transition),
+    background var(--asset-transition),
+    color var(--asset-transition),
+    box-shadow var(--asset-transition),
+    border-color var(--asset-transition);
+}
+
+
+/* ==========================================================
+   41. CLICKABLE COUNT HOVER EFFECT
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .it-assets .asset-count:not(:disabled):hover {
+    transform: translateY(-2px) scale(1.06);
+
+    border-color: transparent;
+
+    background: var(--asset-gradient);
+
+    color: #ffffff;
+
+    box-shadow:
+      0 5px 12px rgba(79, 70, 229, 0.22);
+  }
+
+}
+
+.it-assets .asset-count:active {
+  transform: scale(0.94);
+}
+
+.it-assets .asset-count:focus-visible {
+  outline: 2px solid var(--asset-primary);
+
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================
+   42. ZERO ASSET COUNT
+========================================================== */
+
+.it-assets .asset-zero-count {
+  display: inline-block;
+
+  min-width: 24px;
+
+  color: #94a3b8;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  font-variant-numeric: tabular-nums;
+
+  text-align: center;
+}
+
+
+/* ==========================================================
+   43. ASSET TOTAL CELLS
+========================================================== */
+
+.it-assets .asset-scroll tbody .asset-total-cell {
+  background: #eef2ff;
+
+  color: #3730a3;
+
+  font-weight: 800;
+}
+
+.it-assets .asset-grand-total {
+  color: #312e81;
+
+  font-weight: 800;
+}
+
+.it-assets .asset-grand-total .asset-count,
+.it-assets .asset-total-cell .asset-count,
+.it-assets .asset-scroll tfoot .asset-count {
+  border-color: rgba(79, 70, 229, 0.18);
+
+  background: #c7d2fe;
+
+  color: #3730a3;
+
+  font-weight: 800;
+}
+
+.it-assets .asset-grand-total .asset-count:hover,
+.it-assets .asset-total-cell .asset-count:hover,
+.it-assets .asset-scroll tfoot .asset-count:hover {
+  background: var(--asset-gradient);
+
+  color: #ffffff;
+}
+
+
+/* ==========================================================
+   44. PREMIUM ASSET DETAILS DIALOG
+========================================================== */
+
+.it-assets .asset-dialog {
+  width: min(1100px, 94vw);
+
+  max-width: 94vw;
+  max-height: 85vh;
+  max-height: 85dvh;
+
+  margin: auto;
+  padding: 26px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 22px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  color: var(--asset-text);
+
+  overflow: auto;
+
+  box-shadow:
+    0 30px 80px rgba(15, 23, 42, 0.25),
+    0 10px 25px rgba(79, 70, 229, 0.08);
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc transparent;
+}
+
+.it-assets .asset-dialog[open] {
+  animation:
+    rpplAssetDialogEnter
+    0.4s var(--asset-ease);
+}
+
+
+/* ==========================================================
+   45. PREMIUM DIALOG BACKDROP
+========================================================== */
+
+.it-assets .asset-dialog::backdrop {
+  background: rgba(11, 20, 38, 0.58);
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  animation:
+    rpplAssetBackdropEnter
+    0.3s ease;
+}
+
+
+/* ==========================================================
+   46. ASSET DETAILS POPUP HEADER
+========================================================== */
+
+.it-assets .asset-dialog-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  width: 100%;
+
+  padding-bottom: 20px;
+
+  border-bottom: 1px solid var(--asset-border);
+}
+
+.it-assets .asset-dialog-heading h3 {
+  margin: 0;
+
+  color: var(--asset-heading);
+
+  font-size: clamp(17px, 2vw, 21px);
+  font-weight: 800;
+
+  line-height: 1.4;
+  letter-spacing: -0.4px;
+
+  overflow-wrap: anywhere;
+}
+
+.it-assets .asset-dialog-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-left: auto;
+}
+
+
+/* ==========================================================
+   47. PREMIUM CLOSE BUTTON
+========================================================== */
+
+.it-assets .asset-close-btn,
+.it-assets .asset-dialog .asset-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 40px;
+
+  padding: 10px 16px;
+
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: var(--asset-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  box-shadow: none;
+
+  transition:
+    background var(--asset-transition),
+    border-color var(--asset-transition),
+    color var(--asset-transition),
+    transform var(--asset-transition);
+}
+
+.it-assets .asset-close-btn:enabled:hover {
+  border-color: #fecdd3;
+
+  background: #fff1f2;
+
+  color: #be123c;
+}
+
+
+/* ==========================================================
+   48. ASSET DETAILS SUMMARY GRID
+========================================================== */
+
+.it-assets .asset-details-summary {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 16px;
+
+  margin: 22px 0;
+}
+
+
+/* ==========================================================
+   49. PREMIUM ASSET DETAIL SUMMARY CARDS
+========================================================== */
+
+.it-assets .asset-summary-item {
+  --detail-accent: #4f46e5;
+  --detail-soft: #eef2ff;
+
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  padding: 20px;
+
+  border: 1px solid var(--asset-border);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    var(--detail-soft)
+  );
+
+  overflow: hidden;
+
+  animation:
+    rpplAssetCardEnter
+    0.45s var(--asset-ease) backwards;
+
+  transition:
+    transform var(--asset-transition),
+    border-color var(--asset-transition),
+    box-shadow var(--asset-transition);
+}
+
+.it-assets .asset-summary-item:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.it-assets .asset-summary-item:nth-child(2) {
+  --detail-accent: #0891b2;
+  --detail-soft: #ecfeff;
+
+  animation-delay: 0.10s;
+}
+
+.it-assets .asset-summary-item:nth-child(3) {
+  --detail-accent: #059669;
+  --detail-soft: #ecfdf5;
+
+  animation-delay: 0.15s;
+}
+
+.it-assets .asset-summary-item::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  right: 0;
+  left: 0;
+
+  height: 3px;
+
+  background: var(--detail-accent);
+
+  opacity: 0.8;
+}
+
+
+/* ==========================================================
+   50. ASSET DETAILS SUMMARY HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .it-assets .asset-summary-item:hover {
+    transform:
+      perspective(800px)
+      translateY(-4px)
+      rotateX(2deg);
+
+    border-color: var(--detail-accent);
+
+    box-shadow:
+      0 12px 24px rgba(30, 41, 80, 0.09);
+  }
+
+}
+
+.it-assets .asset-summary-item span {
+  color: var(--asset-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.5;
+}
+
+.it-assets .asset-summary-item strong {
+  color: var(--detail-accent);
+
+  font-size: clamp(24px, 3vw, 30px);
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -0.7px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================
+   51. ASSET DETAILS TABLE CONTAINER
+========================================================== */
+
+.it-assets .asset-dialog .asset-scroll {
+  height: auto;
+  max-height: 55vh;
+
+  margin-top: 18px;
+
+  overflow-x: auto;
+  overflow-y: auto;
+
+  border-radius: 13px;
+}
+
+
+/* ==========================================================
+   52. ASSET DETAILS TABLE
+========================================================== */
+
+.it-assets .asset-dialog table {
+  width: 100%;
+  min-width: 850px;
+
+  max-width: none;
+
+  table-layout: auto;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  font-size: 12px;
+}
+
+.it-assets .asset-dialog th,
+.it-assets .asset-dialog td {
+  width: auto;
+
+  padding: 13px 12px;
+
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+
+  text-align: left;
+  vertical-align: middle;
+
+  line-height: 1.6;
+}
+
+.it-assets .asset-dialog .asset-scroll th:first-child,
+.it-assets .asset-dialog .asset-scroll td:first-child,
+.it-assets .asset-dialog .asset-scroll th:nth-child(2),
+.it-assets .asset-dialog .asset-scroll td:nth-child(2) {
+  width: auto;
+
+  padding: 13px 12px;
+
+  text-align: left;
+}
+
+.it-assets .asset-dialog .asset-scroll thead th {
+  height: 46px;
+
+  background: #e0e7ff;
+
+  color: #3730a3;
+
+  font-size: 11px;
+
+  white-space: nowrap;
+}
+
+.it-assets .asset-dialog .asset-scroll tbody td {
+  height: auto;
+
+  font-size: 12px;
+
+  overflow-wrap: anywhere;
+}
+
+.it-assets .asset-dialog .asset-scroll td:last-child,
+.it-assets .asset-dialog .asset-scroll th:last-child {
+  border-right: 0;
+}
+
+
+/* ==========================================================
+   53. EMPTY ASSET DETAILS WRAPPER
+========================================================== */
+
+.it-assets .asset-empty-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 350px;
+
+  padding: 32px 20px;
+
+  animation:
+    rpplAssetFieldEnter
+    0.45s var(--asset-ease);
+}
+
+
+/* ==========================================================
+   54. PREMIUM EMPTY ASSET CARD
+========================================================== */
+
+.it-assets .asset-empty-card {
+  position: relative;
+
+  width: 100%;
+  max-width: 460px;
+
+  padding: 36px 26px;
+
+  border: 1px dashed rgba(129, 140, 248, 0.4);
+  border-radius: 20px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #eef2ff
+  );
+
+  text-align: center;
+
+  box-shadow:
+    0 12px 30px rgba(30, 41, 80, 0.06);
+
+  animation:
+    rpplAssetCardEnter
+    0.55s var(--asset-ease);
+}
+
+
+/* ==========================================================
+   55. FLOATING EMPTY STATE ICON
+========================================================== */
+
+.it-assets .asset-empty-icon {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 84px;
+  height: 84px;
+
+  margin: 0 auto 24px;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 25px;
+
+  background: linear-gradient(
+    145deg,
+    #e0e7ff,
+    #ede9fe
+  );
+
+  color: var(--asset-primary);
+
+  box-shadow:
+    0 10px 25px rgba(79, 70, 229, 0.12);
+
+  animation:
+    rpplAssetIconFloat
+    3s ease-in-out 3;
+}
+
+.it-assets .asset-empty-icon svg {
+  width: 36px;
+  height: 36px;
+
+  stroke-width: 1.7;
+}
+
+.it-assets .asset-empty-icon::after {
+  content: "";
+
+  position: absolute;
+
+  inset: -6px;
+
+  border: 1px solid rgba(129, 140, 248, 0.15);
+  border-radius: 30px;
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   56. EMPTY STATE TEXT
+========================================================== */
+
+.it-assets .asset-empty-card h3 {
+  margin: 0 0 12px;
+
+  color: var(--asset-heading);
+
+  font-size: 21px;
+  font-weight: 750;
+
+  line-height: 1.4;
+}
+
+.it-assets .asset-empty-card p {
+  margin: 0;
+
+  color: var(--asset-muted);
+
+  font-size: 13px;
+
+  line-height: 1.8;
+}
+
+
+/* ==========================================================
+   57. EXISTING ASSET COUNT
+========================================================== */
+
+.it-assets .asset-empty-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 12px;
+
+  margin-top: 26px;
+  padding-top: 22px;
+
+  border-top: 1px solid var(--asset-border);
+}
+
+.it-assets .asset-empty-count span {
+  color: var(--asset-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.it-assets .asset-empty-count strong {
+  color: var(--asset-primary);
+
+  font-size: 36px;
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -1px;
+
+  font-variant-numeric: tabular-nums;
+
+  animation:
+    rpplAssetValueEnter
+    0.65s var(--asset-ease);
+}
+
+
+/* ==========================================================
+   58. PREMIUM PENDING DETAILS MESSAGE
+========================================================== */
+
+.it-assets .asset-pending-message {
+  position: relative;
+
+  margin-bottom: 20px;
+  padding: 15px 18px;
+
+  border: 1px solid #fde68a;
+  border-left: 4px solid #d97706;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    145deg,
+    #fffbeb,
+    #fef3c7
+  );
+
+  color: #92400e;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.7;
+
+  animation:
+    rpplAssetFieldEnter
+    0.4s var(--asset-ease);
+}
+
+
+/* ==========================================================
+   59. ERROR MESSAGE
+========================================================== */
+
+.it-assets .asset-error {
+  margin: 12px 0;
+  padding: 12px 15px;
+
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+  border-radius: 10px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.7;
+
+  animation:
+    rpplAssetErrorShake
+    0.4s ease;
+}
+
+
+/* ==========================================================
+   60. OPTIONAL SUCCESS MESSAGE
+========================================================== */
+
+.it-assets .asset-success {
+  margin: 12px 0;
+  padding: 13px 16px;
+
+  border: 1px solid #a7f3d0;
+  border-left: 4px solid #059669;
+  border-radius: 10px;
+
+  background: #ecfdf5;
+
+  color: #047857;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.7;
+
+  animation:
+    rpplAssetFieldEnter
+    0.4s var(--asset-ease);
+}
+
+
+/* ==========================================================
+   61. OPTIONAL READ ONLY INDICATOR
+========================================================== */
+
+.it-assets .asset-readonly,
+.it-assets .asset-readonly-badge {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 7px 12px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+/* ==========================================================
+   62. OPTIONAL ASSET SEARCH
+========================================================== */
+
+.it-assets .asset-search {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+
+  padding: 0 12px;
+
+  border: 1px solid var(--asset-border);
+  border-radius: 11px;
+
+  background: #ffffff;
+
+  transition:
+    border-color var(--asset-transition),
+    box-shadow var(--asset-transition);
+}
+
+.it-assets .asset-search:focus-within {
+  border-color: var(--asset-primary);
+
+  box-shadow: var(--asset-focus);
+}
+
+.it-assets .asset-search input {
+  min-height: 42px;
+
+  padding: 8px 0;
+
+  border: none;
+
+  background: transparent;
+
+  box-shadow: none;
+}
+
+.it-assets .asset-search input:focus {
+  box-shadow: none;
+}
+
+.it-assets .asset-search svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  color: var(--asset-muted);
+}
+
+
+/* ==========================================================
+   63. OPTIONAL LOADING SPINNER
+========================================================== */
+
+.it-assets .asset-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 180px;
+
+  color: var(--asset-muted);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.it-assets .asset-spinner {
+  display: inline-block;
+
+  width: 28px;
+  height: 28px;
+
+  border: 3px solid #e0e7ff;
+  border-top-color: var(--asset-primary);
+
+  border-radius: 50%;
+
+  animation:
+    rpplAssetSpin
+    0.8s linear infinite;
+}
+
+
+/* ==========================================================
+   64. OPTIONAL UPLOAD PROGRESS BAR
+========================================================== */
+
+.it-assets .asset-progress {
+  width: 100%;
+  height: 9px;
+
+  border-radius: 999px;
+
+  background: #e2e8f0;
+
+  overflow: hidden;
+}
+
+.it-assets .asset-progress > span {
+  position: relative;
+
+  display: block;
+
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: inherit;
+
+  background: var(--asset-success-gradient);
+
+  transform-origin: left center;
+
+  animation:
+    rpplAssetProgressEnter
+    0.8s var(--asset-ease);
+
+  transition:
+    width 0.4s var(--asset-ease);
+}
+
+
+/* ==========================================================
+   65. PREMIUM CUSTOM SCROLLBARS
+========================================================== */
+
+.it-assets .asset-scroll,
+.it-assets .asset-dialog {
+  scrollbar-width: thin;
+
+  scrollbar-color: #a5b4fc #eef2ff;
+}
+
+.it-assets .asset-scroll::-webkit-scrollbar,
+.it-assets .asset-dialog::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.it-assets .asset-scroll::-webkit-scrollbar-track,
+.it-assets .asset-dialog::-webkit-scrollbar-track {
+  background: #eef2ff;
+
+  border-radius: 999px;
+}
+
+.it-assets .asset-scroll::-webkit-scrollbar-thumb,
+.it-assets .asset-dialog::-webkit-scrollbar-thumb {
+  border: 1px solid #eef2ff;
+  border-radius: 999px;
+
+  background: #a5b4fc;
+}
+
+.it-assets .asset-scroll::-webkit-scrollbar-thumb:hover,
+.it-assets .asset-dialog::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+
+/* ==========================================================
+   66. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.it-assets :is(
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid var(--asset-primary);
+
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   67. PAGE ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes rpplAssetPageEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 14px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   68. PREMIUM CARD ENTRANCE
+========================================================== */
+
+@keyframes rpplAssetCardEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 18px;
+
+    scale: 0.97;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   69. FORM FIELD ENTRANCE
+========================================================== */
+
+@keyframes rpplAssetFieldEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 10px;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+  }
+}
+
+
+/* ==========================================================
+   70. ASSET VALUE ANIMATION
+========================================================== */
+
+@keyframes rpplAssetValueEnter {
+  from {
+    opacity: 0;
+
+    translate: 0 8px;
+
+    scale: 0.92;
+  }
+
+  to {
+    opacity: 1;
+
+    translate: 0 0;
+
+    scale: 1;
+  }
+}
+
+
+/* ==========================================================
+   71. ASSET DETAILS DIALOG ANIMATION
+========================================================== */
+
+@keyframes rpplAssetDialogEnter {
+  from {
+    opacity: 0;
+
+    transform:
+      perspective(1200px)
+      translateY(22px)
+      rotateX(-4deg)
+      scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      perspective(1200px)
+      translateY(0)
+      rotateX(0)
+      scale(1);
+  }
+}
+
+
+/* ==========================================================
+   72. DIALOG BACKDROP ANIMATION
+========================================================== */
+
+@keyframes rpplAssetBackdropEnter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* ==========================================================
+   73. FLOATING EMPTY STATE ICON
+========================================================== */
+
+@keyframes rpplAssetIconFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+
+/* ==========================================================
+   74. ERROR SHAKE ANIMATION
+========================================================== */
+
+@keyframes rpplAssetErrorShake {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  25% {
+    translate: -4px 0;
+  }
+
+  50% {
+    translate: 4px 0;
+  }
+
+  75% {
+    translate: -2px 0;
+  }
+}
+
+
+/* ==========================================================
+   75. SPINNER ANIMATION
+========================================================== */
+
+@keyframes rpplAssetSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================================
+   76. UPLOAD PROGRESS ANIMATION
+========================================================== */
+
+@keyframes rpplAssetProgressEnter {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+
+/* ==========================================================
+   77. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .it-assets .asset-register-summary {
+    gap: 24px;
+  }
+
+  .it-assets .asset-register-card {
+    min-height: 150px;
+
+    padding: 28px;
+  }
+
+  .it-assets .asset-register-card strong {
+    font-size: 40px;
+  }
+
+  .it-assets .asset-entry-grid {
+    gap: 26px;
+  }
+
+  .it-assets .asset-box {
+    padding: 28px;
+  }
+
+  .it-assets .asset-scroll {
+    max-height: 720px;
+  }
+
+  .it-assets .asset-scroll tbody td {
+    height: 50px;
+  }
+
+}
+
+
+/* ==========================================================
+   78. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .it-assets .asset-register-summary {
+    gap: 14px;
+  }
+
+  .it-assets .asset-register-card {
+    min-height: 120px;
+
+    padding: 20px;
+  }
+
+  .it-assets .asset-register-card strong {
+    font-size: 30px;
+  }
+
+  .it-assets .asset-box {
+    padding: 20px;
+  }
+
+  .it-assets .asset-entry-grid {
+    gap: 18px;
+  }
+
+  .it-assets .asset-form {
+    gap: 14px;
+  }
+
+}
+
+
+/* ==========================================================
+   79. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 1000px) {
+
+  .it-assets .asset-register-summary {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .it-assets .asset-scroll th,
+  .it-assets .asset-scroll td {
+    padding: 10px 6px;
+  }
+
+  .it-assets .asset-scroll {
+    height: 60vh;
+
+    max-height: 580px;
+  }
+
+  .it-assets .asset-scroll th:nth-child(2),
+  .it-assets .asset-scroll td:nth-child(2) {
+    width: 130px;
+  }
+
+}
+
+
+/* ==========================================================
+   80. SINGLE COLUMN CREATE AND UPLOAD
+========================================================== */
+
+@media (max-width: 800px) {
+
+  .it-assets .asset-entry-grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 18px;
+  }
+
+  .it-assets .asset-box {
+    padding: 20px;
+  }
+
+  .it-assets .asset-dialog {
+    width: 95vw;
+
+    max-width: 95vw;
+
+    padding: 20px;
+  }
+
+}
+
+
+/* ==========================================================
+   81. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 600px) {
+
+  .it-assets .asset-heading {
+    align-items: flex-start;
+
+    gap: 12px;
+
+    margin-bottom: 18px;
+  }
+
+  .it-assets .asset-heading h2 {
+    font-size: 23px;
+  }
+
+  .it-assets .asset-register-summary {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+
+    margin: 18px 0 22px;
+  }
+
+  .it-assets .asset-register-card {
+    min-height: 105px;
+
+    gap: 10px;
+
+    padding: 16px;
+
+    border-radius: 14px;
+  }
+
+  .it-assets .asset-register-card span {
+    font-size: 11px;
+  }
+
+  .it-assets .asset-register-card strong {
+    font-size: 25px;
+  }
+
+  .it-assets .asset-box {
+    padding: 16px;
+
+    border-radius: 16px;
+  }
+
+  .it-assets .asset-form {
+    gap: 12px;
+  }
+
+  .it-assets .asset-details-summary {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 12px;
+  }
+
+  .it-assets .asset-summary-item {
+    padding: 16px;
+  }
+
+  .it-assets .asset-dialog {
+    width: 95vw;
+
+    max-width: 95vw;
+
+    padding: 16px;
+
+    border-radius: 16px;
+  }
+
+  .it-assets .asset-dialog-heading {
+    align-items: flex-start;
+
+    gap: 12px;
+
+    padding-bottom: 16px;
+  }
+
+  .it-assets .asset-dialog-heading h3 {
+    font-size: 17px;
+  }
+
+  .it-assets .asset-dialog-actions {
+    width: 100%;
+
+    justify-content: flex-start;
+
+    margin-left: 0;
+  }
+
+  .it-assets .asset-empty-wrapper {
+    min-height: 280px;
+
+    padding: 18px 0;
+  }
+
+  .it-assets .asset-empty-card {
+    padding: 26px 18px;
+  }
+
+  .it-assets .asset-empty-card h3 {
+    font-size: 18px;
+  }
+
+  .it-assets .asset-empty-icon {
+    width: 66px;
+    height: 66px;
+
+    border-radius: 20px;
+  }
+
+  .it-assets .asset-empty-icon svg {
+    width: 29px;
+    height: 29px;
+  }
+
+  .it-assets .asset-scroll {
+    height: 55vh;
+
+    max-height: 480px;
+
+    border-radius: 11px;
+  }
+
+  .it-assets .asset-demo-section {
+    padding: 14px;
+  }
+
+}
+
+
+/* ==========================================================
+   82. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 540px) {
+
+  .it-assets .asset-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .it-assets .asset-form-actions {
+    align-items: stretch;
+  }
+
+  .it-assets .asset-form-actions .asset-action {
+    width: 100%;
+  }
+
+  .it-assets .asset-upload .asset-action {
+    width: 100%;
+  }
+
+  .it-assets input,
+  .it-assets select,
+  .it-assets textarea {
+    font-size: 16px;
+  }
+
+  .it-assets input[type="file"] {
+    font-size: 12px;
+  }
+
+}
+
+
+/* ==========================================================
+   83. EXTRA SMALL MOBILE
+========================================================== */
+
+@media (max-width: 380px) {
+
+  .it-assets .asset-register-summary {
+    gap: 9px;
+  }
+
+  .it-assets .asset-register-card {
+    min-height: 96px;
+
+    padding: 13px;
+  }
+
+  .it-assets .asset-register-card strong {
+    font-size: 23px;
+  }
+
+  .it-assets .asset-box {
+    padding: 14px;
+  }
+
+  .it-assets .asset-dialog {
+    padding: 12px;
+  }
+
+  .it-assets .asset-dialog-actions {
+    gap: 8px;
+  }
+
+  .it-assets .asset-export-btn,
+  .it-assets .asset-close-btn {
+    flex: 1 1 auto;
+
+    padding: 9px 12px;
+
+    font-size: 11px;
+  }
+
+}
+
+
+/* ==========================================================
+   84. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .it-assets .asset-register-card:hover,
+  .it-assets .asset-summary-item:hover,
+  .it-assets .asset-count:hover,
+  .it-assets .asset-action:hover,
+  .it-assets .asset-link:hover,
+  .it-assets .asset-export-btn:hover,
+  .it-assets .asset-demo-download:hover {
+    transform: none;
+  }
+
+  .it-assets .asset-register-card:hover strong {
+    transform: none;
+  }
+
+  .it-assets .asset-action::after,
+  .it-assets .asset-link::after,
+  .it-assets .asset-export-btn::after,
+  .it-assets .asset-demo-download::after {
+    display: none;
+  }
+
+}
+
+
+/* ==========================================================
+   85. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .it-assets,
+  .it-assets *,
+  .it-assets *::before,
+  .it-assets *::after,
+  .it-assets .asset-dialog::backdrop {
+    animation: none !important;
+
+    transition: none !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  .it-assets .asset-register-card:hover,
+  .it-assets .asset-register-card:hover strong,
+  .it-assets .asset-summary-item:hover,
+  .it-assets .asset-count:hover,
+  .it-assets button:hover,
+  .it-assets .asset-link:hover,
+  .it-assets .asset-demo-download:hover {
+    transform: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   86. GLASSMORPHISM FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(24px)) or
+  (-webkit-backdrop-filter: blur(24px))
+) {
+
+  .it-assets .asset-box {
+    background: #f5f7ff;
+  }
+
+  .it-assets .asset-dialog::backdrop {
+    background: rgba(11, 20, 38, 0.75);
+  }
+
+}
+
+
+/* ==========================================================
+   87. HIGH CONTRAST ACCESSIBILITY
+========================================================== */
+
+@media (forced-colors: active) {
+
+  .it-assets select {
+    appearance: auto;
+
+    background-image: none;
+  }
+
+  .it-assets .asset-count {
+    border: 1px solid ButtonText;
+  }
+
+  .it-assets .asset-register-card,
+  .it-assets .asset-summary-item {
+    border: 1px solid CanvasText;
+  }
+
+}
+
+
+/* ==========================================================
+   88. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .it-assets,
+  .it-assets *,
+  .it-assets *::before,
+  .it-assets *::after {
+    animation: none !important;
+
+    transition: none !important;
+
+    box-shadow: none !important;
+  }
+
+  .it-assets .asset-entry-grid,
+  .it-assets .asset-demo-section,
+  .it-assets .asset-dialog-actions,
+  .it-assets .asset-heading .asset-action,
+  .it-assets .asset-heading .asset-link {
+    display: none !important;
+  }
+
+  .it-assets .asset-register-card,
+  .it-assets .asset-summary-item {
+    background: #ffffff;
+
+    transform: none !important;
+
+    break-inside: avoid;
+  }
+
+  .it-assets .asset-scroll,
+  .it-assets .asset-dialog .asset-scroll {
+    height: auto;
+
+    max-height: none;
+
+    overflow: visible;
+  }
+
+  .it-assets .asset-scroll table,
+  .it-assets .asset-dialog table {
+    width: 100%;
+    min-width: 0;
+
+    table-layout: auto;
+  }
+
+  .it-assets .asset-scroll thead th,
+  .it-assets .asset-scroll tfoot th,
+  .it-assets .asset-scroll tfoot td {
+    position: static;
+  }
+
+  .it-assets .asset-scroll th,
+  .it-assets .asset-scroll td {
+    width: auto;
+
+    padding: 5px;
+
+    font-size: 9px;
+
+    white-space: normal;
+  }
+
+  .it-assets .asset-count {
+    padding: 0;
+
+    border: 0;
+
+    background: transparent;
+
+    color: #17233d;
+
+    transform: none !important;
+  }
+
+  .it-assets .asset-scroll tr {
+    break-inside: avoid;
+  }
+
+  .it-assets .asset-scroll thead th,
+  .it-assets .asset-scroll tfoot td,
+  .it-assets .asset-scroll tfoot th {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+}
+
+
+

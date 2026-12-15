@@ -1,0 +1,2357 @@
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   PREMIUM ADMIN DASHBOARD
+   Glassmorphism | 3D | Animated Charts
+========================================================== */
+
+/* =========================================
+   01. DESIGN VARIABLES
+========================================= */
+
+.ad-dashboard {
+  --ad-primary: #4f46e5;
+  --ad-secondary: #8b5cf6;
+  --ad-navy: #0b1426;
+
+  --ad-heading: #17233d;
+  --ad-text: #334155;
+  --ad-muted: #64748b;
+
+  --ad-green: #059669;
+  --ad-orange: #d97706;
+  --ad-purple: #7c3aed;
+  --ad-cyan: #0891b2;
+  --ad-red: #e11d48;
+
+  --ad-border: rgba(148, 163, 184, 0.22);
+
+  --ad-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #4f46e5,
+    #7c3aed
+  );
+
+  --ad-shadow:
+    0 8px 28px rgba(30, 41, 80, 0.07);
+
+  --ad-hover-shadow:
+    0 18px 38px rgba(79, 70, 229, 0.13);
+
+  --ad-ease:
+    cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ad-transition:
+    0.3s cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 24px;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--ad-text);
+
+  animation:
+    adPageEnter 0.55s var(--ad-ease);
+}
+
+.ad-dashboard,
+.ad-dashboard *,
+.ad-dashboard *::before,
+.ad-dashboard *::after {
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   02. PREMIUM WELCOME BANNER
+========================================= */
+
+.ad-dashboard .ad-welcome {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 24px;
+
+  min-height: 220px;
+
+  padding: 32px 38px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 24px;
+
+  background: linear-gradient(
+    120deg,
+    #0b1426 0%,
+    #172554 50%,
+    #3730a3 100%
+  );
+
+  color: #ffffff;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 18px 40px rgba(30, 41, 80, 0.18);
+
+  animation:
+    adBannerEnter 0.65s var(--ad-ease);
+}
+
+.ad-dashboard .ad-welcome::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(255,255,255,0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255,255,255,0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 35px 35px;
+
+  pointer-events: none;
+}
+
+.ad-dashboard .ad-welcome::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -180px;
+  right: -100px;
+
+  width: 500px;
+  height: 500px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.45),
+    transparent 68%
+  );
+
+  animation:
+    adAmbientFloat 8s ease-in-out 3;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   03. WELCOME CONTENT
+========================================= */
+
+.ad-dashboard .ad-welcome-content {
+  position: relative;
+
+  flex: 1;
+
+  min-width: 0;
+}
+
+.ad-dashboard .ad-eyebrow {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding: 7px 11px;
+
+  border: 1px solid rgba(199, 210, 254, 0.2);
+  border-radius: 8px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #c7d2fe;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  letter-spacing: 1px;
+}
+
+.ad-dashboard .ad-welcome h1 {
+  margin: 17px 0 10px;
+
+  color: #ffffff;
+
+  font-size: clamp(25px, 3vw, 36px);
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -1px;
+}
+
+.ad-dashboard .ad-welcome p {
+  max-width: 620px;
+
+  margin: 0;
+
+  color: #c7d2fe;
+
+  font-size: 14px;
+  line-height: 1.75;
+}
+
+.ad-dashboard .ad-welcome-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px 22px;
+
+  margin-top: 23px;
+}
+
+.ad-dashboard .ad-welcome-meta > span {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+
+/* =========================================
+   04. WELCOME ACTIONS
+========================================= */
+
+.ad-dashboard .ad-welcome-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  flex-shrink: 0;
+
+  gap: 17px;
+}
+
+.ad-dashboard .ad-welcome-icon {
+  display: grid;
+  place-items: center;
+
+  width: 95px;
+  height: 95px;
+
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 25px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.18),
+    rgba(255,255,255,0.05)
+  );
+
+  color: #e0e7ff;
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  box-shadow:
+    0 15px 30px rgba(0,0,0,0.15),
+    inset 0 1px 0 rgba(255,255,255,0.2);
+
+  animation:
+    adIconFloat 4s ease-in-out 3;
+}
+
+
+/* =========================================
+   05. REFRESH BUTTON
+========================================= */
+
+.ad-dashboard .ad-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 41px;
+
+  padding: 10px 15px;
+
+  border: 1px solid rgba(255,255,255,0.25);
+  border-radius: 11px;
+
+  background: rgba(255,255,255,0.12);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    background var(--ad-transition),
+    transform var(--ad-transition),
+    box-shadow var(--ad-transition);
+}
+
+.ad-dashboard .ad-refresh-button:hover:not(:disabled) {
+  background: rgba(255,255,255,0.22);
+
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 20px rgba(0,0,0,0.15);
+}
+
+.ad-dashboard .ad-refresh-button:disabled {
+  opacity: 0.65;
+
+  cursor: wait;
+}
+
+.ad-dashboard .ad-spinning {
+  animation: adSpin 0.85s linear infinite;
+}
+
+
+/* =========================================
+   06. SECTION HEADINGS
+========================================= */
+
+.ad-dashboard .ad-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 14px;
+
+  margin-top: 3px;
+}
+
+.ad-dashboard .ad-section-heading h2 {
+  margin: 0 0 5px;
+
+  color: var(--ad-heading);
+
+  font-size: 21px;
+  font-weight: 750;
+
+  letter-spacing: -0.5px;
+}
+
+.ad-dashboard .ad-section-heading p {
+  margin: 0;
+
+  color: var(--ad-muted);
+
+  font-size: 13px;
+}
+
+.ad-dashboard .ad-section-icon {
+  display: grid;
+  place-items: center;
+
+  width: 40px;
+  height: 40px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 11px;
+
+  background: #eef2ff;
+
+  color: var(--ad-primary);
+}
+
+
+/* =========================================
+   07. KPI GRID
+========================================= */
+
+.ad-dashboard .ad-kpi-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 18px;
+}
+
+
+/* =========================================
+   08. PREMIUM KPI CARDS
+========================================= */
+
+.ad-dashboard .ad-kpi-card {
+  --kpi-color: #4f46e5;
+  --kpi-light: #eef2ff;
+  --kpi-glow: rgba(79,70,229,0.10);
+
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+  min-height: 190px;
+
+  padding: 22px;
+
+  border: 1px solid var(--ad-border);
+  border-radius: 19px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8faff
+  );
+
+  box-shadow: var(--ad-shadow);
+
+  overflow: hidden;
+
+  animation:
+    adCardEnter 0.6s var(--ad-ease)
+    backwards;
+
+  transition:
+    transform var(--ad-transition),
+    box-shadow var(--ad-transition),
+    border-color var(--ad-transition);
+}
+
+.ad-dashboard .ad-kpi-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 18px;
+  right: 18px;
+
+  height: 3px;
+
+  border-radius: 0 0 6px 6px;
+
+  background: var(--kpi-color);
+}
+
+.ad-dashboard .ad-kpi-card::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -55px;
+  right: -45px;
+
+  width: 180px;
+  height: 180px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    var(--kpi-glow),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   09. KPI COLOR VARIANTS
+========================================= */
+
+.ad-dashboard .ad-kpi-card.indigo {
+  --kpi-color: #4f46e5;
+  --kpi-light: #e0e7ff;
+  --kpi-glow: rgba(79,70,229,0.12);
+}
+
+.ad-dashboard .ad-kpi-card.green {
+  --kpi-color: #059669;
+  --kpi-light: #d1fae5;
+  --kpi-glow: rgba(5,150,105,0.12);
+}
+
+.ad-dashboard .ad-kpi-card.orange {
+  --kpi-color: #d97706;
+  --kpi-light: #fef3c7;
+  --kpi-glow: rgba(217,119,6,0.12);
+}
+
+.ad-dashboard .ad-kpi-card.purple {
+  --kpi-color: #7c3aed;
+  --kpi-light: #ede9fe;
+  --kpi-glow: rgba(124,58,237,0.12);
+}
+
+
+/* =========================================
+   10. KPI HOVER & STAGGER
+========================================= */
+
+.ad-dashboard .ad-kpi-card:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.ad-dashboard .ad-kpi-card:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.ad-dashboard .ad-kpi-card:nth-child(3) {
+  animation-delay: 0.19s;
+}
+
+.ad-dashboard .ad-kpi-card:nth-child(4) {
+  animation-delay: 0.26s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ad-dashboard .ad-kpi-card:hover {
+    transform:
+      perspective(1000px)
+      translateY(-6px)
+      rotateX(3deg);
+
+    border-color: var(--kpi-color);
+
+    box-shadow: var(--ad-hover-shadow);
+  }
+
+}
+
+
+/* =========================================
+   11. KPI CONTENT
+========================================= */
+
+.ad-dashboard .ad-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  margin-bottom: 19px;
+}
+
+.ad-dashboard .ad-kpi-icon {
+  display: grid;
+  place-items: center;
+
+  width: 49px;
+  height: 49px;
+
+  border-radius: 14px;
+
+  background: var(--kpi-light);
+
+  color: var(--kpi-color);
+
+  transition:
+    transform var(--ad-transition);
+}
+
+.ad-dashboard .ad-kpi-card:hover .ad-kpi-icon {
+  transform: rotate(-7deg) scale(1.08);
+}
+
+.ad-dashboard .ad-kpi-decoration {
+  color: var(--kpi-color);
+
+  opacity: 0.45;
+}
+
+.ad-dashboard .ad-kpi-label {
+  margin: 0 0 7px;
+
+  color: var(--ad-muted);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ad-dashboard .ad-kpi-value {
+  margin: 0;
+
+  color: var(--ad-heading);
+
+  font-size: clamp(29px, 3vw, 39px);
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1.4px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-dashboard .ad-kpi-description {
+  margin: 10px 0 0;
+
+  color: var(--ad-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* =========================================
+   12. KPI PROGRESS BAR
+========================================= */
+
+.ad-dashboard .ad-kpi-progress {
+  height: 5px;
+
+  margin-top: 15px;
+
+  border-radius: 20px;
+
+  background: var(--kpi-light);
+
+  overflow: hidden;
+}
+
+.ad-dashboard .ad-kpi-progress-fill {
+  height: 100%;
+
+  border-radius: inherit;
+
+  background: var(--kpi-color);
+
+  transform-origin: left;
+
+  animation:
+    adProgressEnter 1.1s var(--ad-ease);
+
+  transition: width 0.6s var(--ad-ease);
+}
+
+
+/* =========================================
+   13. PREMIUM GLASS PANELS
+========================================= */
+
+.ad-dashboard .ad-panel {
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+
+  padding: 24px;
+
+  border: 1px solid var(--ad-border);
+  border-radius: 21px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,0.98),
+    rgba(248,250,255,0.93)
+  );
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: var(--ad-shadow);
+
+  animation:
+    adCardEnter 0.6s var(--ad-ease);
+
+  transition:
+    border-color var(--ad-transition),
+    box-shadow var(--ad-transition);
+}
+
+.ad-dashboard .ad-panel:hover {
+  border-color: rgba(129,140,248,0.28);
+
+  box-shadow: var(--ad-hover-shadow);
+}
+
+
+/* =========================================
+   14. PANEL HEADINGS
+========================================= */
+
+.ad-dashboard .ad-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 15px;
+
+  margin-bottom: 24px;
+}
+
+.ad-dashboard .ad-panel-title-group {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.ad-dashboard .ad-panel-title-group > div {
+  min-width: 0;
+}
+
+.ad-dashboard .ad-panel-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 43px;
+  height: 43px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #ede9fe
+  );
+
+  color: var(--ad-primary);
+}
+
+.ad-dashboard .ad-panel-heading h3 {
+  margin: 0 0 5px;
+
+  color: var(--ad-heading);
+
+  font-size: 16px;
+  font-weight: 750;
+
+  line-height: 1.4;
+}
+
+.ad-dashboard .ad-panel-heading p {
+  margin: 0;
+
+  color: var(--ad-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* =========================================
+   15. QUICK ACCESS
+========================================= */
+
+.ad-dashboard .ad-quick-link {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+
+  padding: 18px;
+
+  border: 1px solid #dce3fa;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    120deg,
+    #eef2ff,
+    #f5f3ff,
+    #ffffff
+  );
+
+  color: var(--ad-heading);
+
+  text-decoration: none;
+
+  transition:
+    background var(--ad-transition),
+    border-color var(--ad-transition),
+    transform var(--ad-transition),
+    box-shadow var(--ad-transition);
+}
+
+.ad-dashboard .ad-quick-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 53px;
+  height: 53px;
+
+  border-radius: 15px;
+
+  background: var(--ad-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 16px rgba(79,70,229,0.2);
+}
+
+.ad-dashboard .ad-quick-text {
+  display: grid;
+
+  flex: 1;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.ad-dashboard .ad-quick-text strong {
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.ad-dashboard .ad-quick-text small {
+  color: var(--ad-muted);
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ad-dashboard .ad-quick-arrow {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 35px;
+  height: 35px;
+
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: var(--ad-primary);
+
+  transition:
+    transform var(--ad-transition),
+    background var(--ad-transition),
+    color var(--ad-transition);
+}
+
+.ad-dashboard .ad-quick-link:hover {
+  transform: translateY(-3px);
+
+  border-color: #a5b4fc;
+
+  box-shadow:
+    0 10px 24px rgba(79,70,229,0.1);
+}
+
+.ad-dashboard .ad-quick-link:hover .ad-quick-arrow {
+  transform: translate(2px, -2px);
+
+  background: var(--ad-gradient);
+
+  color: #ffffff;
+}
+
+
+/* =========================================
+   16. ANALYTICS GRID
+========================================= */
+
+.ad-dashboard .ad-analytics-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.65fr)
+    minmax(0, 1fr);
+
+  align-items: stretch;
+
+  gap: 20px;
+}
+
+.ad-dashboard .ad-department-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 20px;
+}
+
+
+/* =========================================
+   17. CHART TOTAL
+========================================= */
+
+.ad-dashboard .ad-chart-total {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  text-align: right;
+}
+
+.ad-dashboard .ad-chart-total strong {
+  color: var(--ad-primary);
+
+  font-size: 27px;
+  font-weight: 800;
+
+  letter-spacing: -0.7px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-dashboard .ad-chart-total span {
+  color: var(--ad-muted);
+
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.ad-dashboard .ad-chart-total.green strong {
+  color: var(--ad-green);
+}
+
+
+/* =========================================
+   18. CHART CONTROLS
+========================================= */
+
+.ad-dashboard .ad-chart-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  margin-bottom: 18px;
+}
+
+.ad-dashboard .ad-segmented-control {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 4px;
+
+  padding: 4px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+
+  background: #f1f5f9;
+}
+
+.ad-dashboard .ad-segmented-control button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 32px;
+
+  padding: 7px 12px;
+
+  border: 0;
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: var(--ad-muted);
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition:
+    background var(--ad-transition),
+    color var(--ad-transition),
+    box-shadow var(--ad-transition),
+    transform var(--ad-transition);
+}
+
+.ad-dashboard .ad-segmented-control button:hover {
+  background: #e0e7ff;
+
+  color: var(--ad-primary);
+}
+
+.ad-dashboard .ad-segmented-control button.active,
+.ad-dashboard .ad-segmented-control button[aria-pressed="true"] {
+  background: var(--ad-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 10px rgba(79,70,229,0.2);
+}
+
+.ad-dashboard .ad-segmented-control button:active {
+  transform: scale(0.96);
+}
+
+
+/* =========================================
+   19. CHART CONTAINERS
+========================================= */
+
+.ad-dashboard .ad-chart-container {
+  width: 100%;
+  min-width: 0;
+}
+
+.ad-dashboard .ad-trend-chart {
+  width: 100%;
+  min-width: 0;
+
+  height: 330px;
+}
+
+.ad-dashboard .ad-department-chart-scroll {
+  max-height: 420px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe transparent;
+}
+
+.ad-dashboard .recharts-responsive-container {
+  min-width: 0;
+}
+
+.ad-dashboard .recharts-cartesian-axis-tick-value {
+  font-family: inherit;
+}
+
+.ad-dashboard .recharts-bar-rectangle path,
+.ad-dashboard .recharts-pie-sector path {
+  transition:
+    opacity 0.25s ease,
+    filter 0.25s ease;
+}
+
+.ad-dashboard .recharts-bar-rectangle:hover path,
+.ad-dashboard .recharts-pie-sector:hover path {
+  filter: brightness(1.07);
+}
+
+
+/* =========================================
+   20. CUSTOM CHART TOOLTIP
+========================================= */
+
+.ad-dashboard .ad-chart-tooltip {
+  min-width: 140px;
+
+  padding: 13px 15px;
+
+  border: 1px solid rgba(129,140,248,0.25);
+  border-radius: 12px;
+
+  background: rgba(255,255,255,0.97);
+
+  color: var(--ad-heading);
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  box-shadow:
+    0 12px 30px rgba(30,41,80,0.16);
+}
+
+.ad-dashboard .ad-chart-tooltip > strong {
+  display: block;
+
+  margin-bottom: 10px;
+
+  font-size: 12px;
+}
+
+.ad-dashboard .ad-tooltip-row {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  color: var(--ad-muted);
+
+  font-size: 11px;
+}
+
+.ad-dashboard .ad-tooltip-row b {
+  margin-left: auto;
+
+  color: var(--ad-heading);
+}
+
+.ad-dashboard .ad-tooltip-dot {
+  flex-shrink: 0;
+
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+}
+
+
+/* =========================================
+   21. DONUT CHART
+========================================= */
+
+.ad-dashboard .ad-priority-content {
+  display: grid;
+
+  gap: 12px;
+}
+
+.ad-dashboard .ad-donut-wrapper {
+  position: relative;
+
+  width: 100%;
+  height: 245px;
+}
+
+.ad-dashboard .ad-donut-center {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  gap: 4px;
+
+  transform: translate(-50%, -50%);
+
+  pointer-events: none;
+}
+
+.ad-dashboard .ad-donut-center strong {
+  color: var(--ad-heading);
+
+  font-size: 32px;
+  font-weight: 800;
+
+  letter-spacing: -1px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.ad-dashboard .ad-donut-center span {
+  color: var(--ad-muted);
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   22. PRIORITY LIST
+========================================= */
+
+.ad-dashboard .ad-priority-list {
+  display: grid;
+
+  gap: 15px;
+}
+
+.ad-dashboard .ad-priority-row {
+  display: grid;
+
+  gap: 8px;
+
+  padding: 2px 0;
+}
+
+.ad-dashboard .ad-priority-info {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  font-size: 12px;
+}
+
+.ad-dashboard .ad-priority-dot {
+  flex-shrink: 0;
+
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+}
+
+.ad-dashboard .ad-priority-name {
+  flex: 1;
+
+  min-width: 0;
+
+  color: var(--ad-text);
+
+  font-weight: 600;
+
+  overflow-wrap: anywhere;
+}
+
+.ad-dashboard .ad-priority-info strong {
+  color: var(--ad-heading);
+
+  font-size: 12px;
+}
+
+.ad-dashboard .ad-priority-info small {
+  min-width: 45px;
+
+  color: var(--ad-muted);
+
+  font-size: 11px;
+
+  text-align: right;
+}
+
+.ad-dashboard .ad-priority-track {
+  height: 6px;
+
+  border-radius: 20px;
+
+  background: #edf1f7;
+
+  overflow: hidden;
+}
+
+.ad-dashboard .ad-priority-fill {
+  height: 100%;
+
+  border-radius: inherit;
+
+  transform-origin: left;
+
+  animation:
+    adProgressEnter 1s var(--ad-ease);
+
+  transition: width 0.6s var(--ad-ease);
+}
+
+
+/* =========================================
+   23. EMPLOYEE ACTIVATION
+========================================= */
+
+.ad-dashboard .ad-activation-content {
+  display: grid;
+
+  gap: 22px;
+}
+
+.ad-dashboard .ad-activation-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding: 20px;
+
+  border: 1px solid #d1fae5;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    135deg,
+    #ecfdf5,
+    #f0fdfa
+  );
+}
+
+.ad-dashboard .ad-activation-main span {
+  color: #047857;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ad-dashboard .ad-activation-main h2 {
+  margin: 7px 0 0;
+
+  color: #047857;
+
+  font-size: 36px;
+  font-weight: 800;
+
+  letter-spacing: -1px;
+}
+
+.ad-dashboard .ad-activation-icon {
+  display: grid;
+  place-items: center;
+
+  width: 60px;
+  height: 60px;
+
+  border-radius: 17px;
+
+  background: #d1fae5;
+
+  color: #059669;
+}
+
+.ad-dashboard .ad-activation-track {
+  display: flex;
+
+  height: 12px;
+
+  border-radius: 20px;
+
+  background: #e2e8f0;
+
+  overflow: hidden;
+}
+
+.ad-dashboard .ad-activation-active {
+  background: linear-gradient(
+    90deg,
+    #059669,
+    #34d399
+  );
+
+  transform-origin: left;
+
+  animation:
+    adProgressEnter 1s var(--ad-ease);
+}
+
+.ad-dashboard .ad-activation-pending {
+  background: linear-gradient(
+    90deg,
+    #f59e0b,
+    #fbbf24
+  );
+
+  transform-origin: left;
+
+  animation:
+    adProgressEnter 1s var(--ad-ease);
+}
+
+.ad-dashboard .ad-activation-legend {
+  display: grid;
+
+  gap: 13px;
+}
+
+.ad-dashboard .ad-activation-legend > div {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  color: var(--ad-muted);
+
+  font-size: 12px;
+}
+
+.ad-dashboard .ad-activation-legend strong {
+  margin-left: auto;
+
+  color: var(--ad-heading);
+
+  font-size: 14px;
+}
+
+.ad-dashboard .ad-legend-dot {
+  width: 10px;
+  height: 10px;
+
+  border-radius: 50%;
+}
+
+.ad-dashboard .ad-legend-dot.green {
+  background: #059669;
+}
+
+.ad-dashboard .ad-legend-dot.orange {
+  background: #f59e0b;
+}
+
+
+/* =========================================
+   24. TICKET SUMMARY
+========================================= */
+
+.ad-dashboard .ad-ticket-summary {
+  display: grid;
+
+  gap: 15px;
+}
+
+.ad-dashboard .ad-summary-item {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  padding: 18px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  background: #f8faff;
+
+  transition:
+    background var(--ad-transition),
+    border-color var(--ad-transition),
+    transform var(--ad-transition);
+}
+
+.ad-dashboard .ad-summary-item:hover {
+  background: #eef2ff;
+
+  border-color: #c7d2fe;
+
+  transform: translateY(-2px);
+}
+
+.ad-dashboard .ad-summary-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 47px;
+  height: 47px;
+
+  border-radius: 13px;
+}
+
+.ad-dashboard .ad-summary-icon.indigo {
+  background: #e0e7ff;
+
+  color: #4f46e5;
+}
+
+.ad-dashboard .ad-summary-icon.purple {
+  background: #ede9fe;
+
+  color: #7c3aed;
+}
+
+.ad-dashboard .ad-summary-item > div {
+  display: grid;
+
+  flex: 1;
+
+  gap: 5px;
+}
+
+.ad-dashboard .ad-summary-item small {
+  color: var(--ad-muted);
+
+  font-size: 11px;
+}
+
+.ad-dashboard .ad-summary-item strong {
+  color: var(--ad-heading);
+
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.ad-dashboard .ad-summary-item > svg {
+  color: #94a3b8;
+}
+
+
+/* =========================================
+   25. PRIMARY BUTTON
+========================================= */
+
+.ad-dashboard .ad-primary-button {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 10px 17px;
+
+  border: 0;
+  border-radius: 11px;
+
+  background: var(--ad-gradient);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 7px 17px rgba(79,70,229,0.22);
+
+  transition:
+    transform var(--ad-transition),
+    box-shadow var(--ad-transition);
+}
+
+.ad-dashboard .ad-primary-button::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -100%;
+
+  width: 45%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.4),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  transition: left 0.65s ease;
+
+  pointer-events: none;
+}
+
+.ad-dashboard .ad-primary-button:hover:not(:disabled) {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 12px 24px rgba(79,70,229,0.28);
+}
+
+.ad-dashboard .ad-primary-button:hover:not(:disabled)::before {
+  left: 150%;
+}
+
+.ad-dashboard .ad-primary-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ad-dashboard .ad-primary-button:disabled {
+  opacity: 0.6;
+
+  cursor: wait;
+}
+
+
+/* =========================================
+   26. EMPTY STATE
+========================================= */
+
+.ad-dashboard .ad-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 230px;
+
+  padding: 25px;
+
+  text-align: center;
+}
+
+.ad-dashboard .ad-empty-icon {
+  display: grid;
+  place-items: center;
+
+  width: 64px;
+  height: 64px;
+
+  margin-bottom: 5px;
+
+  border-radius: 19px;
+
+  background: #eef2ff;
+
+  color: var(--ad-primary);
+
+  animation:
+    adIconFloat 3s ease-in-out 3;
+}
+
+.ad-dashboard .ad-empty-state strong {
+  color: var(--ad-heading);
+
+  font-size: 14px;
+}
+
+.ad-dashboard .ad-empty-state p {
+  margin: 0;
+
+  color: var(--ad-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* =========================================
+   27. LOADING STATE
+========================================= */
+
+.ad-dashboard .ad-chart-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  min-height: 230px;
+
+  color: var(--ad-muted);
+
+  font-size: 12px;
+}
+
+.ad-dashboard .ad-spinner {
+  width: 32px;
+  height: 32px;
+
+  border: 3px solid #e0e7ff;
+  border-top-color: var(--ad-primary);
+
+  border-radius: 50%;
+
+  animation:
+    adSpin 0.85s linear infinite;
+}
+
+
+/* =========================================
+   28. ERROR MESSAGE
+========================================= */
+
+.ad-dashboard .ad-chart-error {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 14px 16px;
+
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+  border-radius: 12px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.ad-dashboard .ad-chart-error svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   29. EMAIL OUTBOX
+========================================= */
+
+.ad-dashboard .ad-outbox-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 120px;
+
+  padding: 20px;
+
+  border: 1px dashed #c7d2fe;
+  border-radius: 14px;
+
+  background: #f8faff;
+
+  color: var(--ad-primary);
+
+  text-align: center;
+}
+
+.ad-dashboard .ad-outbox-placeholder p {
+  margin: 0;
+
+  color: var(--ad-muted);
+
+  font-size: 12px;
+}
+
+.ad-dashboard .ad-email-list {
+  display: grid;
+
+  gap: 12px;
+}
+
+.ad-dashboard .ad-email-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  background: #ffffff;
+
+  overflow: hidden;
+
+  transition:
+    border-color var(--ad-transition),
+    box-shadow var(--ad-transition);
+}
+
+.ad-dashboard .ad-email-card:hover {
+  border-color: #a5b4fc;
+
+  box-shadow:
+    0 7px 18px rgba(79,70,229,0.08);
+}
+
+.ad-dashboard .ad-email-card summary {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  padding: 16px;
+
+  cursor: pointer;
+
+  list-style: none;
+}
+
+.ad-dashboard .ad-email-card summary::-webkit-details-marker {
+  display: none;
+}
+
+.ad-dashboard .ad-email-card summary::after {
+  content: "+";
+
+  flex-shrink: 0;
+
+  color: var(--ad-primary);
+
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ad-dashboard .ad-email-card[open] summary::after {
+  content: "−";
+}
+
+.ad-dashboard .ad-email-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 39px;
+  height: 39px;
+
+  border-radius: 11px;
+
+  background: #eef2ff;
+
+  color: var(--ad-primary);
+}
+
+.ad-dashboard .ad-email-heading {
+  display: grid;
+
+  flex: 1;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.ad-dashboard .ad-email-heading strong {
+  color: var(--ad-heading);
+
+  font-size: 13px;
+
+  overflow-wrap: anywhere;
+}
+
+.ad-dashboard .ad-email-heading small {
+  color: var(--ad-muted);
+
+  font-size: 11px;
+
+  overflow-wrap: anywhere;
+}
+
+.ad-dashboard .ad-email-status {
+  padding: 6px 10px;
+
+  border-radius: 20px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.ad-dashboard .ad-email-body {
+  max-height: 350px;
+
+  margin: 0;
+  padding: 20px;
+
+  border-top: 1px solid #e2e8f0;
+
+  background: #f8fafc;
+
+  color: #334155;
+
+  font-family: monospace;
+  font-size: 12px;
+
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  overflow-y: auto;
+}
+
+
+/* =========================================
+   30. KEYBOARD ACCESSIBILITY
+========================================= */
+
+.ad-dashboard :is(
+  button,
+  a,
+  summary
+):focus-visible {
+  outline: 2px solid #6366f1;
+
+  outline-offset: 4px;
+}
+
+.ad-dashboard .ad-welcome button:focus-visible {
+  outline-color: #c7d2fe;
+}
+
+
+/* =========================================
+   31. ANIMATIONS
+========================================= */
+
+@keyframes adPageEnter {
+  from {
+    opacity: 0;
+    translate: 0 12px;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes adBannerEnter {
+  from {
+    opacity: 0;
+    translate: 0 -12px;
+    scale: 0.99;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes adCardEnter {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    scale: 0.98;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes adAmbientFloat {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(-30px, 25px);
+  }
+}
+
+@keyframes adIconFloat {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+
+  50% {
+    translate: 0 -7px;
+  }
+}
+
+@keyframes adProgressEnter {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes adSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================
+   32. LARGE DESKTOP
+========================================= */
+
+@media (min-width: 1500px) {
+
+  .ad-dashboard .ad-kpi-card {
+    padding: 25px;
+  }
+
+  .ad-dashboard .ad-panel {
+    padding: 28px;
+  }
+
+  .ad-dashboard .ad-trend-chart {
+    height: 360px;
+  }
+
+  .ad-dashboard .ad-donut-wrapper {
+    height: 270px;
+  }
+
+}
+
+
+/* =========================================
+   33. LAPTOP RESPONSIVE
+========================================= */
+
+@media (max-width: 1250px) {
+
+  .ad-dashboard .ad-kpi-grid {
+    gap: 14px;
+  }
+
+  .ad-dashboard .ad-kpi-card {
+    padding: 18px;
+  }
+
+  .ad-dashboard .ad-analytics-grid {
+    grid-template-columns:
+      minmax(0, 1.4fr)
+      minmax(0, 1fr);
+  }
+
+  .ad-dashboard .ad-panel {
+    padding: 20px;
+  }
+
+}
+
+
+/* =========================================
+   34. TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .ad-dashboard .ad-kpi-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .ad-dashboard .ad-analytics-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-dashboard .ad-priority-content {
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    align-items: center;
+  }
+
+  .ad-dashboard .ad-welcome {
+    padding: 28px;
+  }
+
+}
+
+
+/* =========================================
+   35. SMALL TABLET
+========================================= */
+
+@media (max-width: 850px) {
+
+  .ad-dashboard {
+    gap: 18px;
+  }
+
+  .ad-dashboard .ad-department-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-dashboard .ad-welcome-icon {
+    width: 75px;
+    height: 75px;
+  }
+
+  .ad-dashboard .ad-welcome-icon svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ad-dashboard .ad-trend-chart {
+    height: 300px;
+  }
+
+}
+
+
+/* =========================================
+   36. MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .ad-dashboard {
+    gap: 16px;
+  }
+
+  .ad-dashboard .ad-welcome {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 20px;
+
+    min-height: auto;
+
+    padding: 23px;
+
+    border-radius: 18px;
+  }
+
+  .ad-dashboard .ad-welcome h1 {
+    font-size: 25px;
+  }
+
+  .ad-dashboard .ad-welcome p {
+    font-size: 12px;
+  }
+
+  .ad-dashboard .ad-welcome-icon {
+    display: none;
+  }
+
+  .ad-dashboard .ad-welcome-actions {
+    width: 100%;
+
+    align-items: stretch;
+  }
+
+  .ad-dashboard .ad-kpi-grid {
+    gap: 11px;
+  }
+
+  .ad-dashboard .ad-kpi-card {
+    min-height: 160px;
+
+    padding: 15px;
+
+    border-radius: 15px;
+  }
+
+  .ad-dashboard .ad-kpi-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .ad-dashboard .ad-kpi-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .ad-dashboard .ad-kpi-label {
+    font-size: 11px;
+  }
+
+  .ad-dashboard .ad-kpi-value {
+    font-size: 29px;
+  }
+
+  .ad-dashboard .ad-kpi-description {
+    font-size: 10px;
+  }
+
+  .ad-dashboard .ad-panel {
+    padding: 17px;
+
+    border-radius: 17px;
+  }
+
+  .ad-dashboard .ad-panel-heading {
+    margin-bottom: 18px;
+  }
+
+  .ad-dashboard .ad-panel-heading h3 {
+    font-size: 14px;
+  }
+
+  .ad-dashboard .ad-panel-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .ad-dashboard .ad-section-heading h2 {
+    font-size: 18px;
+  }
+
+  .ad-dashboard .ad-section-heading p {
+    font-size: 11px;
+  }
+
+  .ad-dashboard .ad-priority-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-dashboard .ad-trend-chart {
+    height: 270px;
+  }
+
+  .ad-dashboard .ad-segmented-control button {
+    padding: 7px 9px;
+
+    font-size: 10px;
+  }
+
+  .ad-dashboard .ad-quick-link {
+    gap: 12px;
+
+    padding: 14px;
+  }
+
+  .ad-dashboard .ad-quick-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .ad-dashboard .ad-quick-text strong {
+    font-size: 12px;
+  }
+
+  .ad-dashboard .ad-quick-text small {
+    font-size: 10px;
+  }
+
+  .ad-dashboard .ad-outbox-panel .ad-primary-button {
+    width: 100%;
+  }
+
+}
+
+
+/* =========================================
+   37. EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 380px) {
+
+  .ad-dashboard .ad-kpi-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-dashboard .ad-welcome {
+    padding: 18px;
+  }
+
+  .ad-dashboard .ad-panel {
+    padding: 14px;
+  }
+
+  .ad-dashboard .ad-chart-total {
+    text-align: left;
+  }
+
+  .ad-dashboard .ad-email-card summary {
+    flex-wrap: wrap;
+  }
+
+}
+
+
+/* =========================================
+   38. TOUCH SCREEN
+========================================= */
+
+@media (hover: none), (pointer: coarse) {
+
+  .ad-dashboard .ad-kpi-card:hover,
+  .ad-dashboard .ad-quick-link:hover,
+  .ad-dashboard .ad-primary-button:hover,
+  .ad-dashboard .ad-summary-item:hover,
+  .ad-dashboard .ad-refresh-button:hover {
+    transform: none;
+  }
+
+}
+
+
+/* =========================================
+   39. REDUCED MOTION
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ad-dashboard,
+  .ad-dashboard *,
+  .ad-dashboard *::before,
+  .ad-dashboard *::after {
+    animation: none !important;
+
+    transition: none !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  .ad-dashboard .ad-kpi-card:hover,
+  .ad-dashboard .ad-quick-link:hover,
+  .ad-dashboard .ad-primary-button:hover {
+    transform: none !important;
+  }
+
+}
+
+
+/* =========================================
+   40. GLASSMORPHISM FALLBACK
+========================================= */
+
+@supports not (
+  (backdrop-filter: blur(18px)) or
+  (-webkit-backdrop-filter: blur(18px))
+) {
+
+  .ad-dashboard .ad-panel {
+    background: #ffffff;
+  }
+
+  .ad-dashboard .ad-chart-tooltip {
+    background: #ffffff;
+  }
+
+}
+
+
+/* =========================================
+   41. PRINT OPTIMIZATION
+========================================= */
+
+@media print {
+
+  .ad-dashboard .ad-refresh-button,
+  .ad-dashboard .ad-chart-controls,
+  .ad-dashboard .ad-outbox-panel {
+    display: none !important;
+  }
+
+  .ad-dashboard .ad-panel,
+  .ad-dashboard .ad-kpi-card {
+    background: #ffffff;
+
+    box-shadow: none;
+
+    break-inside: avoid;
+  }
+
+  .ad-dashboard .ad-welcome {
+    background: #ffffff;
+
+    color: #111111;
+  }
+
+  .ad-dashboard .ad-welcome h1,
+  .ad-dashboard .ad-welcome p,
+  .ad-dashboard .ad-welcome-meta > span {
+    color: #111111;
+  }
+
+  .ad-dashboard * {
+    animation: none !important;
+  }
+
+}
+

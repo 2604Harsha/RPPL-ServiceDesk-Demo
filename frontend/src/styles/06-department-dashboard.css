@@ -1,0 +1,2729 @@
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   06-DEPARTMENT-DASHBOARD.CSS
+
+   PREMIUM ENTERPRISE DEPARTMENT DASHBOARD
+
+   IT Support | HR | SAP | Department Manager
+   Glassmorphism | 3D Effects | Animations | Transitions
+========================================================== */
+
+
+/* ==========================================================
+   01. DEPARTMENT DESIGN TOKENS
+========================================================== */
+
+:root {
+  --dept-primary: #4f46e5;
+  --dept-secondary: #8b5cf6;
+  --dept-accent: #0891b2;
+
+  --dept-navy: #0b1426;
+  --dept-heading: #17233d;
+  --dept-text: #334155;
+  --dept-muted: #64748b;
+
+  --dept-blue: #2563eb;
+  --dept-purple: #7c3aed;
+  --dept-cyan: #0891b2;
+  --dept-orange: #ea580c;
+  --dept-yellow: #b45309;
+  --dept-green: #059669;
+  --dept-red: #e11d48;
+  --dept-gray: #64748b;
+
+  --dept-border: rgba(148, 163, 184, 0.22);
+
+  --dept-surface: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(239, 244, 255, 0.85)
+  );
+
+  --dept-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #4f46e5,
+    #8b5cf6
+  );
+
+  --dept-shadow:
+    0 8px 25px rgba(30, 41, 80, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --dept-shadow-hover:
+    0 22px 45px -12px rgba(30, 41, 80, 0.20),
+    0 6px 18px rgba(79, 70, 229, 0.06);
+
+  --dept-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --dept-transition:
+    0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ==========================================================
+   02. DEPARTMENT MANAGER DASHBOARD
+========================================================== */
+
+.department-manager-dashboard {
+  width: 100%;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 28px;
+
+  padding-bottom: 38px;
+
+  color: var(--dept-text);
+
+  box-sizing: border-box;
+
+  animation:
+    rpplDeptFadeUp
+    0.55s var(--dept-ease);
+}
+
+.department-manager-dashboard *,
+.department-manager-dashboard *::before,
+.department-manager-dashboard *::after {
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   03. SHARED AGENT DASHBOARD LAYOUT
+========================================================== */
+
+.agent-dashboard {
+  width: 100%;
+  min-width: 0;
+}
+
+.agent-dashboard .agent-content-grid {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+
+  gap: 24px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.agent-dashboard .agent-content-grid > .agent-panel {
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+}
+
+.agent-dashboard .agent-quick-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   04. DEPARTMENT LOADING SCREEN
+========================================================== */
+
+.department-manager-dashboard .agent-loading {
+  min-height: 240px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 18px;
+
+  padding: 40px;
+
+  color: var(--dept-muted);
+
+  text-align: center;
+
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.department-manager-dashboard .agent-loading::before {
+  content: "";
+
+  width: 38px;
+  height: 38px;
+
+  border: 3px solid rgba(99, 102, 241, 0.14);
+
+  border-top-color: var(--dept-primary);
+  border-right-color: var(--dept-secondary);
+
+  border-radius: 50%;
+
+  animation:
+    rpplDeptSpin
+    0.85s linear infinite;
+}
+
+
+/* ==========================================================
+   05. PREMIUM COMPACT WELCOME BANNER
+========================================================== */
+
+.department-manager-dashboard .agent-welcome {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-height: 165px;
+
+  padding: 26px 34px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 22px;
+
+  border: 1px solid rgba(165, 180, 252, 0.2);
+  border-radius: 24px;
+
+  background: linear-gradient(
+    115deg,
+    #0b1426 0%,
+    #192743 28%,
+    #312e81 65%,
+    #4f46e5 100%
+  );
+
+  background-size: 180% 180%;
+
+  color: #ffffff;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 18px 40px -12px rgba(30, 41, 80, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
+
+  animation:
+    rpplDeptBannerEnter
+    0.7s var(--dept-ease);
+
+  transition:
+    background-position 0.8s ease,
+    box-shadow var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-welcome:hover {
+  background-position: 100% 50%;
+
+  box-shadow:
+    0 24px 48px -12px rgba(49, 46, 129, 0.36);
+}
+
+
+/* ==========================================================
+   06. WELCOME BANNER AMBIENT LIGHTING
+========================================================== */
+
+.department-manager-dashboard .agent-welcome::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -170px;
+  right: -60px;
+
+  width: 400px;
+  height: 400px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.4),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  animation:
+    rpplDeptAmbient
+    12s ease-in-out 2;
+}
+
+.department-manager-dashboard .agent-welcome::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  bottom: -160px;
+  left: 18%;
+
+  width: 350px;
+  height: 350px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.14),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  animation:
+    rpplDeptAmbient
+    15s ease-in-out 2 reverse;
+}
+
+
+/* ==========================================================
+   07. WELCOME BANNER TYPOGRAPHY
+========================================================== */
+
+.department-manager-dashboard .agent-eyebrow {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 8px;
+
+  color: #c7d2fe;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.department-manager-dashboard .agent-eyebrow::before {
+  content: "";
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: #a5b4fc;
+
+  box-shadow:
+    0 0 12px rgba(165, 180, 252, 0.6);
+}
+
+.department-manager-dashboard .agent-welcome h1 {
+  margin: 10px 0 8px;
+
+  color: #ffffff;
+
+  font-size: clamp(24px, 2.8vw, 31px);
+  font-weight: 800;
+
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+
+  text-shadow:
+    0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.department-manager-dashboard .agent-welcome p {
+  max-width: 650px;
+
+  margin: 7px 0;
+
+  color: #dbe4ff;
+
+  font-size: 13px;
+  font-weight: 400;
+
+  line-height: 1.7;
+}
+
+.department-manager-dashboard .agent-welcome-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 12px;
+
+  color: #c7d2fe;
+
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.department-manager-dashboard .agent-welcome-meta svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   08. PREMIUM FLOATING WELCOME ICON
+========================================================== */
+
+.department-manager-dashboard .agent-welcome-icon {
+  position: relative;
+
+  width: 88px;
+  height: 88px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 25px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(255, 255, 255, 0.06)
+  );
+
+  color: #e0e7ff;
+
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+
+  box-shadow:
+    0 16px 30px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+
+  animation:
+    rpplDeptFloat
+    5s ease-in-out 3;
+}
+
+.department-manager-dashboard .agent-welcome-icon::after {
+  content: "";
+
+  position: absolute;
+
+  inset: -7px;
+
+  border: 1px solid rgba(199, 210, 254, 0.12);
+  border-radius: 30px;
+
+  pointer-events: none;
+}
+
+.department-manager-dashboard .agent-welcome-icon svg {
+  width: 40px;
+  height: 40px;
+
+  transition:
+    transform 0.45s var(--dept-ease);
+}
+
+.department-manager-dashboard .agent-welcome-icon:hover svg {
+  transform:
+    perspective(400px)
+    rotateY(-15deg)
+    rotateZ(-7deg)
+    scale(1.1);
+}
+
+
+/* ==========================================================
+   09. LAST UPDATED INFORMATION
+========================================================== */
+
+.department-manager-dashboard .manager-last-updated {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 6px;
+
+  margin-top: 8px;
+
+  color: var(--dept-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.5;
+}
+
+.department-manager-dashboard
+.agent-welcome .manager-last-updated {
+  color: #c7d2fe;
+}
+
+.department-manager-dashboard .manager-last-updated svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   10. PREMIUM REFRESH BUTTON
+========================================================== */
+
+.department-manager-dashboard :is(
+  .manager-refresh-button,
+  .refresh-button
+) {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 40px;
+
+  padding: 9px 15px;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 11px;
+
+  background: #eef2ff;
+
+  color: var(--dept-primary);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background var(--dept-transition),
+    color var(--dept-transition),
+    border-color var(--dept-transition),
+    transform var(--dept-transition),
+    box-shadow var(--dept-transition);
+}
+
+.department-manager-dashboard :is(
+  .manager-refresh-button,
+  .refresh-button
+):not(:disabled):hover {
+  background: var(--dept-gradient);
+
+  border-color: transparent;
+
+  color: #ffffff;
+
+  transform: translateY(-2px);
+
+  box-shadow:
+    0 8px 20px rgba(79, 70, 229, 0.22);
+}
+
+.department-manager-dashboard :is(
+  .manager-refresh-button,
+  .refresh-button
+):not(:disabled):active {
+  transform: scale(0.97);
+}
+
+.department-manager-dashboard :is(
+  .manager-refresh-button,
+  .refresh-button
+) svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  transition:
+    transform 0.5s var(--dept-ease);
+}
+
+.department-manager-dashboard :is(
+  .manager-refresh-button,
+  .refresh-button
+):not(:disabled):hover svg {
+  transform: rotate(180deg);
+}
+
+.department-manager-dashboard :is(
+  .manager-refresh-button,
+  .refresh-button
+):disabled {
+  opacity: 0.6;
+
+  cursor: wait;
+
+  transform: none;
+}
+
+.department-manager-dashboard :is(
+  .manager-refresh-button,
+  .refresh-button
+).is-refreshing svg {
+  animation:
+    rpplDeptSpin
+    0.85s linear infinite;
+}
+
+
+/* ==========================================================
+   11. DEPARTMENT SECTION HEADINGS
+========================================================== */
+
+.department-manager-dashboard .agent-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 15px;
+}
+
+.department-manager-dashboard .agent-section-heading h2,
+.department-manager-dashboard .agent-panel h3 {
+  margin: 0 0 7px;
+
+  color: var(--dept-heading);
+
+  font-size: 19px;
+  font-weight: 800;
+
+  letter-spacing: -0.45px;
+}
+
+.department-manager-dashboard .agent-section-heading p,
+.department-manager-dashboard .agent-panel > p {
+  margin: 0;
+
+  color: var(--dept-muted);
+
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+
+
+/* ==========================================================
+   12. PREMIUM SECTION LINKS
+========================================================== */
+
+.department-manager-dashboard .agent-text-link,
+.department-manager-dashboard .agent-panel-heading > a {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: var(--dept-primary);
+
+  text-decoration: none;
+
+  font-size: 12.5px;
+  font-weight: 700;
+
+  transition:
+    color var(--dept-transition),
+    transform var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-text-link:hover,
+.department-manager-dashboard .agent-panel-heading > a:hover {
+  color: var(--dept-secondary);
+
+  transform: translateX(3px);
+
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.department-manager-dashboard .agent-text-link svg,
+.department-manager-dashboard .agent-panel-heading > a svg {
+  flex-shrink: 0;
+
+  transition:
+    transform var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-text-link:hover svg,
+.department-manager-dashboard .agent-panel-heading > a:hover svg {
+  transform: translateX(3px);
+}
+
+
+/* ==========================================================
+   13. DEPARTMENT STATISTICS GRID
+========================================================== */
+
+.department-manager-dashboard .agent-stat-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+
+  perspective: 1400px;
+}
+
+
+/* ==========================================================
+   14. PREMIUM DEPARTMENT STATISTICS CARDS
+========================================================== */
+
+.department-manager-dashboard .agent-stat-card {
+  --dept-card-accent: #4f46e5;
+  --dept-card-glow: rgba(79, 70, 229, 0.15);
+
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+  min-height: 142px;
+
+  padding: 20px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  border: 1px solid var(--dept-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 20px;
+
+  background: var(--dept-surface);
+
+  color: var(--dept-text);
+
+  text-decoration: none;
+
+  overflow: hidden;
+
+  box-shadow: var(--dept-shadow);
+
+  animation:
+    rpplDeptCardEnter
+    0.65s var(--dept-ease) backwards;
+
+  transition:
+    transform 0.45s var(--dept-ease),
+    box-shadow 0.45s var(--dept-ease),
+    border-color var(--dept-transition);
+}
+
+
+/* ==========================================================
+   15. STATISTICS CARD AMBIENT LIGHT
+========================================================== */
+
+.department-manager-dashboard .agent-stat-card::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -55px;
+  right: -45px;
+
+  width: 150px;
+  height: 150px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    var(--dept-card-glow),
+    transparent 72%
+  );
+
+  pointer-events: none;
+
+  transition:
+    transform 0.6s var(--dept-ease);
+}
+
+
+/* ==========================================================
+   16. STATISTICS CARD GRADIENT BORDER
+========================================================== */
+
+.department-manager-dashboard .agent-stat-card::after {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 15px;
+  right: 15px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--dept-card-accent),
+    transparent
+  );
+
+  opacity: 0.65;
+
+  pointer-events: none;
+
+  transition:
+    opacity var(--dept-transition);
+}
+
+
+/* ==========================================================
+   17. PREMIUM 3D CARD HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard .agent-stat-card:hover {
+    transform:
+      translateY(-7px)
+      rotateX(3deg)
+      rotateY(-2deg);
+
+    border-color: var(--dept-card-glow);
+
+    box-shadow: var(--dept-shadow-hover);
+  }
+
+  .department-manager-dashboard .agent-stat-card:hover::before {
+    transform: scale(1.6);
+  }
+
+  .department-manager-dashboard .agent-stat-card:hover::after {
+    opacity: 1;
+  }
+
+}
+
+.department-manager-dashboard .agent-stat-card:active {
+  transform: translateY(-1px) scale(0.98);
+}
+
+.department-manager-dashboard .agent-stat-card:focus-visible {
+  outline: 2px solid var(--dept-card-accent);
+
+  outline-offset: 4px;
+}
+
+
+/* ==========================================================
+   18. STATISTICS CARD COLOR SYSTEM
+========================================================== */
+
+.department-manager-dashboard .agent-stat-card.blue {
+  --dept-card-accent: #2563eb;
+  --dept-card-glow: rgba(37, 99, 235, 0.15);
+}
+
+.department-manager-dashboard .agent-stat-card.purple {
+  --dept-card-accent: #7c3aed;
+  --dept-card-glow: rgba(139, 92, 246, 0.17);
+}
+
+.department-manager-dashboard .agent-stat-card.cyan {
+  --dept-card-accent: #0891b2;
+  --dept-card-glow: rgba(6, 182, 212, 0.17);
+}
+
+.department-manager-dashboard .agent-stat-card.orange {
+  --dept-card-accent: #ea580c;
+  --dept-card-glow: rgba(249, 115, 22, 0.15);
+}
+
+.department-manager-dashboard .agent-stat-card.yellow {
+  --dept-card-accent: #b45309;
+  --dept-card-glow: rgba(245, 158, 11, 0.18);
+}
+
+.department-manager-dashboard .agent-stat-card.green {
+  --dept-card-accent: #059669;
+  --dept-card-glow: rgba(16, 185, 129, 0.16);
+}
+
+.department-manager-dashboard .agent-stat-card.gray {
+  --dept-card-accent: #64748b;
+  --dept-card-glow: rgba(100, 116, 139, 0.16);
+}
+
+.department-manager-dashboard .agent-stat-card.red {
+  --dept-card-accent: #e11d48;
+  --dept-card-glow: rgba(244, 63, 94, 0.16);
+}
+
+
+/* ==========================================================
+   19. STAGGERED STATISTICS CARD ENTRANCE
+========================================================== */
+
+.department-manager-dashboard .agent-stat-card:nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(3) {
+  animation-delay: 0.12s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(4) {
+  animation-delay: 0.16s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(5) {
+  animation-delay: 0.20s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(6) {
+  animation-delay: 0.24s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(7) {
+  animation-delay: 0.28s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(8) {
+  animation-delay: 0.32s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(9) {
+  animation-delay: 0.36s;
+}
+
+.department-manager-dashboard .agent-stat-card:nth-child(10) {
+  animation-delay: 0.40s;
+}
+
+
+/* ==========================================================
+   20. STATISTICS CARD LABELS AND ICONS
+========================================================== */
+
+.department-manager-dashboard .agent-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  color: var(--dept-muted);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.5;
+
+  transition:
+    color var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-stat-card .agent-stat-top svg {
+  width: 40px;
+  height: 40px;
+
+  padding: 10px;
+
+  flex-shrink: 0;
+
+  border: 1px solid var(--dept-card-glow);
+  border-radius: 12px;
+
+  background: var(--dept-card-glow);
+
+  color: var(--dept-card-accent);
+
+  box-shadow:
+    0 5px 12px var(--dept-card-glow);
+
+  transition:
+    transform 0.45s var(--dept-ease),
+    box-shadow var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-stat-card:hover .agent-stat-top {
+  color: var(--dept-card-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard
+  .agent-stat-card:hover .agent-stat-top svg {
+    transform:
+      perspective(350px)
+      rotateY(-15deg)
+      rotateZ(-7deg)
+      translateY(-3px);
+
+    box-shadow:
+      0 9px 18px var(--dept-card-glow);
+  }
+
+}
+
+
+/* ==========================================================
+   21. STATISTICS CARD COUNT VALUES
+========================================================== */
+
+.department-manager-dashboard .agent-stat-card > strong {
+  color: var(--dept-card-accent);
+
+  font-size: clamp(29px, 3vw, 38px);
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1.2px;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    transform var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-stat-card > small {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: var(--dept-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.5;
+}
+
+.department-manager-dashboard .agent-stat-card > small svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   22. PREMIUM TOTAL TICKET CARD
+========================================================== */
+
+.department-manager-dashboard .agent-stat-card.total-card {
+  --dept-card-accent: #4338ca;
+  --dept-card-glow: rgba(99, 102, 241, 0.2);
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #e0e7ff,
+    #f5f3ff
+  );
+
+  border-color: rgba(129, 140, 248, 0.3);
+}
+
+.department-manager-dashboard
+.total-card .agent-stat-top svg,
+.department-manager-dashboard
+.total-card > strong {
+  color: #4338ca;
+}
+
+.department-manager-dashboard
+.agent-stat-card.total-card:hover {
+  box-shadow:
+    0 24px 40px -12px rgba(79, 70, 229, 0.24);
+}
+
+
+/* ==========================================================
+   23. RECENT TICKETS AND QUICK ACCESS
+   STACKED VERTICALLY
+========================================================== */
+
+.department-manager-dashboard .agent-content-grid {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  align-items: stretch;
+
+  gap: 24px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.department-manager-dashboard
+.agent-content-grid > .agent-panel {
+  width: 100%;
+  min-width: 0;
+
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   24. DEPARTMENT BOTTOM GRID
+========================================================== */
+
+.department-manager-dashboard .agent-bottom-grid {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1.5fr)
+    minmax(250px, 0.8fr);
+
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ==========================================================
+   25. PREMIUM GLASSMORPHISM PANELS
+========================================================== */
+
+.department-manager-dashboard .agent-panel {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 25px;
+
+  border: 1px solid var(--dept-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+
+  border-radius: 22px;
+
+  background: var(--dept-surface);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  box-shadow: var(--dept-shadow);
+
+  box-sizing: border-box;
+
+  animation:
+    rpplDeptFadeUp
+    0.65s var(--dept-ease) backwards;
+
+  transition:
+    border-color var(--dept-transition),
+    box-shadow 0.45s var(--dept-ease);
+}
+
+.department-manager-dashboard .agent-panel:hover {
+  border-color: rgba(129, 140, 248, 0.25);
+
+  box-shadow: var(--dept-shadow-hover);
+}
+
+
+/* ==========================================================
+   26. PREMIUM PANEL HEADINGS
+========================================================== */
+
+.department-manager-dashboard .agent-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-bottom: 22px;
+}
+
+.department-manager-dashboard .agent-panel-heading h3 {
+  margin: 0 0 6px;
+
+  color: var(--dept-heading);
+
+  font-size: 18px;
+  font-weight: 800;
+
+  letter-spacing: -0.35px;
+}
+
+.department-manager-dashboard .agent-panel-heading p {
+  margin: 0;
+
+  color: var(--dept-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ==========================================================
+   27. RECENT DEPARTMENT TICKETS TABLE WRAPPER
+========================================================== */
+
+.department-manager-dashboard .agent-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  overflow-x: auto;
+
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  border-radius: 15px;
+
+  background: rgba(255, 255, 255, 0.65);
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #eef2ff;
+
+  overscroll-behavior-x: contain;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.department-manager-dashboard
+.agent-table-wrap::-webkit-scrollbar {
+  height: 7px;
+}
+
+.department-manager-dashboard
+.agent-table-wrap::-webkit-scrollbar-track {
+  background: #eef2ff;
+
+  border-radius: 999px;
+}
+
+.department-manager-dashboard
+.agent-table-wrap::-webkit-scrollbar-thumb {
+  background: #a5b4fc;
+
+  border-radius: 999px;
+}
+
+.department-manager-dashboard
+.agent-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+
+/* ==========================================================
+   28. RECENT DEPARTMENT TICKETS TABLE
+========================================================== */
+
+.department-manager-dashboard .agent-table {
+  width: 100%;
+  min-width: 750px;
+
+  border-collapse: collapse;
+  border-spacing: 0;
+
+  table-layout: auto;
+
+  background: transparent;
+}
+
+
+/* ==========================================================
+   29. PREMIUM TABLE HEADER
+========================================================== */
+
+.department-manager-dashboard .agent-table thead {
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #e8edfb
+  );
+}
+
+.department-manager-dashboard .agent-table th {
+  padding: 15px 14px;
+
+  border-bottom: 1px solid rgba(129, 140, 248, 0.18);
+
+  background: transparent;
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 750;
+
+  letter-spacing: 0.3px;
+
+  text-align: left;
+  vertical-align: middle;
+
+  white-space: nowrap;
+}
+
+.department-manager-dashboard .agent-table th:first-child {
+  padding-left: 18px;
+}
+
+.department-manager-dashboard .agent-table th:last-child {
+  padding-right: 18px;
+}
+
+
+/* ==========================================================
+   30. PREMIUM TABLE BODY
+========================================================== */
+
+.department-manager-dashboard .agent-table td {
+  padding: 15px 14px;
+
+  border-bottom: 1px solid rgba(148, 163, 184, 0.13);
+
+  color: var(--dept-text);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  text-align: left;
+  vertical-align: middle;
+
+  white-space: nowrap;
+}
+
+.department-manager-dashboard .agent-table td:first-child {
+  padding-left: 18px;
+}
+
+.department-manager-dashboard .agent-table td:last-child {
+  padding-right: 18px;
+}
+
+.department-manager-dashboard
+.agent-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.department-manager-dashboard .agent-table td strong {
+  color: var(--dept-heading);
+
+  font-weight: 700;
+}
+
+
+/* ==========================================================
+   31. TABLE ROW HOVER EFFECTS
+========================================================== */
+
+.department-manager-dashboard .agent-table tbody tr {
+  transition:
+    background-color var(--dept-transition),
+    box-shadow var(--dept-transition);
+}
+
+.department-manager-dashboard
+.agent-table tbody tr:nth-child(even) {
+  background-color: rgba(241, 245, 249, 0.45);
+}
+
+.department-manager-dashboard .agent-table tbody tr:hover {
+  background-color: rgba(224, 231, 255, 0.5);
+}
+
+.department-manager-dashboard
+.agent-table tbody tr:focus-within {
+  background-color: rgba(224, 231, 255, 0.6);
+}
+
+
+/* ==========================================================
+   32. TABLE ACTION COLUMN ALIGNMENT
+========================================================== */
+
+.department-manager-dashboard .agent-table th:last-child,
+.department-manager-dashboard .agent-table td:last-child {
+  width: 100px;
+  min-width: 100px;
+
+  text-align: center;
+  vertical-align: middle;
+}
+
+
+/* ==========================================================
+   33. PREMIUM VIEW TICKET BUTTON
+========================================================== */
+
+.department-manager-dashboard .agent-view-link {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-width: 72px;
+  min-height: 34px;
+
+  padding: 8px 12px;
+
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #e0e7ff
+  );
+
+  color: #4338ca;
+
+  font-size: 11.5px;
+  font-weight: 700;
+
+  line-height: 1;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  transition:
+    background var(--dept-transition),
+    color var(--dept-transition),
+    border-color var(--dept-transition),
+    transform var(--dept-transition),
+    box-shadow var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-view-link svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  transition:
+    transform var(--dept-transition);
+}
+
+
+/* ==========================================================
+   34. VIEW BUTTON SHINE EFFECT
+========================================================== */
+
+.department-manager-dashboard .agent-view-link::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition:
+    left 0.65s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard .agent-view-link:hover {
+    background: var(--dept-gradient);
+
+    border-color: transparent;
+
+    color: #ffffff;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 7px 16px rgba(79, 70, 229, 0.22);
+  }
+
+  .department-manager-dashboard .agent-view-link:hover::after {
+    left: 140%;
+  }
+
+  .department-manager-dashboard .agent-view-link:hover svg {
+    transform: scale(1.12);
+  }
+
+}
+
+.department-manager-dashboard .agent-view-link:active {
+  transform: scale(0.96);
+}
+
+.department-manager-dashboard .agent-view-link:focus-visible {
+  outline: 2px solid #818cf8;
+
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   35. TABLE EMPTY STATE
+========================================================== */
+
+.department-manager-dashboard .agent-table td[colspan] {
+  padding: 35px 20px;
+
+  color: var(--dept-muted);
+
+  text-align: center;
+
+  white-space: normal;
+}
+
+.department-manager-dashboard :is(
+  .agent-empty-state,
+  .empty-state
+) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 150px;
+
+  padding: 25px;
+
+  color: var(--dept-muted);
+
+  font-size: 13px;
+
+  text-align: center;
+}
+
+.department-manager-dashboard :is(
+  .agent-empty-state,
+  .empty-state
+) svg {
+  width: 35px;
+  height: 35px;
+
+  color: #a5b4fc;
+}
+
+
+/* ==========================================================
+   36. PREMIUM QUICK ACCESS PANEL
+========================================================== */
+
+.department-manager-dashboard .agent-quick-panel {
+  width: 100%;
+  min-width: 0;
+}
+
+.department-manager-dashboard .agent-quick-panel > h3 {
+  margin-bottom: 7px;
+}
+
+.department-manager-dashboard .agent-quick-panel > p {
+  margin-bottom: 20px;
+}
+
+.agent-dashboard .agent-quick-panel > a {
+  width: 100%;
+  min-width: 0;
+
+  margin-left: 0;
+  margin-right: 0;
+
+  box-sizing: border-box;
+}
+
+.department-manager-dashboard .agent-quick-panel > a {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 5px 0;
+  padding: 15px 14px;
+
+  border: 1px solid transparent;
+  border-bottom-color: rgba(148, 163, 184, 0.13);
+
+  border-radius: 14px;
+
+  background: transparent;
+
+  color: var(--dept-text);
+
+  text-decoration: none;
+
+  transition:
+    background var(--dept-transition),
+    border-color var(--dept-transition),
+    transform var(--dept-transition),
+    box-shadow var(--dept-transition);
+}
+
+.department-manager-dashboard
+.agent-quick-panel > a:last-child {
+  border-bottom-color: transparent;
+}
+
+
+/* ==========================================================
+   37. QUICK ACCESS HOVER EFFECTS
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard .agent-quick-panel > a:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(238, 242, 255, 0.9),
+      rgba(224, 231, 255, 0.5)
+    );
+
+    border-color: rgba(129, 140, 248, 0.2);
+
+    transform: translateX(3px);
+
+    box-shadow:
+      0 5px 16px rgba(79, 70, 229, 0.055);
+  }
+
+}
+
+.department-manager-dashboard .agent-quick-panel > a:active {
+  transform: scale(0.985);
+}
+
+
+/* ==========================================================
+   38. QUICK ACCESS TEXT
+========================================================== */
+
+.department-manager-dashboard
+.agent-quick-panel > a > span:nth-child(2) {
+  flex: 1;
+
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+}
+
+.department-manager-dashboard .agent-quick-panel strong {
+  color: var(--dept-heading);
+
+  font-size: 13px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    color var(--dept-transition);
+}
+
+.department-manager-dashboard .agent-quick-panel small {
+  color: var(--dept-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.department-manager-dashboard
+.agent-quick-panel > a:hover strong {
+  color: var(--dept-primary);
+}
+
+
+/* ==========================================================
+   39. QUICK ACCESS ARROW ANIMATION
+========================================================== */
+
+.department-manager-dashboard .agent-quick-panel > a > svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  color: #94a3b8;
+
+  transition:
+    color var(--dept-transition),
+    transform var(--dept-transition);
+}
+
+.department-manager-dashboard
+.agent-quick-panel > a:hover > svg {
+  color: var(--dept-primary);
+
+  transform: translateX(4px);
+}
+
+
+/* ==========================================================
+   40. PREMIUM QUICK ACCESS ICONS
+========================================================== */
+
+.department-manager-dashboard .quick-icon {
+  --dept-quick-color: #4f46e5;
+  --dept-quick-bg: #e0e7ff;
+
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  display: grid;
+  place-items: center;
+
+  border: 1px solid rgba(148, 163, 184, 0.1);
+  border-radius: 14px;
+
+  background: var(--dept-quick-bg);
+
+  color: var(--dept-quick-color);
+
+  box-shadow:
+    0 5px 12px rgba(30, 41, 80, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  transition:
+    transform 0.45s var(--dept-ease),
+    box-shadow var(--dept-transition);
+}
+
+.department-manager-dashboard .quick-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard
+  .agent-quick-panel > a:hover .quick-icon {
+    transform:
+      perspective(350px)
+      rotateY(-12deg)
+      rotateZ(-6deg)
+      translateY(-2px);
+
+    box-shadow:
+      0 9px 18px rgba(30, 41, 80, 0.1);
+  }
+
+}
+
+
+/* ==========================================================
+   41. QUICK ACCESS ICON COLORS
+========================================================== */
+
+.department-manager-dashboard .quick-icon.blue {
+  --dept-quick-bg: #dbeafe;
+  --dept-quick-color: #2563eb;
+}
+
+.department-manager-dashboard .quick-icon.purple {
+  --dept-quick-bg: #ede9fe;
+  --dept-quick-color: #7c3aed;
+}
+
+.department-manager-dashboard .quick-icon.green {
+  --dept-quick-bg: #d1fae5;
+  --dept-quick-color: #059669;
+}
+
+.department-manager-dashboard .quick-icon.orange {
+  --dept-quick-bg: #ffedd5;
+  --dept-quick-color: #ea580c;
+}
+
+.department-manager-dashboard .quick-icon.cyan {
+  --dept-quick-bg: #cffafe;
+  --dept-quick-color: #0891b2;
+}
+
+.department-manager-dashboard .quick-icon.yellow {
+  --dept-quick-bg: #fef3c7;
+  --dept-quick-color: #b45309;
+}
+
+.department-manager-dashboard .quick-icon.red {
+  --dept-quick-bg: #ffe4e6;
+  --dept-quick-color: #e11d48;
+}
+
+.department-manager-dashboard .quick-icon.gray {
+  --dept-quick-bg: #e2e8f0;
+  --dept-quick-color: #64748b;
+}
+
+
+/* ==========================================================
+   42. OPTIONAL ASSET REGISTER QUICK ACCESS
+========================================================== */
+
+.department-manager-dashboard :is(
+  .asset-register-link,
+  .view-asset-register
+) {
+  border: 1px solid rgba(129, 140, 248, 0.2);
+
+  border-radius: 14px;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f5f3ff
+  );
+
+  transition:
+    background var(--dept-transition),
+    box-shadow var(--dept-transition),
+    transform var(--dept-transition);
+}
+
+.department-manager-dashboard :is(
+  .asset-register-link,
+  .view-asset-register
+):hover {
+  background: linear-gradient(
+    135deg,
+    #e0e7ff,
+    #ede9fe
+  );
+
+  box-shadow:
+    0 10px 25px rgba(79, 70, 229, 0.1);
+}
+
+
+/* ==========================================================
+   43. DEPARTMENT PROGRESS BARS
+========================================================== */
+
+.department-manager-dashboard .agent-progress-item {
+  margin-top: 23px;
+}
+
+.department-manager-dashboard
+.agent-progress-item > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  margin-bottom: 9px;
+
+  color: var(--dept-muted);
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.department-manager-dashboard .agent-progress-item strong {
+  color: var(--dept-heading);
+
+  font-weight: 700;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.department-manager-dashboard .agent-progress-track {
+  height: 10px;
+
+  border-radius: 999px;
+
+  background: #e2e8f0;
+
+  overflow: hidden;
+
+  box-shadow:
+    inset 0 1px 3px rgba(30, 41, 80, 0.06);
+}
+
+.department-manager-dashboard .agent-progress-track > div {
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: inherit;
+
+  background: var(--dept-gradient);
+
+  transform-origin: left center;
+
+  animation:
+    rpplDeptProgress
+    1.1s var(--dept-ease) backwards;
+
+  transition:
+    width 0.8s var(--dept-ease);
+}
+
+
+/* ==========================================================
+   44. PREMIUM SLA MONITORING
+========================================================== */
+
+.department-manager-dashboard .agent-sla-panel {
+  min-height: 230px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.department-manager-dashboard .agent-sla-icon {
+  width: 52px;
+  height: 52px;
+
+  display: grid;
+  place-items: center;
+
+  margin-bottom: 17px;
+
+  border: 1px solid #fde68a;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    145deg,
+    #fffbeb,
+    #fef3c7
+  );
+
+  color: #b45309;
+
+  box-shadow:
+    0 8px 18px rgba(245, 158, 11, 0.12);
+
+  transition:
+    transform 0.45s var(--dept-ease);
+}
+
+.department-manager-dashboard .agent-sla-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.department-manager-dashboard .agent-sla-panel > strong {
+  margin-top: 18px;
+
+  color: #b45309;
+
+  font-size: 42px;
+  font-weight: 800;
+
+  line-height: 1.1;
+  letter-spacing: -1.3px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.department-manager-dashboard .agent-sla-panel > span {
+  margin-top: 6px;
+
+  color: var(--dept-muted);
+
+  font-size: 12px;
+}
+
+.department-manager-dashboard .agent-sla-panel > a {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin-top: 20px;
+
+  color: var(--dept-primary);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  text-decoration: none;
+}
+
+
+/* ==========================================================
+   45. DEPARTMENT CHART STYLING
+========================================================== */
+
+.department-manager-dashboard .recharts-wrapper {
+  max-width: 100%;
+}
+
+.department-manager-dashboard
+.recharts-cartesian-grid line {
+  stroke: rgba(148, 163, 184, 0.18);
+}
+
+.department-manager-dashboard
+.recharts-cartesian-axis-tick-value {
+  fill: #64748b;
+
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.department-manager-dashboard
+.recharts-legend-item-text {
+  color: var(--dept-muted) !important;
+
+  font-size: 11.5px;
+}
+
+.department-manager-dashboard
+.recharts-default-tooltip {
+  padding: 12px 15px !important;
+
+  border: 1px solid rgba(148, 163, 184, 0.2)
+    !important;
+
+  border-radius: 13px !important;
+
+  background: rgba(255, 255, 255, 0.95)
+    !important;
+
+  backdrop-filter: blur(15px);
+
+  box-shadow:
+    0 12px 30px rgba(30, 41, 80, 0.12);
+}
+
+.department-manager-dashboard
+.recharts-tooltip-label {
+  color: var(--dept-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.department-manager-dashboard
+.recharts-tooltip-item {
+  font-size: 12px;
+}
+
+.department-manager-dashboard :is(
+  .recharts-sector,
+  .recharts-rectangle
+) {
+  transition:
+    filter var(--dept-transition);
+}
+
+.department-manager-dashboard :is(
+  .recharts-sector,
+  .recharts-rectangle
+):hover {
+  filter: brightness(1.08);
+}
+
+
+/* ==========================================================
+   46. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.department-manager-dashboard :is(
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  [tabindex]
+):focus-visible {
+  outline: 2px solid #818cf8;
+
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   47. DEPARTMENT ANIMATION LIBRARY
+========================================================== */
+
+
+/* DASHBOARD FADE UP */
+
+@keyframes rpplDeptFadeUp {
+  from {
+    opacity: 0;
+
+    transform: translateY(16px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+
+/* PREMIUM BANNER ENTRANCE */
+
+@keyframes rpplDeptBannerEnter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(-12px)
+      scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+/* 3D STATISTICS CARD ENTRANCE */
+
+@keyframes rpplDeptCardEnter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(24px)
+      scale(0.97)
+      rotateX(-5deg);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1)
+      rotateX(0);
+  }
+}
+
+
+/* AMBIENT LIGHTING */
+
+@keyframes rpplDeptAmbient {
+  0%,
+  100% {
+    transform:
+      translate(0, 0)
+      scale(1);
+  }
+
+  50% {
+    transform:
+      translate(25px, 20px)
+      scale(1.15);
+  }
+}
+
+
+/* FLOATING ICON */
+
+@keyframes rpplDeptFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+
+/* LOADING AND REFRESH SPINNER */
+
+@keyframes rpplDeptSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* PROGRESS BAR ANIMATION */
+
+@keyframes rpplDeptProgress {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+
+/* ==========================================================
+   48. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .department-manager-dashboard {
+    gap: 30px;
+  }
+
+  .department-manager-dashboard .agent-welcome {
+    min-height: 180px;
+
+    padding: 30px 40px;
+  }
+
+  .department-manager-dashboard .agent-stat-grid {
+    gap: 22px;
+  }
+
+  .department-manager-dashboard .agent-stat-card {
+    min-height: 155px;
+
+    padding: 24px;
+  }
+
+  .department-manager-dashboard .agent-stat-card > strong {
+    font-size: 40px;
+  }
+
+  .department-manager-dashboard .agent-panel {
+    padding: 28px;
+  }
+
+}
+
+
+/* ==========================================================
+   49. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .department-manager-dashboard .agent-stat-grid {
+    gap: 14px;
+  }
+
+  .department-manager-dashboard .agent-stat-card {
+    min-height: 135px;
+
+    padding: 17px;
+  }
+
+  .department-manager-dashboard
+  .agent-stat-card .agent-stat-top svg {
+    width: 36px;
+    height: 36px;
+
+    padding: 9px;
+  }
+
+  .department-manager-dashboard .agent-panel {
+    padding: 21px;
+  }
+
+  .department-manager-dashboard .agent-bottom-grid {
+    gap: 16px;
+  }
+
+}
+
+
+/* ==========================================================
+   50. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 1100px) {
+
+  .department-manager-dashboard .agent-stat-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .department-manager-dashboard .agent-bottom-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .department-manager-dashboard .agent-welcome {
+    padding: 24px 28px;
+  }
+
+  .department-manager-dashboard .agent-content-grid {
+    gap: 20px;
+  }
+
+}
+
+
+/* ==========================================================
+   51. SMALL TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 900px) {
+
+  .department-manager-dashboard .agent-stat-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .department-manager-dashboard .agent-stat-card {
+    min-height: 130px;
+  }
+
+  .department-manager-dashboard .agent-welcome-icon {
+    width: 76px;
+    height: 76px;
+
+    border-radius: 21px;
+  }
+
+  .department-manager-dashboard .agent-welcome-icon svg {
+    width: 34px;
+    height: 34px;
+  }
+
+}
+
+
+/* ==========================================================
+   52. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 760px) {
+
+  .department-manager-dashboard {
+    gap: 20px;
+  }
+
+  .department-manager-dashboard .agent-welcome {
+    min-height: auto;
+
+    padding: 22px;
+
+    border-radius: 20px;
+  }
+
+  .department-manager-dashboard .agent-welcome h1 {
+    font-size: 23px;
+  }
+
+  .department-manager-dashboard .agent-welcome p {
+    font-size: 12.5px;
+  }
+
+  .department-manager-dashboard .agent-welcome-icon {
+    display: none;
+  }
+
+  .department-manager-dashboard .agent-stat-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .department-manager-dashboard .agent-stat-card {
+    min-height: 120px;
+
+    padding: 15px;
+
+    border-radius: 17px;
+  }
+
+  .department-manager-dashboard .agent-stat-card > strong {
+    font-size: 29px;
+  }
+
+  .department-manager-dashboard .agent-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .department-manager-dashboard .agent-panel {
+    padding: 18px;
+
+    border-radius: 18px;
+  }
+
+  .department-manager-dashboard .agent-panel-heading {
+    align-items: flex-start;
+    flex-direction: column;
+
+    gap: 10px;
+
+    margin-bottom: 17px;
+  }
+
+  .department-manager-dashboard .agent-content-grid,
+  .agent-dashboard .agent-content-grid {
+    gap: 18px;
+  }
+
+  .agent-dashboard .agent-table {
+    min-width: 750px;
+  }
+
+  .department-manager-dashboard .agent-table th,
+  .department-manager-dashboard .agent-table td {
+    padding: 13px 12px;
+  }
+
+  .department-manager-dashboard .agent-quick-panel > a {
+    padding: 12px 10px;
+
+    gap: 11px;
+  }
+
+}
+
+
+/* ==========================================================
+   53. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .department-manager-dashboard {
+    gap: 18px;
+  }
+
+  .department-manager-dashboard .agent-welcome {
+    padding: 20px 17px;
+
+    border-radius: 18px;
+  }
+
+  .department-manager-dashboard .agent-welcome h1 {
+    font-size: 21px;
+  }
+
+  .department-manager-dashboard .agent-eyebrow {
+    font-size: 9px;
+
+    letter-spacing: 1.2px;
+  }
+
+  .department-manager-dashboard .agent-welcome-meta {
+    gap: 8px;
+
+    font-size: 10px;
+  }
+
+  .department-manager-dashboard .manager-last-updated {
+    font-size: 10px;
+  }
+
+  .department-manager-dashboard .agent-stat-grid {
+    gap: 10px;
+  }
+
+  .department-manager-dashboard .agent-stat-card {
+    min-height: 112px;
+
+    padding: 12px;
+
+    border-radius: 15px;
+  }
+
+  .department-manager-dashboard .agent-stat-top {
+    font-size: 10.5px;
+
+    gap: 5px;
+  }
+
+  .department-manager-dashboard
+  .agent-stat-card .agent-stat-top svg {
+    width: 30px;
+    height: 30px;
+
+    padding: 7px;
+
+    border-radius: 9px;
+  }
+
+  .department-manager-dashboard .agent-stat-card > strong {
+    font-size: 27px;
+  }
+
+  .department-manager-dashboard .agent-stat-card > small {
+    font-size: 10px;
+  }
+
+  .department-manager-dashboard .agent-panel {
+    padding: 15px;
+
+    border-radius: 16px;
+  }
+
+  .department-manager-dashboard .agent-section-heading h2,
+  .department-manager-dashboard .agent-panel h3 {
+    font-size: 16px;
+  }
+
+  .department-manager-dashboard .agent-panel-heading p {
+    font-size: 11px;
+  }
+
+  .department-manager-dashboard .quick-icon {
+    width: 38px;
+    height: 38px;
+
+    border-radius: 11px;
+  }
+
+  .department-manager-dashboard .quick-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .department-manager-dashboard .agent-quick-panel strong {
+    font-size: 12px;
+  }
+
+  .department-manager-dashboard .agent-quick-panel small {
+    font-size: 10px;
+  }
+
+  .department-manager-dashboard .agent-view-link {
+    min-width: 65px;
+
+    font-size: 11px;
+  }
+
+  .department-manager-dashboard .agent-sla-panel {
+    min-height: 200px;
+  }
+
+  .department-manager-dashboard .agent-sla-panel > strong {
+    font-size: 36px;
+  }
+
+}
+
+
+/* ==========================================================
+   54. EXTRA SMALL MOBILE DEVICES
+========================================================== */
+
+@media (max-width: 420px) {
+
+  .department-manager-dashboard .agent-stat-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .department-manager-dashboard .agent-stat-card {
+    min-height: 108px;
+  }
+
+  .department-manager-dashboard .agent-welcome {
+    padding: 18px;
+  }
+
+  .department-manager-dashboard .agent-welcome h1 {
+    font-size: 21px;
+  }
+
+}
+
+
+/* ==========================================================
+   55. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .department-manager-dashboard .agent-stat-card:hover,
+  .department-manager-dashboard .agent-view-link:hover,
+  .department-manager-dashboard .agent-quick-panel > a:hover,
+  .department-manager-dashboard .agent-welcome-icon:hover svg,
+  .department-manager-dashboard .agent-text-link:hover {
+    transform: none;
+  }
+
+  .department-manager-dashboard
+  .agent-stat-card:hover .agent-stat-top svg,
+  .department-manager-dashboard
+  .agent-quick-panel > a:hover .quick-icon {
+    transform: none;
+  }
+
+  .department-manager-dashboard .agent-welcome::before,
+  .department-manager-dashboard .agent-welcome::after {
+    animation: none;
+  }
+
+}
+
+
+/* ==========================================================
+   56. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .department-manager-dashboard,
+  .department-manager-dashboard *,
+  .department-manager-dashboard *::before,
+  .department-manager-dashboard *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .department-manager-dashboard .agent-stat-card:hover,
+  .department-manager-dashboard .agent-view-link:hover,
+  .department-manager-dashboard .agent-quick-panel > a:hover,
+  .department-manager-dashboard .agent-text-link:hover,
+  .department-manager-dashboard
+  .agent-stat-card:hover .agent-stat-top svg,
+  .department-manager-dashboard
+  .agent-quick-panel > a:hover .quick-icon {
+    transform: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   57. GLASSMORPHISM FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(20px)) or
+  (-webkit-backdrop-filter: blur(20px))
+) {
+
+  .department-manager-dashboard .agent-panel {
+    background: #f4f7ff;
+  }
+
+  .department-manager-dashboard .agent-welcome-icon {
+    background: rgba(165, 180, 252, 0.15);
+  }
+
+}
+
+
+/* ==========================================================
+   58. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .department-manager-dashboard,
+  .department-manager-dashboard *,
+  .department-manager-dashboard *::before,
+  .department-manager-dashboard *::after {
+    animation: none !important;
+    transition: none !important;
+
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .department-manager-dashboard .agent-welcome {
+    background: #eef2ff;
+
+    color: #17233d;
+  }
+
+  .department-manager-dashboard .agent-welcome h1,
+  .department-manager-dashboard .agent-welcome p,
+  .department-manager-dashboard .agent-eyebrow,
+  .department-manager-dashboard .agent-welcome-meta,
+  .department-manager-dashboard .manager-last-updated {
+    color: #17233d;
+  }
+
+  .department-manager-dashboard .agent-welcome::before,
+  .department-manager-dashboard .agent-welcome::after,
+  .department-manager-dashboard .agent-welcome-icon,
+  .department-manager-dashboard .agent-stat-card::before,
+  .department-manager-dashboard .agent-stat-card::after,
+  .department-manager-dashboard .agent-view-link::after {
+    display: none !important;
+  }
+
+  .department-manager-dashboard :is(
+    .manager-refresh-button,
+    .refresh-button
+  ) {
+    display: none !important;
+  }
+
+  .department-manager-dashboard .agent-panel,
+  .department-manager-dashboard .agent-stat-card {
+    background: #ffffff;
+
+    backdrop-filter: none;
+
+    break-inside: avoid;
+  }
+
+  .department-manager-dashboard .agent-table-wrap {
+    overflow: visible;
+  }
+
+  .department-manager-dashboard .agent-table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .department-manager-dashboard .agent-table th,
+  .department-manager-dashboard .agent-table td {
+    white-space: normal;
+
+    font-size: 10px;
+  }
+
+}
+
+
