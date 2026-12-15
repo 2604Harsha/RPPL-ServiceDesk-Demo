@@ -1,13 +1,4 @@
 
-/* ==========================================================
-   RPPL SERVICE DESK
-   02-AUTH-FEEDBACK.CSS
-
-   PREMIUM ENTERPRISE DESIGN
-   Authentication | Login | Feedback | Email | Timeline
-   Glassmorphism | 3D Depth | Animations | Transitions
-========================================================== */
-
 
 /* ==========================================================
    01. AUTHENTICATION DESIGN TOKENS
@@ -17,37 +8,28 @@
   --auth-primary: #4f46e5;
   --auth-secondary: #8b5cf6;
   --auth-accent: #0891b2;
-
   --auth-heading: #17233d;
   --auth-text: #334155;
   --auth-muted: #64748b;
-
   --auth-success: #059669;
   --auth-danger: #e11d48;
   --auth-gold: #f59e0b;
-
   --auth-surface: rgba(248, 250, 255, 0.85);
-
   --auth-border: rgba(148, 163, 184, 0.22);
-
   --auth-gradient: linear-gradient(
     135deg,
     #4338ca 0%,
     #4f46e5 40%,
     #7c3aed 100%
   );
-
   --auth-shadow:
     0 24px 65px -18px rgba(30, 41, 80, 0.22),
     0 8px 20px rgba(30, 41, 80, 0.05),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
-
   --auth-ease: cubic-bezier(0.22, 1, 0.36, 1);
-
   --auth-transition:
     0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
-
 
 /* ==========================================================
    02. EMAIL BODY
@@ -55,46 +37,35 @@
 
 .email-body {
   position: relative;
-
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-
   font: inherit;
   font-size: 13.5px;
   line-height: 1.9;
-
   padding: 24px;
-
   color: var(--auth-text);
-
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.85),
     rgba(235, 241, 255, 0.65)
   );
-
   border: 1px solid var(--auth-border);
   border-radius: 18px;
-
   box-shadow:
     0 6px 20px rgba(30, 41, 80, 0.045),
     inset 0 1px 0 rgba(255, 255, 255, 0.9);
-
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-
   transition:
     background var(--auth-transition),
     border-color var(--auth-transition),
     box-shadow var(--auth-transition);
-
   animation:
     rpplAuthFadeUp 0.55s var(--auth-ease) backwards;
 }
 
 .email-body:hover {
   border-color: rgba(99, 102, 241, 0.3);
-
   box-shadow:
     0 12px 30px rgba(30, 41, 80, 0.08);
 }
@@ -121,61 +92,45 @@
   overflow-wrap: anywhere;
 }
 
-
 /* ==========================================================
    03. PREMIUM TICKET HISTORY TIMELINE
 ========================================================== */
 
 .timeline-item {
   position: relative;
-
   padding: 18px 22px;
   margin: 20px 0 20px 8px;
-
   border: 1px solid var(--auth-border);
   border-left: 3px solid var(--auth-primary);
-
   border-radius: 0 16px 16px 0;
-
   background: linear-gradient(
     120deg,
     rgba(238, 242, 255, 0.8),
     rgba(255, 255, 255, 0.65)
   );
-
   box-shadow:
     0 5px 16px rgba(30, 41, 80, 0.04);
-
   transition:
     transform var(--auth-transition),
     border-color var(--auth-transition),
     box-shadow var(--auth-transition),
     background var(--auth-transition);
-
   animation:
     rpplTimelineEntrance 0.55s var(--auth-ease) backwards;
 }
 
 .timeline-item::before {
   content: "";
-
   position: absolute;
-
   top: 22px;
   left: -8px;
-
   width: 12px;
   height: 12px;
-
   border-radius: 50%;
-
   background: var(--auth-gradient);
-
   border: 2px solid #ffffff;
-
   box-shadow:
     0 0 0 4px rgba(99, 102, 241, 0.12);
-
   transition:
     transform var(--auth-transition),
     box-shadow var(--auth-transition);
@@ -183,33 +138,27 @@
 
 .timeline-item:hover {
   transform: translateX(4px);
-
   border-color: rgba(99, 102, 241, 0.25);
   border-left-color: var(--auth-secondary);
-
   background: linear-gradient(
     120deg,
     rgba(224, 231, 255, 0.85),
     rgba(255, 255, 255, 0.9)
   );
-
   box-shadow:
     0 12px 28px rgba(79, 70, 229, 0.08);
 }
 
 .timeline-item:hover::before {
   transform: scale(1.15);
-
   box-shadow:
     0 0 0 6px rgba(99, 102, 241, 0.12);
 }
 
 .timeline-item p {
   margin: 8px 0;
-
   font-size: 13px;
   line-height: 1.75;
-
   color: var(--auth-muted);
 }
 
@@ -243,7 +192,6 @@
   animation-delay: 0.33s;
 }
 
-
 /* ==========================================================
    04. NOTICE AND ERROR MESSAGES
 ========================================================== */
@@ -251,22 +199,16 @@
 .notice,
 .error {
   position: relative;
-
   padding: 15px 18px 15px 21px;
   margin: 16px 0;
-
   border: 1px solid;
   border-radius: 13px;
-
   font-size: 13px;
   font-weight: 500;
   line-height: 1.7;
-
   overflow-wrap: anywhere;
-
   animation:
     rpplAuthFadeUp 0.35s var(--auth-ease);
-
   transition:
     box-shadow var(--auth-transition),
     background var(--auth-transition);
@@ -274,16 +216,13 @@
 
 .notice {
   color: #3730a3;
-
   background: linear-gradient(
     135deg,
     #eef2ff,
     #e0e7ff
   );
-
   border-color: #c7d2fe;
   border-left: 4px solid #6366f1;
-
   box-shadow:
     0 5px 14px rgba(79, 70, 229, 0.05);
 }
@@ -295,16 +234,13 @@
 
 .error {
   color: #be123c;
-
   background: linear-gradient(
     135deg,
     #fff1f2,
     #ffe4e6
   );
-
   border-color: #fecdd3;
   border-left: 4px solid #e11d48;
-
   box-shadow:
     0 5px 14px rgba(225, 29, 72, 0.05);
 }
@@ -314,7 +250,6 @@
     0 8px 22px rgba(225, 29, 72, 0.08);
 }
 
-
 /* ==========================================================
    05. AUTHENTICATION PAGE
 ========================================================== */
@@ -322,48 +257,36 @@
 .auth-page {
   position: relative;
   isolation: isolate;
-
   min-height: 100vh;
   min-height: 100dvh;
-
   display: grid;
   place-items: center;
-
   padding: 28px;
-
   overflow: hidden;
-
   perspective: 1400px;
 }
-
 
 /* ANIMATED AMBIENT BACKGROUND */
 
 .auth-page::before,
 .auth-page::after {
   content: "";
-
   position: absolute;
   z-index: -1;
-
   border-radius: 50%;
-
   pointer-events: none;
 }
 
 .auth-page::before {
   width: 480px;
   height: 480px;
-
   top: -150px;
   left: -100px;
-
   background: radial-gradient(
     circle,
     rgba(129, 140, 248, 0.27),
     transparent 70%
   );
-
   animation:
     rpplAmbientFloat 12s ease-in-out infinite;
 }
@@ -371,20 +294,16 @@
 .auth-page::after {
   width: 520px;
   height: 520px;
-
   right: -140px;
   bottom: -160px;
-
   background: radial-gradient(
     circle,
     rgba(139, 92, 246, 0.2),
     transparent 70%
   );
-
   animation:
     rpplAmbientFloat 15s ease-in-out infinite reverse;
 }
-
 
 /* ==========================================================
    06. PREMIUM AUTHENTICATION CARD
@@ -392,33 +311,23 @@
 
 .auth-card {
   position: relative;
-
   width: 100%;
   max-width: 450px;
-
   padding: 42px;
-
   text-align: center;
-
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.94),
     rgba(239, 244, 255, 0.8)
   );
-
   border: 1px solid rgba(148, 163, 184, 0.2);
   border-top-color: rgba(255, 255, 255, 0.95);
-
   border-radius: 28px;
-
   backdrop-filter: blur(28px) saturate(150%);
   -webkit-backdrop-filter: blur(28px) saturate(150%);
-
   box-shadow: var(--auth-shadow);
-
   animation:
     rpplAuthCardEntrance 0.75s var(--auth-ease);
-
   transition:
     box-shadow 0.45s var(--auth-ease),
     border-color var(--auth-transition);
@@ -426,15 +335,11 @@
 
 .auth-card::before {
   content: "";
-
   position: absolute;
-
   top: 0;
   left: 12%;
   right: 12%;
-
   height: 2px;
-
   background: linear-gradient(
     90deg,
     transparent,
@@ -442,15 +347,12 @@
     #c4b5fd,
     transparent
   );
-
   border-radius: 999px;
-
   pointer-events: none;
 }
 
 .auth-card:hover {
   border-color: rgba(129, 140, 248, 0.3);
-
   box-shadow:
     0 30px 75px -20px rgba(79, 70, 229, 0.22),
     0 8px 24px rgba(30, 41, 80, 0.06);
@@ -458,18 +360,15 @@
 
 .auth-card h1 {
   margin-bottom: 12px;
-
   font-size: 28px;
   font-weight: 800;
   letter-spacing: -1px;
-
   color: var(--auth-heading);
 }
 
 .auth-card p {
   font-size: 13.5px;
   line-height: 1.8;
-
   color: var(--auth-muted);
 }
 
@@ -482,35 +381,25 @@
   min-height: 48px;
 }
 
-
 /* ==========================================================
    07. PREMIUM BRAND ICON
 ========================================================== */
 
 .brand-icon {
   position: relative;
-
   width: 74px;
   height: 74px;
-
   display: grid;
   place-items: center;
-
   margin: 0 auto 26px;
-
   border-radius: 23px;
-
   background: var(--auth-gradient);
-
   border: 1px solid rgba(255, 255, 255, 0.25);
-
   color: #ffffff;
-
   box-shadow:
     0 14px 30px rgba(79, 70, 229, 0.28),
     inset 0 1px 0 rgba(255, 255, 255, 0.35),
     inset 0 -3px 0 rgba(49, 46, 129, 0.15);
-
   transition:
     transform 0.5s var(--auth-ease),
     box-shadow var(--auth-transition);
@@ -518,20 +407,16 @@
 
 .brand-icon::after {
   content: "";
-
   position: absolute;
   inset: -6px;
-
   border: 1px solid rgba(129, 140, 248, 0.2);
   border-radius: 28px;
-
   pointer-events: none;
 }
 
 .brand-icon svg {
   width: 30px;
   height: 30px;
-
   transition: transform 0.4s var(--auth-ease);
 }
 
@@ -541,7 +426,6 @@
     translateY(-5px)
     rotateY(-12deg)
     rotateZ(-5deg);
-
   box-shadow:
     0 20px 35px rgba(79, 70, 229, 0.35);
 }
@@ -549,7 +433,6 @@
 .brand-icon:hover svg {
   transform: scale(1.1);
 }
-
 
 /* ==========================================================
    08. PASSWORD FIELD
@@ -566,26 +449,18 @@
 
 .icon-button {
   position: absolute;
-
   top: 50%;
   right: 5px;
-
   transform: translateY(-50%);
-
   display: grid;
   place-items: center;
-
   width: 38px;
   height: 38px;
-
   padding: 0;
-
   background: transparent;
   border: 0;
   border-radius: 10px;
-
   color: var(--auth-muted);
-
   transition:
     color var(--auth-transition),
     background var(--auth-transition);
@@ -599,7 +474,6 @@
 .icon-button svg {
   width: 19px;
   height: 19px;
-
   transition: transform var(--auth-transition);
 }
 
@@ -611,29 +485,22 @@
   transform: scale(0.9);
 }
 
-
 /* ==========================================================
    09. FORGOT PASSWORD LINK
 ========================================================== */
 
 .forgot-link {
   display: block;
-
   text-align: right;
-
   font-size: 12px;
   font-weight: 600;
-
   margin-top: 14px;
-
   color: var(--auth-primary);
-
   transition: color var(--auth-transition);
 }
 
 .forgot-link:hover {
   color: var(--auth-secondary);
-
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -641,12 +508,9 @@
 .auth-footer {
   margin: 26px 0 0;
   padding-top: 20px;
-
   border-top: 1px solid var(--auth-border);
-
   font-size: 12px;
   line-height: 1.7;
-
   color: var(--auth-muted);
 }
 
@@ -658,7 +522,6 @@
 .auth-footer a:hover {
   color: var(--auth-secondary);
 }
-
 
 /* ==========================================================
    10. PREMIUM FEEDBACK CARD
@@ -680,7 +543,6 @@
   min-height: 48px;
 }
 
-
 /* ==========================================================
    11. INTERACTIVE FEEDBACK RATING
 ========================================================== */
@@ -689,32 +551,22 @@
   display: flex;
   justify-content: center;
   align-items: center;
-
   gap: 10px;
-
   padding: 22px 0;
-
   perspective: 800px;
 }
 
 .rating-buttons button {
   position: relative;
-
   display: inline-grid;
   place-items: center;
-
   width: 48px;
   height: 48px;
-
   padding: 8px;
-
   background: transparent;
-
   border: 1px solid transparent;
   border-radius: 14px;
-
   color: #94a3b8;
-
   transition:
     transform 0.35s var(--auth-ease),
     color var(--auth-transition),
@@ -725,20 +577,16 @@
 
 .rating-buttons button:hover {
   color: #d97706;
-
   background: linear-gradient(
     145deg,
     #fffbeb,
     #fef3c7
   );
-
   border-color: rgba(245, 158, 11, 0.25);
-
   transform:
     translateY(-6px)
     rotateZ(-6deg)
     scale(1.12);
-
   box-shadow:
     0 10px 22px rgba(245, 158, 11, 0.18);
 }
@@ -751,15 +599,12 @@
 .rating-buttons button.selected,
 .rating-buttons button[aria-pressed="true"] {
   color: #d97706;
-
   background: linear-gradient(
     145deg,
     #fef3c7,
     #fde68a
   );
-
   border-color: #fcd34d;
-
   box-shadow:
     0 7px 18px rgba(245, 158, 11, 0.15);
 }
@@ -767,7 +612,6 @@
 .rating-buttons button svg {
   width: 27px;
   height: 27px;
-
   transition:
     transform var(--auth-transition),
     filter var(--auth-transition);
@@ -783,18 +627,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-
   color: #b45309;
-
   font-size: 26px;
   font-weight: 700;
-
   letter-spacing: 2px;
-
   text-shadow:
     0 2px 5px rgba(245, 158, 11, 0.15);
 }
-
 
 /* ==========================================================
    12. SUCCESS CONTENT
@@ -802,11 +641,8 @@
 
 .success-content {
   padding: 28px 0;
-
   color: var(--auth-success);
-
   text-align: center;
-
   animation:
     rpplSuccessEntrance 0.65s var(--auth-ease);
 }
@@ -814,26 +650,18 @@
 .success-content > svg {
   width: 76px;
   height: 76px;
-
   padding: 17px;
-
   margin-bottom: 20px;
-
   border-radius: 50%;
-
   background: linear-gradient(
     145deg,
     #ecfdf5,
     #a7f3d0
   );
-
   color: #059669;
-
   border: 1px solid #6ee7b7;
-
   box-shadow:
     0 12px 28px rgba(5, 150, 105, 0.15);
-
   animation:
     rpplSuccessPulse 2.5s ease-in-out 2;
 }
@@ -848,7 +676,6 @@
   line-height: 1.8;
 }
 
-
 /* ==========================================================
    13. PREMIUM LOADING PAGE
 ========================================================== */
@@ -856,15 +683,11 @@
 .loading {
   min-height: 100vh;
   min-height: 100dvh;
-
   display: grid;
   place-items: center;
-
   color: var(--auth-primary);
-
   font-size: 14px;
   font-weight: 600;
-
   background: radial-gradient(
     ellipse at center,
     rgba(255, 255, 255, 0.6),
@@ -877,17 +700,13 @@
 .auth-spinner {
   width: 44px;
   height: 44px;
-
   border: 3px solid rgba(99, 102, 241, 0.12);
   border-top-color: var(--auth-primary);
   border-right-color: var(--auth-secondary);
-
   border-radius: 50%;
-
   animation:
     rpplAuthSpin 0.85s linear infinite;
 }
-
 
 /* ==========================================================
    14. RPPL PREMIUM EMPLOYEE LOGIN
@@ -896,29 +715,19 @@
 .rppl-login {
   position: relative;
   isolation: isolate;
-
   display: grid;
-
   grid-template-columns:
     minmax(0, 1.15fr)
     minmax(340px, 0.85fr);
-
   align-items: center;
-
   gap: clamp(32px, 6vw, 100px);
-
   width: min(100%, 1440px);
-
   min-height: 100vh;
   min-height: 100dvh;
-
   margin-inline: auto;
-
   padding: clamp(28px, 6vw, 96px);
-
   perspective: 1600px;
 }
-
 
 /* ==========================================================
    15. LOGIN AMBIENT LIGHTING
@@ -927,28 +736,22 @@
 .rppl-login::before,
 .rppl-login::after {
   content: "";
-
   position: absolute;
   z-index: -1;
-
   pointer-events: none;
-
   border-radius: 50%;
 }
 
 .rppl-login::before {
   width: min(520px, 45vw);
   height: min(520px, 45vw);
-
   top: 4%;
   left: 0;
-
   background: radial-gradient(
     circle,
     rgba(129, 140, 248, 0.23),
     transparent 70%
   );
-
   animation:
     rpplAmbientFloat 14s ease-in-out infinite;
 }
@@ -956,20 +759,16 @@
 .rppl-login::after {
   width: min(500px, 42vw);
   height: min(500px, 42vw);
-
   right: 0;
   bottom: 0;
-
   background: radial-gradient(
     circle,
     rgba(139, 92, 246, 0.18),
     transparent 70%
   );
-
   animation:
     rpplAmbientFloat 18s ease-in-out infinite reverse;
 }
-
 
 /* ==========================================================
    16. LOGIN INTRODUCTION
@@ -977,7 +776,6 @@
 
 .rppl-intro {
   min-width: 0;
-
   animation:
     rpplIntroEntrance 0.8s var(--auth-ease);
 }
@@ -995,19 +793,15 @@
 
 .rppl-company {
   align-items: center;
-
   font-size: 14px;
   font-weight: 800;
-
   letter-spacing: 0.055em;
-
   color: var(--auth-heading);
 }
 
 .rppl-company img {
   max-width: 100%;
   object-fit: contain;
-
   transition:
     transform 0.45s var(--auth-ease),
     filter var(--auth-transition);
@@ -1015,12 +809,10 @@
 
 .rppl-company img:hover {
   transform: scale(1.04);
-
   filter: drop-shadow(
     0 6px 12px rgba(30, 41, 80, 0.12)
   );
 }
-
 
 /* ==========================================================
    17. COMPANY AND LOCK ICONS
@@ -1029,28 +821,19 @@
 .rppl-company-icon,
 .rppl-lock-icon {
   position: relative;
-
   display: inline-grid;
   place-items: center;
-
   flex-shrink: 0;
-
   width: 52px;
   height: 52px;
-
   border-radius: 16px;
-
   color: #ffffff;
-
   background: var(--auth-gradient);
-
   border: 1px solid rgba(255, 255, 255, 0.25);
-
   box-shadow:
     0 10px 24px rgba(79, 70, 229, 0.23),
     inset 0 1px 0 rgba(255, 255, 255, 0.3),
     inset 0 -3px 0 rgba(49, 46, 129, 0.1);
-
   transition:
     transform 0.45s var(--auth-ease),
     box-shadow var(--auth-transition);
@@ -1063,7 +846,6 @@
     rotateY(-15deg)
     rotateZ(-5deg)
     translateY(-4px);
-
   box-shadow:
     0 16px 28px rgba(79, 70, 229, 0.3);
 }
@@ -1074,22 +856,17 @@
   height: 24px;
 }
 
-
 /* ==========================================================
    18. PREMIUM GRADIENT HEADING
 ========================================================== */
 
 .rppl-intro h1 {
   margin: clamp(30px, 4vw, 58px) 0 20px;
-
   font-size: clamp(2.75rem, 5.7vw, 5.3rem);
   font-weight: 800;
-
   line-height: 1.06;
   letter-spacing: -0.055em;
-
   color: var(--auth-heading);
-
   background: linear-gradient(
     115deg,
     #17233d 0%,
@@ -1097,13 +874,10 @@
     #4f46e5 65%,
     #7c3aed 100%
   );
-
   background-size: 200% 200%;
-
   background-clip: text;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-
   animation:
     rpplHeadingGradient 9s ease-in-out infinite;
 }
@@ -1118,11 +892,9 @@
 
 .rppl-intro-copy {
   max-width: 46ch;
-
   font-size: 1.08rem;
   font-weight: 400;
 }
-
 
 /* ==========================================================
    19. PREMIUM BENEFITS SECTION
@@ -1130,31 +902,23 @@
 
 .rppl-benefits {
   display: grid;
-
   gap: 14px;
-
   margin-top: 32px;
   padding-top: 25px;
-
   border-top: 1px solid var(--auth-border);
 }
 
 .rppl-benefit {
   position: relative;
-
   align-items: flex-start;
-
   padding: 14px 16px;
-
   border: 1px solid transparent;
   border-radius: 15px;
-
   transition:
     transform var(--auth-transition),
     background var(--auth-transition),
     border-color var(--auth-transition),
     box-shadow var(--auth-transition);
-
   animation:
     rpplAuthFadeUp 0.65s var(--auth-ease) backwards;
 }
@@ -1173,25 +937,18 @@
 
 .rppl-benefit:hover {
   transform: translateX(6px);
-
   background: rgba(255, 255, 255, 0.55);
-
   border-color: rgba(129, 140, 248, 0.18);
-
   box-shadow:
     0 8px 24px rgba(30, 41, 80, 0.05);
 }
 
 .rppl-benefit > svg {
   flex-shrink: 0;
-
   width: 22px;
   height: 22px;
-
   margin-top: 3px;
-
   color: var(--auth-primary);
-
   transition:
     transform 0.4s var(--auth-ease),
     color var(--auth-transition);
@@ -1204,21 +961,16 @@
 
 .rppl-benefit h2 {
   margin: 0 0 6px;
-
   font-size: 1rem;
   font-weight: 700;
-
   color: var(--auth-heading);
 }
 
 .rppl-benefit p {
   max-width: 48ch;
-
   margin: 0;
-
   font-size: 0.9rem;
 }
-
 
 /* ==========================================================
    20. SIGN-IN CONTAINER
@@ -1227,15 +979,11 @@
 .rppl-signin {
   width: 100%;
   max-width: 460px;
-
   min-width: 0;
-
   justify-self: end;
-
   animation:
     rpplSigninEntrance 0.85s var(--auth-ease);
 }
-
 
 /* ==========================================================
    21. PREMIUM 3D GLASS LOGIN CARD
@@ -1243,25 +991,18 @@
 
 .rppl-login-card {
   position: relative;
-
   padding: clamp(26px, 3vw, 46px);
-
   border: 1px solid rgba(148, 163, 184, 0.22);
   border-top-color: rgba(255, 255, 255, 0.95);
-
   border-radius: 28px;
-
   background: linear-gradient(
     145deg,
     rgba(255, 255, 255, 0.94),
     rgba(240, 244, 255, 0.82)
   );
-
   backdrop-filter: blur(28px) saturate(160%);
   -webkit-backdrop-filter: blur(28px) saturate(160%);
-
   box-shadow: var(--auth-shadow);
-
   transition:
     border-color var(--auth-transition),
     box-shadow 0.45s var(--auth-ease);
@@ -1269,17 +1010,12 @@
 
 .rppl-login-card::before {
   content: "";
-
   position: absolute;
-
   top: 0;
   left: 10%;
   right: 10%;
-
   height: 2px;
-
   border-radius: 999px;
-
   background: linear-gradient(
     90deg,
     transparent,
@@ -1287,13 +1023,11 @@
     #a78bfa,
     transparent
   );
-
   pointer-events: none;
 }
 
 .rppl-login-card:hover {
   border-color: rgba(129, 140, 248, 0.3);
-
   box-shadow:
     0 35px 75px -20px rgba(79, 70, 229, 0.25),
     0 8px 24px rgba(30, 41, 80, 0.06),
@@ -1306,21 +1040,16 @@
 
 .rppl-login-card h2 {
   margin: 24px 0 9px;
-
   font-size: clamp(1.65rem, 2.5vw, 2.2rem);
   font-weight: 800;
-
   letter-spacing: -0.045em;
-
   color: var(--auth-heading);
 }
 
 .rppl-form-intro {
   margin-bottom: 0;
-
   font-size: 13px;
 }
-
 
 /* ==========================================================
    22. LOGIN FORM
@@ -1343,19 +1072,15 @@
 
 .rppl-field label {
   margin: 0;
-
   color: var(--auth-text);
-
   font-size: 13px;
   font-weight: 600;
-
   transition: color var(--auth-transition);
 }
 
 .rppl-field:focus-within label {
   color: var(--auth-primary);
 }
-
 
 /* ==========================================================
    23. PREMIUM LOGIN INPUT FIELDS
@@ -1364,27 +1089,18 @@
 .rppl-field input {
   width: 100%;
   height: 50px;
-
   margin: 0;
   padding: 13px 15px;
-
   color: var(--auth-heading);
-
   background: rgba(255, 255, 255, 0.8);
-
   border: 1px solid rgba(148, 163, 184, 0.3);
   border-radius: 12px;
-
   font-size: 14px;
   font-weight: 500;
-
   outline: none;
-
   color-scheme: light;
-
   box-shadow:
     inset 0 1px 3px rgba(30, 41, 80, 0.025);
-
   transition:
     background var(--auth-transition),
     border-color var(--auth-transition),
@@ -1397,9 +1113,7 @@
 
 .rppl-field input:focus {
   background: #ffffff;
-
   border-color: #818cf8;
-
   box-shadow:
     0 0 0 4px rgba(99, 102, 241, 0.1),
     0 5px 15px rgba(79, 70, 229, 0.045);
@@ -1413,13 +1127,11 @@
 .rppl-field input:disabled {
   background: #e2e8f0;
   color: #64748b;
-
   cursor: not-allowed;
 }
 
 .rppl-field input:-webkit-autofill {
   -webkit-text-fill-color: var(--auth-heading);
-
   -webkit-box-shadow:
     0 0 0 1000px #f8faff inset;
 }
@@ -1430,7 +1142,6 @@
     0 0 0 4px rgba(99, 102, 241, 0.1);
 }
 
-
 /* ==========================================================
    24. PASSWORD LABEL AND FORGOT LINK
 ========================================================== */
@@ -1438,28 +1149,22 @@
 .rppl-password-label {
   align-items: baseline;
   justify-content: space-between;
-
   flex-wrap: wrap;
-
   gap: 4px 12px;
 }
 
 .rppl-password-label a {
   color: var(--auth-primary);
-
   font-size: 12px;
   font-weight: 600;
-
   transition: color var(--auth-transition);
 }
 
 .rppl-password-label a:hover {
   color: var(--auth-secondary);
-
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-
 
 /* ==========================================================
    25. PASSWORD VISIBILITY BUTTON
@@ -1475,26 +1180,18 @@
 
 .rppl-eye-button {
   position: absolute;
-
   top: 50%;
   right: 4px;
-
   transform: translateY(-50%);
-
   display: grid;
   place-items: center;
-
   width: 42px;
   height: 42px;
-
   padding: 0;
-
   border: 0;
   border-radius: 10px;
-
   color: #475569;
   background: transparent;
-
   transition:
     color var(--auth-transition),
     background var(--auth-transition);
@@ -1502,14 +1199,12 @@
 
 .rppl-eye-button:hover {
   color: var(--auth-primary);
-
   background: rgba(99, 102, 241, 0.09);
 }
 
 .rppl-eye-button svg {
   width: 19px;
   height: 19px;
-
   transition: transform var(--auth-transition);
 }
 
@@ -1521,7 +1216,6 @@
   transform: scale(0.9);
 }
 
-
 /* ==========================================================
    26. PREMIUM GRADIENT LOGIN BUTTON
 ========================================================== */
@@ -1529,78 +1223,56 @@
 .rppl-submit {
   position: relative;
   isolation: isolate;
-
   display: inline-flex;
   align-items: center;
   justify-content: center;
-
   gap: 9px;
-
   width: 100%;
   min-height: 50px;
-
   padding: 13px 20px;
-
   border: 1px solid rgba(99, 102, 241, 0.25);
   border-radius: 13px;
-
   background: var(--auth-gradient);
   background-size: 180% 180%;
-
   color: #ffffff;
-
   font-size: 14px;
   font-weight: 700;
-
   letter-spacing: 0.15px;
-
   overflow: hidden;
-
   box-shadow:
     0 9px 22px rgba(79, 70, 229, 0.26),
     inset 0 1px 0 rgba(255, 255, 255, 0.25),
     inset 0 -2px 0 rgba(49, 46, 129, 0.12);
-
   transition:
     transform var(--auth-transition),
     box-shadow var(--auth-transition),
     background-position 0.5s ease;
 }
 
-
 /* BUTTON SHINE EFFECT */
 
 .rppl-submit::after {
   content: "";
-
   position: absolute;
   z-index: -1;
-
   top: -50%;
   left: -75%;
-
   width: 40%;
   height: 200%;
-
   background: linear-gradient(
     90deg,
     transparent,
     rgba(255, 255, 255, 0.3),
     transparent
   );
-
   transform: rotate(25deg);
-
   transition: left 0.7s ease;
-
   pointer-events: none;
 }
 
 .rppl-submit:hover:enabled {
   background-position: 100% 50%;
-
   transform: translateY(-3px);
-
   box-shadow:
     0 16px 30px rgba(79, 70, 229, 0.33),
     inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -1612,31 +1284,25 @@
 
 .rppl-submit:active:enabled {
   transform: translateY(1px) scale(0.98);
-
   box-shadow:
     0 4px 12px rgba(79, 70, 229, 0.2);
 }
 
 .rppl-submit:disabled {
   opacity: 0.65;
-
   cursor: not-allowed;
-
   transform: none;
-
   box-shadow: none;
 }
 
 .rppl-submit svg {
   flex-shrink: 0;
-
   transition: transform var(--auth-transition);
 }
 
 .rppl-submit:hover:enabled svg {
   transform: translateX(3px);
 }
-
 
 /* ==========================================================
    27. LOGIN ACCESSIBILITY
@@ -1648,41 +1314,30 @@
   outline-offset: 3px;
 }
 
-
 /* ==========================================================
    28. PREMIUM LOGIN ERROR
 ========================================================== */
 
 .rppl-login-error {
   position: relative;
-
   padding: 13px 15px;
-
   border: 1px solid #fecdd3;
   border-left: 4px solid #e11d48;
-
   border-radius: 11px;
-
   background: linear-gradient(
     135deg,
     #fff1f2,
     #ffe4e6
   );
-
   color: #be123c;
-
   font-size: 12.5px;
   font-weight: 500;
-
   line-height: 1.65;
-
   overflow-wrap: anywhere;
-
   animation:
     rpplErrorShake 0.4s ease,
     rpplAuthFadeIn 0.3s ease;
 }
-
 
 /* ==========================================================
    29. LOGIN FOOTER
@@ -1691,22 +1346,16 @@
 .rppl-login-footer {
   margin-top: 26px;
   padding-top: 19px;
-
   border-top: 1px solid var(--auth-border);
-
   font-size: 11.5px;
   font-weight: 500;
-
   text-align: center;
-
   color: var(--auth-muted);
 }
 
 .rppl-login-footer a {
   color: var(--auth-primary);
-
   font-weight: 600;
-
   transition: color var(--auth-transition);
 }
 
@@ -1714,11 +1363,9 @@
   color: var(--auth-secondary);
 }
 
-
 /* ==========================================================
    30. ANIMATION LIBRARY
 ========================================================== */
-
 
 /* FADE UP */
 
@@ -1727,13 +1374,11 @@
     opacity: 0;
     transform: translateY(18px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
 
 /* FADE IN */
 
@@ -1741,28 +1386,23 @@
   from {
     opacity: 0;
   }
-
   to {
     opacity: 1;
   }
 }
-
 
 /* AUTHENTICATION CARD ENTRANCE */
 
 @keyframes rpplAuthCardEntrance {
   from {
     opacity: 0;
-
     transform:
       translateY(30px)
       scale(0.96)
       rotateX(-5deg);
   }
-
   to {
     opacity: 1;
-
     transform:
       translateY(0)
       scale(1)
@@ -1770,46 +1410,37 @@
   }
 }
 
-
 /* LOGIN INTRO ENTRANCE */
 
 @keyframes rpplIntroEntrance {
   from {
     opacity: 0;
-
     transform: translateX(-35px);
   }
-
   to {
     opacity: 1;
-
     transform: translateX(0);
   }
 }
-
 
 /* SIGN-IN CARD ENTRANCE */
 
 @keyframes rpplSigninEntrance {
   from {
     opacity: 0;
-
     transform:
       translateX(35px)
       translateY(15px)
       scale(0.97);
   }
-
   to {
     opacity: 1;
-
     transform:
       translateX(0)
       translateY(0)
       scale(1);
   }
 }
-
 
 /* TIMELINE ENTRANCE */
 
@@ -1818,13 +1449,11 @@
     opacity: 0;
     transform: translateX(-14px);
   }
-
   to {
     opacity: 1;
     transform: translateX(0);
   }
 }
-
 
 /* AMBIENT BACKGROUND LIGHTING */
 
@@ -1835,14 +1464,12 @@
       translate(0, 0)
       scale(1);
   }
-
   50% {
     transform:
       translate(25px, 30px)
       scale(1.12);
   }
 }
-
 
 /* GRADIENT TEXT ANIMATION */
 
@@ -1851,12 +1478,10 @@
   100% {
     background-position: 0% 50%;
   }
-
   50% {
     background-position: 100% 50%;
   }
 }
-
 
 /* SUCCESS ENTRANCE */
 
@@ -1865,18 +1490,15 @@
     opacity: 0;
     transform: scale(0.85);
   }
-
   70% {
     opacity: 1;
     transform: scale(1.03);
   }
-
   100% {
     opacity: 1;
     transform: scale(1);
   }
 }
-
 
 /* SUCCESS ICON PULSE */
 
@@ -1887,14 +1509,12 @@
       0 0 0 0 rgba(5, 150, 105, 0.12),
       0 12px 28px rgba(5, 150, 105, 0.15);
   }
-
   50% {
     box-shadow:
       0 0 0 12px rgba(5, 150, 105, 0),
       0 12px 28px rgba(5, 150, 105, 0.15);
   }
 }
-
 
 /* ERROR SHAKE */
 
@@ -1903,18 +1523,15 @@
   100% {
     transform: translateX(0);
   }
-
   20%,
   60% {
     transform: translateX(-4px);
   }
-
   40%,
   80% {
     transform: translateX(4px);
   }
 }
-
 
 /* LOADING SPINNER */
 
@@ -1924,7 +1541,6 @@
   }
 }
 
-
 /* OPTIONAL FLOATING ICON ANIMATION */
 
 @keyframes rpplIconFloat {
@@ -1932,12 +1548,10 @@
   100% {
     transform: translateY(0);
   }
-
   50% {
     transform: translateY(-7px);
   }
 }
-
 
 /* OPTIONAL ANIMATION CLASSES */
 
@@ -1956,7 +1570,6 @@
     rpplAuthSpin 0.85s linear infinite;
 }
 
-
 /* ==========================================================
    31. LARGE DESKTOP RESPONSIVE
 ========================================================== */
@@ -1966,16 +1579,13 @@
     grid-template-columns:
       repeat(4, minmax(0, 1fr));
   }
-
   .rppl-login {
     gap: 100px;
   }
-
   .rppl-login-card {
     padding: 46px;
   }
 }
-
 
 /* ==========================================================
    32. LAPTOP RESPONSIVE
@@ -1986,29 +1596,22 @@
     grid-template-columns:
       minmax(0, 1fr)
       minmax(320px, 0.95fr);
-
     gap: 38px;
-
     padding: 38px;
   }
-
   .rppl-intro h1 {
     font-size: clamp(2.5rem, 5vw, 4.2rem);
   }
-
   .rppl-login-card {
     padding: 30px;
   }
-
   .rppl-benefit {
     padding: 12px;
   }
-
   .rppl-benefits {
     gap: 10px;
   }
 }
-
 
 /* ==========================================================
    33. TABLET RESPONSIVE
@@ -2017,77 +1620,55 @@
 @media (max-width: 760px) {
   .rppl-login {
     grid-template-columns: minmax(0, 1fr);
-
     align-content: center;
-
     gap: 28px;
-
     max-width: 520px;
-
     padding: 30px 20px;
   }
-
   .rppl-intro-inner {
     max-width: none;
   }
-
   .rppl-company {
     font-size: 12px;
   }
-
   .rppl-company-icon {
     width: 44px;
     height: 44px;
-
     border-radius: 13px;
   }
-
   .rppl-intro h1 {
     margin-top: 24px;
     margin-bottom: 12px;
-
     font-size: clamp(2rem, 8vw, 3.2rem);
   }
-
   .rppl-intro-copy {
     font-size: 0.95rem;
   }
-
   .rppl-benefits {
     display: none;
   }
-
   .rppl-signin {
     max-width: none;
-
     justify-self: stretch;
   }
-
   .rppl-login-card {
     padding: 28px;
-
     border-radius: 23px;
   }
-
   .auth-card {
     padding: 30px;
-
     border-radius: 24px;
   }
-
   .auth-card h1 {
     font-size: 25px;
   }
-
   .email-body {
     padding: 18px;
     font-size: 13px;
   }
-
   .timeline-item {
     padding: 15px 17px;
   }
-
   .rppl-login::before,
   .rppl-login::after {
     width: 280px;
@@ -2095,7 +1676,6 @@
     max-width: 100%;
   }
 }
-
 
 /* ==========================================================
    34. MOBILE RESPONSIVE
@@ -2105,125 +1685,92 @@
   .auth-page {
     padding: 16px;
   }
-
   .auth-card {
     padding: 25px 21px;
-
     border-radius: 22px;
   }
-
   .auth-card h1 {
     font-size: 23px;
   }
-
   .auth-card p {
     font-size: 12.5px;
   }
-
   .brand-icon {
     width: 62px;
     height: 62px;
-
     border-radius: 19px;
   }
-
   .brand-icon svg {
     width: 25px;
     height: 25px;
   }
-
   .rppl-login {
     padding: 24px 16px;
     gap: 22px;
   }
-
   .rppl-intro h1 {
     font-size: clamp(1.9rem, 8vw, 2.8rem);
   }
-
   .rppl-login-card {
     padding: 25px 20px;
-
     border-radius: 22px;
   }
-
   .rppl-login-card h2 {
     font-size: 1.65rem;
   }
-
   .rppl-lock-icon {
     width: 46px;
     height: 46px;
-
     border-radius: 14px;
   }
-
   .rppl-login-form {
     gap: 19px;
     margin-top: 24px;
   }
-
   .rppl-field input {
     height: 48px;
-
     /* Prevent automatic zoom on iOS */
-
     font-size: 16px;
   }
-
   .rppl-submit {
     min-height: 48px;
   }
-
   .rppl-password-label a {
     font-size: 11px;
   }
-
   .rating-buttons {
     gap: 5px;
   }
-
   .rating-buttons button {
     width: 42px;
     height: 42px;
-
     padding: 6px;
-
     border-radius: 11px;
   }
-
   .rating-buttons button svg {
     width: 24px;
     height: 24px;
   }
-
   .stars {
     font-size: 23px;
   }
-
   .notice,
   .error {
     padding: 12px 14px;
-
     font-size: 12px;
   }
-
   .email-body {
     padding: 15px;
-
     border-radius: 13px;
   }
-
   .timeline-item {
     padding: 13px 15px;
     margin-left: 6px;
   }
-
   .rppl-login-footer {
     font-size: 11px;
   }
 }
-
 
 /* ==========================================================
    35. TOUCH SCREEN OPTIMIZATION
@@ -2239,12 +1786,10 @@
   .rppl-submit:hover:enabled {
     transform: none;
   }
-
   .rppl-submit:hover:enabled::after {
     left: -75%;
   }
 }
-
 
 /* ==========================================================
    36. REDUCED MOTION ACCESSIBILITY
@@ -2283,7 +1828,6 @@
     animation: none !important;
     transition: none !important;
   }
-
   .rppl-benefit:hover,
   .timeline-item:hover,
   .brand-icon:hover,
@@ -2294,7 +1838,6 @@
     transform: none;
   }
 }
-
 
 /* ==========================================================
    37. BACKDROP FILTER FALLBACK
@@ -2311,7 +1854,6 @@
   }
 }
 
-
 /* ==========================================================
    38. PRINT STYLING
 ========================================================== */
@@ -2323,36 +1865,1056 @@
   .rppl-login::after {
     display: none;
   }
-
   .email-body,
   .timeline-item,
   .auth-card,
   .rppl-login-card {
     background: #ffffff;
-
     box-shadow: none;
-
     backdrop-filter: none;
-
     animation: none;
-
     break-inside: avoid;
   }
-
   .timeline-item {
     border-left-color: #4f46e5;
   }
-
   .rppl-intro h1 {
     background: none;
-
     color: #17233d;
-
     -webkit-text-fill-color: currentColor;
-
     animation: none;
   }
 }
 
+/* =========================================
+   PREMIUM AUTH DESIGN TOKENS
+========================================= */
 
+.rppl-login-card {
+  --at-primary: #4f46e5;
+  --at-secondary: #8b5cf6;
+  --at-accent: #0891b2;
+  --at-heading: #17233d;
+  --at-text: #334155;
+  --at-muted: #64748b;
+  --at-success: #059669;
+  --at-danger: #e11d48;
+  --at-border: rgba(148, 163, 184, 0.24);
+  --at-gradient: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+  );
+  --at-transition:
+    300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
 
+/* =========================================
+   LOGIN AND FORGOT PASSWORD TAB CONTAINER
+========================================= */
+
+.rppl-login-card .rppl-auth-tabs {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 6px;
+  margin: 26px 0 28px;
+  padding: 6px;
+  border: 1px solid var(--at-border);
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    #f1f5f9,
+    #eef2ff
+  );
+  box-shadow:
+    inset 0 2px 5px rgba(15, 23, 42, 0.04),
+    0 3px 10px rgba(79, 70, 229, 0.03);
+  animation: rpplAuthTabEntrance
+    500ms cubic-bezier(0.22, 1, 0.36, 1)
+    backwards;
+}
+
+/* =========================================
+   TAB BUTTON
+========================================= */
+
+.rppl-login-card .rppl-auth-tab {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  gap: 8px;
+  width: auto;
+  min-width: 0;
+  min-height: 46px;
+  margin: 0;
+  padding: 12px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  outline: none;
+  background: transparent;
+  color: var(--at-muted);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--at-transition),
+    color var(--at-transition),
+    transform var(--at-transition),
+    box-shadow var(--at-transition),
+    border-color var(--at-transition);
+}
+
+/* =========================================
+   TAB ICONS
+========================================= */
+
+.rppl-login-card .rppl-auth-tab svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  transition:
+    transform var(--at-transition),
+    color var(--at-transition);
+}
+
+/* =========================================
+   INACTIVE TAB HOVER
+========================================= */
+
+.rppl-login-card
+.rppl-auth-tab:not(.active):hover:not(:disabled) {
+  border-color: rgba(99, 102, 241, 0.12);
+  background: rgba(255, 255, 255, 0.8);
+  color: var(--at-primary);
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.06);
+}
+
+/* =========================================
+   ACTIVE TAB
+========================================= */
+
+.rppl-login-card .rppl-auth-tab.active {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--at-gradient);
+  color: #ffffff;
+  font-weight: 750;
+  box-shadow:
+    0 5px 15px rgba(79, 70, 229, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* =========================================
+   ACTIVE TAB HIGHLIGHT
+========================================= */
+
+.rppl-login-card .rppl-auth-tab::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  left: 25%;
+  width: 50%;
+  height: 2px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  opacity: 0;
+  transform: scaleX(0);
+  transition:
+    opacity var(--at-transition),
+    transform var(--at-transition);
+  pointer-events: none;
+}
+
+.rppl-login-card .rppl-auth-tab.active::after {
+  opacity: 1;
+  transform: scaleX(1);
+}
+
+/* =========================================
+   PREMIUM SHINE EFFECT
+========================================= */
+
+.rppl-login-card .rppl-auth-tab::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: -100%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.24),
+    transparent
+  );
+  transform: skewX(-25deg);
+  transition:
+    left 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.rppl-login-card
+.rppl-auth-tab.active:hover:not(:disabled)::before {
+  left: 145%;
+}
+
+/* =========================================
+   TAB ACTIVE CLICK
+========================================= */
+
+.rppl-login-card
+.rppl-auth-tab:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* =========================================
+   DISABLED TAB
+========================================= */
+
+.rppl-login-card .rppl-auth-tab:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================
+   TAB DIVIDER
+========================================= */
+
+.rppl-login-card .rppl-tab-divider {
+  display: none;
+}
+
+/* =========================================
+   FORM CONTENT
+========================================= */
+
+.rppl-login-card .rppl-auth-content {
+  width: 100%;
+  min-width: 0;
+  animation: rpplAuthContentEntrance
+    450ms cubic-bezier(0.22, 1, 0.36, 1)
+    backwards;
+}
+
+/* =========================================
+   FORM CONTENT HEADING
+========================================= */
+
+.rppl-auth-content h2 {
+  color: var(--at-heading);
+  letter-spacing: -0.04em;
+}
+
+.rppl-auth-content .rppl-form-intro {
+  color: var(--at-muted);
+  line-height: 1.75;
+}
+
+/* =========================================
+   FORM FIELD ANIMATIONS
+========================================= */
+
+.rppl-auth-content .rppl-field {
+  animation: rpplAuthFieldEntrance
+    450ms cubic-bezier(0.22, 1, 0.36, 1)
+    backwards;
+}
+
+.rppl-auth-content .rppl-field:nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.rppl-auth-content .rppl-field:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.rppl-auth-content .rppl-field:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+/* =========================================
+   PREMIUM INPUT FOCUS
+========================================= */
+
+.rppl-login-card
+.rppl-auth-content .rppl-field input {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #111827;
+  transition:
+    border-color var(--at-transition),
+    box-shadow var(--at-transition),
+    background var(--at-transition);
+}
+
+.rppl-login-card
+.rppl-auth-content .rppl-field input:hover {
+  border-color: #a5b4fc;
+}
+
+.rppl-login-card
+.rppl-auth-content .rppl-field input:focus {
+  border-color: var(--at-primary);
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(79, 70, 229, 0.1),
+    0 5px 15px rgba(79, 70, 229, 0.05);
+}
+
+/* =========================================
+   INPUT AUTOFILL
+========================================= */
+
+.rppl-login-card
+.rppl-auth-content input:-webkit-autofill {
+  -webkit-text-fill-color: #111827;
+  -webkit-box-shadow:
+    0 0 0 1000px #ffffff inset;
+  caret-color: #111827;
+}
+
+/* =========================================
+   SUCCESS MESSAGE
+========================================= */
+
+.rppl-auth-success {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 15px 17px;
+  border: 1px solid #a7f3d0;
+  border-left: 4px solid #10b981;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    #ecfdf5,
+    #f0fdf4
+  );
+  color: #047857;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 16px rgba(5, 150, 105, 0.06);
+  animation: rpplAuthSuccessEntrance
+    450ms cubic-bezier(0.22, 1, 0.36, 1)
+    backwards;
+}
+
+/* =========================================
+   SUCCESS ICON ANIMATION
+========================================= */
+
+.rppl-auth-success svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #059669;
+  animation: rpplAuthSuccessIcon
+    500ms cubic-bezier(0.34, 1.56, 0.64, 1)
+    backwards;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.rppl-auth-error {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  width: 100%;
+  padding: 15px 17px;
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    #fff1f2,
+    #fff7f7
+  );
+  color: #be123c;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  box-shadow: 0 5px 15px rgba(225, 29, 72, 0.05);
+  animation: rpplAuthErrorShake
+    400ms ease;
+}
+
+/* =========================================
+   ERROR ICON
+========================================= */
+
+.rppl-auth-error svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #e11d48;
+}
+
+/* =========================================
+   MESSAGE CONTENT
+========================================= */
+
+.rppl-auth-success span,
+.rppl-auth-error span {
+  min-width: 0;
+  flex: 1;
+}
+
+.rppl-auth-success p,
+.rppl-auth-error p {
+  margin: 0;
+}
+
+/* =========================================
+   BACK TO LOGIN BUTTON
+========================================= */
+
+.rppl-login-card .rppl-back-login {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 11px 16px;
+  border: 1px solid rgba(99, 102, 241, 0.16);
+  border-radius: 10px;
+  background: linear-gradient(
+    145deg,
+    #f8fafc,
+    #eef2ff
+  );
+  color: var(--at-primary);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background var(--at-transition),
+    color var(--at-transition),
+    transform var(--at-transition),
+    box-shadow var(--at-transition),
+    border-color var(--at-transition);
+}
+
+/* =========================================
+   BACK BUTTON HOVER
+========================================= */
+
+.rppl-login-card
+.rppl-back-login:hover:not(:disabled) {
+  border-color: #c7d2fe;
+  background: #e0e7ff;
+  color: #4338ca;
+  text-decoration: none;
+  box-shadow: 0 5px 15px rgba(79, 70, 229, 0.09);
+}
+
+/* =========================================
+   BACK BUTTON ICON
+========================================= */
+
+.rppl-login-card .rppl-back-login svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  transition: transform var(--at-transition);
+}
+
+.rppl-login-card
+.rppl-back-login:hover:not(:disabled) svg {
+  transform: translateX(-4px);
+}
+
+.rppl-login-card
+.rppl-back-login:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.rppl-login-card .rppl-back-login:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* =========================================
+   PREMIUM SUBMIT BUTTON
+========================================= */
+
+.rppl-login-card .rppl-submit {
+  display: flex;
+  min-height: 51px;
+  padding: 13px 18px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--at-gradient);
+  font-family: inherit;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow:
+    0 7px 20px rgba(79, 70, 229, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  transition:
+    background var(--at-transition),
+    transform var(--at-transition),
+    box-shadow var(--at-transition),
+    opacity var(--at-transition);
+}
+
+/* =========================================
+   SUBMIT SHINE
+========================================= */
+
+.rppl-login-card .rppl-submit::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: -100%;
+  width: 65%;
+  height: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  transform: skewX(-25deg);
+  transition:
+    left 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+/* =========================================
+   SUBMIT HOVER
+========================================= */
+
+.rppl-login-card .rppl-submit:hover:enabled {
+  background: linear-gradient(
+    135deg,
+    #4338ca,
+    #6d28d9
+  );
+  box-shadow:
+    0 12px 28px rgba(79, 70, 229, 0.32);
+}
+
+.rppl-login-card
+.rppl-submit:hover:enabled::before {
+  left: 145%;
+}
+
+/* =========================================
+   SUBMIT CLICK
+========================================= */
+
+.rppl-login-card .rppl-submit:active:enabled {
+  transform: scale(0.98);
+}
+
+/* =========================================
+   SUBMIT DISABLED
+========================================= */
+
+.rppl-login-card .rppl-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* =========================================
+   SUBMIT LOADING STATE
+========================================= */
+
+.rppl-login-card .rppl-submit[aria-busy="true"],
+.rppl-login-card .rppl-submit.is-loading {
+  opacity: 0.8;
+  cursor: wait;
+}
+
+.rppl-login-card
+.rppl-submit[aria-busy="true"] svg,
+
+.rppl-login-card
+.rppl-submit.is-loading svg,
+
+.rppl-login-card
+.rppl-auth-spinner {
+  animation: rpplAuthSpin
+    850ms linear infinite;
+}
+
+/* =========================================
+   OPTIONAL CSS LOADING SPINNER
+========================================= */
+
+.rppl-login-card .rppl-auth-loading-spinner {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  border: 2px solid rgba(255, 255, 255, 0.3);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: rpplAuthSpin
+    800ms linear infinite;
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.rppl-login-card .rppl-auth-tab:focus-visible,
+.rppl-login-card .rppl-back-login:focus-visible,
+.rppl-login-card .rppl-submit:focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.6);
+  outline-offset: 3px;
+}
+
+.rppl-login-card .rppl-auth-tab,
+.rppl-login-card .rppl-back-login,
+.rppl-login-card .rppl-submit {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   DESKTOP 3D HOVER EFFECTS
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+  .rppl-login-card
+  .rppl-auth-tab:hover:not(:disabled) {
+    transform:
+      perspective(600px)
+      translateY(-2px)
+      rotateX(3deg);
+  }
+  .rppl-login-card
+  .rppl-auth-tab:hover:not(:disabled) svg {
+    transform: scale(1.1);
+  }
+  .rppl-login-card
+  .rppl-auth-tab.active:hover:not(:disabled) {
+    box-shadow:
+      0 8px 20px rgba(79, 70, 229, 0.32);
+  }
+  .rppl-login-card
+  .rppl-back-login:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+  .rppl-login-card
+  .rppl-submit:hover:enabled {
+    transform:
+      perspective(700px)
+      translateY(-3px)
+      rotateX(3deg);
+  }
+  .rppl-login-card
+  .rppl-auth-tab:active:not(:disabled),
+  .rppl-login-card
+  .rppl-back-login:active:not(:disabled),
+  .rppl-login-card
+  .rppl-submit:active:enabled {
+    transform: scale(0.97);
+  }
+}
+
+/* =========================================
+   TAB CONTAINER ENTRANCE
+========================================= */
+
+@keyframes rpplAuthTabEntrance {
+  from {
+    opacity: 0;
+    transform:
+      translateY(10px)
+      scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================
+   FORM CONTENT ENTRANCE
+========================================= */
+
+@keyframes rpplAuthContentEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================
+   FORM FIELD ENTRANCE
+========================================= */
+
+@keyframes rpplAuthFieldEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================
+   SUCCESS MESSAGE ANIMATION
+========================================= */
+
+@keyframes rpplAuthSuccessEntrance {
+  from {
+    opacity: 0;
+    transform:
+      translateY(-8px)
+      scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================
+   SUCCESS ICON POP
+========================================= */
+
+@keyframes rpplAuthSuccessIcon {
+  from {
+    opacity: 0;
+    transform:
+      scale(0.5)
+      rotate(-15deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* =========================================
+   ERROR SHAKE
+========================================= */
+
+@keyframes rpplAuthErrorShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+/* =========================================
+   LOADING SPINNER
+========================================= */
+
+/* =========================================
+   LARGE SCREEN RESPONSIVE
+========================================= */
+
+@media (min-width: 1500px) {
+  .rppl-login-card .rppl-auth-tabs {
+    padding: 7px;
+    margin: 28px 0 30px;
+  }
+  .rppl-login-card .rppl-auth-tab {
+    min-height: 49px;
+    font-size: 15px;
+  }
+  .rppl-login-card .rppl-submit {
+    min-height: 54px;
+  }
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+  .rppl-login-card .rppl-auth-tabs {
+    margin: 22px 0 25px;
+  }
+  .rppl-login-card .rppl-auth-tab {
+    min-height: 44px;
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+  .rppl-login-card .rppl-auth-tabs {
+    gap: 5px;
+    margin: 19px 0 23px;
+    padding: 5px;
+    border-radius: 12px;
+  }
+  .rppl-login-card .rppl-auth-tab {
+    gap: 6px;
+    min-height: 43px;
+    padding: 11px 6px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .rppl-login-card .rppl-auth-tab svg {
+    width: 15px;
+    height: 15px;
+  }
+  .rppl-auth-success,
+  .rppl-auth-error {
+    gap: 9px;
+    padding: 12px 13px;
+    border-radius: 10px;
+    font-size: 12px;
+  }
+  .rppl-auth-success svg,
+  .rppl-auth-error svg {
+    width: 17px;
+    height: 17px;
+  }
+  .rppl-login-card .rppl-back-login {
+    min-height: 42px;
+    font-size: 12px;
+  }
+  .rppl-login-card .rppl-submit {
+    min-height: 48px;
+    font-size: 13px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+  .rppl-login-card .rppl-auth-tabs {
+    gap: 3px;
+    padding: 4px;
+  }
+  .rppl-login-card .rppl-auth-tab {
+    padding: 10px 4px;
+    font-size: 11px;
+    white-space: normal;
+  }
+  .rppl-login-card .rppl-auth-tab svg {
+    display: none;
+  }
+}
+
+/* =========================================
+   TOUCH SCREEN OPTIMIZATION
+========================================= */
+
+@media (hover: none) and (pointer: coarse) {
+  .rppl-login-card .rppl-auth-tab,
+  .rppl-login-card .rppl-back-login,
+  .rppl-login-card .rppl-submit {
+    min-height: 44px;
+  }
+  .rppl-login-card
+  .rppl-auth-tab:active:not(:disabled),
+  .rppl-login-card
+  .rppl-back-login:active:not(:disabled),
+  .rppl-login-card
+  .rppl-submit:active:enabled {
+    transform: scale(0.98);
+  }
+}
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .rppl-login-card .rppl-auth-tabs,
+  .rppl-login-card .rppl-auth-tab,
+  .rppl-login-card .rppl-auth-tab::before,
+  .rppl-login-card .rppl-auth-tab::after,
+  .rppl-login-card .rppl-auth-content,
+  .rppl-login-card .rppl-field,
+  .rppl-login-card .rppl-field input,
+  .rppl-login-card .rppl-back-login,
+  .rppl-login-card .rppl-submit,
+  .rppl-login-card .rppl-submit::before,
+  .rppl-login-card .rppl-auth-spinner,
+  .rppl-login-card .rppl-auth-loading-spinner,
+  .rppl-login-card svg,
+  .rppl-auth-success,
+  .rppl-auth-error,
+  .rppl-auth-success svg {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* =========================================
+   HIGH CONTRAST ACCESSIBILITY
+========================================= */
+
+@media (forced-colors: active) {
+  .rppl-login-card .rppl-auth-tab.active {
+    border: 2px solid Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .rppl-login-card .rppl-submit {
+    border: 1px solid ButtonText;
+  }
+  .rppl-auth-success,
+  .rppl-auth-error {
+    border: 1px solid CanvasText;
+  }
+}
+
+/* ==========================================================
+   RPPL SERVICE DESK - SINGLE LINE RESPONSIVE HEADING
+========================================================== */
+
+.rppl-login .rppl-intro-inner {
+  width: 100%;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.rppl-login .rppl-intro h1#portal-title {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin: 40px 0 20px;
+  font-size: clamp(24px, 3.2vw, 54px);
+  font-size: clamp(18px, 8.5cqi, 54px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+  color: var(--auth-heading);
+  background: linear-gradient(
+    115deg,
+    #17233d 0%,
+    #312e81 35%,
+    #4f46e5 65%,
+    #7c3aed 100%
+  );
+  background-size: 200% 200%;
+  background-clip: text;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation:
+    rpplHeadingGradient 9s ease-in-out infinite;
+}
+
+/* ==========================================================
+   LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1100px) {
+  .rppl-login .rppl-intro h1#portal-title {
+    font-size: clamp(20px, 3.5vw, 44px);
+    font-size: clamp(18px, 8.5cqi, 44px);
+    margin: 32px 0 18px;
+  }
+}
+
+/* ==========================================================
+   TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 760px) {
+  .rppl-login .rppl-intro h1#portal-title {
+    font-size: clamp(22px, 6vw, 42px);
+    font-size: clamp(18px, 8.5cqi, 42px);
+    margin: 24px 0 14px;
+  }
+}
+
+/* ==========================================================
+   MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+  .rppl-login .rppl-intro h1#portal-title {
+    font-size: clamp(18px, 6.5vw, 32px);
+    font-size: clamp(16px, 8.5cqi, 32px);
+    letter-spacing: -0.8px;
+    margin: 22px 0 12px;
+  }
+}
+
+/* ==========================================================
+   REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .rppl-login .rppl-intro h1#portal-title {
+    animation: none;
+  }
+}
+
+/* Login cleanup and layout safeguards */
+
+.rppl-login, .rppl-login-card, .auth-card, .rppl-field input, .rppl-login-card .rppl-auth-tabs, .rppl-auth-success, .rppl-auth-error {
+  box-sizing: border-box;
+}
+
+.rppl-login-card .rppl-submit::after {
+  content: none;
+}
+
+@media print {
+  .rppl-login .rppl-intro h1#portal-title {
+    background: none;
+    color: #17233d;
+    -webkit-text-fill-color: currentColor;
+    animation: none;
+  }
+}
