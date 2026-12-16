@@ -20,7 +20,7 @@ import {
 
 import api, { errorMessage } from "../api";
 
-import "../pages/EmployeeNotification.css";
+import "./StaffNotificationBell.css";
 
 const REFRESH_INTERVAL_MS = 15000;
 

@@ -1,6 +1,6 @@
 import React from "react";
 
-import EmployeeProfile from "./EmployeeProfile";
+import EmployeeProfile from "../pages/EmployeeProfile";
 
 /* =========================================
    AGENT PROFILE
