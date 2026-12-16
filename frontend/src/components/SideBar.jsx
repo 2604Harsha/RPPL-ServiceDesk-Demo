@@ -30,6 +30,7 @@ import {
   Users,
   UserCircle,
   Monitor,
+  TrendingUp,
 } from "lucide-react";
 
 /* =========================================
@@ -176,6 +177,24 @@ const REPORT_MENU = [
     name: "Ticket Feedback",
     icon: MessageSquare,
     path: "/feedback-results",
+  },
+];
+
+/* =========================================
+   AGENT PERFORMANCE MENU
+   ADMIN ONLY
+========================================= */
+
+const AGENT_PERFORMANCE_MENU = [
+  {
+    name: "Performance Overview",
+    icon: BarChart3,
+    path: "/admin/agent-performance",
+  },
+  {
+    name: "Agent Performance Report",
+    icon: FileText,
+    path: "/admin/agent-performance-report",
   },
 ];
 
@@ -405,6 +424,20 @@ export default function Sidebar({
     isTicketPage &&
     categories.includes(category)
       ? category
+      : null;
+
+  /* =====================================
+     ACTIVE AGENT PERFORMANCE MENU
+  ===================================== */
+
+  const normalizedPath =
+    pathname.replace(/\/$/, "");
+
+  const activeAgentPerformancePath =
+    AGENT_PERFORMANCE_MENU.some(
+      (item) => item.path === normalizedPath
+    )
+      ? normalizedPath
       : null;
 
   /* =====================================
@@ -667,6 +700,33 @@ export default function Sidebar({
               <div className="menu-heading">
                 ADMINISTRATION
               </div>
+
+              {/* =================================
+                  AGENT PERFORMANCE DROPDOWN
+              ================================= */}
+
+              <SidebarDropdown
+                label="Agent Performance"
+                icon={TrendingUp}
+                activePath={
+                  activeAgentPerformancePath
+                }
+              >
+
+                {AGENT_PERFORMANCE_MENU.map(
+                  (item) => (
+                    <SidebarLink
+                      key={item.path}
+                      to={item.path}
+                      icon={item.icon}
+                      size={16}
+                    >
+                      {item.name}
+                    </SidebarLink>
+                  )
+                )}
+
+              </SidebarDropdown>
 
               {/* ALL DEPARTMENTS */}
 

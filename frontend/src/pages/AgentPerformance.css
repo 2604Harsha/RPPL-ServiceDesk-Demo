@@ -1,0 +1,3587 @@
+/* =========================================
+   AGENT PERFORMANCE — PREMIUM UI
+========================================= */
+
+.ap-page {
+  --ap-primary: #4f46e5;
+  --ap-secondary: #8b5cf6;
+  --ap-accent: #0891b2;
+
+  --ap-navy: #0b1426;
+  --ap-heading: #17233d;
+  --ap-text: #334155;
+  --ap-muted: #64748b;
+
+  --ap-green: #059669;
+  --ap-red: #e11d48;
+  --ap-orange: #d97706;
+  --ap-purple: #7c3aed;
+  --ap-blue: #2563eb;
+
+  --ap-border: rgba(148, 163, 184, 0.24);
+
+  --ap-gradient: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+  );
+
+  --ap-dark-gradient: linear-gradient(
+    125deg,
+    #0b1426,
+    #172554,
+    #312e81
+  );
+
+  --ap-success-gradient: linear-gradient(
+    135deg,
+    #059669,
+    #0d9488
+  );
+
+  --ap-surface: rgba(255, 255, 255, 0.92);
+
+  --ap-shadow:
+    0 8px 25px rgba(15, 23, 42, 0.05),
+    0 2px 6px rgba(15, 23, 42, 0.03);
+
+  --ap-hover-shadow:
+    0 18px 40px rgba(79, 70, 229, 0.10),
+    0 5px 15px rgba(15, 23, 42, 0.04);
+
+  --ap-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --ap-transition:
+    280ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 24px;
+
+  color: var(--ap-text);
+
+  background:
+    radial-gradient(
+      ellipse at top right,
+      rgba(129, 140, 248, 0.10),
+      transparent 40%
+    ),
+    radial-gradient(
+      ellipse at bottom left,
+      rgba(34, 211, 238, 0.06),
+      transparent 40%
+    ),
+    #f5f7fc;
+
+  border-radius: 20px;
+
+  box-sizing: border-box;
+}
+
+.ap-page *,
+.ap-page *::before,
+.ap-page *::after {
+  box-sizing: border-box;
+}
+
+
+/* =========================================
+   COMMON BUTTONS
+========================================= */
+
+.ap-page .ap-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  width: auto;
+  min-height: 44px;
+
+  margin: 0;
+  padding: 11px 18px;
+
+  border: 1px solid transparent;
+  border-radius: 11px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    transform var(--ap-transition),
+    background var(--ap-transition),
+    color var(--ap-transition),
+    border-color var(--ap-transition),
+    box-shadow var(--ap-transition),
+    opacity var(--ap-transition);
+}
+
+.ap-button svg {
+  flex-shrink: 0;
+}
+
+.ap-page .ap-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.ap-page .ap-button:disabled {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+
+/* =========================================
+   BUTTON SHINE EFFECT
+========================================= */
+
+.ap-button::before,
+.ap-view-button::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: 0;
+  left: -100%;
+
+  width: 65%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+
+  transform: skewX(-25deg);
+
+  transition: left 650ms var(--ap-ease);
+
+  pointer-events: none;
+}
+
+.ap-button:hover:not(:disabled)::before,
+.ap-view-button:hover:not(:disabled)::before {
+  left: 145%;
+}
+
+
+/* =========================================
+   REFRESH BUTTON
+========================================= */
+
+.ap-page .ap-refresh {
+  color: #334155;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.ap-page .ap-refresh:hover:not(:disabled) {
+  background: #e2e8f0;
+  border-color: #94a3b8;
+}
+
+
+/* =========================================
+   EXCEL EXPORT BUTTON
+========================================= */
+
+.ap-page .ap-export {
+  color: #ffffff;
+
+  background: var(--ap-success-gradient);
+
+  border-color: rgba(255, 255, 255, 0.15);
+
+  box-shadow:
+    0 6px 18px rgba(5, 150, 105, 0.22);
+}
+
+.ap-page .ap-export:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    #047857,
+    #0f766e
+  );
+
+  box-shadow:
+    0 10px 24px rgba(5, 150, 105, 0.30);
+}
+
+
+/* =========================================
+   FILTER CONTAINER
+========================================= */
+
+.ap-page .ap-filters {
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  align-items: end;
+
+  gap: 16px;
+
+  padding: 20px;
+  margin-bottom: 26px;
+
+  border: 1px solid var(--ap-border);
+  border-radius: 18px;
+
+  background: var(--ap-surface);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: var(--ap-shadow);
+
+  animation:
+    ap-card-enter 550ms
+    var(--ap-ease) 70ms backwards;
+}
+
+.ap-filters::before,
+.ap-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 18px;
+  right: 18px;
+
+  height: 2px;
+
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #8b5cf6,
+    #22d3ee
+  );
+
+  opacity: 0.85;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   FILTER FIELDS
+========================================= */
+
+.ap-filter {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.ap-page .ap-filter label {
+  margin: 0;
+
+  color: var(--ap-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+
+/* =========================================
+   FILTER INPUTS AND SELECTS
+========================================= */
+
+.ap-page .ap-filter input,
+.ap-page .ap-filter select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  min-height: 42px;
+
+  margin: 0;
+  padding: 10px 12px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+
+  outline: none;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8fafc
+  );
+
+  color: #17233d;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  color-scheme: light;
+
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.025);
+
+  transition:
+    border-color var(--ap-transition),
+    box-shadow var(--ap-transition),
+    background-color var(--ap-transition);
+}
+
+.ap-filter input::placeholder {
+  color: #94a3b8;
+}
+
+.ap-page .ap-filter input:hover,
+.ap-page .ap-filter select:hover {
+  border-color: #a5b4fc;
+}
+
+.ap-page .ap-filter input:focus,
+.ap-page .ap-filter select:focus {
+  border-color: var(--ap-primary);
+
+  background-color: #ffffff;
+
+  box-shadow:
+    0 0 0 4px rgba(79, 70, 229, 0.10),
+    0 4px 12px rgba(79, 70, 229, 0.05);
+}
+
+.ap-page .ap-filter input:disabled,
+.ap-page .ap-filter select:disabled {
+  opacity: 0.60;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   SELECT DROPDOWN
+========================================= */
+
+.ap-page .ap-filter select {
+  appearance: none;
+  -webkit-appearance: none;
+
+  padding-right: 34px;
+
+  background-color: #ffffff;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px;
+
+  cursor: pointer;
+}
+
+.ap-filter select option {
+  background: #ffffff;
+  color: #17233d;
+}
+
+
+/* =========================================
+   NATIVE CALENDAR ICON
+========================================= */
+
+.ap-filter input[type="date"]::-webkit-calendar-picker-indicator {
+  width: 16px;
+  height: 16px;
+
+  filter: brightness(0);
+
+  opacity: 0.8;
+
+  cursor: pointer;
+}
+
+.ap-filter input[type="date"]::-webkit-calendar-picker-indicator:hover {
+  opacity: 1;
+}
+
+
+/* =========================================
+   INPUT ICON WRAPPER
+========================================= */
+
+.ap-input-wrapper {
+  position: relative;
+
+  min-width: 0;
+}
+
+.ap-input-wrapper > svg {
+  position: absolute;
+  z-index: 1;
+
+  top: 50%;
+  left: 12px;
+
+  transform: translateY(-50%);
+
+  color: #818cf8;
+
+  pointer-events: none;
+
+  transition: color var(--ap-transition);
+}
+
+.ap-input-wrapper:focus-within > svg {
+  color: var(--ap-primary);
+}
+
+.ap-page .ap-input-wrapper input,
+.ap-page .ap-input-wrapper select {
+  padding-left: 38px;
+}
+
+
+/* =========================================
+   SECTION HEADINGS
+========================================= */
+
+.ap-section-heading {
+  margin: 0 0 19px;
+
+  animation:
+    ap-slide-in 500ms
+    var(--ap-ease) backwards;
+}
+
+.ap-section-heading h2 {
+  margin: 0 0 6px;
+
+  color: var(--ap-heading);
+
+  font-size: 22px;
+  font-weight: 750;
+
+  letter-spacing: -0.035em;
+}
+
+.ap-section-heading p {
+  margin: 0;
+
+  color: var(--ap-muted);
+
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+
+/* =========================================
+   KPI CARD GRID
+========================================= */
+
+.ap-page .ap-card-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 19px;
+
+  margin-bottom: 28px;
+}
+
+
+/* =========================================
+   PREMIUM KPI CARDS
+========================================= */
+
+.ap-page .ap-card {
+  --card-color: #4f46e5;
+  --card-light: #eef2ff;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  min-width: 0;
+  min-height: 165px;
+
+  padding: 22px;
+
+  border: 1px solid var(--ap-border);
+  border-radius: 19px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    rgba(255, 255, 255, 0.84)
+  );
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  box-shadow: var(--ap-shadow);
+
+  transition:
+    transform var(--ap-transition),
+    box-shadow var(--ap-transition),
+    border-color var(--ap-transition);
+
+  animation:
+    ap-card-enter 600ms
+    var(--ap-ease) backwards;
+}
+
+
+/* =========================================
+   KPI ACCENT LINE
+========================================= */
+
+.ap-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  right: 0;
+
+  height: 3px;
+
+  background: var(--card-color);
+
+  opacity: 0.85;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   KPI BACKGROUND GLOW
+========================================= */
+
+.ap-card::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  width: 145px;
+  height: 145px;
+
+  top: -75px;
+  right: -60px;
+
+  border-radius: 50%;
+
+  background: var(--card-light);
+
+  filter: blur(8px);
+
+  opacity: 0.85;
+
+  pointer-events: none;
+
+  transition:
+    transform var(--ap-transition),
+    opacity var(--ap-transition);
+}
+
+
+/* =========================================
+   KPI COLOR VARIANTS
+========================================= */
+
+.ap-page .ap-card.indigo {
+  --card-color: #4f46e5;
+  --card-light: #eef2ff;
+}
+
+.ap-page .ap-card.cyan {
+  --card-color: #0891b2;
+  --card-light: #ecfeff;
+}
+
+.ap-page .ap-card.purple {
+  --card-color: #7c3aed;
+  --card-light: #f5f3ff;
+}
+
+.ap-page .ap-card.green {
+  --card-color: #059669;
+  --card-light: #ecfdf5;
+}
+
+.ap-page .ap-card.orange {
+  --card-color: #d97706;
+  --card-light: #fffbeb;
+}
+
+.ap-page .ap-card.red {
+  --card-color: #e11d48;
+  --card-light: #fff1f2;
+}
+
+.ap-page .ap-card.blue {
+  --card-color: #2563eb;
+  --card-light: #eff6ff;
+}
+
+.ap-page .ap-card.gray {
+  --card-color: #64748b;
+  --card-light: #f1f5f9;
+}
+
+
+/* =========================================
+   KPI CARD TOP
+========================================= */
+
+.ap-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  gap: 10px;
+
+  margin-bottom: 17px;
+}
+
+
+/* =========================================
+   KPI ICONS
+========================================= */
+
+.ap-card-icon {
+  display: grid;
+  place-items: center;
+
+  width: 49px;
+  height: 49px;
+
+  flex-shrink: 0;
+
+  border: 1px solid rgba(148, 163, 184, 0.10);
+  border-radius: 15px;
+
+  background: var(--card-light);
+
+  color: var(--card-color);
+
+  box-shadow:
+    0 4px 10px rgba(15, 23, 42, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.70);
+
+  transition:
+    transform var(--ap-transition),
+    box-shadow var(--ap-transition);
+}
+
+.ap-card-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+
+/* =========================================
+   CARD DECORATION
+========================================= */
+
+.ap-card-decoration {
+  color: var(--card-color);
+
+  opacity: 0.40;
+
+  transition:
+    transform var(--ap-transition),
+    opacity var(--ap-transition);
+}
+
+
+/* =========================================
+   KPI TYPOGRAPHY
+========================================= */
+
+.ap-card p {
+  margin: 0 0 8px;
+
+  color: var(--ap-muted);
+
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ap-card h2 {
+  margin: 0 0 9px;
+
+  color: var(--ap-heading);
+
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -0.045em;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.ap-card small {
+  display: block;
+
+  color: var(--ap-muted);
+
+  font-size: 11px;
+  line-height: 1.65;
+}
+
+
+/* =========================================
+   KPI STAGGERED ANIMATIONS
+========================================= */
+
+.ap-card:nth-child(1) {
+  animation-delay: 40ms;
+}
+
+.ap-card:nth-child(2) {
+  animation-delay: 80ms;
+}
+
+.ap-card:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+.ap-card:nth-child(4) {
+  animation-delay: 160ms;
+}
+
+.ap-card:nth-child(5) {
+  animation-delay: 200ms;
+}
+
+.ap-card:nth-child(6) {
+  animation-delay: 240ms;
+}
+
+.ap-card:nth-child(7) {
+  animation-delay: 280ms;
+}
+
+.ap-card:nth-child(8) {
+  animation-delay: 320ms;
+}
+
+.ap-card:nth-child(9) {
+  animation-delay: 360ms;
+}
+
+.ap-card:nth-child(10) {
+  animation-delay: 400ms;
+}
+
+
+/* =========================================
+   REDESIGNED CHART GRID
+========================================= */
+
+.ap-page .ap-chart-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  gap: 22px;
+
+  margin-bottom: 26px;
+}
+
+
+/* =========================================
+   COMMON CHART AND TABLE PANELS
+========================================= */
+
+.ap-page .ap-panel {
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+
+  padding: 24px;
+
+  border: 1px solid var(--ap-border);
+  border-radius: 20px;
+
+  background: var(--ap-surface);
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow: var(--ap-shadow);
+
+  transition:
+    box-shadow var(--ap-transition),
+    border-color var(--ap-transition);
+
+  animation:
+    ap-card-enter 600ms
+    var(--ap-ease) backwards;
+}
+
+
+/* =========================================
+   PREMIUM CHART PANELS
+========================================= */
+
+.ap-page .ap-chart-panel {
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 410px;
+
+  padding: 24px;
+
+  border: 1px solid rgba(199, 210, 254, 0.45);
+  border-radius: 21px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #fafbff
+  );
+
+  box-shadow:
+    0 8px 28px rgba(15, 23, 42, 0.05),
+    0 2px 8px rgba(79, 70, 229, 0.035);
+}
+
+.ap-chart-grid .ap-panel:nth-child(2) {
+  animation-delay: 100ms;
+}
+
+
+/* =========================================
+   CHART PANEL HEADINGS
+========================================= */
+
+.ap-panel-heading {
+  margin: 0 0 18px;
+  padding-bottom: 16px;
+
+  border-bottom: 1px solid #edf0f7;
+}
+
+.ap-panel-heading h3,
+.ap-table-heading h3 {
+  margin: 0 0 7px;
+
+  color: var(--ap-heading);
+
+  font-size: 17px;
+  font-weight: 750;
+
+  letter-spacing: -0.025em;
+  line-height: 1.5;
+}
+
+.ap-panel-heading p,
+.ap-table-heading p {
+  margin: 0;
+
+  color: var(--ap-muted);
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+
+/* =========================================
+   DEPARTMENT CHART CONTAINER
+========================================= */
+
+.ap-page .ap-chart {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  height: 280px;
+
+  margin: 0;
+  padding: 0;
+
+  animation:
+    ap-chart-enter 650ms
+    var(--ap-ease) backwards;
+}
+
+
+/* =========================================
+   DEPARTMENT CHART SCROLL
+========================================= */
+
+.ap-chart-scroll {
+  width: 100%;
+  min-width: 0;
+
+  padding-bottom: 4px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe transparent;
+
+  overscroll-behavior-inline: contain;
+}
+
+
+/* =========================================
+   TOP AGENTS HORIZONTAL CHART
+========================================= */
+
+.ap-horizontal-chart-scroll {
+  display: flex;
+  flex-direction: column;
+
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+
+  min-height: 140px;
+  max-height: 490px;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe transparent;
+
+  overscroll-behavior: contain;
+}
+
+.ap-page .ap-chart.ap-horizontal-chart {
+  width: 100%;
+  min-width: 0;
+
+  min-height: 140px;
+
+  flex: 0 0 auto;
+
+  margin-block: auto;
+
+  /*
+    Height is controlled by AgentPerformance.jsx
+    based on the number of agents.
+  */
+}
+
+
+/* =========================================
+   RECHARTS RESPONSIVE CONTAINER
+========================================= */
+
+.ap-chart .recharts-responsive-container {
+  width: 100%;
+  min-width: 0;
+}
+
+.ap-chart .recharts-wrapper {
+  max-width: 100%;
+}
+
+.ap-chart .recharts-surface {
+  display: block;
+
+  overflow: visible;
+}
+
+.ap-chart .recharts-tooltip-wrapper {
+  z-index: 10;
+}
+
+
+/* =========================================
+   RECHARTS AXIS STYLING
+========================================= */
+
+.ap-chart .recharts-cartesian-axis-tick-value {
+  fill: #64748b;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.ap-horizontal-chart
+.recharts-yAxis
+.recharts-cartesian-axis-tick-value {
+  fill: #334155;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ap-chart .recharts-cartesian-axis-line,
+.ap-chart .recharts-cartesian-axis-tick-line {
+  stroke: #dbe3ef;
+}
+
+
+/* =========================================
+   CHART GRID LINES
+========================================= */
+
+.ap-chart .recharts-cartesian-grid line {
+  stroke: #e2e8f0;
+
+  stroke-dasharray: 4 5;
+  stroke-width: 1;
+}
+
+.ap-chart .recharts-tooltip-cursor {
+  fill: rgba(99, 102, 241, 0.035);
+}
+
+
+/* =========================================
+   BAR CHART HOVER EFFECTS
+========================================= */
+
+.ap-chart .recharts-bar-rectangle {
+  transition:
+    opacity var(--ap-transition),
+    filter var(--ap-transition);
+}
+
+.ap-chart .recharts-bar-rectangle:hover {
+  opacity: 0.88;
+
+  filter: drop-shadow(
+    0 4px 5px rgba(79, 70, 229, 0.15)
+  );
+}
+
+
+/* =========================================
+   CHART VALUE LABELS
+========================================= */
+
+.ap-chart .recharts-label {
+  font-family: inherit;
+  font-weight: 700;
+
+  font-variant-numeric: tabular-nums;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   PIE CHART SUPPORT
+========================================= */
+
+.ap-chart .recharts-pie-sector {
+  transition:
+    opacity var(--ap-transition),
+    filter var(--ap-transition);
+}
+
+.ap-chart .recharts-pie-sector:hover {
+  opacity: 0.88;
+
+  filter: drop-shadow(
+    0 5px 7px rgba(15, 23, 42, 0.12)
+  );
+}
+
+
+/* =========================================
+   LINE AND AREA CHART SUPPORT
+========================================= */
+
+.ap-chart .recharts-line-curve {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ap-chart .recharts-line-dot {
+  transition: opacity var(--ap-transition);
+}
+
+.ap-chart .recharts-active-dot {
+  filter: drop-shadow(
+    0 0 5px rgba(79, 70, 229, 0.35)
+  );
+}
+
+
+/* =========================================
+   CUSTOM CHART LEGEND
+========================================= */
+
+.ap-chart-legend {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px 20px;
+
+  margin-top: auto;
+  padding: 18px 8px 3px;
+}
+
+.ap-legend-item {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  white-space: nowrap;
+}
+
+.ap-legend-dot {
+  display: inline-block;
+
+  width: 10px;
+  height: 10px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 3px rgba(148, 163, 184, 0.08);
+}
+
+
+/* =========================================
+   DEFAULT RECHARTS LEGEND SUPPORT
+========================================= */
+
+.ap-chart .recharts-legend-wrapper {
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.ap-chart .recharts-legend-item {
+  margin-right: 15px !important;
+}
+
+.ap-chart .recharts-legend-item-text {
+  color: var(--ap-text) !important;
+
+  font-size: 12px;
+  font-weight: 550;
+}
+
+
+/* =========================================
+   PREMIUM CUSTOM CHART TOOLTIP
+========================================= */
+
+.ap-custom-tooltip {
+  min-width: 175px;
+  max-width: 280px;
+
+  padding: 15px 17px;
+
+  border: 1px solid rgba(199, 210, 254, 0.70);
+  border-radius: 14px;
+
+  background: rgba(255, 255, 255, 0.97);
+
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+
+  box-shadow:
+    0 15px 40px rgba(15, 23, 42, 0.13),
+    0 4px 12px rgba(79, 70, 229, 0.05);
+
+  pointer-events: none;
+
+  animation:
+    ap-tooltip-enter 180ms ease;
+}
+
+.ap-tooltip-title {
+  margin-bottom: 11px;
+  padding-bottom: 11px;
+
+  border-bottom: 1px solid #e2e8f0;
+
+  color: #17233d;
+
+  font-size: 13px;
+  font-weight: 750;
+
+  overflow-wrap: anywhere;
+}
+
+.ap-tooltip-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 25px;
+
+  margin-top: 10px;
+
+  color: #475569;
+
+  font-size: 12px;
+}
+
+.ap-tooltip-label {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+}
+
+.ap-tooltip-dot {
+  display: inline-block;
+
+  width: 9px;
+  height: 9px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.ap-tooltip-row strong {
+  color: #17233d;
+
+  font-size: 13px;
+  font-weight: 750;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   DEFAULT TOOLTIP SUPPORT
+========================================= */
+
+.ap-chart .recharts-default-tooltip {
+  padding: 13px 16px !important;
+
+  border: 1px solid
+    rgba(148, 163, 184, 0.25) !important;
+
+  border-radius: 13px !important;
+
+  background: rgba(255, 255, 255, 0.97) !important;
+
+  color: var(--ap-heading) !important;
+
+  backdrop-filter: blur(12px);
+
+  box-shadow:
+    0 12px 35px rgba(15, 23, 42, 0.12);
+
+  font-size: 12px;
+}
+
+.ap-chart .recharts-tooltip-label {
+  margin-bottom: 8px !important;
+
+  color: var(--ap-heading);
+
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.ap-chart .recharts-tooltip-item {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* =========================================
+   CHART EMPTY STATE
+========================================= */
+
+.ap-chart-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+
+  min-height: 260px;
+
+  gap: 12px;
+
+  padding: 24px;
+
+  text-align: center;
+}
+
+.ap-chart-empty > svg {
+  box-sizing: content-box;
+
+  width: 34px;
+  height: 34px;
+
+  padding: 17px;
+
+  border-radius: 19px;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f5f3ff
+  );
+
+  color: #6366f1;
+
+  box-shadow:
+    0 8px 20px rgba(79, 70, 229, 0.08);
+
+  animation:
+    ap-icon-float 3s ease-in-out infinite;
+}
+
+.ap-chart-empty strong {
+  color: #334155;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ap-chart-empty p {
+  max-width: 250px;
+
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* =========================================
+   PERFORMANCE TABLE HEADING
+========================================= */
+
+.ap-table-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 15px;
+
+  margin-bottom: 22px;
+}
+
+
+/* =========================================
+   RECORD COUNT
+========================================= */
+
+.ap-record-count {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 8px 13px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #e0e7ff
+  );
+
+  color: #4338ca;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   TABLE SCROLL CONTAINER
+========================================= */
+
+.ap-table-scroll {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+
+  max-height: 650px;
+
+  overflow: auto;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+
+  background: #ffffff;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe #f1f5f9;
+
+  overscroll-behavior: contain;
+}
+
+
+/* =========================================
+   PERFORMANCE TABLE
+========================================= */
+
+.ap-page .ap-table {
+  width: 100%;
+  min-width: 2200px;
+
+  margin: 0;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: auto;
+
+  background: #ffffff;
+}
+
+
+/* =========================================
+   STICKY TABLE HEADER
+========================================= */
+
+.ap-page .ap-table thead th {
+  position: sticky;
+
+  top: 0;
+  z-index: 3;
+
+  padding: 15px 14px;
+
+  border-bottom: 1px solid #dbe3ef;
+
+  background: #eef2ff;
+
+  color: #334155;
+
+  text-align: left;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  white-space: nowrap;
+
+  box-shadow:
+    0 1px 0 rgba(148, 163, 184, 0.12);
+}
+
+.ap-table thead th:first-child {
+  border-top-left-radius: 12px;
+}
+
+.ap-table thead th:last-child {
+  border-top-right-radius: 12px;
+}
+
+
+/* =========================================
+   TABLE BODY
+========================================= */
+
+.ap-page .ap-table td {
+  padding: 14px;
+
+  border-bottom: 1px solid #edf2f7;
+
+  color: var(--ap-text);
+
+  font-size: 13px;
+  font-weight: 500;
+
+  white-space: nowrap;
+  vertical-align: middle;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    background-color var(--ap-transition),
+    color var(--ap-transition);
+}
+
+.ap-table tbody tr:nth-child(even) td {
+  background: #fafbff;
+}
+
+.ap-table tbody tr:hover td,
+.ap-table tbody tr:focus-within td {
+  background: #eef2ff;
+}
+
+.ap-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+
+/* =========================================
+   NUMERIC COLUMN ALIGNMENT
+========================================= */
+
+.ap-page .ap-table th:nth-child(n/**/+6):nth-child(-n/**/+18),
+.ap-page .ap-table td:nth-child(n/**/+6):nth-child(-n/**/+18) {
+  text-align: center;
+}
+
+.ap-page .ap-table th:first-child,
+.ap-page .ap-table td:first-child {
+  text-align: center;
+}
+
+.ap-page .ap-table th:last-child,
+.ap-page .ap-table td:last-child {
+  text-align: center;
+
+  min-width: 100px;
+}
+
+
+/* =========================================
+   AGENT IDENTITY
+========================================= */
+
+.ap-agent {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.ap-agent > div {
+  min-width: 0;
+}
+
+
+/* =========================================
+   AGENT AVATAR
+========================================= */
+
+.ap-avatar {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 41px;
+  height: 41px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #ddd6fe
+  );
+
+  color: #4f46e5;
+
+  font-size: 14px;
+  font-weight: 750;
+
+  box-shadow:
+    0 3px 8px rgba(79, 70, 229, 0.07);
+
+  transition:
+    transform var(--ap-transition),
+    box-shadow var(--ap-transition);
+}
+
+.ap-agent strong {
+  display: block;
+
+  color: var(--ap-heading);
+
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ap-agent small {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--ap-muted);
+
+  font-size: 11px;
+}
+
+
+/* =========================================
+   ACCOUNT STATUS
+========================================= */
+
+.ap-status {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 6px 11px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.ap-status::before {
+  content: "";
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.ap-status.active {
+  border-color: #a7f3d0;
+
+  background: #ecfdf5;
+
+  color: #047857;
+}
+
+.ap-status.inactive {
+  border-color: #e2e8f0;
+
+  background: #f1f5f9;
+
+  color: #64748b;
+}
+
+
+/* =========================================
+   PERFORMANCE VALUE COLORS
+========================================= */
+
+.ap-page .ap-table .ap-green {
+  color: #059669;
+  font-weight: 750;
+}
+
+.ap-page .ap-table .ap-red {
+  color: #e11d48;
+  font-weight: 750;
+}
+
+.ap-page .ap-table .ap-orange {
+  color: #b45309;
+  font-weight: 750;
+}
+
+.ap-page .ap-table .ap-purple {
+  color: #7c3aed;
+  font-weight: 750;
+}
+
+
+/* =========================================
+   RESOLUTION RATE
+========================================= */
+
+.ap-rate {
+  min-width: 105px;
+
+  text-align: left;
+}
+
+.ap-rate strong {
+  display: block;
+
+  margin-bottom: 8px;
+
+  color: var(--ap-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================================
+   PREMIUM PROGRESS TRACK
+========================================= */
+
+.ap-progress {
+  position: relative;
+  overflow: hidden;
+
+  width: 100%;
+  height: 8px;
+
+  border-radius: 20px;
+
+  background: #e2e8f0;
+
+  box-shadow:
+    inset 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+
+/* =========================================
+   ANIMATED PROGRESS FILL
+========================================= */
+
+.ap-progress > div {
+  position: relative;
+  overflow: hidden;
+
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: 20px;
+
+  background: linear-gradient(
+    90deg,
+    #34d399,
+    #059669
+  );
+
+  box-shadow:
+    0 2px 5px rgba(5, 150, 105, 0.18);
+
+  transform-origin: left center;
+
+  transition:
+    width 500ms var(--ap-ease),
+    background var(--ap-transition);
+
+  animation:
+    ap-progress-enter 900ms
+    var(--ap-ease) backwards;
+}
+
+.ap-progress > div::after {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: -100%;
+
+  width: 65%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.45),
+    transparent
+  );
+
+  transform: skewX(-25deg);
+
+  animation:
+    ap-progress-shine 1.2s ease 700ms 1;
+
+  pointer-events: none;
+}
+
+
+/* =========================================
+   PROGRESS COLOR VARIANTS
+========================================= */
+
+.ap-progress.indigo > div {
+  background: var(--ap-gradient);
+}
+
+.ap-progress.cyan > div {
+  background: linear-gradient(
+    90deg,
+    #22d3ee,
+    #0891b2
+  );
+}
+
+.ap-progress.orange > div {
+  background: linear-gradient(
+    90deg,
+    #fbbf24,
+    #d97706
+  );
+}
+
+.ap-progress.red > div {
+  background: linear-gradient(
+    90deg,
+    #fb7185,
+    #e11d48
+  );
+}
+
+
+/* =========================================
+   AGENT FEEDBACK RATING
+========================================= */
+
+.ap-rating {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  padding: 6px 10px;
+
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+
+  background: #fffbeb;
+
+  color: #92400e;
+
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.ap-rating svg {
+  color: #d97706;
+  fill: #fbbf24;
+
+  flex-shrink: 0;
+
+  transition:
+    transform var(--ap-transition);
+}
+
+
+/* =========================================
+   VIEW DETAILS BUTTON
+========================================= */
+
+.ap-page .ap-view-button {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  width: auto;
+  min-height: 34px;
+
+  margin: 0;
+  padding: 8px 13px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #e0e7ff
+  );
+
+  color: #4338ca;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--ap-transition),
+    color var(--ap-transition),
+    transform var(--ap-transition),
+    box-shadow var(--ap-transition),
+    border-color var(--ap-transition);
+}
+
+.ap-page .ap-view-button:hover:not(:disabled) {
+  border-color: transparent;
+
+  background: var(--ap-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 14px rgba(79, 70, 229, 0.23);
+}
+
+.ap-page .ap-view-button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.ap-page .ap-view-button:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+
+/* =========================================
+   AGENT DETAILS MODAL OVERLAY
+========================================= */
+
+.ap-modal-overlay {
+  position: fixed;
+
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(11, 20, 38, 0.62);
+
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+
+  animation:
+    ap-fade-in 250ms ease backwards;
+}
+
+
+/* =========================================
+   PREMIUM AGENT DETAILS MODAL
+========================================= */
+
+.ap-modal {
+  position: relative;
+
+  width: 900px;
+  max-width: 100%;
+
+  max-height: 85vh;
+  max-height: 85dvh;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 28px;
+
+  border: 1px solid rgba(199, 210, 254, 0.60);
+  border-radius: 24px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 30px 90px rgba(15, 23, 42, 0.28),
+    0 10px 30px rgba(79, 70, 229, 0.10);
+
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe #f1f5f9;
+
+  overscroll-behavior: contain;
+
+  animation:
+    ap-modal-enter 400ms
+    var(--ap-ease) backwards;
+}
+
+
+/* =========================================
+   MODAL HEADER
+========================================= */
+
+.ap-modal-header {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 20px;
+
+  margin-bottom: 24px;
+  padding: 23px;
+
+  border: 1px solid rgba(165, 180, 252, 0.20);
+  border-radius: 17px;
+
+  background: linear-gradient(
+    125deg,
+    #0b1426,
+    #172554,
+    #312e81
+  );
+
+  color: #ffffff;
+}
+
+.ap-modal-header > div {
+  min-width: 0;
+}
+
+.ap-modal-header h2 {
+  margin: 0 0 8px;
+
+  color: #ffffff;
+
+  font-size: clamp(19px, 3vw, 24px);
+  font-weight: 750;
+
+  letter-spacing: -0.03em;
+
+  overflow-wrap: anywhere;
+}
+
+.ap-modal-header p {
+  margin: 0;
+
+  color: #c7d2fe;
+
+  font-size: 13px;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   MODAL CLOSE BUTTON
+========================================= */
+
+.ap-page .ap-close-button {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 37px;
+  height: 37px;
+
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  border-radius: 11px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  color: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    background var(--ap-transition),
+    color var(--ap-transition),
+    transform var(--ap-transition),
+    border-color var(--ap-transition);
+}
+
+.ap-page .ap-close-button:hover {
+  border-color: rgba(251, 113, 133, 0.30);
+
+  background: rgba(225, 29, 72, 0.22);
+
+  color: #fecdd3;
+}
+
+.ap-page .ap-close-button:active {
+  transform: scale(0.95);
+}
+
+.ap-close-button svg {
+  transition: transform var(--ap-transition);
+}
+
+
+/* =========================================
+   AGENT DETAILS GRID
+========================================= */
+
+.ap-detail-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 16px;
+}
+
+
+/* =========================================
+   AGENT DETAIL CARDS
+========================================= */
+
+.ap-detail-item {
+  position: relative;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 85px;
+
+  padding: 17px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  box-shadow:
+    0 3px 10px rgba(15, 23, 42, 0.025);
+
+  transition:
+    transform var(--ap-transition),
+    border-color var(--ap-transition),
+    box-shadow var(--ap-transition);
+
+  animation:
+    ap-card-enter 450ms
+    var(--ap-ease) backwards;
+}
+
+.ap-detail-item::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 0;
+  bottom: 0;
+
+  width: 3px;
+
+  background: linear-gradient(
+    #818cf8,
+    #8b5cf6
+  );
+
+  opacity: 0.8;
+
+  pointer-events: none;
+}
+
+.ap-detail-item span {
+  color: #64748b;
+
+  font-size: 12px;
+  font-weight: 550;
+
+  line-height: 1.5;
+}
+
+.ap-detail-item strong {
+  color: #17233d;
+
+  font-size: 15px;
+  font-weight: 750;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   DETAILS STAGGERED ANIMATION
+========================================= */
+
+.ap-detail-item:nth-child(2) {
+  animation-delay: 40ms;
+}
+
+.ap-detail-item:nth-child(3) {
+  animation-delay: 80ms;
+}
+
+.ap-detail-item:nth-child(4) {
+  animation-delay: 120ms;
+}
+
+.ap-detail-item:nth-child(5) {
+  animation-delay: 160ms;
+}
+
+.ap-detail-item:nth-child(6) {
+  animation-delay: 200ms;
+}
+
+.ap-detail-item:nth-child(7) {
+  animation-delay: 240ms;
+}
+
+.ap-detail-item:nth-child(8) {
+  animation-delay: 280ms;
+}
+
+.ap-detail-item:nth-child(9) {
+  animation-delay: 320ms;
+}
+
+.ap-detail-item:nth-child(n/**/+10) {
+  animation-delay: 350ms;
+}
+
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.ap-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 140px;
+
+  padding: 42px 24px;
+
+  border: 1px dashed #cbd5e1;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    145deg,
+    #f8fafc,
+    #f5f7ff
+  );
+
+  color: #64748b;
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  text-align: center;
+}
+
+.ap-loading svg {
+  color: #4f46e5;
+
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   EMPTY TABLE STATE
+========================================= */
+
+.ap-page .ap-table td.ap-empty {
+  padding: 42px 24px;
+
+  background: #f8fafc;
+
+  color: #64748b;
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  text-align: center;
+
+  white-space: normal;
+}
+
+.ap-empty > svg {
+  display: block;
+
+  margin: 0 auto 15px;
+
+  color: #818cf8;
+
+  animation:
+    ap-icon-float 3s ease-in-out infinite;
+}
+
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.ap-error {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 15px 18px;
+  margin-bottom: 22px;
+
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #fff1f2,
+    #fff7f7
+  );
+
+  color: #be123c;
+
+  font-size: 13px;
+  font-weight: 550;
+
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+
+  animation:
+    ap-error-shake 350ms ease;
+}
+
+.ap-error svg {
+  flex-shrink: 0;
+}
+
+
+/* =========================================
+   SUCCESS MESSAGE
+========================================= */
+
+.ap-success {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  padding: 15px 18px;
+  margin-bottom: 22px;
+
+  border: 1px solid #a7f3d0;
+  border-left: 4px solid #10b981;
+  border-radius: 12px;
+
+  background: #ecfdf5;
+
+  color: #047857;
+
+  font-size: 13px;
+  line-height: 1.65;
+
+  animation:
+    ap-slide-in 400ms ease backwards;
+}
+
+
+/* =========================================
+   OPTIONAL SKELETON LOADING
+========================================= */
+
+.ap-skeleton {
+  position: relative;
+  overflow: hidden;
+
+  min-height: 14px;
+
+  border-radius: 8px;
+
+  background: #e2e8f0;
+}
+
+.ap-skeleton::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.75),
+    transparent
+  );
+
+  transform: translateX(-100%);
+
+  animation:
+    ap-skeleton-shimmer 1.5s
+    ease-in-out infinite;
+}
+
+
+/* =========================================
+   CUSTOM SCROLLBARS
+========================================= */
+
+.ap-table-scroll::-webkit-scrollbar,
+.ap-modal::-webkit-scrollbar {
+  width: 9px;
+  height: 9px;
+}
+
+.ap-chart-scroll::-webkit-scrollbar,
+.ap-horizontal-chart-scroll::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ap-table-scroll::-webkit-scrollbar-track,
+.ap-modal::-webkit-scrollbar-track,
+.ap-chart-scroll::-webkit-scrollbar-track,
+.ap-horizontal-chart-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+
+  border-radius: 20px;
+}
+
+.ap-table-scroll::-webkit-scrollbar-thumb,
+.ap-modal::-webkit-scrollbar-thumb {
+  border: 2px solid #f1f5f9;
+  border-radius: 20px;
+
+  background: #c7d2fe;
+}
+
+.ap-chart-scroll::-webkit-scrollbar-thumb,
+.ap-horizontal-chart-scroll::-webkit-scrollbar-thumb {
+  background: #c7d2fe;
+
+  border-radius: 20px;
+}
+
+.ap-table-scroll::-webkit-scrollbar-thumb:hover,
+.ap-modal::-webkit-scrollbar-thumb:hover,
+.ap-chart-scroll::-webkit-scrollbar-thumb:hover,
+.ap-horizontal-chart-scroll::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.ap-page :is(button, input, select, a):focus-visible,
+.ap-modal :is(button, input, select, a):focus-visible {
+  outline: 3px solid rgba(99, 102, 241, 0.55);
+
+  outline-offset: 3px;
+}
+
+.ap-page:focus-visible,
+.ap-modal-header button:focus-visible {
+  outline-color: #c7d2fe;
+}
+
+.ap-page button,
+.ap-modal button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
+/* =========================================
+   DESKTOP HOVER AND 3D EFFECTS
+========================================= */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .ap-page .ap-button:hover:not(:disabled) {
+    transform:
+      perspective(700px)
+      translateY(-3px)
+      rotateX(3deg);
+  }
+
+  .ap-page .ap-button:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+
+  .ap-page .ap-card:hover {
+    transform:
+      perspective(1100px)
+      translateY(-5px)
+      rotateX(2deg);
+
+    border-color: rgba(99, 102, 241, 0.25);
+
+    box-shadow: var(--ap-hover-shadow);
+  }
+
+  .ap-card:hover::after {
+    transform: scale(1.25);
+
+    opacity: 1;
+  }
+
+  .ap-card:hover .ap-card-icon {
+    transform:
+      perspective(500px)
+      translateY(-3px)
+      rotate(-6deg)
+      scale(1.06);
+
+    box-shadow:
+      0 8px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  .ap-card:hover .ap-card-decoration {
+    transform:
+      translateY(-2px)
+      scale(1.15);
+
+    opacity: 0.75;
+  }
+
+  .ap-page .ap-panel:hover {
+    border-color: rgba(99, 102, 241, 0.18);
+
+    box-shadow: var(--ap-hover-shadow);
+  }
+
+  .ap-page .ap-chart-panel:hover {
+    border-color: rgba(129, 140, 248, 0.45);
+
+    box-shadow:
+      0 15px 38px rgba(15, 23, 42, 0.075),
+      0 4px 12px rgba(79, 70, 229, 0.045);
+  }
+
+  .ap-table tbody tr:hover .ap-avatar {
+    transform:
+      translateY(-2px)
+      rotate(-4deg);
+
+    box-shadow:
+      0 6px 12px rgba(79, 70, 229, 0.12);
+  }
+
+  .ap-rating:hover svg {
+    transform:
+      rotate(-12deg)
+      scale(1.15);
+  }
+
+  .ap-page .ap-view-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .ap-page .ap-view-button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  .ap-close-button:hover svg {
+    transform: rotate(90deg);
+  }
+
+  .ap-detail-item:hover {
+    transform: translateY(-3px);
+
+    border-color: #c7d2fe;
+
+    box-shadow:
+      0 8px 20px rgba(79, 70, 229, 0.08);
+  }
+}
+
+
+/* =========================================
+   LOADING SPINNER
+========================================= */
+
+.ap-spin {
+  animation: ap-spin 850ms linear infinite;
+}
+
+@keyframes ap-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* =========================================
+   FADE IN ANIMATION
+========================================= */
+
+@keyframes ap-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+
+/* =========================================
+   SLIDE IN ANIMATION
+========================================= */
+
+@keyframes ap-slide-in {
+  from {
+    opacity: 0;
+
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   HEADER ENTRANCE
+========================================= */
+
+
+
+
+/* =========================================
+   CARD ENTRANCE
+========================================= */
+
+@keyframes ap-card-enter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(18px)
+      scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   CHART ENTRANCE
+========================================= */
+
+@keyframes ap-chart-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   TOOLTIP ENTRANCE
+========================================= */
+
+@keyframes ap-tooltip-enter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(5px)
+      scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   MODAL ENTRANCE
+========================================= */
+
+@keyframes ap-modal-enter {
+  from {
+    opacity: 0;
+
+    transform:
+      perspective(1000px)
+      translateY(22px)
+      scale(0.97)
+      rotateX(-3deg);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: none;
+  }
+}
+
+
+/* =========================================
+   AMBIENT BACKGROUND ANIMATION
+========================================= */
+
+
+
+
+/* =========================================
+   FLOATING ICON
+========================================= */
+
+@keyframes ap-icon-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+
+/* =========================================
+   PROGRESS FILL
+========================================= */
+
+@keyframes ap-progress-enter {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+
+/* =========================================
+   PROGRESS SHINE
+========================================= */
+
+@keyframes ap-progress-shine {
+  from {
+    left: -100%;
+  }
+
+  to {
+    left: 145%;
+  }
+}
+
+
+/* =========================================
+   ERROR SHAKE
+========================================= */
+
+@keyframes ap-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+
+  25% {
+    transform: translateX(-4px);
+  }
+
+  50% {
+    transform: translateX(4px);
+  }
+
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
+
+/* =========================================
+   SKELETON SHIMMER
+========================================= */
+
+@keyframes ap-skeleton-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+
+/* =========================================
+   LARGE DESKTOP
+========================================= */
+
+@media (min-width: 1500px) {
+
+  .ap-page {
+    padding: 28px;
+  }
+
+  
+
+  .ap-page .ap-card-grid {
+    gap: 22px;
+  }
+
+  .ap-page .ap-card {
+    min-height: 180px;
+
+    padding: 25px;
+  }
+
+  .ap-page .ap-panel {
+    padding: 28px;
+  }
+
+  .ap-page .ap-chart-panel {
+    min-height: 440px;
+
+    padding: 27px;
+  }
+
+  .ap-page .ap-chart:not(.ap-horizontal-chart) {
+    height: 300px;
+  }
+}
+
+
+/* =========================================
+   MEDIUM DESKTOP
+========================================= */
+
+@media (max-width: 1200px) {
+
+  .ap-page .ap-card-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .ap-page .ap-filters {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .ap-page .ap-chart-grid {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  
+
+  .ap-page .ap-card {
+    padding: 20px;
+  }
+
+  .ap-page .ap-chart-panel {
+    min-height: 360px;
+  }
+}
+
+
+/* =========================================
+   SMALL DESKTOP
+========================================= */
+
+@media (max-width: 1024px) {
+
+  .ap-page {
+    padding: 20px;
+  }
+
+  
+
+  
+
+  .ap-page .ap-card-grid {
+    gap: 16px;
+  }
+
+  .ap-page .ap-panel {
+    padding: 21px;
+  }
+
+  .ap-page .ap-chart:not(.ap-horizontal-chart) {
+    height: 280px;
+  }
+}
+
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+  .ap-page {
+    padding: 15px;
+
+    border-radius: 15px;
+  }
+
+  
+
+  
+
+  
+
+  
+
+  .ap-page .ap-card-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+  }
+
+  .ap-page .ap-card {
+    min-height: 155px;
+
+    padding: 18px;
+
+    border-radius: 16px;
+  }
+
+  .ap-card h2 {
+    font-size: 29px;
+  }
+
+  .ap-card-icon {
+    width: 43px;
+    height: 43px;
+
+    border-radius: 12px;
+  }
+
+  .ap-page .ap-filters {
+    gap: 14px;
+
+    padding: 18px;
+  }
+
+  .ap-detail-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .ap-page .ap-panel {
+    padding: 18px;
+
+    border-radius: 17px;
+  }
+
+  .ap-page .ap-chart-grid {
+    gap: 16px;
+  }
+
+  .ap-page .ap-chart-panel {
+    min-height: 340px;
+  }
+
+  .ap-page .ap-chart:not(.ap-horizontal-chart) {
+    height: 260px;
+  }
+
+  .ap-chart-legend {
+    gap: 10px 15px;
+  }
+
+  .ap-horizontal-chart-scroll {
+    max-height: 440px;
+  }
+
+  .ap-modal {
+    padding: 22px;
+
+    border-radius: 20px;
+  }
+}
+
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 480px) {
+
+  .ap-page {
+    padding: 10px;
+  }
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  .ap-page .ap-button {
+    flex: 1;
+
+    padding: 10px 12px;
+
+    font-size: 12px;
+  }
+
+  .ap-page .ap-filters,
+  .ap-page .ap-card-grid,
+  .ap-detail-grid {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .ap-page .ap-filters {
+    padding: 15px;
+
+    margin-bottom: 22px;
+  }
+
+  .ap-page .ap-card {
+    min-height: 145px;
+
+    padding: 18px;
+  }
+
+  .ap-card h2 {
+    font-size: 30px;
+  }
+
+  .ap-section-heading h2 {
+    font-size: 19px;
+  }
+
+  .ap-section-heading p {
+    font-size: 12px;
+  }
+
+  .ap-page .ap-chart-grid {
+    gap: 16px;
+  }
+
+  .ap-page .ap-panel {
+    padding: 15px;
+  }
+
+  .ap-page .ap-chart-panel {
+    min-height: 310px;
+
+    padding: 14px;
+  }
+
+  .ap-panel-heading h3,
+  .ap-table-heading h3 {
+    font-size: 15px;
+  }
+
+  .ap-panel-heading p {
+    font-size: 11px;
+  }
+
+  .ap-page .ap-chart:not(.ap-horizontal-chart) {
+    height: 235px;
+  }
+
+  .ap-chart-legend {
+    gap: 9px 12px;
+
+    padding: 15px 0 3px;
+  }
+
+  .ap-legend-item {
+    font-size: 10px;
+  }
+
+  .ap-legend-dot {
+    width: 8px;
+    height: 8px;
+  }
+
+  .ap-custom-tooltip {
+    min-width: 135px;
+    max-width: 200px;
+
+    padding: 11px;
+  }
+
+  .ap-tooltip-row {
+    gap: 15px;
+
+    font-size: 11px;
+  }
+
+  .ap-tooltip-title {
+    font-size: 12px;
+  }
+
+  .ap-tooltip-row strong {
+    font-size: 12px;
+  }
+
+  .ap-horizontal-chart-scroll {
+    max-height: 400px;
+  }
+
+  .ap-chart-empty {
+    min-height: 210px;
+
+    padding: 15px;
+  }
+
+  .ap-table-heading {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 12px;
+  }
+
+  .ap-table-scroll {
+    max-height: 500px;
+  }
+
+  .ap-modal-overlay {
+    padding: 12px;
+  }
+
+  .ap-modal {
+    padding: 15px;
+
+    max-height: 90vh;
+    max-height: 90dvh;
+
+    border-radius: 18px;
+  }
+
+  .ap-modal-header {
+    padding: 17px;
+
+    border-radius: 13px;
+  }
+
+  .ap-modal-header h2 {
+    font-size: 19px;
+  }
+
+  .ap-modal-header p {
+    font-size: 12px;
+  }
+
+  .ap-detail-item {
+    min-height: 75px;
+
+    padding: 14px;
+  }
+
+  .ap-page .ap-close-button {
+    width: 34px;
+    height: 34px;
+  }
+
+  .ap-error,
+  .ap-success {
+    padding: 12px;
+
+    font-size: 12px;
+  }
+}
+
+
+/* =========================================
+   EXTRA SMALL MOBILE
+========================================= */
+
+@media (max-width: 360px) {
+
+  .ap-page {
+    padding: 7px;
+  }
+
+  
+
+  
+
+  
+
+  .ap-page .ap-button {
+    width: 100%;
+  }
+
+  .ap-page .ap-card {
+    padding: 15px;
+  }
+
+  .ap-page .ap-chart:not(.ap-horizontal-chart) {
+    height: 220px;
+  }
+
+  .ap-page .ap-panel {
+    padding: 12px;
+  }
+
+  .ap-legend-item {
+    font-size: 10px;
+  }
+}
+
+
+/* =========================================
+   TOUCH DEVICE OPTIMIZATION
+========================================= */
+
+@media (hover: none) and (pointer: coarse) {
+
+  .ap-page .ap-button,
+  .ap-page .ap-view-button,
+  .ap-page .ap-close-button {
+    min-height: 44px;
+  }
+
+  .ap-page .ap-close-button {
+    min-width: 44px;
+  }
+
+  .ap-page .ap-button:active:not(:disabled),
+  .ap-page .ap-view-button:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  .ap-chart .recharts-bar-rectangle:hover,
+  .ap-chart .recharts-pie-sector:hover {
+    opacity: 1;
+
+    filter: none;
+  }
+}
+
+
+/* =========================================
+   GLASSMORPHISM FALLBACK
+========================================= */
+
+@supports not (
+  (backdrop-filter: blur(10px)) or
+  (-webkit-backdrop-filter: blur(10px))
+) {
+
+  .ap-page .ap-filters,
+  .ap-page .ap-panel,
+  .ap-page .ap-card,
+  .ap-custom-tooltip {
+    background: #ffffff;
+  }
+
+  .ap-page .ap-refresh {
+  color: #334155;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+}
+
+
+/* =========================================
+   REDUCED MOTION ACCESSIBILITY
+========================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ap-page,
+  .ap-page *,
+  .ap-page *::before,
+  .ap-page *::after,
+  .ap-modal-overlay,
+  .ap-modal,
+  .ap-modal *,
+  .ap-modal *::before,
+  .ap-modal *::after {
+    animation: none !important;
+    transition: none !important;
+
+    scroll-behavior: auto !important;
+  }
+
+  .ap-page .ap-card:hover,
+  .ap-page .ap-button:hover,
+  .ap-page .ap-detail-item:hover,
+  .ap-page .ap-view-button:hover,
+  .ap-card:hover .ap-card-icon,
+  .ap-card:hover .ap-card-decoration,
+  .ap-close-button:hover svg,
+  .ap-rating:hover svg,
+  .ap-table tbody tr:hover .ap-avatar {
+    transform: none !important;
+  }
+}
+
+
+/* =========================================
+   HIGH CONTRAST ACCESSIBILITY
+========================================= */
+
+@media (forced-colors: active) {
+
+  .ap-page .ap-card,
+  .ap-page .ap-panel,
+  .ap-page .ap-filters,
+  .ap-detail-item,
+  .ap-page .ap-button,
+  .ap-status,
+  .ap-page .ap-view-button,
+  .ap-custom-tooltip {
+    border: 1px solid CanvasText;
+  }
+
+  .ap-page .ap-filter select {
+    appearance: auto;
+
+    background-image: none;
+  }
+
+  .ap-progress > div {
+    background: Highlight;
+  }
+}
+
+
+/* =========================================
+   PRINT STYLING
+========================================= */
+
+@media print {
+
+  .ap-page {
+    padding: 0;
+
+    background: #ffffff;
+  }
+
+  
+
+  
+
+  
+  .ap-page .ap-filters,
+  .ap-page .ap-view-button,
+  .ap-modal-overlay,
+  .ap-custom-tooltip {
+    display: none !important;
+  }
+
+  
+  .ap-card::before,
+  .ap-card::after,
+  .ap-panel::before {
+    display: none;
+  }
+
+  .ap-page .ap-card,
+  .ap-page .ap-panel {
+    background: #ffffff;
+
+    box-shadow: none;
+
+    break-inside: avoid;
+  }
+
+  .ap-page .ap-chart-grid {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .ap-chart-scroll,
+  .ap-horizontal-chart-scroll,
+  .ap-table-scroll {
+    max-height: none;
+
+    overflow: visible;
+  }
+
+  .ap-page .ap-table {
+    min-width: 0;
+
+    width: 100%;
+  }
+
+  .ap-page .ap-table th,
+  .ap-page .ap-table td {
+    padding: 6px;
+
+    font-size: 8px;
+
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+  }
+
+  .ap-page .ap-table thead th {
+    position: static;
+  }
+
+  .ap-page .ap-table th:last-child,
+  .ap-page .ap-table td:last-child {
+    min-width: 0;
+  }
+
+  .ap-page .ap-card,
+  .ap-page .ap-panel,
+  .ap-page .ap-chart {
+    animation: none !important;
+
+    transform: none !important;
+  }
+}
+/* =========================================
+   COMPACT PERFORMANCE AND REPORT TOOLBAR
+========================================= */
+
+.ap-page .ap-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+  padding: 18px 20px;
+  margin: 0 0 24px;
+}
+
+.ap-toolbar .ap-filter {
+  flex: 1 1 160px;
+  min-width: 0;
+  margin: 0;
+}
+
+.ap-report-toolbar .ap-filter {
+  flex-basis: 150px;
+}
+
+.ap-report-toolbar .ap-filter:has(#ap-search) {
+  flex-basis: 200px;
+}
+
+.ap-page .ap-toolbar .ap-filter input,
+.ap-page .ap-toolbar .ap-filter select {
+  height: 44px;
+  min-height: 44px;
+}
+
+.ap-toolbar-actions {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.ap-page .ap-toolbar-actions .ap-button {
+  height: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ap-page .ap-view-report {
+  background: var(--ap-gradient);
+  color: #fff;
+  border-color: transparent;
+}
+
+.ap-page .ap-view-report:hover {
+  background: #4338ca;
+  color: #fff;
+  text-decoration: none;
+}
+
+.ap-page .ap-toolbar-actions .ap-button:focus-visible {
+  outline: 2px solid var(--ap-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+  .ap-page .ap-toolbar {
+    padding: 15px;
+    gap: 12px;
+  }
+
+  .ap-toolbar-actions {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 480px) {
+  .ap-toolbar .ap-filter,
+  .ap-report-toolbar .ap-filter:has(#ap-search) {
+    flex-basis: 100%;
+  }
+
+  .ap-page .ap-toolbar-actions .ap-button {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}

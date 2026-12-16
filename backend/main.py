@@ -10,6 +10,7 @@ from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
 from pydantic import BaseModel, Field
 from it_assets import router as it_assets_router
+from agent_performance import router as agent_performance_router
 
 from database import Base, engine, get_db
 from email_service import (
@@ -1564,7 +1565,7 @@ def employee_ticket_feedback(
     }
 
 app.include_router(it_assets_router, prefix="/api")
-
+app.include_router(agent_performance_router)
 
 @app.patch("/api/profile")
 def update_profile(

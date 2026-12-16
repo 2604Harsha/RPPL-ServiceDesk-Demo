@@ -29,6 +29,8 @@ import api, { errorMessage } from "./api";
 import Sidebar from "./components/SideBar";
 
 import StaffNotificationBell from "./components/StaffNotificationBell";
+import AgentPerformance from "./pages/AgentPerformance";
+import AgentPerformanceReport from "./pages/AgenPerformanceReport";
 
 import EmployeeDashboard, {
   EmployeeSidebar,
@@ -1199,6 +1201,14 @@ export default function App() {
 
           {isAdmin && (
             <>
+             <Route
+               path="/admin/agent-performance"
+               element={<AgentPerformance />}
+            />
+            <Route
+             path="/admin/agent-performance-report"
+            element={<AgentPerformanceReport />}
+              />
 
               <Route
                 path="/admin/departments"
