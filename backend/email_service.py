@@ -1,4 +1,3 @@
-
 import logging
 import os
 import uuid
@@ -11,6 +10,7 @@ from email.message import EmailMessage as SMTPMessage
 from email.utils import formatdate
 
 import requests
+
 from dotenv import load_dotenv
 from sqlalchemy import func
 
@@ -28,6 +28,14 @@ from models import (
 )
 
 from security import generate_token, hash_token
+
+from email_templates import (
+    ticket_created_template,
+    ticket_resolved_template,
+    account_activation_template,
+    password_reset_template,
+    html_to_text,
+)
 
 
 logger = logging.getLogger(__name__)
@@ -115,7 +123,12 @@ ALLOWED_TEST_EMAILS = {
 }
 
 
+# ============================================================
+# DEPARTMENT CATEGORIES
+# ============================================================
+
 CATEGORIES = {
+
     "IT": [
         "Hardware Support",
         "Network & Wi-Fi",
@@ -125,6 +138,7 @@ CATEGORIES = {
         "IT Assets",
         "System Errors",
     ],
+
     "HR": [
         "Onboarding",
         "Attendance",
@@ -134,6 +148,7 @@ CATEGORIES = {
         "Employee Master",
         "Exit Clearance",
     ],
+
 }
 
 
@@ -176,6 +191,7 @@ def invalidate_gmail_access_token(token=None):
 # ============================================================
 
 def now():
+
     return datetime.now(timezone.utc)
 
 
@@ -205,10 +221,15 @@ def get_gmail_access_token():
     global _gmail_token_expires_at
 
     required_settings = {
+
         "MAILBOX": MAILBOX,
+
         "GMAIL_CLIENT_ID": GMAIL_CLIENT_ID,
+
         "GMAIL_CLIENT_SECRET": GMAIL_CLIENT_SECRET,
+
         "GMAIL_REFRESH_TOKEN": GMAIL_REFRESH_TOKEN,
+
     }
 
     missing_settings = [
@@ -227,19 +248,26 @@ def get_gmail_access_token():
     with _gmail_token_lock:
 
         # Reuse cached access token
+
         if (
             _gmail_access_token
             and time.monotonic() < _gmail_token_expires_at
         ):
+
             return _gmail_access_token
 
         token_url = "https://oauth2.googleapis.com/token"
 
         payload = {
+
             "client_id": GMAIL_CLIENT_ID,
+
             "client_secret": GMAIL_CLIENT_SECRET,
+
             "refresh_token": GMAIL_REFRESH_TOKEN,
+
             "grant_type": "refresh_token",
+
         }
 
         try:
@@ -281,10 +309,12 @@ def get_gmail_access_token():
             )
 
             if error_code in (
+
                 "invalid_grant",
                 "invalid_client",
                 "unauthorized_client",
                 "invalid_scope",
+
             ):
 
                 _gmail_access_token = None
@@ -324,7 +354,8 @@ def get_gmail_access_token():
 
         _gmail_access_token = access_token
 
-        # Refresh access token before expiry
+        # Refresh token before expiry
+
         _gmail_token_expires_at = (
             time.monotonic()
             + max(0, expires_in - 60)
@@ -338,7 +369,7 @@ def get_gmail_access_token():
 
 
 # ============================================================
-# GMAIL API - SEND EMAIL
+# GMAIL API - SEND HTML AND PLAIN TEXT EMAIL
 # ============================================================
 
 def send_gmail_api_email(
@@ -370,6 +401,7 @@ def send_gmail_api_email(
     message = SMTPMessage()
 
     message["From"] = EMAIL_FROM
+
     message["To"] = recipient
 
     message["Subject"] = (
@@ -379,9 +411,43 @@ def send_gmail_api_email(
     message["Date"] = formatdate(localtime=True)
 
     message["Auto-Submitted"] = "auto-generated"
+
     message["X-RPPL-System"] = "true"
 
-    message.set_content(body or "")
+    # ========================================================
+    # HTML EMAIL SUPPORT
+    # ========================================================
+
+    email_body = body or ""
+
+    is_html = email_body.lstrip().lower().startswith(
+        ("<!doctype html", "<html")
+    )
+
+    if is_html:
+
+        # Plain-text fallback
+
+        message.set_content(
+            html_to_text(email_body)
+        )
+
+        # Professional HTML email
+
+        message.add_alternative(
+            email_body,
+            subtype="html"
+        )
+
+    else:
+
+        # Support existing plain-text emails
+
+        message.set_content(email_body)
+
+    # ========================================================
+    # ENCODE EMAIL
+    # ========================================================
 
     encoded_message = base64.urlsafe_b64encode(
         message.as_bytes()
@@ -396,14 +462,18 @@ def send_gmail_api_email(
         "raw": encoded_message,
     }
 
-    # Retry once if Gmail rejects the access token
+    # Retry once if Gmail rejects access token
+
     for attempt in range(2):
 
         access_token = get_gmail_access_token()
 
         headers = {
+
             "Authorization": f"Bearer {access_token}",
+
             "Content-Type": "application/json",
+
         }
 
         try:
@@ -469,9 +539,11 @@ def send_gmail_api_email(
             if (
                 response.status_code == 403
                 and reasons.intersection({
+
                     "insufficientPermissions",
                     "authError",
                     "accessNotConfigured",
+
                 })
             ):
 
@@ -491,11 +563,13 @@ def send_gmail_api_email(
 
         except ValueError:
 
-            # HTTP success means Gmail accepted the request.
-            # Do not resend solely because JSON parsing failed.
+            # Gmail accepted the request.
+            # Do not resend because JSON parsing failed.
+
             result = {}
 
         if not isinstance(result, dict):
+
             result = {}
 
         logger.info(
@@ -513,14 +587,16 @@ def send_gmail_api_email(
 
 
 # ============================================================
-# SEND EMAIL - WORKER COMPATIBILITY FUNCTION
+# SEND EMAIL - WORKER COMPATIBILITY
 # ============================================================
 
 def send_smtp_email(recipient, subject, body):
+
     """
     Existing email_worker.py calls this function.
 
     Actual outgoing email delivery uses Gmail API HTTPS.
+    Supports both HTML and plain-text emails.
     """
 
     if EMAIL_PROVIDER not in ("gmail_api", "gmail"):
@@ -556,12 +632,19 @@ def queue_email(
         )
 
     item = EmailOutbox(
+
         recipient=recipient,
+
         subject=subject,
+
         body=body,
+
         ticket_id=ticket_id,
+
         status="Pending",
+
         attempts=0,
+
     )
 
     db.add(item)
@@ -584,9 +667,11 @@ def identify_department(db, recipients):
     department_codes = set()
 
     if IT_EMAIL in addresses:
+
         department_codes.add("IT")
 
     if HR_EMAIL in addresses:
+
         department_codes.add("HR")
 
     departments = (
@@ -606,6 +691,7 @@ def identify_department(db, recipients):
     ]
 
     if len(matches) == 1:
+
         return matches[0]
 
     logger.info(
@@ -620,12 +706,18 @@ def identify_department(db, recipients):
 # AUTOMATIC CATEGORY IDENTIFICATION
 # ============================================================
 
-def identify_category(department_code, subject, body):
+def identify_category(
+    department_code,
+    subject,
+    body
+):
 
     content = f"{subject} {body}".lower()
 
     rules = {
+
         "IT": [
+
             (
                 "Network & Wi-Fi",
                 [
@@ -637,6 +729,7 @@ def identify_category(department_code, subject, body):
                     "connection",
                 ],
             ),
+
             (
                 "Outlook & Email",
                 [
@@ -646,6 +739,7 @@ def identify_category(department_code, subject, body):
                     "email",
                 ],
             ),
+
             (
                 "Access & Password",
                 [
@@ -656,6 +750,7 @@ def identify_category(department_code, subject, body):
                     "credentials",
                 ],
             ),
+
             (
                 "Software Support",
                 [
@@ -666,6 +761,7 @@ def identify_category(department_code, subject, body):
                     "sap",
                 ],
             ),
+
             (
                 "Hardware Support",
                 [
@@ -678,6 +774,7 @@ def identify_category(department_code, subject, body):
                     "computer",
                 ],
             ),
+
             (
                 "IT Assets",
                 [
@@ -685,6 +782,7 @@ def identify_category(department_code, subject, body):
                     "equipment",
                 ],
             ),
+
             (
                 "System Errors",
                 [
@@ -694,9 +792,11 @@ def identify_category(department_code, subject, body):
                     "error",
                 ],
             ),
+
         ],
 
         "HR": [
+
             (
                 "Payroll & Payslips",
                 [
@@ -706,6 +806,7 @@ def identify_category(department_code, subject, body):
                     "salary slip",
                 ],
             ),
+
             (
                 "Attendance",
                 [
@@ -715,6 +816,7 @@ def identify_category(department_code, subject, body):
                     "regularization",
                 ],
             ),
+
             (
                 "Leave Requests",
                 [
@@ -723,6 +825,7 @@ def identify_category(department_code, subject, body):
                     "holiday",
                 ],
             ),
+
             (
                 "HR Letters",
                 [
@@ -731,6 +834,7 @@ def identify_category(department_code, subject, body):
                     "experience letter",
                 ],
             ),
+
             (
                 "Onboarding",
                 [
@@ -739,6 +843,7 @@ def identify_category(department_code, subject, body):
                     "new employee",
                 ],
             ),
+
             (
                 "Employee Master",
                 [
@@ -747,6 +852,7 @@ def identify_category(department_code, subject, body):
                     "employee id",
                 ],
             ),
+
             (
                 "Exit Clearance",
                 [
@@ -755,7 +861,9 @@ def identify_category(department_code, subject, body):
                     "exit clearance",
                 ],
             ),
+
         ],
+
     }
 
     for category, keywords in rules.get(
@@ -766,6 +874,7 @@ def identify_category(department_code, subject, body):
             keyword in content
             for keyword in keywords
         ):
+
             return category
 
     return "Unclassified"
@@ -778,9 +887,13 @@ def identify_category(department_code, subject, body):
 def calculate_priority(impact, urgency):
 
     values = {
+
         "Low": 1,
+
         "Medium": 2,
+
         "High": 3,
+
     }
 
     score = (
@@ -789,12 +902,15 @@ def calculate_priority(impact, urgency):
     )
 
     if score == 9:
+
         return "Critical"
 
     if score >= 6:
+
         return "High"
 
     if score >= 3:
+
         return "Medium"
 
     return "Low"
@@ -803,10 +919,15 @@ def calculate_priority(impact, urgency):
 def calculate_deadline(priority, start=None):
 
     hours = {
+
         "Critical": 4,
+
         "High": 8,
+
         "Medium": 48,
+
         "Low": 120,
+
     }
 
     return (
@@ -852,7 +973,10 @@ def create_ticket_from_email(
 
     body = body or ""
 
-    # Validate support recipient in To OR CC
+    # ========================================================
+    # VALIDATE SUPPORT EMAIL
+    # ========================================================
+
     if not SUPPORT_TICKET_EMAIL:
 
         logger.error(
@@ -869,7 +993,10 @@ def create_ticket_from_email(
 
         return None
 
-    # Validate sender
+    # ========================================================
+    # VALIDATE SENDER
+    # ========================================================
+
     if not is_allowed_sender(sender):
 
         logger.warning(
@@ -879,7 +1006,10 @@ def create_ticket_from_email(
 
         return None
 
-    # Prevent duplicate tickets
+    # ========================================================
+    # PREVENT DUPLICATE TICKETS
+    # ========================================================
+
     existing = (
         db.query(EmailMessage)
         .filter_by(message_id=message_id)
@@ -893,13 +1023,19 @@ def create_ticket_from_email(
             existing.ticket_id
         )
 
-    # Find department
+    # ========================================================
+    # FIND DEPARTMENT
+    # ========================================================
+
     department = identify_department(
         db,
         recipients + cc
     )
 
-    # Find employee
+    # ========================================================
+    # FIND EMPLOYEE
+    # ========================================================
+
     requester = (
         db.query(User)
         .filter(
@@ -926,12 +1062,19 @@ def create_ticket_from_email(
         else "TRIAGE"
     )
 
+    # ========================================================
+    # GENERATE TICKET NUMBER
+    # ========================================================
+
     ticket_number = (
         f"RPPL-{code}-"
         f"{uuid.uuid4().hex[:12].upper()}"
     )
 
-    # Employee department
+    # ========================================================
+    # EMPLOYEE DEPARTMENT
+    # ========================================================
+
     employee_department = None
 
     if requester and requester.department_id:
@@ -942,10 +1085,15 @@ def create_ticket_from_email(
         )
 
         if employee_dept:
+
             employee_department = employee_dept.name
 
-    # Create ticket
+    # ========================================================
+    # CREATE TICKET
+    # ========================================================
+
     ticket = Ticket(
+
         ticket_number=ticket_number,
 
         requester_id=(
@@ -991,61 +1139,96 @@ def create_ticket_from_email(
         priority="Medium",
 
         sla_deadline=calculate_deadline("Medium"),
+
     )
 
     db.add(ticket)
+
     db.flush()
 
-    # Save email record
+    # ========================================================
+    # SAVE EMAIL RECORD
+    # ========================================================
+
     db.add(
+
         EmailMessage(
+
             ticket_id=ticket.id,
+
             message_id=message_id,
+
             sender=sender,
+
             recipients=", ".join(recipients),
+
             cc=", ".join(cc),
+
             subject=ticket.subject,
+
             body=body,
+
         )
+
     )
 
-    # Save history
+    # ========================================================
+    # SAVE TICKET HISTORY
+    # ========================================================
+
     db.add(
+
         TicketHistory(
+
             ticket_id=ticket.id,
+
             new_status="New",
+
             remarks="Ticket created from Gmail",
+
         )
+
     )
 
-    # Acknowledgement email
+    # ========================================================
+    # HTML TICKET CREATION ACKNOWLEDGEMENT
+    # ========================================================
+
     if department:
 
-        acknowledgement = (
-            f"Dear {ticket.requester_name},\n\n"
-            "Your support request has been registered successfully.\n\n"
-            f"Ticket ID: {ticket_number}\n"
-            f"Department: {department.name}\n"
-            f"Subject: {ticket.subject}\n"
-            f"Category: {ticket.category}\n"
-            f"Status: {ticket.status}\n"
-            f"Priority: {ticket.priority}\n\n"
-            "Our support team will review your request "
-            "and provide an update.\n\n"
-            "Regards,\n"
-            "RPPL Service Desk\n"
-            "Rithwik Projects Pvt. Ltd."
+        acknowledgement = ticket_created_template(
+
+            ticket=ticket,
+
+            department_name=department.name,
+
+            ticket_link=FRONTEND_URL,
+
         )
 
         queue_email(
+
             db,
+
             recipient=sender,
-            subject=f"[{ticket_number}] Ticket Created",
+
+            subject=(
+                f"[{ticket_number}] "
+                "Ticket Created Successfully"
+            ),
+
             body=acknowledgement,
+
             ticket_id=ticket.id,
+
         )
 
+    # ========================================================
+    # COMMIT DATABASE
+    # ========================================================
+
     db.commit()
+
     db.refresh(ticket)
 
     logger.info(
@@ -1063,58 +1246,75 @@ def create_ticket_from_email(
 
 def queue_resolution_email(db, ticket):
 
+    # Invalidate previous feedback tokens
+
     db.query(FeedbackToken).filter_by(
+
         ticket_id=ticket.id,
-        used=False
+
+        used=False,
+
     ).update(
+
         {"used": True}
+
     )
+
+    # Generate new feedback token
 
     token = generate_token()
 
     db.add(
+
         FeedbackToken(
+
             ticket_id=ticket.id,
+
             token_hash=hash_token(token),
+
             expires_at=now() + timedelta(days=7),
+
         )
+
     )
+
+    # Generate feedback link
 
     link = (
         f"{FRONTEND_URL}/feedback?token={token}"
     )
 
-    resolution = (
-        ticket.resolution_notes
-        or "Your support request has been resolved."
+    # ========================================================
+    # GENERATE HTML RESOLUTION EMAIL
+    # ========================================================
+
+    body = ticket_resolved_template(
+
+        ticket=ticket,
+
+        feedback_link=link,
+
     )
 
-    body = (
-        f"Dear {ticket.requester_name},\n\n"
-        "Your support ticket has been resolved.\n\n"
-        f"Ticket ID: {ticket.ticket_number}\n"
-        f"Subject: {ticket.subject}\n"
-        f"Category: {ticket.category}\n"
-        "Status: Resolved\n\n"
-        f"Resolution details:\n{resolution}\n\n"
-        "Please confirm whether your issue has been resolved "
-        "and share your feedback.\n\n"
-        f"{link}\n\n"
-        "This feedback link is valid for 7 days.\n\n"
-        "Regards,\n"
-        "RPPL Service Desk\n"
-        "Rithwik Projects Pvt. Ltd."
-    )
+    # ========================================================
+    # QUEUE RESOLUTION EMAIL
+    # ========================================================
 
     queue_email(
+
         db,
+
         recipient=ticket.requester_email,
+
         subject=(
             f"[{ticket.ticket_number}] "
             "Ticket Resolved - Feedback Requested"
         ),
+
         body=body,
+
         ticket_id=ticket.id,
+
     )
 
 
@@ -1124,62 +1324,113 @@ def queue_resolution_email(db, ticket):
 
 def queue_password_link(db, user, purpose):
 
+    # Invalidate previous password tokens
+
     db.query(PasswordToken).filter_by(
+
         user_id=user.id,
-        used=False
+
+        used=False,
+
     ).update(
+
         {"used": True}
+
     )
 
+    # Generate secure token
+
     token = generate_token()
+
+    # ========================================================
+    # ACCOUNT ACTIVATION
+    # ========================================================
 
     if purpose == "activation":
 
         expiry = timedelta(hours=24)
-        expiry_text = "24 hours"
 
         subject = (
-            "Activate Your RPPL Service Desk Account"
+            "Welcome to RPPL Service Desk - "
+            "Activate Your Account"
         )
+
+    # ========================================================
+    # PASSWORD RESET
+    # ========================================================
 
     else:
 
         expiry = timedelta(minutes=15)
-        expiry_text = "15 minutes"
 
         subject = (
-            "RPPL Service Desk - Password Reset"
+            "RPPL Service Desk - Password Reset Request"
         )
 
+    # ========================================================
+    # SAVE PASSWORD TOKEN
+    # ========================================================
+
     db.add(
+
         PasswordToken(
+
             user_id=user.id,
+
             token_hash=hash_token(token),
+
             purpose=purpose,
+
             expires_at=now() + expiry,
+
         )
+
     )
+
+    # ========================================================
+    # GENERATE SECURE PASSWORD LINK
+    # ========================================================
 
     link = (
         f"{FRONTEND_URL}/reset-password?token={token}"
     )
 
-    body = (
-        f"Dear {user.full_name},\n\n"
-        "Please use the secure link below to set "
-        "your RPPL Service Desk password.\n\n"
-        f"{link}\n\n"
-        f"This link is valid for {expiry_text}.\n\n"
-        "If you did not request this email, "
-        "please contact IT Support.\n\n"
-        "Regards,\n"
-        "RPPL Service Desk\n"
-        "Rithwik Projects Pvt. Ltd."
-    )
+    # ========================================================
+    # SELECT HTML EMAIL TEMPLATE
+    # ========================================================
+
+    if purpose == "activation":
+
+        body = account_activation_template(
+
+            user=user,
+
+            activation_link=link,
+
+        )
+
+    else:
+
+        body = password_reset_template(
+
+            user=user,
+
+            reset_link=link,
+
+        )
+
+    # ========================================================
+    # QUEUE PASSWORD EMAIL
+    # ========================================================
 
     queue_email(
+
         db,
+
         recipient=user.email,
+
         subject=subject,
+
         body=body,
+
     )

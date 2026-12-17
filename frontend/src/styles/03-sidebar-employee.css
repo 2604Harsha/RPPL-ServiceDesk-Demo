@@ -2426,3 +2426,70 @@ input:is(
   }
 }
 
+/*=========================================
+   ORGANIZATION MANAGEMENT SIDEBAR
+========================================= */
+
+.sidebar-org-menu {
+  width: 100%;
+  margin: 5px 0;
+}
+
+.sidebar-org-toggle,
+.sidebar-org-link {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 11px 13px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  font-size: 13px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sidebar-org-toggle svg,
+.sidebar-org-link svg {
+  flex-shrink: 0;
+}
+
+.sidebar-org-toggle span {
+  flex: 1;
+}
+
+.sidebar-org-toggle:hover,
+.sidebar-org-link:hover {
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.sidebar-org-toggle.active,
+.sidebar-org-link.active {
+  background: rgba(99, 102, 241, 0.16);
+  color: #818cf8;
+}
+
+.sidebar-org-items {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 5px;
+  padding-left: 12px;
+}
+
+.sidebar-org-link {
+  font-size: 12px;
+}
+
+.sidebar-org-rotate {
+  transform: rotate(180deg);
+}
+
+.sidebar-org-toggle svg {
+  transition: transform 0.2s ease;
+}

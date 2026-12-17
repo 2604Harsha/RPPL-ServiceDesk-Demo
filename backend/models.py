@@ -267,3 +267,179 @@ class PasswordToken(Base):
     )
 
     used = Column(Boolean, default=False)
+
+# ============================================================
+# ORGANIZATION MANAGEMENT MODELS
+# ============================================================
+
+from sqlalchemy import UniqueConstraint, JSON
+
+
+class OrganizationRole(Base):
+    __tablename__ = "organization_roles"
+
+    id = Column(Integer, primary_key=True)
+
+    role_id = Column(
+        String(50),
+        unique=True,
+        nullable=False
+    )
+
+    name = Column(
+        String(100),
+        unique=True,
+        nullable=False
+    )
+
+    permission_ids = Column(
+        JSON,
+        nullable=False,
+        default=list
+    )
+
+    is_active = Column(
+        Boolean,
+        nullable=False,
+        default=True
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+
+class OrganizationPermission(Base):
+    __tablename__ = "organization_permissions"
+
+    id = Column(Integer, primary_key=True)
+
+    code = Column(
+        String(100),
+        unique=True,
+        nullable=False
+    )
+
+    name = Column(
+        String(150),
+        nullable=False
+    )
+
+    is_active = Column(
+        Boolean,
+        default=True
+    )
+
+
+class DepartmentOrganization(Base):
+    __tablename__ = "department_organization"
+
+    department_id = Column(
+        Integer,
+        ForeignKey("departments.id"),
+        primary_key=True
+    )
+
+    dept_id = Column(
+        String(50),
+        unique=True,
+        nullable=False
+    )
+
+
+class DepartmentRole(Base):
+    __tablename__ = "department_roles"
+
+    department_id = Column(
+        Integer,
+        ForeignKey("departments.id"),
+        primary_key=True
+    )
+
+    role_id = Column(
+        Integer,
+        ForeignKey("organization_roles.id"),
+        primary_key=True
+    )
+
+
+class SubDepartment(Base):
+    __tablename__ = "sub_departments"
+
+    id = Column(Integer, primary_key=True)
+
+    sub_department_id = Column(
+        String(50),
+        unique=True,
+        nullable=False
+    )
+
+    department_id = Column(
+        Integer,
+        ForeignKey("departments.id"),
+        nullable=False
+    )
+
+    name = Column(
+        String(100),
+        nullable=False
+    )
+
+    is_active = Column(
+        Boolean,
+        default=True,
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )
+
+    __table_args__ = (
+        UniqueConstraint(
+            "department_id",
+            "name",
+            name="uq_sub_department_name"
+        ),
+    )
+
+
+class Site(Base):
+    __tablename__ = "organization_sites"
+
+    id = Column(Integer, primary_key=True)
+
+    site_id = Column(
+        String(50),
+        unique=True,
+        nullable=False
+    )
+
+    name = Column(
+        String(150),
+        unique=True,
+        nullable=False
+    )
+
+    location = Column(
+        String(255),
+        nullable=False
+    )
+
+    site_type = Column(
+        String(50),
+        nullable=False
+    )
+
+    is_active = Column(
+        Boolean,
+        default=True,
+        nullable=False
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        default=utc_now
+    )

@@ -97,3 +97,137 @@ class TicketCreate(BaseModel):
     impact: Literal["Low", "Medium", "High"] = "Medium"
     urgency: Literal["Low", "Medium", "High"] = "Medium"
 
+# ============================================================
+# ORGANIZATION MANAGEMENT SCHEMAS
+# ============================================================
+
+from pydantic import ConfigDict
+
+
+class OrganizationBaseSchema(BaseModel):
+
+    model_config = ConfigDict(
+        str_strip_whitespace=True
+    )
+
+
+# ============================================================
+# DEPARTMENTS
+# ============================================================
+
+class DepartmentCreate(OrganizationBaseSchema):
+
+    dept_id: str = Field(
+        min_length=1,
+        max_length=50
+    )
+
+    name: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    code: str = Field(
+        min_length=1,
+        max_length=20
+    )
+
+    email: EmailStr
+
+    role_ids: list[int] = Field(
+        default_factory=list
+    )
+
+    is_active: bool = True
+
+
+class DepartmentUpdate(DepartmentCreate):
+    pass
+
+
+# ============================================================
+# SUB-DEPARTMENTS
+# ============================================================
+
+class SubDepartmentCreate(OrganizationBaseSchema):
+
+    sub_department_id: str = Field(
+        min_length=1,
+        max_length=50
+    )
+
+    department_id: int = Field(gt=0)
+
+    name: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    is_active: bool = True
+
+
+class SubDepartmentUpdate(SubDepartmentCreate):
+    pass
+
+
+# ============================================================
+# SITE MANAGEMENT
+# ============================================================
+
+class SiteCreate(OrganizationBaseSchema):
+
+    site_id: str = Field(
+        min_length=1,
+        max_length=50
+    )
+
+    name: str = Field(
+        min_length=1,
+        max_length=150
+    )
+
+    location: str = Field(
+        min_length=1,
+        max_length=255
+    )
+
+    site_type: Literal[
+        "Head Office",
+        "Project Site",
+        "Regional Office",
+        "Branch Office",
+        "Warehouse"
+    ]
+
+    is_active: bool = True
+
+
+class SiteUpdate(SiteCreate):
+    pass
+
+
+# ============================================================
+# ROLES AND PERMISSIONS
+# ============================================================
+
+class OrganizationRoleCreate(OrganizationBaseSchema):
+
+    role_id: str = Field(
+        min_length=1,
+        max_length=50
+    )
+
+    name: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    permission_ids: list[int] = Field(
+        default_factory=list
+    )
+
+    is_active: bool = True
+
+
+class OrganizationRoleUpdate(OrganizationRoleCreate):
+    pass

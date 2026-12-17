@@ -11,6 +11,11 @@ from zoneinfo import ZoneInfo
 from pydantic import BaseModel, Field
 from it_assets import router as it_assets_router
 from agent_performance import router as agent_performance_router
+from organization_management import (
+    router as organization_management_router,
+    serialize_department,
+    seed_organization_defaults,
+)
 
 from database import Base, engine, get_db
 from email_service import (
@@ -69,6 +74,9 @@ class EmployeeNotificationState(Base):
 # ==========================================
 
 Base.metadata.create_all(bind=engine)
+
+with Session(bind=engine) as db:
+    seed_organization_defaults(db)
 
 app = FastAPI(
     title="RPPL Service Desk API",
@@ -356,20 +364,18 @@ def list_admin_departments(
     admin=Depends(require_admin),
     db: Session = Depends(get_db),
 ):
+
     departments = (
         db.query(Department)
-        .order_by(Department.name.asc(), Department.id.asc())
+        .order_by(
+            Department.name.asc(),
+            Department.id.asc()
+        )
         .all()
     )
 
     return [
-        {
-            "id": department.id,
-            "name": department.name,
-            "code": department.code,
-            "email": department.email,
-            "is_active": department.is_active,
-        }
+        serialize_department(db, department)
         for department in departments
     ]
 
@@ -1566,6 +1572,9 @@ def employee_ticket_feedback(
 
 app.include_router(it_assets_router, prefix="/api")
 app.include_router(agent_performance_router)
+app.include_router(
+    organization_management_router
+)
 
 @app.patch("/api/profile")
 def update_profile(
@@ -1611,3 +1620,16 @@ def update_profile(
         "message": "Profile updated successfully",
         "user": serialize_user(db, user)
     }
+
+# ==========================================
+# WORKSPACE OPTIONS (UI selection only)
+# ==========================================
+
+@app.get("/api/auth/workspaces")
+def available_workspaces(user=Depends(get_current_user)):
+    # Existing role permissions remain unchanged.
+    # These choices are not authorization grants.
+    return [
+        {"id": "IT", "name": "IT Tickets"},
+        {"id": "SAP", "name": "SAP Tickets"},
+    ]

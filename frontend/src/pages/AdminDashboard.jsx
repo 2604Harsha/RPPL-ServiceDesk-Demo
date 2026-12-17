@@ -53,6 +53,8 @@ import api, { errorMessage } from "../api";
 
 import "./AdminDashboard.css";
 
+import { OrganizationManagement } from "./OrganizationManagement.jsx";
+
 /* =========================================
    PERIODS
 ========================================= */
@@ -1797,6 +1799,8 @@ export default function AdminDashboard() {
         </section>
 
       </div>
+
+      <OrganizationManagement />
 
     </div>
   );

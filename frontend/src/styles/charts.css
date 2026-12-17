@@ -1,0 +1,2749 @@
+/* ==========================================================
+   RPPL SERVICE DESK
+   ORGANIZATION ANALYTICS
+   PREMIUM GLASSMORPHISM DESIGN
+========================================================== */
+
+/* ==========================================================
+   01. DESIGN VARIABLES
+========================================================== */
+
+.oc-section {
+  --oc-primary: #4f46e5;
+  --oc-primary-dark: #4338ca;
+  --oc-secondary: #8b5cf6;
+
+  --oc-navy: #0b1426;
+  --oc-navy-light: #172554;
+
+  --oc-purple: #7c3aed;
+  --oc-blue: #2563eb;
+  --oc-cyan: #0891b2;
+  --oc-green: #059669;
+  --oc-orange: #d97706;
+  --oc-red: #e11d48;
+
+  --oc-heading: #17233d;
+  --oc-text: #334155;
+  --oc-muted: #64748b;
+
+  --oc-border: rgba(148, 163, 184, 0.22);
+
+  --oc-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --oc-surface: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(241, 245, 255, 0.88)
+  );
+
+  --oc-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.035),
+    0 12px 32px rgba(30, 41, 80, 0.06);
+
+  --oc-shadow-hover:
+    0 18px 40px -10px rgba(30, 41, 80, 0.20),
+    0 6px 18px rgba(79, 70, 229, 0.08);
+
+  --oc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* ==========================================================
+   02. BASE RESET
+========================================================== */
+
+.oc-section,
+.oc-section *,
+.oc-section *::before,
+.oc-section *::after {
+  box-sizing: border-box;
+}
+
+/* ==========================================================
+   03. ORGANIZATION ANALYTICS SECTION
+========================================================== */
+
+.oc-section {
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 24px 0;
+  padding: clamp(16px, 2vw, 28px);
+
+  color: var(--oc-text);
+
+  background:
+    radial-gradient(
+      circle at 0% 0%,
+      rgba(99, 102, 241, 0.12),
+      transparent 38%
+    ),
+    radial-gradient(
+      circle at 100% 100%,
+      rgba(6, 182, 212, 0.10),
+      transparent 40%
+    ),
+    linear-gradient(
+      145deg,
+      #f8faff,
+      #eef2ff,
+      #f0f9ff
+    );
+
+  border: 1px solid var(--oc-border);
+  border-radius: 24px;
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  box-shadow: var(--oc-shadow);
+
+  animation: ocFadeIn 0.55s var(--oc-ease);
+}
+
+.oc-section::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 24px;
+  right: 24px;
+
+  height: 3px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #6366f1,
+    #a78bfa,
+    #22d3ee,
+    transparent
+  );
+
+  border-radius: 999px;
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   04. ANALYTICS BELOW RECORDS TABLE
+========================================================== */
+
+.om-page > .oc-section {
+  order: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 26px;
+  margin-bottom: 0;
+
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   05. PREMIUM ANALYTICS HEADER
+========================================================== */
+
+.oc-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 22px;
+
+  min-height: 120px;
+
+  margin-bottom: 26px;
+  padding: 26px;
+
+  background:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      120deg,
+      #081222 0%,
+      #142347 48%,
+      #312e81 100%
+    );
+
+  background-size:
+    24px 24px,
+    24px 24px,
+    100% 100%;
+
+  border: 1px solid rgba(165, 180, 252, 0.20);
+  border-radius: 20px;
+
+  color: #ffffff;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.20),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Decorative ambient lighting */
+
+.oc-header::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -140px;
+  right: -80px;
+
+  width: 350px;
+  height: 350px;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.38),
+    transparent 70%
+  );
+
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  animation: ocAmbientGlow 8s ease-in-out 2;
+}
+
+.oc-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  bottom: -180px;
+  left: 25%;
+
+  width: 340px;
+  height: 340px;
+
+  background: radial-gradient(
+    circle,
+    rgba(34, 211, 238, 0.23),
+    transparent 70%
+  );
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   06. ANALYTICS HEADING
+========================================================== */
+
+.oc-heading {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+
+  gap: 16px;
+
+  min-width: 0;
+}
+
+.oc-heading > div {
+  min-width: 0;
+}
+
+.oc-heading h2 {
+  margin: 0 0 7px;
+
+  color: #ffffff;
+
+  font-size: clamp(19px, 2vw, 25px);
+  font-weight: 800;
+
+  line-height: 1.35;
+  letter-spacing: -0.65px;
+
+  overflow-wrap: anywhere;
+}
+
+.oc-heading p {
+  margin: 0;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 400;
+
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   07. ANALYTICS HEADING ICON
+========================================================== */
+
+.oc-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 60px;
+  height: 60px;
+
+  background: linear-gradient(
+    145deg,
+    #818cf8,
+    #4f46e5,
+    #7c3aed
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 17px;
+
+  color: #ffffff;
+
+  box-shadow:
+    0 10px 24px rgba(99, 102, 241, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.30);
+
+  transition:
+    transform 0.4s var(--oc-ease),
+    box-shadow 0.3s ease;
+}
+
+.oc-heading-icon svg {
+  width: 27px;
+  height: 27px;
+
+  flex-shrink: 0;
+
+  transition: transform 0.3s var(--oc-ease);
+}
+
+/* ==========================================================
+   08. CHART TYPE SWITCH
+========================================================== */
+
+.oc-chart-switch {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 5px;
+
+  max-width: 100%;
+  padding: 6px;
+
+  background: rgba(255, 255, 255, 0.07);
+
+  border: 1px solid rgba(165, 180, 252, 0.22);
+  border-radius: 14px;
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.12);
+}
+
+/* ==========================================================
+   09. CHART SWITCH BUTTONS
+========================================================== */
+
+.oc-chart-switch button {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-width: 0;
+  min-height: 40px;
+
+  padding: 10px 15px;
+
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: 10px;
+
+  color: #cbd5e1;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s var(--oc-ease);
+}
+
+.oc-chart-switch button svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  transition: transform 0.3s var(--oc-ease);
+}
+
+.oc-chart-switch button:hover:not(.active):not(:disabled) {
+  background: rgba(165, 180, 252, 0.15);
+
+  border-color: rgba(165, 180, 252, 0.18);
+
+  color: #ffffff;
+}
+
+.oc-chart-switch button.active {
+  background: var(--oc-gradient);
+
+  border-color: rgba(199, 210, 254, 0.25);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 6px 16px rgba(79, 70, 229, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+.oc-chart-switch button.active::after {
+  content: "";
+
+  position: absolute;
+
+  bottom: 3px;
+  left: 30%;
+  right: 30%;
+
+  height: 2px;
+
+  background: rgba(255, 255, 255, 0.75);
+
+  border-radius: 999px;
+
+  pointer-events: none;
+}
+
+.oc-chart-switch button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.oc-chart-switch button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ==========================================================
+   10. CHART GRID
+
+   BAR  | AREA
+   LINE | PIE
+========================================================== */
+
+.oc-chart-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 22px;
+}
+
+.oc-chart-wide {
+  grid-column: 1 / -1;
+}
+
+/* ==========================================================
+   11. PREMIUM GLASS CHART CARDS
+========================================================== */
+
+.oc-chart-card {
+  --oc-card-accent: #6366f1;
+  --oc-card-glow: rgba(99, 102, 241, 0.10);
+
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 24px;
+
+  background: var(--oc-surface);
+
+  border: 1px solid var(--oc-border);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  border-radius: 21px;
+
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+
+  box-shadow: var(--oc-shadow);
+
+  overflow: hidden;
+
+  transition:
+    border-color 0.3s ease,
+    box-shadow 0.4s var(--oc-ease),
+    transform 0.4s var(--oc-ease);
+
+  animation:
+    ocCardEntrance 0.6s var(--oc-ease) backwards;
+}
+
+/* ==========================================================
+   12. CHART CARD DECORATIONS
+========================================================== */
+
+.oc-chart-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 20px;
+  right: 20px;
+
+  height: 3px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--oc-card-accent),
+    transparent
+  );
+
+  border-radius: 999px;
+
+  opacity: 0.85;
+
+  pointer-events: none;
+
+  transition: opacity 0.3s ease;
+}
+
+.oc-chart-card::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -30px;
+  right: -30px;
+
+  width: 220px;
+  height: 220px;
+
+  background: radial-gradient(
+    circle,
+    var(--oc-card-glow),
+    transparent 72%
+  );
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   13. CHART CARD COLOR VARIATIONS
+========================================================== */
+
+.oc-chart-card:nth-child(1) {
+  --oc-card-accent: #7c3aed;
+  --oc-card-glow: rgba(124, 58, 237, 0.12);
+
+  animation-delay: 0.05s;
+}
+
+.oc-chart-card:nth-child(2) {
+  --oc-card-accent: #0891b2;
+  --oc-card-glow: rgba(6, 182, 212, 0.12);
+
+  animation-delay: 0.12s;
+}
+
+.oc-chart-card:nth-child(3) {
+  --oc-card-accent: #059669;
+  --oc-card-glow: rgba(16, 185, 129, 0.12);
+
+  animation-delay: 0.19s;
+}
+
+.oc-chart-card:nth-child(4) {
+  --oc-card-accent: #d97706;
+  --oc-card-glow: rgba(245, 158, 11, 0.12);
+
+  animation-delay: 0.26s;
+}
+
+.oc-chart-card:nth-child(5) {
+  --oc-card-accent: #2563eb;
+  --oc-card-glow: rgba(37, 99, 235, 0.12);
+
+  animation-delay: 0.33s;
+}
+
+.oc-chart-card:nth-child(6) {
+  --oc-card-accent: #e11d48;
+  --oc-card-glow: rgba(244, 63, 94, 0.12);
+
+  animation-delay: 0.40s;
+}
+
+/* ==========================================================
+   14. CHART CARD HEADER
+========================================================== */
+
+.oc-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  margin-bottom: 22px;
+  padding-bottom: 18px;
+
+  border-bottom: 1px solid rgba(148, 163, 184, 0.20);
+}
+
+.oc-card-heading {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+
+  gap: 14px;
+
+  min-width: 0;
+}
+
+.oc-card-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.oc-card-heading h3 {
+  margin: 0 0 6px;
+
+  color: var(--oc-heading);
+
+  font-size: 16px;
+  font-weight: 800;
+
+  line-height: 1.5;
+  letter-spacing: -0.3px;
+
+  overflow-wrap: anywhere;
+}
+
+.oc-card-heading p {
+  margin: 0;
+
+  color: var(--oc-muted);
+
+  font-size: 12px;
+
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   15. CHART ICONS
+========================================================== */
+
+.oc-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  background: linear-gradient(
+    145deg,
+    #f5f3ff,
+    #e0e7ff
+  );
+
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  border-radius: 14px;
+
+  color: #4f46e5;
+
+  box-shadow:
+    0 5px 14px rgba(30, 41, 80, 0.07),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+
+  transition:
+    transform 0.4s var(--oc-ease),
+    box-shadow 0.3s ease;
+}
+
+.oc-card-icon svg {
+  width: 22px;
+  height: 22px;
+
+  flex-shrink: 0;
+}
+
+.oc-card-icon.purple {
+  background: linear-gradient(145deg, #faf5ff, #ede9fe);
+  color: #7c3aed;
+}
+
+.oc-card-icon.blue {
+  background: linear-gradient(145deg, #eff6ff, #dbeafe);
+  color: #2563eb;
+}
+
+.oc-card-icon.green {
+  background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+  color: #047857;
+}
+
+.oc-card-icon.cyan {
+  background: linear-gradient(145deg, #ecfeff, #cffafe);
+  color: #0e7490;
+}
+
+.oc-card-icon.orange {
+  background: linear-gradient(145deg, #fffbeb, #ffedd5);
+  color: #c2410c;
+}
+
+.oc-card-icon.red {
+  background: linear-gradient(145deg, #fff1f2, #ffe4e6);
+  color: #be123c;
+}
+
+/* ==========================================================
+   16. HORIZONTAL CHART SCROLL
+========================================================== */
+
+.oc-chart-scroll {
+  position: relative;
+
+  flex: 1;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  padding-bottom: 12px;
+
+  overflow-x: auto;
+  overflow-y: hidden;
+
+  overscroll-behavior-x: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #eef2ff;
+
+  -webkit-overflow-scrolling: touch;
+
+  border-radius: 10px;
+}
+
+.oc-chart-scroll:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: -2px;
+}
+
+.oc-chart-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.oc-chart-scroll::-webkit-scrollbar-track {
+  background: #eef2ff;
+  border-radius: 999px;
+}
+
+.oc-chart-scroll::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    90deg,
+    #818cf8,
+    #a78bfa,
+    #67e8f9
+  );
+
+  border: 1px solid #eef2ff;
+  border-radius: 999px;
+}
+
+.oc-chart-scroll::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(
+    90deg,
+    #6366f1,
+    #8b5cf6
+  );
+}
+
+/* ==========================================================
+   17. CHART BODY
+========================================================== */
+
+.oc-chart-body {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 390px;
+
+  margin-top: auto;
+
+  border-radius: 12px;
+}
+
+.oc-chart-wide .oc-chart-body {
+  height: 420px;
+}
+
+/*
+   Do not add max-width: 100% to .oc-chart-body.
+
+   Dynamic minWidth values from JSX must be allowed
+   to exceed the horizontal scroll container.
+*/
+
+.oc-chart-body .recharts-responsive-container,
+.oc-pie-chart .recharts-responsive-container {
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.oc-chart-body .recharts-wrapper,
+.oc-chart-body .recharts-surface,
+.oc-pie-chart .recharts-wrapper,
+.oc-pie-chart .recharts-surface {
+  font-family: inherit;
+}
+
+/* ==========================================================
+   18. CHART AXIS LABELS
+========================================================== */
+
+.oc-chart-body .recharts-cartesian-axis-tick text,
+.oc-chart-body .recharts-cartesian-axis-tick-value,
+.oc-chart-body .recharts-cartesian-axis-tick tspan {
+  fill: #475569;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.oc-chart-body .recharts-cartesian-axis-line {
+  stroke: #cbd5e1;
+  stroke-width: 1;
+}
+
+.oc-chart-body .recharts-cartesian-axis-tick-line {
+  stroke: #cbd5e1;
+}
+
+.oc-chart-body .recharts-label {
+  fill: #475569;
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+/*
+   Axis text alignment remains controlled by JSX
+   to preserve rotated and multiline labels.
+*/
+
+/* ==========================================================
+   19. CHART GRID LINES
+========================================================== */
+
+.oc-chart-body .recharts-cartesian-grid-horizontal line,
+.oc-chart-body .recharts-cartesian-grid-vertical line {
+  stroke: #e2e8f0;
+
+  stroke-width: 1;
+  stroke-dasharray: 4 5;
+}
+
+.oc-chart-body .recharts-tooltip-cursor {
+  fill: rgba(99, 102, 241, 0.05);
+  stroke: rgba(99, 102, 241, 0.16);
+}
+
+/* ==========================================================
+   20. BAR CHART STYLING
+========================================================== */
+
+.oc-chart-body .recharts-bar-rectangle path,
+.oc-chart-body .recharts-bar-rectangle rect {
+  transition:
+    filter 0.25s ease,
+    opacity 0.25s ease;
+}
+
+.oc-chart-body .recharts-bar-rectangle:hover path,
+.oc-chart-body .recharts-bar-rectangle:hover rect {
+  filter:
+    brightness(1.06)
+    drop-shadow(0 3px 5px rgba(79, 70, 229, 0.15));
+
+  opacity: 0.95;
+}
+
+/* ==========================================================
+   21. LINE AND AREA CHART STYLING
+========================================================== */
+
+.oc-chart-body .recharts-line-curve,
+.oc-chart-body .recharts-area-curve {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.oc-chart-body .recharts-line-dot {
+  transition: filter 0.25s ease;
+}
+
+.oc-chart-body .recharts-active-dot {
+  filter: drop-shadow(
+    0 4px 6px rgba(79, 70, 229, 0.28)
+  );
+}
+
+.oc-chart-body .recharts-area-area {
+  transition: opacity 0.3s ease;
+}
+
+/* ==========================================================
+   22. PIE CHART CONTAINER
+========================================================== */
+
+.oc-pie-container {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 390px;
+
+  padding: 5px 10px 12px;
+
+  gap: 18px;
+
+  animation: ocPieEntrance 0.55s var(--oc-ease);
+}
+
+/* ==========================================================
+   23. PIE CHART BODY
+========================================================== */
+
+.oc-pie-chart {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+
+  height: 280px;
+
+  margin: 0 auto;
+
+  border-radius: 18px;
+}
+
+.oc-chart-wide .oc-pie-chart {
+  max-width: 600px;
+  height: 320px;
+}
+
+.oc-pie-chart::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: 50%;
+  left: 50%;
+
+  width: 85%;
+  height: 90%;
+
+  transform: translate(-50%, -50%);
+
+  background: radial-gradient(
+    ellipse,
+    rgba(99, 102, 241, 0.12),
+    rgba(139, 92, 246, 0.05),
+    transparent 72%
+  );
+
+  border-radius: 50%;
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   24. PIE AND DONUT CHART SECTORS
+========================================================== */
+
+.oc-pie-chart .recharts-pie-sector {
+  cursor: default;
+}
+
+.oc-chart-body .recharts-pie-sector path,
+.oc-pie-chart .recharts-pie-sector path {
+  transition:
+    filter 0.3s ease,
+    opacity 0.3s ease,
+    stroke 0.3s ease;
+}
+
+.oc-chart-body .recharts-pie-sector:hover path,
+.oc-pie-chart .recharts-pie-sector:hover path {
+  filter:
+    brightness(1.06)
+    drop-shadow(0 5px 8px rgba(30, 41, 80, 0.18));
+
+  opacity: 0.96;
+}
+
+.oc-chart-body .recharts-pie-label-text,
+.oc-pie-chart .recharts-pie-label-text {
+  fill: #475569;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.oc-chart-body .recharts-pie-label-line,
+.oc-pie-chart .recharts-pie-label-line {
+  stroke: #94a3b8;
+  stroke-width: 1;
+}
+
+/* ==========================================================
+   25. DONUT CHART CENTER TOTAL
+========================================================== */
+
+.oc-pie-center {
+  position: absolute;
+  z-index: 2;
+
+  top: 50%;
+  left: 50%;
+
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  max-width: 45%;
+
+  text-align: center;
+
+  pointer-events: none;
+}
+
+.oc-pie-center strong {
+  display: block;
+
+  color: var(--oc-heading);
+
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 850;
+
+  line-height: 1.15;
+  letter-spacing: -1.5px;
+
+  font-variant-numeric: tabular-nums;
+
+  animation:
+    ocPieTotalEntrance 0.55s var(--oc-ease);
+}
+
+.oc-pie-center span {
+  color: var(--oc-muted);
+
+  font-size: 11px;
+  font-weight: 650;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   26. CUSTOM PIE CHART LEGEND
+========================================================== */
+
+.oc-pie-legend {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 480px;
+  min-width: 0;
+
+  gap: 10px;
+
+  margin: 0 auto;
+}
+
+.oc-chart-wide .oc-pie-legend {
+  max-width: 600px;
+}
+
+/* ==========================================================
+   27. PREMIUM LEGEND ITEMS
+========================================================== */
+
+.oc-pie-legend-item {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 13px 15px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(238, 242, 255, 0.75)
+  );
+
+  border: 1px solid var(--oc-border);
+  border-radius: 12px;
+
+  box-shadow:
+    0 4px 12px rgba(30, 41, 80, 0.04);
+
+  overflow: hidden;
+
+  transition:
+    background 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.35s var(--oc-ease);
+
+  animation:
+    ocLegendEntrance 0.45s var(--oc-ease) backwards;
+}
+
+/* ==========================================================
+   28. LEGEND SHINE EFFECT
+========================================================== */
+
+.oc-pie-legend-item::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: 0;
+  bottom: 0;
+  left: -100%;
+
+  width: 70%;
+
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, 0.85),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+
+  pointer-events: none;
+
+  transition: left 0.65s var(--oc-ease);
+}
+
+.oc-pie-legend-item:nth-child(1) {
+  animation-delay: 0.05s;
+}
+
+.oc-pie-legend-item:nth-child(2) {
+  animation-delay: 0.10s;
+}
+
+.oc-pie-legend-item:nth-child(3) {
+  animation-delay: 0.15s;
+}
+
+.oc-pie-legend-item:nth-child(4) {
+  animation-delay: 0.20s;
+}
+
+.oc-pie-legend-item:nth-child(5) {
+  animation-delay: 0.25s;
+}
+
+.oc-pie-legend-item:nth-child(6) {
+  animation-delay: 0.30s;
+}
+
+/* ==========================================================
+   29. LEGEND COLOR INDICATOR
+========================================================== */
+
+.oc-pie-legend-dot {
+  position: relative;
+
+  width: 12px;
+  height: 12px;
+
+  flex: 0 0 12px;
+
+  border-radius: 4px;
+
+  box-shadow:
+    0 2px 5px rgba(15, 23, 42, 0.16);
+
+  transition:
+    transform 0.3s var(--oc-ease),
+    box-shadow 0.3s ease;
+}
+
+.oc-pie-legend-dot::after {
+  content: "";
+
+  position: absolute;
+
+  top: 1px;
+  left: 1px;
+  right: 1px;
+
+  height: 4px;
+
+  background: rgba(255, 255, 255, 0.28);
+
+  border-radius: 3px;
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   30. LEGEND NAME AND COUNT
+========================================================== */
+
+.oc-pie-legend-name {
+  flex: 1;
+
+  min-width: 0;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.oc-pie-legend-item strong {
+  flex-shrink: 0;
+
+  color: var(--oc-heading);
+
+  font-size: 15px;
+  font-weight: 800;
+
+  line-height: 1.4;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================
+   31. PERCENTAGE BADGES
+========================================================== */
+
+.oc-pie-percentage {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  min-width: 62px;
+
+  padding: 6px 9px;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #ede9fe
+  );
+
+  border: 1px solid rgba(139, 92, 246, 0.16);
+  border-radius: 8px;
+
+  color: #6d28d9;
+
+  font-size: 11px;
+  font-weight: 750;
+
+  line-height: 1.4;
+
+  text-align: center;
+
+  font-variant-numeric: tabular-nums;
+
+  transition:
+    background 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s var(--oc-ease);
+}
+
+/* ==========================================================
+   32. PERCENTAGE COLOR VARIANTS
+========================================================== */
+
+.oc-pie-percentage.purple {
+  background: #f5f3ff;
+  border-color: #ddd6fe;
+  color: #7c3aed;
+}
+
+.oc-pie-percentage.blue {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #2563eb;
+}
+
+.oc-pie-percentage.green {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.oc-pie-percentage.orange {
+  background: #fff7ed;
+  border-color: #fed7aa;
+  color: #c2410c;
+}
+
+.oc-pie-percentage.cyan {
+  background: #ecfeff;
+  border-color: #a5f3fc;
+  color: #0e7490;
+}
+
+.oc-pie-percentage.red {
+  background: #fff1f2;
+  border-color: #fecdd3;
+  color: #be123c;
+}
+
+/* ==========================================================
+   33. DEFAULT RECHARTS LEGENDS
+========================================================== */
+
+.oc-chart-body .recharts-legend-wrapper {
+  padding-top: 10px;
+}
+
+.oc-chart-body .recharts-default-legend {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 7px 12px;
+
+  padding: 0 !important;
+}
+
+.oc-chart-body .recharts-legend-item {
+  display: inline-flex !important;
+  align-items: center;
+
+  gap: 6px;
+
+  margin-right: 0 !important;
+  padding: 5px 7px;
+
+  border-radius: 7px;
+
+  transition: background 0.25s ease;
+}
+
+.oc-chart-body .recharts-legend-item:hover {
+  background: rgba(99, 102, 241, 0.07);
+}
+
+.oc-chart-body .recharts-legend-item-text {
+  color: #475569 !important;
+
+  font-family: inherit;
+  font-size: 11px !important;
+  font-weight: 650;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   34. PREMIUM CUSTOM CHART TOOLTIP
+========================================================== */
+
+.oc-chart-body .recharts-tooltip-wrapper,
+.oc-pie-chart .recharts-tooltip-wrapper {
+  z-index: 10;
+
+  pointer-events: none;
+}
+
+.oc-tooltip {
+  position: relative;
+
+  min-width: 170px;
+  max-width: 280px;
+
+  padding: 16px 18px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(11, 20, 38, 0.98),
+    rgba(30, 41, 80, 0.98)
+  );
+
+  border: 1px solid rgba(165, 180, 252, 0.28);
+  border-radius: 14px;
+
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+
+  box-shadow:
+    0 16px 36px rgba(15, 23, 42, 0.25),
+    0 4px 10px rgba(79, 70, 229, 0.10);
+
+  pointer-events: none;
+
+  animation: ocTooltipEntrance 0.18s ease-out;
+}
+
+.oc-tooltip::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 14px;
+  right: 14px;
+
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    #818cf8,
+    #c084fc,
+    #22d3ee
+  );
+
+  border-radius: 999px;
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   35. TOOLTIP TITLE
+========================================================== */
+
+.oc-tooltip-title {
+  display: block;
+
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+
+  border-bottom: 1px solid rgba(165, 180, 252, 0.20);
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 750;
+
+  line-height: 1.6;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   36. TOOLTIP ROWS
+========================================================== */
+
+.oc-tooltip-row {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  margin-top: 9px;
+
+  color: #cbd5e1;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.5;
+}
+
+.oc-tooltip-row span {
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.oc-tooltip-row strong {
+  flex-shrink: 0;
+
+  margin-left: auto;
+  padding-left: 12px;
+
+  color: #ffffff;
+
+  font-size: 13px;
+  font-weight: 750;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.oc-tooltip-dot {
+  width: 10px;
+  height: 10px;
+
+  flex: 0 0 10px;
+
+  border-radius: 4px;
+
+  box-shadow:
+    0 0 8px rgba(255, 255, 255, 0.12);
+}
+
+/* ==========================================================
+   37. DEFAULT RECHARTS TOOLTIP
+========================================================== */
+
+.oc-chart-body .recharts-default-tooltip,
+.oc-pie-chart .recharts-default-tooltip {
+  padding: 14px 16px !important;
+
+  background: rgba(255, 255, 255, 0.98) !important;
+
+  border: 1px solid #c7d2fe !important;
+  border-radius: 12px !important;
+
+  box-shadow:
+    0 14px 32px rgba(15, 23, 42, 0.15);
+}
+
+.oc-chart-body .recharts-tooltip-label,
+.oc-pie-chart .recharts-tooltip-label {
+  margin-bottom: 9px !important;
+
+  color: var(--oc-heading);
+
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.oc-chart-body .recharts-tooltip-item,
+.oc-pie-chart .recharts-tooltip-item {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* ==========================================================
+   38. EMPTY CHART STATE
+========================================================== */
+
+.oc-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  min-height: 180px;
+
+  gap: 13px;
+
+  padding: 24px;
+
+  color: var(--oc-muted);
+
+  text-align: center;
+}
+
+.oc-empty svg {
+  width: 54px;
+  height: 54px;
+
+  padding: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #faf5ff,
+    #e0e7ff
+  );
+
+  border: 1px solid #ddd6fe;
+  border-radius: 17px;
+
+  color: #8b5cf6;
+
+  box-shadow:
+    0 8px 18px rgba(124, 58, 237, 0.10);
+
+  animation: ocEmptyFloat 3s ease-in-out 2;
+}
+
+.oc-empty strong {
+  color: var(--oc-heading);
+
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.oc-empty span {
+  max-width: 270px;
+
+  color: var(--oc-muted);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+.oc-pie-container > .oc-empty {
+  flex: 1;
+
+  min-height: 300px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.80),
+    rgba(238, 242, 255, 0.55)
+  );
+
+  border: 1px dashed #c7d2fe;
+  border-radius: 16px;
+}
+
+/* ==========================================================
+   39. LOADING STATE
+========================================================== */
+
+.oc-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  min-height: 240px;
+
+  padding: 24px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.85),
+    rgba(238, 242, 255, 0.60)
+  );
+
+  border: 1px dashed #c7d2fe;
+  border-radius: 17px;
+
+  color: var(--oc-muted);
+
+  font-size: 13px;
+  font-weight: 650;
+
+  text-align: center;
+}
+
+.oc-loader {
+  width: 32px;
+  height: 32px;
+
+  flex-shrink: 0;
+
+  border: 3px solid #e0e7ff;
+  border-top-color: #4f46e5;
+  border-right-color: #8b5cf6;
+
+  border-radius: 50%;
+
+  animation: ocSpin 0.8s linear infinite;
+}
+
+/* ==========================================================
+   40. DESKTOP 3D HOVER EFFECTS
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .oc-chart-card:hover {
+    z-index: 2;
+
+    transform: translateY(-4px);
+
+    border-color: var(--oc-card-accent);
+
+    box-shadow: var(--oc-shadow-hover);
+  }
+
+  .oc-chart-card:hover::before {
+    opacity: 1;
+  }
+
+  .oc-chart-card:hover .oc-card-icon {
+    transform:
+      perspective(400px)
+      rotateY(-12deg)
+      rotateZ(-4deg)
+      translateY(-2px);
+
+    box-shadow:
+      0 9px 20px rgba(30, 41, 80, 0.13);
+  }
+
+  .oc-heading:hover .oc-heading-icon {
+    transform:
+      perspective(400px)
+      rotateY(-12deg)
+      rotateZ(-4deg)
+      translateY(-2px);
+
+    box-shadow:
+      0 12px 28px rgba(99, 102, 241, 0.45);
+  }
+
+  .oc-heading:hover .oc-heading-icon svg {
+    transform: scale(1.08);
+  }
+
+  .oc-chart-switch button:hover:not(:disabled) svg {
+    transform: scale(1.12);
+  }
+
+  .oc-pie-legend-item:hover {
+    background: linear-gradient(
+      135deg,
+      #ffffff,
+      #eef2ff,
+      #f5f3ff
+    );
+
+    border-color: #c4b5fd;
+
+    transform:
+      perspective(700px)
+      translateY(-2px)
+      rotateX(2deg);
+
+    box-shadow:
+      0 8px 20px rgba(79, 70, 229, 0.11);
+  }
+
+  .oc-pie-legend-item:hover::before {
+    left: 150%;
+  }
+
+  .oc-pie-legend-item:hover .oc-pie-legend-dot {
+    transform:
+      scale(1.15)
+      rotate(8deg);
+
+    box-shadow:
+      0 4px 8px rgba(15, 23, 42, 0.18);
+  }
+
+  .oc-pie-legend-item:hover .oc-pie-percentage {
+    transform: translateY(-1px);
+
+    box-shadow:
+      0 4px 10px rgba(79, 70, 229, 0.14);
+  }
+
+}
+
+/* ==========================================================
+   41. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.oc-section button:focus-visible,
+.oc-section a:focus-visible,
+.oc-pie-legend-item:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+.oc-chart-switch button:focus-visible {
+  outline-color: #c4b5fd;
+}
+
+.oc-chart-body .recharts-surface:focus-visible,
+.oc-pie-chart .recharts-surface:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: -2px;
+
+  border-radius: 10px;
+}
+
+/* ==========================================================
+   42. SECTION ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes ocFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================
+   43. CHART CARD ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes ocCardEntrance {
+  from {
+    opacity: 0;
+
+    transform:
+      perspective(900px)
+      translateY(18px)
+      rotateX(-4deg)
+      scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      perspective(900px)
+      translateY(0)
+      rotateX(0)
+      scale(1);
+  }
+}
+
+/* ==========================================================
+   44. LOADER ANIMATION
+========================================================== */
+
+@keyframes ocSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==========================================================
+   45. AMBIENT GLOW ANIMATION
+========================================================== */
+
+@keyframes ocAmbientGlow {
+  0%,
+  100% {
+    transform:
+      translate(0, 0)
+      scale(1);
+  }
+
+  50% {
+    transform:
+      translate(-24px, 18px)
+      scale(1.12);
+  }
+}
+
+/* ==========================================================
+   46. TOOLTIP ANIMATION
+========================================================== */
+
+@keyframes ocTooltipEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(5px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================================
+   47. EMPTY STATE ANIMATION
+========================================================== */
+
+@keyframes ocEmptyFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* ==========================================================
+   48. PIE CHART ENTRANCE
+========================================================== */
+
+@keyframes ocPieEntrance {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(12px)
+      scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+/* ==========================================================
+   49. PIE CENTER TOTAL ANIMATION
+========================================================== */
+
+@keyframes ocPieTotalEntrance {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(6px)
+      scale(0.90);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+/* ==========================================================
+   50. LEGEND ENTRANCE ANIMATION
+========================================================== */
+
+@keyframes ocLegendEntrance {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ==========================================================
+   51. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1600px) {
+
+  .oc-section {
+    padding: 30px;
+  }
+
+  .oc-header {
+    padding: 30px;
+  }
+
+  .oc-chart-grid {
+    gap: 26px;
+  }
+
+  .oc-chart-card {
+    padding: 26px;
+  }
+
+  .oc-chart-body {
+    height: 410px;
+  }
+
+  .oc-chart-wide .oc-chart-body {
+    height: 440px;
+  }
+
+  .oc-pie-container {
+    min-height: 410px;
+  }
+
+  .oc-pie-chart {
+    height: 300px;
+  }
+
+  .oc-chart-wide .oc-pie-chart {
+    height: 340px;
+  }
+
+  .oc-pie-center strong {
+    font-size: 40px;
+  }
+
+}
+
+/* ==========================================================
+   52. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .oc-section {
+    padding: 20px;
+  }
+
+  .oc-header {
+    align-items: flex-start;
+
+    gap: 18px;
+    padding: 22px;
+  }
+
+  .oc-chart-grid {
+    gap: 16px;
+  }
+
+  .oc-chart-card {
+    padding: 18px;
+  }
+
+  .oc-chart-switch button {
+    padding: 9px 12px;
+  }
+
+  .oc-card-heading h3 {
+    font-size: 15px;
+  }
+
+  .oc-pie-container {
+    padding: 5px;
+  }
+
+  .oc-pie-legend-item {
+    padding: 12px;
+  }
+
+  .oc-pie-center strong {
+    font-size: 32px;
+  }
+
+}
+
+/* ==========================================================
+   53. SMALL LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1100px) {
+
+  .oc-heading {
+    flex-basis: 100%;
+  }
+
+  .oc-chart-switch {
+    max-width: 100%;
+  }
+
+  .oc-card-icon {
+    width: 43px;
+    height: 43px;
+  }
+
+}
+
+/* ==========================================================
+   54. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 900px) {
+
+  .oc-chart-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .oc-chart-wide {
+    grid-column: auto;
+  }
+
+  .oc-chart-body,
+  .oc-chart-wide .oc-chart-body {
+    height: 380px;
+  }
+
+  .oc-pie-container {
+    min-height: 380px;
+  }
+
+  .oc-pie-chart,
+  .oc-chart-wide .oc-pie-chart {
+    max-width: 480px;
+    height: 290px;
+  }
+
+}
+
+/* ==========================================================
+   55. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .oc-section {
+    margin: 18px 0;
+    padding: 15px;
+
+    border-radius: 17px;
+  }
+
+  .oc-header {
+    flex-direction: column;
+    align-items: stretch;
+
+    min-height: auto;
+
+    gap: 16px;
+
+    margin-bottom: 18px;
+    padding: 18px;
+
+    border-radius: 15px;
+  }
+
+  .oc-heading {
+    flex-basis: auto;
+
+    gap: 12px;
+  }
+
+  .oc-heading h2 {
+    font-size: 18px;
+  }
+
+  .oc-heading p {
+    font-size: 11px;
+  }
+
+  .oc-heading-icon {
+    width: 46px;
+    height: 46px;
+
+    border-radius: 12px;
+  }
+
+  .oc-heading-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .oc-chart-switch {
+    display: grid;
+
+    grid-template-columns:
+      repeat(5, minmax(0, 1fr));
+
+    gap: 4px;
+
+    width: 100%;
+
+    padding: 5px;
+  }
+
+  .oc-chart-switch button {
+    min-width: 0;
+    min-height: 40px;
+
+    gap: 4px;
+
+    padding: 9px 4px;
+
+    font-size: 10px;
+
+    white-space: normal;
+  }
+
+  .oc-chart-switch button svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  .oc-chart-card {
+    padding: 15px;
+
+    border-radius: 16px;
+  }
+
+  .oc-card-header {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+  }
+
+  .oc-chart-body,
+  .oc-chart-wide .oc-chart-body {
+    height: 360px;
+  }
+
+  .oc-chart-body .recharts-cartesian-axis-tick text,
+  .oc-chart-body .recharts-cartesian-axis-tick-value,
+  .oc-chart-body .recharts-cartesian-axis-tick tspan {
+    font-size: 10px;
+  }
+
+  .oc-chart-body .recharts-legend-item-text {
+    font-size: 10px !important;
+  }
+
+  .oc-pie-container {
+    min-height: 360px;
+
+    gap: 14px;
+    padding: 5px;
+  }
+
+  .oc-pie-chart,
+  .oc-chart-wide .oc-pie-chart {
+    height: 260px;
+  }
+
+  .oc-pie-center strong {
+    font-size: 28px;
+  }
+
+  .oc-pie-center span {
+    font-size: 11px;
+  }
+
+  .oc-pie-legend {
+    gap: 8px;
+  }
+
+  .oc-pie-legend-item {
+    padding: 11px 12px;
+  }
+
+}
+
+/* ==========================================================
+   56. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .oc-section {
+    padding: 12px;
+
+    border-radius: 15px;
+  }
+
+  .om-page > .oc-section {
+    margin-top: 18px;
+  }
+
+  .oc-header {
+    padding: 14px;
+
+    border-radius: 12px;
+  }
+
+  .oc-heading {
+    gap: 10px;
+  }
+
+  .oc-heading h2 {
+    font-size: 16px;
+  }
+
+  .oc-heading p {
+    font-size: 10px;
+  }
+
+  .oc-heading-icon {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 10px;
+  }
+
+  .oc-heading-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .oc-chart-switch {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .oc-chart-switch button:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .oc-chart-switch button {
+    min-height: 40px;
+
+    font-size: 11px;
+  }
+
+  .oc-chart-card {
+    padding: 12px;
+
+    border-radius: 13px;
+  }
+
+  .oc-card-icon {
+    width: 36px;
+    height: 36px;
+
+    border-radius: 10px;
+  }
+
+  .oc-card-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .oc-card-heading {
+    gap: 9px;
+  }
+
+  .oc-card-heading h3 {
+    font-size: 13px;
+  }
+
+  .oc-card-heading p {
+    font-size: 10px;
+  }
+
+  .oc-chart-body,
+  .oc-chart-wide .oc-chart-body {
+    height: 345px;
+  }
+
+  .oc-chart-scroll {
+    padding-bottom: 9px;
+  }
+
+  .oc-tooltip {
+    min-width: 140px;
+    max-width: 220px;
+
+    padding: 11px 13px;
+  }
+
+  .oc-tooltip-title {
+    font-size: 12px;
+  }
+
+  .oc-tooltip-row {
+    font-size: 11px;
+  }
+
+  .oc-tooltip-row strong {
+    font-size: 12px;
+  }
+
+  .oc-pie-container {
+    min-height: 340px;
+
+    padding: 5px;
+
+    gap: 12px;
+  }
+
+  .oc-pie-chart,
+  .oc-chart-wide .oc-pie-chart {
+    height: 240px;
+  }
+
+  .oc-pie-center strong {
+    font-size: 25px;
+  }
+
+  .oc-pie-center span {
+    font-size: 10px;
+  }
+
+  .oc-pie-legend-item {
+    padding: 10px;
+
+    gap: 7px;
+
+    border-radius: 10px;
+  }
+
+  .oc-pie-legend-name {
+    font-size: 11px;
+  }
+
+  .oc-pie-legend-dot {
+    width: 10px;
+    height: 10px;
+
+    flex-basis: 10px;
+  }
+
+  .oc-pie-legend-item strong {
+    font-size: 13px;
+  }
+
+  .oc-pie-percentage {
+    min-width: 50px;
+
+    padding: 5px 6px;
+
+    font-size: 10px;
+  }
+
+}
+
+/* ==========================================================
+   57. EXTRA SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 360px) {
+
+  .oc-section {
+    padding: 9px;
+  }
+
+  .oc-header {
+    padding: 12px;
+  }
+
+  .oc-heading h2 {
+    font-size: 14px;
+  }
+
+  .oc-chart-card {
+    padding: 10px;
+  }
+
+  .oc-chart-body,
+  .oc-chart-wide .oc-chart-body {
+    height: 330px;
+  }
+
+  .oc-pie-chart,
+  .oc-chart-wide .oc-pie-chart {
+    height: 220px;
+  }
+
+  .oc-pie-container {
+    min-height: 320px;
+  }
+
+  .oc-pie-center strong {
+    font-size: 22px;
+  }
+
+  .oc-pie-center span {
+    font-size: 9px;
+  }
+
+  .oc-pie-legend-item {
+    gap: 6px;
+
+    padding: 9px 8px;
+  }
+
+  .oc-pie-legend-name {
+    font-size: 10px;
+  }
+
+  .oc-pie-percentage {
+    min-width: 44px;
+
+    font-size: 9px;
+  }
+
+}
+
+/* ==========================================================
+   58. TOUCH DEVICE OPTIMIZATION
+========================================================== */
+
+@media (hover: none) {
+
+  .oc-chart-card:hover,
+  .oc-chart-card:hover .oc-card-icon,
+  .oc-heading:hover .oc-heading-icon,
+  .oc-pie-legend-item:hover,
+  .oc-pie-legend-item:hover .oc-pie-legend-dot,
+  .oc-pie-legend-item:hover .oc-pie-percentage {
+    transform: none;
+  }
+
+  .oc-chart-card:hover {
+    box-shadow: var(--oc-shadow);
+  }
+
+  .oc-pie-legend-item::before {
+    display: none;
+  }
+
+}
+
+/* ==========================================================
+   59. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .oc-section,
+  .oc-section *,
+  .oc-section::before,
+  .oc-section::after,
+  .oc-section *::before,
+  .oc-section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .oc-chart-card:hover,
+  .oc-chart-card:hover .oc-card-icon,
+  .oc-heading:hover .oc-heading-icon,
+  .oc-heading:hover .oc-heading-icon svg,
+  .oc-chart-switch button:active,
+  .oc-chart-switch button:hover svg,
+  .oc-pie-legend-item:hover,
+  .oc-pie-legend-item:hover .oc-pie-legend-dot,
+  .oc-pie-legend-item:hover .oc-pie-percentage {
+    transform: none;
+  }
+
+}
+
+/* ==========================================================
+   60. BACKDROP FILTER FALLBACK
+========================================================== */
+
+@supports not (
+  (backdrop-filter: blur(16px)) or
+  (-webkit-backdrop-filter: blur(16px))
+) {
+
+  .oc-section {
+    background: #f1f5ff;
+  }
+
+  .oc-chart-card {
+    background: #ffffff;
+  }
+
+  .oc-tooltip {
+    background: #172554;
+  }
+
+  .oc-chart-switch {
+    background: #263354;
+  }
+
+}
+
+/* ==========================================================
+   61. PRINT STYLING
+========================================================== */
+
+@media print {
+
+  .oc-section,
+  .oc-section *,
+  .oc-section *::before,
+  .oc-section *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .oc-section {
+    margin: 0;
+    padding: 12px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+
+    box-shadow: none;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .oc-header {
+    min-height: auto;
+
+    padding: 15px;
+
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+
+    box-shadow: none;
+  }
+
+  .oc-heading h2 {
+    color: #17233d;
+  }
+
+  .oc-heading p {
+    color: #64748b;
+  }
+
+  .oc-chart-switch {
+    display: none;
+  }
+
+  .oc-section::before,
+  .oc-header::before,
+  .oc-header::after,
+  .oc-chart-card::before,
+  .oc-chart-card::after,
+  .oc-pie-chart::before,
+  .oc-pie-legend-item::before {
+    display: none;
+  }
+
+  .oc-chart-card {
+    background: #ffffff;
+
+    box-shadow: none;
+
+    transform: none;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    break-inside: avoid;
+  }
+
+  .oc-pie-legend-item {
+    background: #ffffff;
+
+    border: 1px solid #e2e8f0;
+
+    box-shadow: none;
+
+    transform: none;
+
+    break-inside: avoid;
+  }
+
+  .oc-pie-percentage {
+    background: #f1f5f9;
+
+    color: #334155;
+
+    box-shadow: none;
+  }
+
+  .oc-section .oc-tooltip,
+  .oc-section .recharts-tooltip-wrapper {
+    display: none !important;
+  }
+
+}
+
+/* ==========================================================
+   END OF ORGANIZATION ANALYTICS CSS
+========================================================== */

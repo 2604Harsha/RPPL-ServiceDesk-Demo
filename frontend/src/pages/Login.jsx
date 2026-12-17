@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -7,13 +6,24 @@ import {
   EyeOff,
   ListChecks,
   LockKeyhole,
-  Ticket,
   Mail,
   CheckCircle2,
   AlertCircle,
   Monitor,
   Users,
   Package,
+  Database,
+  ArrowLeft,
+  ArrowRight,
+  FolderTree,
+  Wallet,
+  Wrench,
+  Calculator,
+  Truck,
+  Code,
+  Server,
+  Layers,
+  ShieldCheck,
 } from "lucide-react";
 
 import api, { errorMessage } from "../api";
@@ -23,15 +33,88 @@ import "../styles/index.css";
 
 import rithwikLogo from "../assets/Rithwik_logo.jpg.webp";
 
+/* =========================================
+   SAP MODULES
+========================================= */
+
+const SAP_MODULES = [
+  {
+    code: "PS",
+    name: "Project System",
+    icon: FolderTree,
+  },
+  {
+    code: "MM",
+    name: "Materials Management",
+    icon: Package,
+  },
+  {
+    code: "FI",
+    name: "Financial Accounting",
+    icon: Wallet,
+  },
+  {
+    code: "PM",
+    name: "Plant Maintenance",
+    icon: Wrench,
+  },
+  {
+    code: "CO",
+    name: "Controlling",
+    icon: Calculator,
+  },
+  {
+    code: "SD",
+    name: "Sales & Distribution",
+    icon: Truck,
+  },
+  {
+    code: "HCM",
+    name: "Human Capital Management",
+    icon: Users,
+  },
+  {
+    code: "ABAP",
+    name: "Technical Development",
+    icon: Code,
+  },
+  {
+    code: "BASIS",
+    name: "System Administration",
+    icon: Server,
+  },
+  {
+    code: "OTHER",
+    name: "Other SAP Services",
+    icon: Layers,
+  },
+];
+
+/* =========================================
+   LOGIN COMPONENT
+========================================= */
+
 export default function Login({ onLogin }) {
   const navigate = useNavigate();
+
+  /* =====================================
+     WORKSPACE STATES
+  ===================================== */
+
+  const [workspace, setWorkspace] = useState("");
+  const [sapModule, setSapModule] = useState("");
+
+  /* =====================================
+     AUTHENTICATION STATES
+  ===================================== */
 
   const [activeTab, setActiveTab] = useState("login");
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
 
-  const [forgotUsername, setForgotUsername] = useState("");
+  const [forgotUsername, setForgotUsername] =
+    useState("");
 
   const [show, setShow] = useState(false);
 
@@ -40,9 +123,130 @@ export default function Login({ onLogin }) {
 
   const [loading, setLoading] = useState(false);
 
-  /* =========================================
-     SWITCH TABS
-  ========================================= */
+  /* =====================================
+     SELECTED SAP MODULE
+  ===================================== */
+
+  const selectedSAPModule = SAP_MODULES.find(
+    (item) => item.code === sapModule
+  );
+
+  const canShowLogin =
+    workspace === "IT" ||
+    (
+      workspace === "SAP" &&
+      Boolean(selectedSAPModule)
+    );
+
+  /* =====================================
+     RESET AUTHENTICATION FORM
+  ===================================== */
+
+  function resetAuthForm() {
+    setActiveTab("login");
+    setPassword("");
+    setForgotUsername("");
+    setError("");
+    setMessage("");
+    setShow(false);
+  }
+
+  /* =====================================
+     SELECT WORKSPACE
+  ===================================== */
+
+  function selectWorkspace(service) {
+    if (loading) return;
+
+    if (!["IT", "SAP"].includes(service)) {
+      return;
+    }
+
+    setWorkspace(service);
+    setSapModule("");
+
+    resetAuthForm();
+
+    sessionStorage.setItem(
+      "rppl_selected_service",
+      service
+    );
+
+    sessionStorage.removeItem(
+      "rppl_selected_sap_module"
+    );
+  }
+
+  /* =====================================
+     SELECT SAP MODULE
+  ===================================== */
+
+  function selectSAPModule(moduleCode) {
+    if (loading) return;
+
+    if (
+      !SAP_MODULES.some(
+        (item) => item.code === moduleCode
+      )
+    ) {
+      return;
+    }
+
+    setSapModule(moduleCode);
+
+    resetAuthForm();
+
+    sessionStorage.setItem(
+      "rppl_selected_service",
+      "SAP"
+    );
+
+    sessionStorage.setItem(
+      "rppl_selected_sap_module",
+      moduleCode
+    );
+  }
+
+  /* =====================================
+     CHANGE WORKSPACE
+  ===================================== */
+
+  function changeWorkspace() {
+    if (loading) return;
+
+    setWorkspace("");
+    setSapModule("");
+
+    resetAuthForm();
+
+    sessionStorage.removeItem(
+      "rppl_selected_service"
+    );
+
+    sessionStorage.removeItem(
+      "rppl_selected_sap_module"
+    );
+  }
+
+  /* =====================================
+     CHANGE SAP MODULE
+  ===================================== */
+
+  function changeSAPModule() {
+    if (loading) return;
+
+    setSapModule("");
+
+    resetAuthForm();
+
+    sessionStorage.removeItem(
+      "rppl_selected_sap_module"
+    );
+  }
+
+  /* =====================================
+     SWITCH AUTHENTICATION TABS
+  ===================================== */
 
   function switchTab(tab) {
     if (loading) return;
@@ -54,33 +258,72 @@ export default function Login({ onLogin }) {
     setShow(false);
   }
 
-  /* =========================================
-     LOGIN
-  ========================================= */
+  /* =====================================
+     LOGIN SUBMISSION
+  ===================================== */
 
   async function submit(event) {
     event.preventDefault();
 
     if (loading) return;
 
+    if (!canShowLogin) {
+      setError(
+        "Please select your ticket workspace."
+      );
+
+      return;
+    }
+
     setError("");
     setMessage("");
     setLoading(true);
 
     try {
-      const res = await api.post("/auth/login", {
-        username: username.trim(),
-        password,
-      });
+      const res = await api.post(
+        "/auth/login",
+        {
+          username: username.trim(),
+          password,
+        }
+      );
+
+      /* SAVE TOKEN */
 
       sessionStorage.setItem(
         "token",
         res.data.access_token
       );
 
+      /* SAVE WORKSPACE */
+
+      sessionStorage.setItem(
+        "rppl_selected_service",
+        workspace
+      );
+
+      /* SAVE SAP MODULE */
+
+      if (workspace === "SAP") {
+        sessionStorage.setItem(
+          "rppl_selected_sap_module",
+          sapModule
+        );
+      } else {
+        sessionStorage.removeItem(
+          "rppl_selected_sap_module"
+        );
+      }
+
+      /* UPDATE LOGGED-IN USER */
+
       onLogin(res.data.user);
 
-      navigate("/dashboard");
+      /* EXISTING ROLE-BASED DASHBOARD */
+
+      navigate("/dashboard", {
+        replace: true,
+      });
 
     } catch (err) {
       setError(errorMessage(err));
@@ -90,9 +333,9 @@ export default function Login({ onLogin }) {
     }
   }
 
-  /* =========================================
+  /* =====================================
      FORGOT PASSWORD
-  ========================================= */
+  ===================================== */
 
   async function forgotSubmit(event) {
     event.preventDefault();
@@ -124,401 +367,810 @@ export default function Login({ onLogin }) {
     }
   }
 
+  /* =====================================
+     MAIN LOGIN PAGE
+  ===================================== */
+
   return (
     <main className="rppl-login">
 
-      {/* =====================================
+      {/* =================================
           LEFT SIDE INTRODUCTION
-      ===================================== */}
+      ================================= */}
 
-     <section
-  className="rppl-intro"
-  aria-labelledby="portal-title"
->
-  <div className="rppl-intro-inner">
+      <section
+        className="rppl-intro"
+        aria-labelledby="portal-title"
+      >
+        <div className="rppl-intro-inner">
 
-    <img
-      className="rppl-company-logo"
-      src={rithwikLogo}
-      alt="Rithwik Projects"
-    />
+          <img
+            className="rppl-company-logo"
+            src={rithwikLogo}
+            alt="Rithwik Projects"
+          />
 
-    <h1 id="portal-title">
-      RPPL Service Desk
-    </h1>
+          <h1 id="portal-title">
+            RPPL Service Desk
+          </h1>
 
-    <p className="rppl-intro-copy">
-      A centralized enterprise service management
-      platform connecting employees across corporate
-      offices and project sites. Access IT support,
-      HR services, and IT asset management through
-      a unified digital platform designed to improve
-      operational efficiency and service delivery.
-    </p>
-
-    <div className="rppl-benefits">
-
-      {/* IT SUPPORT */}
-      <div className="rppl-benefit">
-
-        <Monitor size={22} aria-hidden="true" />
-
-        <div>
-          <h2>IT Support Services</h2>
-
-          <p>
-            Get assistance with hardware, software,
-            network connectivity, email services,
-            system access, and technical issues.
+          <p className="rppl-intro-copy">
+            A centralized enterprise service
+            management platform connecting employees
+            across corporate offices and project
+            sites. Access IT support, SAP services,
+            HR support, and IT asset management
+            through a unified digital platform.
           </p>
+
+          <div className="rppl-benefits">
+
+            {/* IT SUPPORT */}
+
+            <div className="rppl-benefit">
+
+              <Monitor
+                size={22}
+                aria-hidden="true"
+              />
+
+              <div>
+                <h2>IT Support Services</h2>
+
+                <p>
+                  Get assistance with hardware,
+                  software, network connectivity,
+                  email services, system access,
+                  and technical issues.
+                </p>
+              </div>
+
+            </div>
+
+            {/* SAP SUPPORT */}
+
+            <div className="rppl-benefit">
+
+              <Database
+                size={22}
+                aria-hidden="true"
+              />
+
+              <div>
+                <h2>SAP Support Services</h2>
+
+                <p>
+                  Raise functional and technical
+                  support requests for SAP PS,
+                  MM, FI, PM, CO, SD, HCM,
+                  ABAP, and BASIS.
+                </p>
+              </div>
+
+            </div>
+
+            {/* HR SUPPORT */}
+
+            <div className="rppl-benefit">
+
+              <Users
+                size={22}
+                aria-hidden="true"
+              />
+
+              <div>
+                <h2>HR Support Services</h2>
+
+                <p>
+                  Access employee support for
+                  attendance, leave requests,
+                  payroll, payslips, onboarding,
+                  and HR-related queries.
+                </p>
+              </div>
+
+            </div>
+
+            {/* IT ASSET MANAGEMENT */}
+
+            <div className="rppl-benefit">
+
+              <Package
+                size={22}
+                aria-hidden="true"
+              />
+
+              <div>
+                <h2>IT Asset Management</h2>
+
+                <p>
+                  Manage and monitor IT assets,
+                  equipment allocation, employee
+                  asset records, and site-wise
+                  inventory.
+                </p>
+              </div>
+
+            </div>
+
+            {/* TICKET MANAGEMENT */}
+
+            <div className="rppl-benefit">
+
+              <ListChecks
+                size={22}
+                aria-hidden="true"
+              />
+
+              <div>
+                <h2>
+                  Ticket Management & Tracking
+                </h2>
+
+                <p>
+                  Raise service requests, track
+                  ticket progress, receive status
+                  updates, and share feedback
+                  after issue resolution.
+                </p>
+              </div>
+
+            </div>
+
+          </div>
+
         </div>
+      </section>
 
-      </div>
-
-      {/* HR SUPPORT */}
-      <div className="rppl-benefit">
-
-        <Users size={22} aria-hidden="true" />
-
-        <div>
-          <h2>HR Support Services</h2>
-
-          <p>
-            Access employee support for attendance,
-            leave requests, payroll, payslips,
-            onboarding, and HR-related queries.
-          </p>
-        </div>
-
-      </div>
-
-      {/* IT ASSET MANAGEMENT */}
-      <div className="rppl-benefit">
-
-        <Package size={22} aria-hidden="true" />
-
-        <div>
-          <h2>IT Asset Management</h2>
-
-          <p>
-            Manage and monitor IT assets, equipment
-            allocation, employee asset records, and
-            site-wise inventory through a centralized
-            asset register.
-          </p>
-        </div>
-
-      </div>
-
-      {/* TICKET TRACKING */}
-      <div className="rppl-benefit">
-
-        <ListChecks size={22} aria-hidden="true" />
-
-        <div>
-          <h2>Ticket Management & Tracking</h2>
-
-          <p>
-            Raise service requests, track ticket
-            progress, receive status updates, and
-            share feedback after issue resolution.
-          </p>
-        </div>
-
-      </div>
-
-    </div>
-  </div>
-</section>
-
-      {/* =====================================
-          RIGHT SIDE AUTHENTICATION CARD
-      ===================================== */}
+      {/* =================================
+          RIGHT SIDE AUTHENTICATION
+      ================================= */}
 
       <section
         className="rppl-signin"
         aria-labelledby="signin-title"
       >
 
-        <div className="rppl-login-card">
+        <div
+          className={`rppl-login-card ${
+            workspace === "SAP" && !sapModule
+              ? "rppl-sap-selection-card"
+              : ""
+          }`}
+        >
 
-          {/* DYNAMIC ICON */}
+          {/* =============================
+              STEP 1 — SELECT WORKSPACE
+          ============================= */}
 
-          <div className="rppl-lock-icon">
+          {!workspace && (
 
-            {activeTab === "login" ? (
-              <LockKeyhole
-                size={25}
-                aria-hidden="true"
-              />
-            ) : (
-              <Mail
-                size={25}
-                aria-hidden="true"
-              />
-            )}
+            <div className="rppl-workspace-picker">
 
-          </div>
+              <div className="rppl-step-indicator">
+                STEP 1 — SELECT WORKSPACE
+              </div>
 
-          {/* LOGIN | FORGOT PASSWORD TABS */}
+              {/* UPDATED WORKSPACE HEADING */}
 
-          <div className="rppl-auth-tabs">
+              <div className="rppl-auth-heading">
 
-            <button
-              type="button"
-              className={`rppl-auth-tab ${
-                activeTab === "login"
-                  ? "active"
-                  : ""
-              }`}
-              aria-pressed={activeTab === "login"}
-              onClick={() => switchTab("login")}
-              disabled={loading}
-            >
-              Login
-            </button>
+                <div className="rppl-lock-icon">
 
-            <span
-              className="rppl-tab-divider"
-              aria-hidden="true"
-            >
-              |
-            </span>
-
-            <button
-              type="button"
-              className={`rppl-auth-tab ${
-                activeTab === "forgot"
-                  ? "active"
-                  : ""
-              }`}
-              aria-pressed={activeTab === "forgot"}
-              onClick={() => switchTab("forgot")}
-              disabled={loading}
-            >
-              Forgot Password
-            </button>
-
-          </div>
-
-          {/* =================================
-              LOGIN FORM
-          ================================= */}
-
-          {activeTab === "login" && (
-
-            <div
-              className="rppl-auth-content"
-              key="login"
-            >
-
-              <h2 id="signin-title">
-                Employee sign in
-              </h2>
-
-              <p className="rppl-form-intro">
-                Enter your RPPL credentials to
-                open your workspace.
-              </p>
-
-              <form
-                onSubmit={submit}
-                className="rppl-login-form"
-              >
-
-                <div className="rppl-field">
-
-                  <label htmlFor="rppl-username">
-                    Employee ID or Official Email
-                  </label>
-
-                  <input
-                    id="rppl-username"
-                    name="username"
-                    type="text"
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    value={username}
-                    onChange={(event) =>
-                      setUsername(event.target.value)
-                    }
-                    placeholder="Enter employee ID or email"
-                    required
+                  <Layers
+                    size={22}
+                    aria-hidden="true"
                   />
 
                 </div>
 
-                <div className="rppl-field">
+                <h2 id="signin-title">
+                  Select Ticket Workspace
+                </h2>
 
-                  <label htmlFor="rppl-password">
-                    Password
-                  </label>
+              </div>
 
-                  <div className="rppl-password-input">
+              <p>
+                Choose your service desk
+                before signing in.
+              </p>
 
-                    <input
-                      id="rppl-password"
-                      name="password"
-                      type={show ? "text" : "password"}
-                      autoComplete="current-password"
-                      value={password}
-                      onChange={(event) =>
-                        setPassword(event.target.value)
-                      }
-                      placeholder="Enter password"
-                      required
-                    />
+              {/* IT TICKETS */}
 
-                    <button
-                      type="button"
-                      className="rppl-eye-button"
-                      aria-label={
-                        show
-                          ? "Hide password"
-                          : "Show password"
-                      }
-                      onClick={() =>
-                        setShow((visible) => !visible)
-                      }
-                    >
-                      {show ? (
-                        <EyeOff size={19} />
-                      ) : (
-                        <Eye size={19} />
-                      )}
-                    </button>
+              <button
+                type="button"
+                className="rppl-workspace-option"
+                onClick={() =>
+                  selectWorkspace("IT")
+                }
+              >
 
-                  </div>
-
+                <div className="rppl-workspace-icon">
+                  <Monitor size={27} />
                 </div>
 
-                {error && (
-                  <div
-                    className="rppl-auth-error"
-                    role="alert"
-                  >
-                    <AlertCircle size={18} />
-                    <span>{error}</span>
-                  </div>
-                )}
+                <span>
 
-                <button
-                  type="submit"
-                  className="rppl-submit"
-                  disabled={loading}
-                >
-                  {loading
-                    ? "Signing in..."
-                    : "Sign in"}
-                </button>
+                  <strong>IT Tickets</strong>
 
-              </form>
+                  <small>
+                    Hardware, software, network,
+                    email, and IT support.
+                  </small>
+
+                </span>
+
+                <ArrowRight size={19} />
+
+              </button>
+
+              {/* SAP TICKETS */}
+
+              <button
+                type="button"
+                className="rppl-workspace-option"
+                onClick={() =>
+                  selectWorkspace("SAP")
+                }
+              >
+
+                <div className="rppl-workspace-icon">
+                  <Database size={27} />
+                </div>
+
+                <span>
+
+                  <strong>SAP Tickets</strong>
+
+                  <small>
+                    SAP functional and
+                    technical support.
+                  </small>
+
+                </span>
+
+                <ArrowRight size={19} />
+
+              </button>
 
             </div>
+
           )}
 
-          {/* =================================
-              FORGOT PASSWORD FORM
-          ================================= */}
+          {/* =============================
+              STEP 2 — SAP MODULE SELECTION
+          ============================= */}
 
-          {activeTab === "forgot" && (
+          {workspace === "SAP" &&
+            !sapModule && (
 
-            <div
-              className="rppl-auth-content"
-              key="forgot"
-            >
+            <div className="rppl-sap-picker">
 
-              <h2 id="signin-title">
-                Forgot Password?
-              </h2>
-
-              <p className="rppl-form-intro">
-                Enter your employee ID or registered
-                official email to receive a password
-                reset link.
-              </p>
-
-              <form
-                onSubmit={forgotSubmit}
-                className="rppl-login-form"
+              <button
+                type="button"
+                className="rppl-sap-back"
+                onClick={changeWorkspace}
               >
 
-                <div className="rppl-field">
+                <ArrowLeft size={17} />
 
-                  <label htmlFor="rppl-forgot-username">
-                    Employee ID or Official Email
-                  </label>
+                Back to Workspaces
 
-                  <input
-                    id="rppl-forgot-username"
-                    name="username"
-                    type="text"
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    spellCheck={false}
-                    value={forgotUsername}
-                    onChange={(event) =>
-                      setForgotUsername(
-                        event.target.value
-                      )
-                    }
-                    placeholder="Enter employee ID or email"
-                    required
+              </button>
+
+              <div className="rppl-step-indicator">
+                STEP 2 — SELECT SAP MODULE
+              </div>
+
+              {/* UPDATED SAP HEADING */}
+
+              <div className="rppl-auth-heading">
+
+                <div className="rppl-lock-icon">
+
+                  <Database
+                    size={22}
+                    aria-hidden="true"
                   />
 
                 </div>
 
-                {error && (
-                  <div
-                    className="rppl-auth-error"
-                    role="alert"
-                  >
-                    <AlertCircle size={18} />
-                    <span>{error}</span>
-                  </div>
-                )}
+                <h2 id="signin-title">
+                  Select SAP Module
+                </h2>
 
-                {message && (
-                  <div
-                    className="rppl-auth-success"
-                    role="status"
-                  >
-                    <CheckCircle2 size={18} />
-                    <span>{message}</span>
-                  </div>
-                )}
+              </div>
 
-                <button
-                  type="submit"
-                  className="rppl-submit"
-                  disabled={loading}
-                >
-                  {loading
-                    ? "Sending reset link..."
-                    : "Send Reset Link"}
-                </button>
+              <p>
+                Choose the SAP module
+                to continue to login.
+              </p>
+
+              <div className="rppl-sap-grid">
+
+                {SAP_MODULES.map((item) => {
+
+                  const Icon = item.icon;
+
+                  return (
+
+                    <button
+                      key={item.code}
+                      type="button"
+                      className="rppl-sap-option"
+                      onClick={() =>
+                        selectSAPModule(item.code)
+                      }
+                    >
+
+                      <div className="rppl-sap-module-icon">
+                        <Icon size={22} />
+                      </div>
+
+                      <strong>
+                        {item.code === "OTHER"
+                          ? "Other SAP"
+                          : `SAP ${item.code}`}
+                      </strong>
+
+                      <small>
+                        {item.name}
+                      </small>
+
+                    </button>
+
+                  );
+                })}
+
+              </div>
+
+            </div>
+
+          )}
+
+          {/* =============================
+              LOGIN / FORGOT PASSWORD
+          ============================= */}
+
+          {canShowLogin && (
+
+            <>
+
+              {/* SELECTED WORKSPACE */}
+
+              <div className="rppl-workspace-current">
+
+                <div className="rppl-current-service">
+
+                  {workspace === "SAP" ? (
+                    <Database size={19} />
+                  ) : (
+                    <Monitor size={19} />
+                  )}
+
+                  <div>
+
+                    <strong>
+                      {workspace === "SAP"
+                        ? sapModule === "OTHER"
+                          ? "Other SAP Service Desk"
+                          : `SAP ${sapModule} Service Desk`
+                        : "IT Service Desk"}
+                    </strong>
+
+                    <small>
+                      {workspace === "SAP"
+                        ? selectedSAPModule?.name
+                        : "IT Support Services"}
+                    </small>
+
+                  </div>
+
+                </div>
 
                 <button
                   type="button"
-                  className="rppl-back-login"
-                  onClick={() => switchTab("login")}
                   disabled={loading}
+                  onClick={
+                    workspace === "SAP"
+                      ? changeSAPModule
+                      : changeWorkspace
+                  }
                 >
-                  Back to Login
+
+                  <ArrowLeft size={15} />
+
+                  {workspace === "SAP"
+                    ? "Change Module"
+                    : "Change Workspace"}
+
                 </button>
 
-              </form>
+              </div>
 
-            </div>
+              {/* SEPARATE STEP INDICATOR */}
+
+              <div className="rppl-step-indicator">
+
+                {workspace === "SAP"
+                  ? "STEP 3 — SIGN IN"
+                  : "STEP 2 — SIGN IN"}
+
+              </div>
+
+              {/* LOGIN / FORGOT PASSWORD TABS */}
+
+              <div className="rppl-auth-tabs">
+
+                <button
+                  type="button"
+                  className={`rppl-auth-tab ${
+                    activeTab === "login"
+                      ? "active"
+                      : ""
+                  }`}
+                  aria-pressed={
+                    activeTab === "login"
+                  }
+                  onClick={() =>
+                    switchTab("login")
+                  }
+                  disabled={loading}
+                >
+                  Login
+                </button>
+
+                <span
+                  className="rppl-tab-divider"
+                  aria-hidden="true"
+                >
+                  |
+                </span>
+
+                <button
+                  type="button"
+                  className={`rppl-auth-tab ${
+                    activeTab === "forgot"
+                      ? "active"
+                      : ""
+                  }`}
+                  aria-pressed={
+                    activeTab === "forgot"
+                  }
+                  onClick={() =>
+                    switchTab("forgot")
+                  }
+                  disabled={loading}
+                >
+                  Forgot Password
+                </button>
+
+              </div>
+
+              {/* =========================
+                  LOGIN FORM
+              ========================= */}
+
+              {activeTab === "login" && (
+
+                <div
+                  className="rppl-auth-content"
+                  key="login"
+                >
+
+                  {/* UPDATED LOCK ICON ALIGNMENT */}
+
+                  <div className="rppl-auth-heading">
+
+                    <div className="rppl-lock-icon">
+
+                      <LockKeyhole
+                        size={22}
+                        aria-hidden="true"
+                      />
+
+                    </div>
+
+                    <h2 id="signin-title">
+                      Employee sign in
+                    </h2>
+
+                  </div>
+
+                  <p className="rppl-form-intro">
+
+                    Enter your RPPL credentials
+                    to access your selected
+                    workspace.
+
+                  </p>
+
+                  <form
+                    onSubmit={submit}
+                    className="rppl-login-form"
+                  >
+
+                    {/* USERNAME */}
+
+                    <div className="rppl-field">
+
+                      <label htmlFor="rppl-username">
+                        Employee ID or Official Email
+                      </label>
+
+                      <input
+                        id="rppl-username"
+                        name="username"
+                        type="text"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        value={username}
+                        onChange={(event) =>
+                          setUsername(
+                            event.target.value
+                          )
+                        }
+                        placeholder="Enter employee ID or email"
+                        required
+                      />
+
+                    </div>
+
+                    {/* PASSWORD */}
+
+                    <div className="rppl-field">
+
+                      <label htmlFor="rppl-password">
+                        Password
+                      </label>
+
+                      <div className="rppl-password-input">
+
+                        <input
+                          id="rppl-password"
+                          name="password"
+                          type={
+                            show
+                              ? "text"
+                              : "password"
+                          }
+                          autoComplete="current-password"
+                          value={password}
+                          onChange={(event) =>
+                            setPassword(
+                              event.target.value
+                            )
+                          }
+                          placeholder="Enter password"
+                          required
+                        />
+
+                        <button
+                          type="button"
+                          className="rppl-eye-button"
+                          aria-label={
+                            show
+                              ? "Hide password"
+                              : "Show password"
+                          }
+                          onClick={() =>
+                            setShow(
+                              (visible) => !visible
+                            )
+                          }
+                        >
+
+                          {show ? (
+                            <EyeOff size={19} />
+                          ) : (
+                            <Eye size={19} />
+                          )}
+
+                        </button>
+
+                      </div>
+
+                    </div>
+
+                    {/* ERROR MESSAGE */}
+
+                    {error && (
+
+                      <div
+                        className="rppl-auth-error"
+                        role="alert"
+                      >
+
+                        <AlertCircle size={18} />
+
+                        <span>{error}</span>
+
+                      </div>
+
+                    )}
+
+                    {/* SIGN IN BUTTON */}
+
+                    <button
+                      type="submit"
+                      className="rppl-submit"
+                      disabled={loading}
+                    >
+
+                      {loading
+                        ? "Signing in..."
+                        : "Sign in"}
+
+                    </button>
+
+                  </form>
+
+                </div>
+
+              )}
+
+              {/* =========================
+                  FORGOT PASSWORD FORM
+              ========================= */}
+
+              {activeTab === "forgot" && (
+
+                <div
+                  className="rppl-auth-content"
+                  key="forgot"
+                >
+
+                  {/* UPDATED MAIL ICON ALIGNMENT */}
+
+                  <div className="rppl-auth-heading">
+
+                    <div className="rppl-lock-icon">
+
+                      <Mail
+                        size={22}
+                        aria-hidden="true"
+                      />
+
+                    </div>
+
+                    <h2 id="signin-title">
+                      Forgot Password?
+                    </h2>
+
+                  </div>
+
+                  <p className="rppl-form-intro">
+
+                    Enter your employee ID or
+                    registered official email
+                    to receive a password
+                    reset link.
+
+                  </p>
+
+                  <form
+                    onSubmit={forgotSubmit}
+                    className="rppl-login-form"
+                  >
+
+                    <div className="rppl-field">
+
+                      <label htmlFor="rppl-forgot-username">
+                        Employee ID or Official Email
+                      </label>
+
+                      <input
+                        id="rppl-forgot-username"
+                        name="username"
+                        type="text"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        value={forgotUsername}
+                        onChange={(event) =>
+                          setForgotUsername(
+                            event.target.value
+                          )
+                        }
+                        placeholder="Enter employee ID or email"
+                        required
+                      />
+
+                    </div>
+
+                    {/* ERROR MESSAGE */}
+
+                    {error && (
+
+                      <div
+                        className="rppl-auth-error"
+                        role="alert"
+                      >
+
+                        <AlertCircle size={18} />
+
+                        <span>{error}</span>
+
+                      </div>
+
+                    )}
+
+                    {/* SUCCESS MESSAGE */}
+
+                    {message && (
+
+                      <div
+                        className="rppl-auth-success"
+                        role="status"
+                      >
+
+                        <CheckCircle2 size={18} />
+
+                        <span>{message}</span>
+
+                      </div>
+
+                    )}
+
+                    {/* SEND RESET LINK */}
+
+                    <button
+                      type="submit"
+                      className="rppl-submit"
+                      disabled={loading}
+                    >
+
+                      {loading
+                        ? "Sending reset link..."
+                        : "Send Reset Link"}
+
+                    </button>
+
+                    {/* BACK TO LOGIN */}
+
+                    <button
+                      type="button"
+                      className="rppl-back-login"
+                      onClick={() =>
+                        switchTab("login")
+                      }
+                      disabled={loading}
+                    >
+
+                      Back to Login
+
+                    </button>
+
+                  </form>
+
+                </div>
+
+              )}
+
+            </>
+
           )}
 
+          {/* UPDATED AUTHORIZATION FOOTER */}
+
           <p className="rppl-login-footer">
-            Authorized RPPL employees only
+
+            <ShieldCheck
+              size={15}
+              aria-hidden="true"
+            />
+
+            <span>
+              Authorized RPPL employees only
+            </span>
+
           </p>
 
         </div>
+
       </section>
+
     </main>
   );
 }

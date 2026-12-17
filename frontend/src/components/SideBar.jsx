@@ -12,6 +12,7 @@ import {
 import rithwikLogo from "../assets/Rithwik_logo.jpg.webp";
 
 import {
+  ArrowLeftRight,
   Archive,
   BarChart3,
   Building2,
@@ -21,6 +22,7 @@ import {
   Clock,
   FileText,
   Folder,
+  FolderTree,
   Gauge,
   LayoutDashboard,
   LogOut,
@@ -31,6 +33,9 @@ import {
   UserCircle,
   Monitor,
   TrendingUp,
+  Layers,
+  MapPin,
+  ShieldCheck,
 } from "lucide-react";
 
 /* =========================================
@@ -198,6 +203,38 @@ const AGENT_PERFORMANCE_MENU = [
   },
 ];
 
+/* =========================================
+   ORGANIZATION MANAGEMENT MENU
+   ADMIN ONLY
+========================================= */
+
+const ORGANIZATION_MENU = [
+  {
+    name: "All Departments",
+    icon: Building2,
+    path: "/admin/departments",
+  },
+  {
+    name: "Sub-Departments",
+    icon: Layers,
+    path: "/admin/sub-departments",
+  },
+  {
+    name: "Site Management",
+    icon: MapPin,
+    path: "/admin/site-management",
+  },
+  {
+    name: "Roles & Permissions",
+    icon: ShieldCheck,
+    path: "/admin/roles-permissions",
+  },
+];
+
+/* =========================================
+   MENU QUERY PARAMETERS
+========================================= */
+
 const MENU_PARAMS = [
   "status",
   "category",
@@ -257,22 +294,19 @@ function SidebarLink({
           : undefined
       }
     >
-
       <Icon
         size={size}
         aria-hidden="true"
       />
 
-      <span>
-        {children}
-      </span>
+      <span>{children}</span>
 
     </Link>
   );
 }
 
 /* =========================================
-   SIDEBAR DROPDOWN
+   COMMON SIDEBAR DROPDOWN
 ========================================= */
 
 function SidebarDropdown({
@@ -299,7 +333,9 @@ function SidebarDropdown({
 
       <button
         type="button"
-        className="menu-link sidebar-dropdown-toggle"
+        className={`menu-link sidebar-dropdown-toggle ${
+          activePath ? "active" : ""
+        }`}
         aria-expanded={isOpen}
         aria-controls={panelId}
         aria-label={label}
@@ -308,15 +344,12 @@ function SidebarDropdown({
           setIsOpen((open) => !open)
         }
       >
-
         <Icon
           size={18}
           aria-hidden="true"
         />
 
-        <span>
-          {label}
-        </span>
+        <span>{label}</span>
 
         <ChevronDown
           size={16}
@@ -346,9 +379,6 @@ function SidebarDropdown({
    ADMIN
    MANAGER
    AGENT
-
-   PROFILE AND LOGOUT ARE AVAILABLE
-   IN THE COMMON TOP BAR
 ========================================= */
 
 export default function Sidebar({
@@ -367,13 +397,69 @@ export default function Sidebar({
     .trim()
     .toLowerCase();
 
-  const isAdmin = role === "admin";
+  const isAdmin =
+    role === "admin" &&
+    user?.is_active !== false;
 
-  const isAgent = role === "agent";
+  const isAgent =
+    role === "agent";
 
   const isManager =
     role === "manager" ||
     role === "ho_admin";
+
+  /* =====================================
+     SELECTED WORKSPACE
+
+     FIXED: WORKSPACE VARIABLE DECLARED
+  ===================================== */
+
+  const workspace = String(
+    sessionStorage.getItem(
+      "rppl_selected_service"
+    ) || ""
+  )
+    .trim()
+    .toUpperCase();
+
+  /* =====================================
+     SELECTED SAP MODULE
+  ===================================== */
+
+  const sapModule = String(
+    sessionStorage.getItem(
+      "rppl_selected_sap_module"
+    ) || ""
+  )
+    .trim()
+    .toUpperCase();
+
+  /* =====================================
+     WORKSPACE DISPLAY LABEL
+  ===================================== */
+
+  const workspaceLabel =
+    workspace === "SAP"
+      ? sapModule === "OTHER"
+        ? "Other SAP Tickets"
+        : sapModule
+          ? `SAP ${sapModule} Tickets`
+          : "SAP Tickets"
+      : workspace === "IT"
+        ? "IT Tickets"
+        : "Select Workspace";
+
+  /* =====================================
+     WORKSPACE SWITCH PERMISSION
+
+     ADMIN   - HIDDEN
+     MANAGER - VISIBLE
+     AGENT   - VISIBLE
+  ===================================== */
+
+  const showWorkspaceSwitch =
+    user?.is_active !== false &&
+    (isManager || isAgent);
 
   /* =====================================
      ACCOUNT MENU VISIBILITY
@@ -387,6 +473,7 @@ export default function Sidebar({
   ===================================== */
 
   const showITAssets =
+    workspace !== "SAP" &&
     canManageITAssets(user);
 
   /* =====================================
@@ -402,9 +489,11 @@ export default function Sidebar({
      ACTIVE MENU
   ===================================== */
 
+  const normalizedPath =
+    pathname.replace(/\/$/, "");
+
   const isTicketPage =
-    pathname.replace(/\/$/, "") ===
-    "/tickets";
+    normalizedPath === "/tickets";
 
   const currentParams =
     new URLSearchParams(search);
@@ -430,12 +519,22 @@ export default function Sidebar({
      ACTIVE AGENT PERFORMANCE MENU
   ===================================== */
 
-  const normalizedPath =
-    pathname.replace(/\/$/, "");
-
   const activeAgentPerformancePath =
     AGENT_PERFORMANCE_MENU.some(
-      (item) => item.path === normalizedPath
+      (item) =>
+        item.path === normalizedPath
+    )
+      ? normalizedPath
+      : null;
+
+  /* =====================================
+     ACTIVE ORGANIZATION MANAGEMENT MENU
+  ===================================== */
+
+  const activeOrganizationPath =
+    ORGANIZATION_MENU.some(
+      (item) =>
+        item.path === normalizedPath
     )
       ? normalizedPath
       : null;
@@ -447,6 +546,10 @@ export default function Sidebar({
   const profilePath = isAgent
     ? "/agent/profile"
     : "/profile";
+
+  /* =====================================
+     SIDEBAR UI
+  ===================================== */
 
   return (
     <aside
@@ -489,6 +592,33 @@ export default function Sidebar({
       </div>
 
       {/* =================================
+          SELECTED WORKSPACE
+
+          ADMIN   - NOT DISPLAYED
+          MANAGER - DISPLAYED
+          AGENT   - DISPLAYED
+      ================================= */}
+
+      {showWorkspaceSwitch && (
+        <>
+
+          <div className="department-label">
+
+            {workspaceLabel}
+
+          </div>
+
+          <SidebarLink
+            to="/select-service"
+            icon={ArrowLeftRight}
+          >
+            Switch Workspace
+          </SidebarLink>
+
+        </>
+      )}
+
+      {/* =================================
           AGENT SIDEBAR
       ================================= */}
 
@@ -517,6 +647,7 @@ export default function Sidebar({
           >
 
             {TICKET_MENU.map((item) => (
+
               <SidebarLink
                 key={item.path}
                 to={item.path}
@@ -525,6 +656,7 @@ export default function Sidebar({
               >
                 {item.name}
               </SidebarLink>
+
             ))}
 
           </SidebarDropdown>
@@ -547,6 +679,7 @@ export default function Sidebar({
           >
 
             {categories.map((service) => (
+
               <SidebarLink
                 key={service}
                 to={`/tickets?category=${encodeURIComponent(
@@ -557,17 +690,21 @@ export default function Sidebar({
               >
                 {service}
               </SidebarLink>
+
             ))}
 
           </SidebarDropdown>
 
-          {/* PERFORMANCE */}
+          {/* =================================
+              AGENT PERFORMANCE
+          ================================= */}
 
           <div className="menu-heading">
             PERFORMANCE
           </div>
 
           {REPORT_MENU.map((item) => (
+
             <SidebarLink
               key={item.path}
               to={item.path}
@@ -575,17 +712,24 @@ export default function Sidebar({
             >
               {item.name}
             </SidebarLink>
+
           ))}
 
-          {/* IT ASSETS */}
+          {/* =================================
+              IT ASSETS
+
+              IT WORKSPACE ONLY
+          ================================= */}
 
           {showITAssets && (
+
             <SidebarLink
               to="/it-assets"
               icon={Monitor}
             >
               IT Assets
             </SidebarLink>
+
           )}
 
         </>
@@ -620,6 +764,7 @@ export default function Sidebar({
           >
 
             {TICKET_MENU.map((item) => (
+
               <SidebarLink
                 key={item.path}
                 to={item.path}
@@ -628,6 +773,7 @@ export default function Sidebar({
               >
                 {item.name}
               </SidebarLink>
+
             ))}
 
           </SidebarDropdown>
@@ -641,9 +787,13 @@ export default function Sidebar({
             Ticket Calendar
           </SidebarLink>
 
-          {/* DEPARTMENT SERVICES */}
+          {/* =================================
+              DEPARTMENT SERVICES
+              MANAGER ONLY
+          ================================= */}
 
           {!isAdmin && (
+
             <SidebarDropdown
               label="Department Services"
               icon={Folder}
@@ -651,6 +801,7 @@ export default function Sidebar({
             >
 
               {categories.map((service) => (
+
                 <SidebarLink
                   key={service}
                   to={`/tickets?category=${encodeURIComponent(
@@ -661,14 +812,19 @@ export default function Sidebar({
                 >
                   {service}
                 </SidebarLink>
+
               ))}
 
             </SidebarDropdown>
+
           )}
 
-          {/* REPORTS AND ANALYTICS */}
+          {/* =================================
+              REPORTS AND ANALYTICS
+          ================================= */}
 
           {REPORT_MENU.map((item) => (
+
             <SidebarLink
               key={item.path}
               to={item.path}
@@ -676,17 +832,22 @@ export default function Sidebar({
             >
               {item.name}
             </SidebarLink>
+
           ))}
 
-          {/* IT ASSETS */}
+          {/* =================================
+              IT ASSETS REGISTER
+          ================================= */}
 
           {showITAssets && (
+
             <SidebarLink
               to="/it-assets?view=register"
               icon={Monitor}
             >
               IT Assets
             </SidebarLink>
+
           )}
 
           {/* =================================
@@ -715,6 +876,7 @@ export default function Sidebar({
 
                 {AGENT_PERFORMANCE_MENU.map(
                   (item) => (
+
                     <SidebarLink
                       key={item.path}
                       to={item.path}
@@ -723,21 +885,44 @@ export default function Sidebar({
                     >
                       {item.name}
                     </SidebarLink>
+
                   )
                 )}
 
               </SidebarDropdown>
 
-              {/* ALL DEPARTMENTS */}
+              {/* =================================
+                  ORGANIZATION MANAGEMENT
+              ================================= */}
 
-              <SidebarLink
-                to="/admin/departments"
-                icon={Building2}
+              <SidebarDropdown
+                label="Organization"
+                icon={FolderTree}
+                activePath={
+                  activeOrganizationPath
+                }
               >
-                All Departments
-              </SidebarLink>
 
-              {/* USER MANAGEMENT */}
+                {ORGANIZATION_MENU.map(
+                  (item) => (
+
+                    <SidebarLink
+                      key={item.path}
+                      to={item.path}
+                      icon={item.icon}
+                      size={16}
+                    >
+                      {item.name}
+                    </SidebarLink>
+
+                  )
+                )}
+
+              </SidebarDropdown>
+
+              {/* =================================
+                  USER MANAGEMENT
+              ================================= */}
 
               <SidebarLink
                 to="/admin/users"
@@ -756,7 +941,7 @@ export default function Sidebar({
           ACCOUNT MENU
 
           HIDDEN WHEN PROFILE AND LOGOUT
-          ARE AVAILABLE IN THE TOP BAR
+          ARE AVAILABLE IN TOP BAR
       ================================= */}
 
       {!shouldHideAccountMenu && (
@@ -766,6 +951,8 @@ export default function Sidebar({
             ACCOUNT
           </div>
 
+          {/* PROFILE MANAGEMENT */}
+
           <SidebarLink
             to={profilePath}
             icon={UserCircle}
@@ -773,7 +960,7 @@ export default function Sidebar({
             Profile Management
           </SidebarLink>
 
-          {/* DIRECT LOGOUT */}
+          {/* LOGOUT */}
 
           <button
             type="button"
@@ -788,9 +975,7 @@ export default function Sidebar({
               aria-hidden="true"
             />
 
-            <span>
-              Logout
-            </span>
+            <span>Logout</span>
 
           </button>
 

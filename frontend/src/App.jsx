@@ -59,8 +59,14 @@ import TicketDetails from "./pages/TicketDetails";
 import TicketCalendar from "./pages/TicketCalendar";
 
 import ServiceDeskInsights from "./pages/ServiceDeskInsights";
-import AllDepartments from "./pages/AllDepartments";
 import UserManagement from "./pages/UserManagement";
+
+import AllDepartments from "./pages/AllDepartments";
+import SubDepartments from "./pages/SubDepartment";
+import SiteManagement from "./pages/SiteManagement";
+import RolesPermissions from "./pages/RolesPermission";
+
+import SelectService from "./pages/SelectService";
 
 import ITAssets, {
   isITSupport,
@@ -79,6 +85,46 @@ const NOTIFICATION_REFRESH_MS = 15000;
    AGENT    - PROFILE, LOGOUT
    EMPLOYEE - PROFILE, PASSWORD, LOGOUT
 ========================================= */
+function RequireService({ children }) {
+  const workspace = sessionStorage.getItem(
+    "rppl_selected_service"
+  );
+
+  const sapModule = sessionStorage.getItem(
+    "rppl_selected_sap_module"
+  );
+
+  const validSAPModules = [
+    "PS",
+    "MM",
+    "FI",
+    "PM",
+    "CO",
+    "SD",
+    "HCM",
+    "ABAP",
+    "BASIS",
+    "OTHER",
+  ];
+
+  const validWorkspace =
+    workspace === "IT" ||
+    (
+      workspace === "SAP" &&
+      validSAPModules.includes(sapModule)
+    );
+
+  if (!validWorkspace) {
+    return (
+      <Navigate
+        to="/select-service"
+        replace
+      />
+    );
+  }
+
+  return children;
+}
 
 function EmployeeProfileDropdown({
   user,
@@ -121,12 +167,12 @@ function EmployeeProfileDropdown({
   const roleLabel = isAdmin
     ? "System Administrator"
     : isManager
-    ? "Department Manager"
-    : isAgent
-    ? "Support Agent"
-    : isEmployee
-    ? "Employee"
-    : user.role;
+      ? "Department Manager"
+      : isAgent
+        ? "Support Agent"
+        : isEmployee
+          ? "Employee"
+          : user.role;
 
   /* DEPARTMENT LABEL */
 
@@ -139,8 +185,8 @@ function EmployeeProfileDropdown({
   const profilePath = isEmployee
     ? "/employee/profile"
     : isAgent
-    ? "/agent/profile"
-    : "/profile";
+      ? "/agent/profile"
+      : "/profile";
 
   /* CLOSE WHEN PAGE CHANGES */
 
@@ -224,9 +270,8 @@ function EmployeeProfileDropdown({
       <button
         ref={buttonRef}
         type="button"
-        className={`profile rppl-profile-trigger ${
-          open ? "is-open" : ""
-        }`}
+        className={`profile rppl-profile-trigger ${open ? "is-open" : ""
+          }`}
         onClick={() =>
           setOpen((previous) => !previous)
         }
@@ -254,9 +299,8 @@ function EmployeeProfileDropdown({
 
         <ChevronDown
           size={17}
-          className={`rppl-profile-chevron ${
-            open ? "rotated" : ""
-          }`}
+          className={`rppl-profile-chevron ${open ? "rotated" : ""
+            }`}
         />
 
       </button>
@@ -399,6 +443,7 @@ function EmployeeProfileDropdown({
     </div>
   );
 }
+
 
 /* =========================================
    COMMON APP LAYOUT
@@ -568,11 +613,10 @@ function AppLayout({ user, logout }) {
 
   return (
     <div
-      className={`app-layout ${
-        sidebarOpen
-          ? "sidebar-open"
-          : "sidebar-closed"
-      }`}
+      className={`app-layout ${sidebarOpen
+        ? "sidebar-open"
+        : "sidebar-closed"
+        }`}
     >
 
       {/* =================================
@@ -796,6 +840,7 @@ function StaffDashboard({ user }) {
 
 export default function App() {
   const navigate = useNavigate();
+  useLocation(); // Re-render when workspace navigation changes.
 
   const [user, setUser] = useState(null);
 
@@ -897,18 +942,19 @@ export default function App() {
      USER ROLES
   ===================================== */
 
-  const isEmployee =
-    user?.role === "employee";
+  const role = String(user?.role || "").trim().toLowerCase();
+  const isEmployee = role === "employee";
+  const isAdmin = role === "admin" && user?.is_active !== false;
+  const isAgent = role === "agent";
 
-  const isAdmin =
-    user?.role === "admin";
-
-  const isAgent =
-    user?.role === "agent";
-
+  const workspace = sessionStorage.getItem("rppl_selected_service");
   const homePath = user
-    ? "/dashboard"
+    ? (["IT", "SAP"].includes(workspace) ? "/dashboard" : "/select-service")
     : "/login";
+
+  function handleLogin(authenticatedUser) {
+    setUser(authenticatedUser);
+  }
 
   /* =====================================
      EMPLOYEE PAGE
@@ -935,11 +981,11 @@ export default function App() {
         element={
           user ? (
             <Navigate
-              to="/dashboard"
+              to={homePath}
               replace
             />
           ) : (
-            <Login onLogin={setUser} />
+            <Login onLogin={handleLogin} />
           )
         }
       />
@@ -963,14 +1009,27 @@ export default function App() {
           AUTHENTICATED ROUTES
       ================================= */}
 
+      <Route
+        path="/select-service"
+        element={
+          user ? (
+            <SelectService user={user} onLogout={logout} />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+
       {user && (
         <Route
           element={
-            <AppLayout
-              key={user.id}
-              user={user}
-              logout={logout}
-            />
+            <RequireService>
+              <AppLayout
+                key={user.id}
+                user={user}
+                logout={logout}
+              />
+            </RequireService>
           }
         >
 
@@ -1195,34 +1254,18 @@ export default function App() {
             </>
           )}
 
-          {/* =================================
-              ADMIN ONLY ROUTES
-          ================================= */}
-
+          {/* ADMIN ONLY ROUTES */}
           {isAdmin && (
             <>
-             <Route
-               path="/admin/agent-performance"
-               element={<AgentPerformance />}
-            />
-            <Route
-             path="/admin/agent-performance-report"
-            element={<AgentPerformanceReport />}
-              />
-
-              <Route
-                path="/admin/departments"
-                element={<AllDepartments />}
-              />
-
-              <Route
-                path="/admin/users"
-                element={<UserManagement />}
-              />
-
+              <Route path="/admin/agent-performance" element={<AgentPerformance />} />
+              <Route path="/admin/agent-performance-report" element={<AgentPerformanceReport />} />
+              <Route path="/admin/departments" element={<AllDepartments />} />
+              <Route path="/admin/sub-departments" element={<SubDepartments />} />
+              <Route path="/admin/site-management" element={<SiteManagement />} />
+              <Route path="/admin/roles-permissions" element={<RolesPermissions />} />
+              <Route path="/admin/users" element={<UserManagement />} />
             </>
           )}
-
         </Route>
       )}
 

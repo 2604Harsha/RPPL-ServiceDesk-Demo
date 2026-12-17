@@ -1,0 +1,2466 @@
+/* ==========================================================
+   RPPL SERVICE DESK
+   Login | Workspace | SAP Modules | Forgot Password
+========================================================== */
+
+/* 01. DESIGN VARIABLES */
+
+.rppl-login,
+.rppl-login-card {
+  --workspace-primary: #4f46e5;
+  --workspace-primary-dark: #3730a3;
+  --workspace-secondary: #8b5cf6;
+  --workspace-navy: #0b1426;
+  --workspace-text: #17233d;
+  --workspace-muted: #64748b;
+  --workspace-light: #eef2ff;
+  --workspace-border: rgba(148, 163, 184, 0.25);
+  --workspace-gradient: linear-gradient(135deg, #4f46e5, #7c3aed);
+  --workspace-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+  --workspace-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rppl-login,
+.rppl-login *,
+.rppl-login *::before,
+.rppl-login *::after {
+  box-sizing: border-box;
+}
+
+/* 02. PAGE LAYOUT */
+
+body:has(.rppl-login) {
+  margin: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+body:has(.rppl-login) #root {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.rppl-login {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  max-height: none;
+
+  margin: 0;
+  padding: clamp(16px, 3vh, 36px) clamp(24px, 6vw, 110px);
+  gap: clamp(24px, 5vw, 80px);
+
+  background:
+    radial-gradient(
+      ellipse at 8% 10%,
+      rgba(129, 140, 248, 0.18),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 90% 20%,
+      rgba(167, 139, 250, 0.20),
+      transparent 45%
+    ),
+    radial-gradient(
+      ellipse at 85% 100%,
+      rgba(56, 189, 248, 0.15),
+      transparent 45%
+    ),
+    linear-gradient(135deg, #f1f5ff, #e9e6f9, #e1edf8);
+
+  overflow: visible;
+}
+
+/* 03. INTRODUCTION SECTION */
+
+.rppl-login .rppl-intro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.rppl-login .rppl-intro-inner {
+  width: 100%;
+  max-width: 620px;
+  min-width: 0;
+
+  margin: 0 auto;
+  padding: 0;
+
+  animation: rpplWorkspaceFadeIn 0.45s ease both;
+}
+
+/* ==========================================================
+   RITHWIK COMPANY LOGO
+========================================================== */
+
+.rppl-login .rppl-intro .rppl-company-logo {
+  display: block;
+
+  width: 320px !important;
+  max-width: 100% !important;
+
+  height: 85px !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  aspect-ratio: auto;
+
+  margin: 0 0 24px !important;
+  padding: 0 !important;
+
+  object-fit: cover !important;
+  object-position: center !important;
+
+  background: transparent !important;
+
+  border: none !important;
+  border-radius: 0 !important;
+
+  box-shadow: none !important;
+
+  mix-blend-mode: multiply !important;
+
+  opacity: 1;
+  filter: none;
+}
+
+/* Laptop */
+
+@media (max-width: 1200px) {
+  .rppl-login .rppl-intro .rppl-company-logo {
+    width: 290px !important;
+    height: 76px !important;
+  }
+}
+
+/* Short desktop screens */
+
+@media (min-width: 901px) and (max-height: 700px) {
+  .rppl-login .rppl-intro .rppl-company-logo {
+    width: 280px !important;
+    height: 70px !important;
+
+    margin-bottom: 16px !important;
+  }
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .rppl-login .rppl-intro .rppl-company-logo {
+    width: 280px !important;
+    height: 75px !important;
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 480px) {
+  .rppl-login .rppl-intro .rppl-company-logo {
+    width: 240px !important;
+    height: 65px !important;
+
+    margin: 0 auto 18px !important;
+  }
+}
+
+/* 05. PORTAL TITLE */
+
+.rppl-login .rppl-intro h1 {
+  margin: 0 0 12px;
+  padding: 0;
+
+  color: #24265e;
+
+  font-family: inherit;
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -1.4px;
+
+  white-space: normal;
+}
+
+/* 06. INTRODUCTION DESCRIPTION */
+
+.rppl-login .rppl-intro-copy {
+  margin: 0;
+  padding: 0;
+
+  color: #64748b;
+
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.7;
+}
+
+/* 07. SUPPORT SERVICES */
+
+.rppl-login .rppl-benefits {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 7px;
+
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+
+  border-top: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.rppl-login .rppl-benefit {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0;
+  padding: 8px 10px;
+
+  background: transparent;
+
+  border: 1px solid transparent;
+  border-radius: 12px;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.rppl-login .rppl-benefit > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.rppl-login .rppl-benefit > svg {
+  flex: 0 0 21px;
+
+  width: 21px;
+  height: 21px;
+
+  margin-top: 2px;
+
+  color: var(--workspace-primary);
+}
+
+.rppl-login .rppl-benefit h2 {
+  margin: 0 0 4px;
+
+  color: var(--workspace-text);
+
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.rppl-login .rppl-benefit p {
+  margin: 0;
+
+  color: var(--workspace-muted);
+
+  font-size: 12px;
+  line-height: 1.55;
+
+  overflow-wrap: anywhere;
+}
+
+/* 08. RIGHT SIDE SIGN IN SECTION */
+
+.rppl-login .rppl-signin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: auto;
+
+  min-width: 0;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* 09. MAIN LOGIN CARD */
+
+.rppl-login .rppl-login-card {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  max-width: 460px;
+
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  min-width: 0;
+
+  margin: 0 auto;
+  padding: clamp(20px, 3vh, 32px);
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.98),
+    rgba(242, 244, 255, 0.96)
+  );
+
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 24px;
+
+  box-shadow:
+    0 24px 65px rgba(79, 70, 229, 0.13),
+    0 5px 18px rgba(15, 23, 42, 0.05);
+
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+
+  overflow: visible;
+
+  animation: rpplWorkspaceFadeIn 0.4s ease both;
+}
+
+/* 10. WORKSPACE AND SAP PICKERS */
+
+.rppl-login-card .rppl-workspace-picker,
+.rppl-login-card .rppl-sap-picker {
+  position: relative;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.rppl-login-card .rppl-workspace-picker h2,
+.rppl-login-card .rppl-sap-picker h2 {
+  position: relative;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--workspace-text);
+
+  font-size: clamp(21px, 2vw, 26px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+}
+
+.rppl-login-card .rppl-workspace-picker h2::after,
+.rppl-login-card .rppl-sap-picker h2::after {
+  content: none;
+}
+
+.rppl-login-card .rppl-workspace-picker p,
+.rppl-login-card .rppl-sap-picker p {
+  margin: 0;
+
+  color: var(--workspace-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 11. STEP INDICATOR */
+
+.rppl-login-card .rppl-step-indicator {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+
+  gap: 7px;
+
+  width: fit-content;
+  max-width: 100%;
+
+  margin: 0 0 12px;
+  padding: 6px 11px;
+
+  background: linear-gradient(135deg, #eef2ff, #ede9fe);
+
+  border: 1px solid #ddd6fe;
+  border-radius: 30px;
+
+  color: #5b21b6;
+
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.6px;
+
+  text-transform: uppercase;
+
+  float: none;
+  clear: both;
+
+  transform: none;
+}
+
+.rppl-login-card .rppl-step-indicator::before {
+  content: "";
+
+  flex: 0 0 6px;
+
+  width: 6px;
+  height: 6px;
+
+  background: #7c3aed;
+
+  border-radius: 50%;
+
+  box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.12);
+}
+
+.rppl-login-card .rppl-step-indicator::after {
+  content: none;
+}
+
+.rppl-login-card .rppl-workspace-picker .rppl-step-indicator,
+.rppl-login-card .rppl-sap-picker .rppl-step-indicator {
+  margin-bottom: 0;
+}
+
+/* 12. COMMON SELECTION CARDS */
+
+.rppl-login-card .rppl-workspace-option,
+.rppl-login-card .rppl-sap-option {
+  --card-accent: #4f46e5;
+  --card-accent-dark: #3730a3;
+  --card-light: #eef2ff;
+  --card-glow: rgba(79, 70, 229, 0.14);
+
+  position: relative;
+  isolation: isolate;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    var(--card-light)
+  );
+
+  border: 1px solid var(--workspace-border);
+  border-radius: 14px;
+
+  color: var(--card-accent);
+
+  font-family: inherit;
+  text-align: left;
+
+  cursor: pointer;
+  overflow: hidden;
+
+  box-shadow: 0 5px 16px rgba(15, 23, 42, 0.045);
+
+  transition:
+    transform 0.25s var(--workspace-ease),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+
+  animation: rpplWorkspaceCardEnter 0.4s ease backwards;
+}
+
+/* 13. IT AND SAP WORKSPACE CARDS */
+
+.rppl-login-card .rppl-workspace-option {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-height: 96px;
+
+  padding: 15px;
+}
+
+.rppl-login-card .rppl-workspace-option:nth-of-type(1) {
+  --card-accent: #4f46e5;
+  --card-accent-dark: #3730a3;
+  --card-light: #eef2ff;
+  --card-glow: rgba(79, 70, 229, 0.16);
+}
+
+.rppl-login-card .rppl-workspace-option:nth-of-type(2) {
+  --card-accent: #0891b2;
+  --card-accent-dark: #0e7490;
+  --card-light: #ecfeff;
+  --card-glow: rgba(8, 145, 178, 0.16);
+}
+
+.rppl-login-card .rppl-workspace-option::before {
+  content: "";
+
+  position: absolute;
+
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+
+  width: 4px;
+
+  background: var(--card-accent);
+
+  border-radius: 0 6px 6px 0;
+
+  pointer-events: none;
+}
+
+.rppl-login-card .rppl-workspace-option::after,
+.rppl-login-card .rppl-sap-option::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -60px;
+  right: -60px;
+
+  width: 160px;
+  height: 160px;
+
+  background: radial-gradient(
+    circle,
+    var(--card-glow),
+    transparent 72%
+  );
+
+  border-radius: 50%;
+
+  pointer-events: none;
+
+  transition: transform 0.3s ease;
+}
+
+/* 14. WORKSPACE ICONS */
+
+.rppl-login-card .rppl-workspace-icon,
+.rppl-login-card .rppl-workspace-option > svg:first-child,
+.rppl-login-card .rppl-sap-module-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  background: linear-gradient(
+    145deg,
+    var(--card-accent, #4f46e5),
+    var(--card-accent-dark, #3730a3)
+  );
+
+  color: #ffffff;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+
+  box-shadow: 0 6px 15px var(--card-glow);
+
+  transition: transform 0.25s ease;
+}
+
+.rppl-login-card .rppl-workspace-icon,
+.rppl-login-card .rppl-workspace-option > svg:first-child {
+  width: 48px;
+  height: 48px;
+
+  border-radius: 12px;
+}
+
+.rppl-login-card .rppl-workspace-option > svg:first-child {
+  padding: 12px;
+}
+
+.rppl-workspace-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.rppl-login-card .rppl-sap-module-icon {
+  width: 34px;
+  height: 34px;
+
+  border-radius: 9px;
+}
+
+.rppl-sap-module-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rppl-workspace-option svg,
+.rppl-sap-option svg {
+  flex-shrink: 0;
+}
+
+/* 15. WORKSPACE CARD TEXT */
+
+.rppl-workspace-option > :is(span, div):not(.rppl-workspace-icon) {
+  display: grid;
+
+  flex: 1;
+  min-width: 0;
+
+  gap: 5px;
+}
+
+.rppl-workspace-option strong,
+.rppl-sap-option strong {
+  display: block;
+
+  color: var(--workspace-text);
+
+  font-weight: 750;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+.rppl-workspace-option strong {
+  font-size: 16px;
+}
+
+.rppl-workspace-option small,
+.rppl-sap-option small {
+  display: block;
+
+  color: var(--workspace-muted);
+
+  font-weight: 400;
+  line-height: 1.5;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.rppl-workspace-option small {
+  font-size: 12px;
+}
+
+/* 16. WORKSPACE ARROW */
+
+.rppl-workspace-option > svg:last-child:not(:first-child) {
+  width: 28px;
+  height: 28px;
+
+  padding: 6px;
+
+  background: rgba(255, 255, 255, 0.95);
+
+  border: 1px solid var(--workspace-border);
+  border-radius: 8px;
+
+  color: var(--card-accent);
+
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    color 0.25s ease;
+}
+
+/* 17. SAP SELECTION CARD */
+
+.rppl-login .rppl-login-card.rppl-sap-selection-card,
+.rppl-login .rppl-login-card:has(.rppl-sap-picker) {
+  width: 100%;
+  max-width: 620px;
+
+  min-width: 0;
+
+  padding: clamp(18px, 2.8vh, 28px);
+}
+
+/* 18. SAP MODULE GRID */
+
+.rppl-login-card .rppl-sap-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+/* 19. SAP MODULE CARDS */
+
+.rppl-login-card .rppl-sap-option {
+  display: grid;
+
+  grid-template-columns: 34px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+
+  align-items: center;
+  align-content: center;
+
+  column-gap: 10px;
+  row-gap: 3px;
+
+  min-height: 76px;
+
+  padding: 10px 12px;
+
+  border-radius: 12px;
+}
+
+.rppl-login-card .rppl-sap-option .rppl-sap-module-icon {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+
+.rppl-login-card .rppl-sap-option > strong {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.rppl-login-card .rppl-sap-option > small {
+  grid-column: 2;
+  grid-row: 2;
+}
+
+.rppl-login-card
+.rppl-sap-option
+> :is(span, div):not(.rppl-sap-module-icon) {
+  grid-column: 2;
+  grid-row: 1 / 3;
+
+  min-width: 0;
+}
+
+.rppl-login-card .rppl-sap-option strong {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.rppl-login-card .rppl-sap-option small {
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.rppl-login-card .rppl-sap-option::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 12px;
+  right: 12px;
+
+  height: 3px;
+
+  background: linear-gradient(
+    90deg,
+    var(--card-accent),
+    transparent
+  );
+
+  border-radius: 0 0 5px 5px;
+
+  pointer-events: none;
+}
+
+/* 20. SAP MODULE COLORS */
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 1) {
+  --card-accent: #4f46e5;
+  --card-accent-dark: #3730a3;
+  --card-light: #eef2ff;
+  --card-glow: rgba(79, 70, 229, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 2) {
+  --card-accent: #0891b2;
+  --card-accent-dark: #0e7490;
+  --card-light: #ecfeff;
+  --card-glow: rgba(8, 145, 178, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 3) {
+  --card-accent: #7c3aed;
+  --card-accent-dark: #5b21b6;
+  --card-light: #f5f3ff;
+  --card-glow: rgba(124, 58, 237, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 4) {
+  --card-accent: #d97706;
+  --card-accent-dark: #b45309;
+  --card-light: #fffbeb;
+  --card-glow: rgba(217, 119, 6, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 5) {
+  --card-accent: #059669;
+  --card-accent-dark: #047857;
+  --card-light: #ecfdf5;
+  --card-glow: rgba(5, 150, 105, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 6) {
+  --card-accent: #2563eb;
+  --card-accent-dark: #1d4ed8;
+  --card-light: #eff6ff;
+  --card-glow: rgba(37, 99, 235, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 7) {
+  --card-accent: #db2777;
+  --card-accent-dark: #be185d;
+  --card-light: #fdf2f8;
+  --card-glow: rgba(219, 39, 119, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 8) {
+  --card-accent: #0d9488;
+  --card-accent-dark: #0f766e;
+  --card-light: #f0fdfa;
+  --card-glow: rgba(13, 148, 136, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 9) {
+  --card-accent: #ea580c;
+  --card-accent-dark: #c2410c;
+  --card-light: #fff7ed;
+  --card-glow: rgba(234, 88, 12, 0.15);
+}
+
+.rppl-login-card .rppl-sap-option:nth-child(10n + 10) {
+  --card-accent: #475569;
+  --card-accent-dark: #334155;
+  --card-light: #f1f5f9;
+  --card-glow: rgba(71, 85, 105, 0.15);
+}
+
+/* 21. SELECTED CARD STATE */
+
+.rppl-login-card
+:is(.rppl-workspace-option, .rppl-sap-option)
+:is(.active, .selected, [aria-pressed="true"]) {
+  border-color: var(--card-accent);
+}
+
+/* Correct selector: selected state on the card itself */
+
+.rppl-login-card
+:is(.rppl-workspace-option, .rppl-sap-option):is(
+  .active,
+  .selected,
+  [aria-pressed="true"]
+) {
+  border-color: var(--card-accent);
+
+  background: linear-gradient(
+    145deg,
+    var(--card-light),
+    #ffffff
+  );
+
+  box-shadow:
+    0 0 0 3px var(--card-glow),
+    0 8px 20px var(--card-glow);
+}
+
+/* 22. BACK BUTTON */
+
+.rppl-login-card .rppl-sap-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  width: fit-content;
+  min-height: 36px;
+
+  margin: 0;
+  padding: 8px 12px;
+
+  background: #ffffff;
+
+  border: 1px solid #dbe3f1;
+  border-radius: 9px;
+
+  color: var(--workspace-primary);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.rppl-sap-back svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+}
+
+/* 23. SELECTED WORKSPACE HEADER */
+
+.rppl-login-card .rppl-workspace-current {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0 0 14px;
+  padding: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f5f3ff,
+    #f0f9ff
+  );
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 13px;
+
+  color: var(--workspace-primary);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  box-shadow: 0 5px 18px rgba(79, 70, 229, 0.07);
+}
+
+.rppl-workspace-current::before {
+  content: "";
+
+  position: absolute;
+
+  top: 10px;
+  bottom: 10px;
+  left: 0;
+
+  width: 3px;
+
+  background: var(--workspace-gradient);
+
+  border-radius: 0 6px 6px 0;
+
+  pointer-events: none;
+}
+
+/* 24. CURRENT SERVICE DETAILS */
+
+.rppl-current-service,
+.rppl-workspace-current > span {
+  display: flex;
+  align-items: center;
+
+  flex: 1;
+
+  gap: 9px;
+
+  min-width: 0;
+
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.rppl-current-service > svg {
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  padding: 9px;
+
+  background: var(--workspace-gradient);
+
+  border-radius: 10px;
+
+  color: #ffffff;
+
+  box-shadow: 0 5px 12px rgba(79, 70, 229, 0.18);
+}
+
+.rppl-current-service > div {
+  display: grid;
+
+  gap: 3px;
+
+  min-width: 0;
+}
+
+.rppl-workspace-current strong {
+  color: var(--workspace-primary-dark);
+
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.rppl-current-service small {
+  color: var(--workspace-muted);
+
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.rppl-workspace-current svg {
+  flex-shrink: 0;
+}
+
+/* 25. CHANGE WORKSPACE BUTTON */
+
+.rppl-login-card .rppl-workspace-current button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 5px;
+
+  width: auto;
+  min-height: 34px;
+
+  margin: 0;
+  padding: 7px 10px;
+
+  background: #ffffff;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+
+  color: var(--workspace-primary-dark);
+
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.rppl-workspace-current button svg {
+  width: 13px;
+  height: 13px;
+}
+
+/* 26. AUTHENTICATION HEADING */
+
+.rppl-login-card .rppl-auth-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0 0 12px;
+  padding: 0;
+
+  text-align: left;
+}
+
+.rppl-login-card .rppl-auth-heading h2 {
+  flex: 1;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+
+  color: var(--workspace-text);
+
+  font-family: inherit;
+  font-size: clamp(22px, 2vw, 27px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.8px;
+
+  text-align: left;
+
+  overflow-wrap: anywhere;
+}
+
+.rppl-login-card .rppl-workspace-picker .rppl-auth-heading,
+.rppl-login-card .rppl-sap-picker .rppl-auth-heading {
+  margin-bottom: 0;
+}
+
+/* 27. LOCK ICON */
+
+.rppl-login-card .rppl-lock-icon {
+  position: relative;
+
+  inset: auto;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 42px;
+
+  width: 42px;
+  height: 42px;
+
+  min-width: 42px;
+  min-height: 42px;
+
+  margin: 0;
+  padding: 0;
+
+  background: var(--workspace-gradient);
+
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 11px;
+
+  color: #ffffff;
+
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.22);
+
+  transform: none;
+
+  overflow: hidden;
+
+  animation: rpplHeadingIconEnter 0.35s ease both;
+}
+
+.rppl-login-card .rppl-lock-icon svg {
+  display: block;
+
+  width: 21px;
+  height: 21px;
+
+  margin: 0;
+
+  color: #ffffff;
+
+  stroke-width: 1.8;
+}
+
+.rppl-login-card .rppl-lock-icon::before,
+.rppl-login-card .rppl-lock-icon::after {
+  content: none;
+}
+
+/* 28. LOGIN AND FORGOT PASSWORD TABS */
+
+.rppl-login-card .rppl-auth-tabs {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 5px;
+
+  width: 100%;
+
+  margin: 0 0 16px;
+  padding: 5px;
+
+  background: #eef0f8;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+}
+
+.rppl-login-card .rppl-auth-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-width: 0;
+  min-height: 40px;
+
+  margin: 0;
+  padding: 9px 10px;
+
+  background: transparent;
+
+  border: none;
+  border-radius: 8px;
+
+  color: var(--workspace-muted);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  text-decoration: none;
+  text-align: center;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.rppl-login-card .rppl-auth-tab.active,
+.rppl-login-card .rppl-auth-tab[aria-selected="true"],
+.rppl-login-card .rppl-auth-tab[aria-current="page"] {
+  background: var(--workspace-gradient);
+
+  color: #ffffff;
+
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.22);
+}
+
+/* 29. AUTHENTICATION CONTENT */
+
+.rppl-login-card .rppl-auth-content {
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0;
+}
+
+.rppl-login-card .rppl-form-intro {
+  margin: 0 0 16px;
+
+  color: var(--workspace-muted);
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+
+  text-align: left;
+}
+
+/* 30. LOGIN FORM */
+
+.rppl-login-card .rppl-login-form {
+  display: grid;
+
+  gap: 14px;
+
+  width: 100%;
+
+  margin: 0;
+  padding: 0;
+}
+
+.rppl-login-card .rppl-field {
+  display: grid;
+
+  gap: 7px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+}
+
+.rppl-login-card .rppl-field label {
+  margin: 0;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+/* 31. INPUT FIELDS */
+
+.rppl-login-card .rppl-field input {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 44px;
+  min-height: 44px;
+
+  margin: 0;
+  padding: 10px 13px;
+
+  background: #ffffff;
+
+  border: 1px solid #d5dce8;
+  border-radius: 10px;
+
+  color: #111827;
+
+  font-family: inherit;
+  font-size: 13px;
+
+  outline: none;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.rppl-login-card .rppl-field input::placeholder {
+  color: #94a3b8;
+}
+
+.rppl-login-card .rppl-field input:focus {
+  border-color: #818cf8;
+
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.rppl-login-card .rppl-field input:-webkit-autofill,
+.rppl-login-card .rppl-field input:-webkit-autofill:hover,
+.rppl-login-card .rppl-field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #111827;
+
+  -webkit-box-shadow:
+    0 0 0 1000px #ffffff inset;
+}
+
+.rppl-login-card .rppl-field input:disabled {
+  background: #f1f5f9;
+
+  color: #64748b;
+
+  cursor: not-allowed;
+}
+
+/* 32. PASSWORD INPUT */
+
+.rppl-login-card .rppl-password-input {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.rppl-login-card .rppl-password-input input {
+  padding-right: 46px;
+}
+
+.rppl-login-card .rppl-password-input button {
+  position: absolute;
+
+  top: 50%;
+  right: 8px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 30px;
+  height: 30px;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+
+  border: none;
+  border-radius: 7px;
+
+  color: #64748b;
+
+  cursor: pointer;
+
+  transform: translateY(-50%);
+}
+
+.rppl-login-card .rppl-password-input button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.rppl-login-card .rppl-password-input button:hover {
+  background: #eef2ff;
+
+  color: var(--workspace-primary);
+}
+
+/* 33. SIGN IN BUTTON */
+
+.rppl-login-card .rppl-submit {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  width: 100%;
+
+  height: 44px;
+  min-height: 44px;
+
+  margin: 0;
+  padding: 10px 16px;
+
+  background: var(--workspace-gradient);
+
+  border: none;
+  border-radius: 10px;
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 750;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow: 0 6px 18px rgba(79, 70, 229, 0.22);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    filter 0.25s ease;
+}
+
+.rppl-login-card .rppl-submit::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: -100%;
+
+  width: 60%;
+
+  background: linear-gradient(
+    110deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+
+  pointer-events: none;
+
+  transition: left 0.6s ease;
+}
+
+/* 34. BACK TO LOGIN */
+
+.rppl-login-card .rppl-back-login {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  margin: 0;
+  padding: 8px;
+
+  color: var(--workspace-primary);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  text-decoration: none;
+
+  cursor: pointer;
+}
+
+/* 35. ERROR MESSAGE */
+
+.rppl-login-card .rppl-error,
+.rppl-login-card .rppl-error-message,
+.rppl-login-card [role="alert"] {
+  margin: 0;
+  padding: 10px 12px;
+
+  background: #fff1f2;
+
+  border: 1px solid #fecdd3;
+  border-left: 3px solid #e11d48;
+  border-radius: 8px;
+
+  color: #be123c;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* 36. SUCCESS MESSAGE */
+
+.rppl-login-card .rppl-success,
+.rppl-login-card .rppl-success-message {
+  margin: 0;
+  padding: 10px 12px;
+
+  background: #ecfdf5;
+
+  border: 1px solid #a7f3d0;
+  border-left: 3px solid #059669;
+  border-radius: 8px;
+
+  color: #047857;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* 37. AUTHORIZATION FOOTER */
+
+.rppl-login-card .rppl-login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  width: 100%;
+
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+
+  background: transparent;
+
+  border: none;
+  border-top: 1px solid rgba(148, 163, 184, 0.22);
+
+  color: var(--workspace-muted);
+
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.5;
+
+  text-align: center;
+}
+
+.rppl-login-card .rppl-login-footer svg {
+  flex-shrink: 0;
+
+  width: 14px;
+  height: 14px;
+
+  color: #059669;
+
+  stroke-width: 1.8;
+}
+
+.rppl-login-card .rppl-login-footer span {
+  min-width: 0;
+}
+
+/* 38. HOVER EFFECTS */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .rppl-login .rppl-benefit:hover {
+    background: rgba(255, 255, 255, 0.45);
+
+    border-color: rgba(255, 255, 255, 0.8);
+
+    transform: translateX(3px);
+  }
+
+  .rppl-login-card
+  :is(.rppl-workspace-option, .rppl-sap-option):hover:not(:disabled) {
+    transform: translateY(-3px);
+
+    border-color: var(--card-accent);
+
+    box-shadow:
+      0 10px 25px var(--card-glow),
+      0 4px 12px rgba(15, 23, 42, 0.05);
+  }
+
+  .rppl-login-card
+  :is(.rppl-workspace-option, .rppl-sap-option):hover:not(:disabled)::after {
+    transform: scale(1.25);
+  }
+
+  .rppl-workspace-option:hover:not(:disabled)
+  .rppl-workspace-icon,
+
+  .rppl-workspace-option:hover:not(:disabled)
+  > svg:first-child,
+
+  .rppl-sap-option:hover:not(:disabled)
+  .rppl-sap-module-icon {
+    transform: rotate(-4deg) scale(1.05);
+  }
+
+  .rppl-workspace-option:hover:not(:disabled)
+  > svg:last-child:not(:first-child) {
+    transform: translateX(2px);
+
+    background: var(--card-accent);
+
+    color: #ffffff;
+  }
+
+  .rppl-workspace-option:hover:not(:disabled) strong,
+  .rppl-sap-option:hover:not(:disabled) strong {
+    color: var(--card-accent-dark);
+  }
+
+  .rppl-login-card .rppl-sap-back:hover:not(:disabled) {
+    background: #eef2ff;
+
+    border-color: #a5b4fc;
+
+    transform: translateX(-2px);
+  }
+
+  .rppl-login-card
+  .rppl-workspace-current button:hover:not(:disabled) {
+    background: var(--workspace-gradient);
+
+    border-color: var(--workspace-primary);
+
+    color: #ffffff;
+  }
+
+  .rppl-login-card
+  .rppl-auth-tab:not(.active):not([aria-selected="true"]):not([aria-current="page"]):hover {
+    background: #e0e7ff;
+
+    color: var(--workspace-primary);
+  }
+
+  .rppl-login-card .rppl-submit:hover:not(:disabled) {
+    transform: translateY(-2px);
+
+    filter: brightness(1.04);
+
+    box-shadow: 0 9px 22px rgba(79, 70, 229, 0.28);
+  }
+
+  .rppl-login-card
+  .rppl-submit:hover:not(:disabled)::before {
+    left: 150%;
+  }
+
+  .rppl-login-card .rppl-back-login:hover {
+    text-decoration: underline;
+  }
+
+}
+
+/* 39. BUTTON CLICK EFFECTS */
+
+.rppl-login-card
+:is(
+  .rppl-workspace-option,
+  .rppl-sap-option,
+  .rppl-sap-back,
+  .rppl-submit
+):active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* 40. DISABLED BUTTONS */
+
+.rppl-login-card
+:is(
+  .rppl-workspace-option,
+  .rppl-sap-option,
+  .rppl-sap-back,
+  .rppl-submit,
+  .rppl-auth-tab
+):disabled,
+
+.rppl-login-card
+.rppl-workspace-current button:disabled {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+/* 41. KEYBOARD ACCESSIBILITY */
+
+.rppl-login-card
+:is(button, a):focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+
+/* 42. ANIMATIONS */
+
+@keyframes rpplWorkspaceFadeIn {
+
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+}
+
+@keyframes rpplWorkspaceCardEnter {
+
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+}
+
+@keyframes rpplHeadingIconEnter {
+
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+}
+
+@keyframes rpplLoginSpin {
+
+  to {
+    transform: rotate(360deg);
+  }
+
+}
+
+.rppl-login-card .rppl-spinner {
+  width: 18px;
+  height: 18px;
+
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+
+  animation: rpplLoginSpin 0.7s linear infinite;
+}
+
+/* 43. SAP CARD ENTRANCE DELAYS */
+
+.rppl-sap-option:nth-child(1) {
+  animation-delay: 0.02s;
+}
+
+.rppl-sap-option:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.rppl-sap-option:nth-child(3) {
+  animation-delay: 0.06s;
+}
+
+.rppl-sap-option:nth-child(4) {
+  animation-delay: 0.08s;
+}
+
+.rppl-sap-option:nth-child(5) {
+  animation-delay: 0.10s;
+}
+
+.rppl-sap-option:nth-child(6) {
+  animation-delay: 0.12s;
+}
+
+.rppl-sap-option:nth-child(7) {
+  animation-delay: 0.14s;
+}
+
+.rppl-sap-option:nth-child(8) {
+  animation-delay: 0.16s;
+}
+
+.rppl-sap-option:nth-child(9) {
+  animation-delay: 0.18s;
+}
+
+.rppl-sap-option:nth-child(10) {
+  animation-delay: 0.20s;
+}
+
+/* ==========================================================
+   44. LARGE DESKTOP
+========================================================== */
+
+@media (min-width: 1600px) and (min-height: 900px) {
+
+  .rppl-login {
+    padding-left: 9vw;
+    padding-right: 9vw;
+  }
+
+  .rppl-login .rppl-intro-inner {
+    max-width: 650px;
+  }
+
+  .rppl-login .rppl-login-card {
+    max-width: 480px;
+  }
+
+  .rppl-login .rppl-login-card.rppl-sap-selection-card,
+  .rppl-login .rppl-login-card:has(.rppl-sap-picker) {
+    max-width: 640px;
+  }
+
+  .rppl-login .rppl-benefit p {
+    font-size: 13px;
+  }
+
+}
+
+/* ==========================================================
+   45. LAPTOP WIDTH
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .rppl-login {
+    padding-left: 4vw;
+    padding-right: 4vw;
+
+    gap: 30px;
+  }
+
+  .rppl-login .rppl-intro h1 {
+    font-size: clamp(27px, 3vw, 36px);
+  }
+
+  .rppl-login .rppl-login-card {
+    max-width: 440px;
+  }
+
+  .rppl-login .rppl-login-card.rppl-sap-selection-card,
+  .rppl-login .rppl-login-card:has(.rppl-sap-picker) {
+    max-width: 580px;
+  }
+
+}
+
+/* ==========================================================
+   46. COMPACT LAPTOP HEIGHT
+========================================================== */
+
+@media (min-width: 901px) and (max-height: 850px) {
+
+  .rppl-login {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .rppl-login .rppl-company-logo {
+    max-height: 60px;
+
+    margin-bottom: 14px;
+  }
+
+  .rppl-login .rppl-intro h1 {
+    margin-bottom: 10px;
+
+    font-size: clamp(27px, 2.7vw, 38px);
+  }
+
+  .rppl-login .rppl-intro-copy {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  .rppl-login .rppl-benefits {
+    gap: 5px;
+
+    margin-top: 12px;
+    padding-top: 10px;
+  }
+
+  .rppl-login .rppl-benefit {
+    padding: 6px 8px;
+  }
+
+  .rppl-login .rppl-benefit h2 {
+    margin-bottom: 3px;
+
+    font-size: 13px;
+  }
+
+  .rppl-login .rppl-benefit p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .rppl-login .rppl-login-card {
+    padding: 24px;
+  }
+
+  .rppl-login-card .rppl-sap-grid {
+    gap: 8px;
+  }
+
+  .rppl-login-card .rppl-sap-option {
+    min-height: 68px;
+
+    padding: 8px 10px;
+  }
+
+  .rppl-login-card .rppl-login-form {
+    gap: 12px;
+  }
+
+}
+
+/* ==========================================================
+   47. SHORT LAPTOP SCREEN
+========================================================== */
+
+@media (min-width: 901px) and (max-height: 700px) {
+
+  .rppl-login {
+    gap: 24px;
+
+    padding: 12px 4vw;
+  }
+
+  .rppl-login .rppl-company-logo {
+    max-height: 48px;
+
+    margin-bottom: 10px;
+  }
+
+  .rppl-login .rppl-intro h1 {
+    margin-bottom: 8px;
+
+    font-size: 30px;
+  }
+
+  .rppl-login .rppl-intro-copy {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .rppl-login .rppl-benefits {
+    gap: 4px;
+
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .rppl-login .rppl-benefit {
+    gap: 9px;
+
+    padding: 5px 7px;
+  }
+
+  .rppl-login .rppl-benefit > svg {
+    flex-basis: 18px;
+
+    width: 18px;
+    height: 18px;
+  }
+
+  .rppl-login .rppl-benefit h2 {
+    font-size: 12px;
+  }
+
+  .rppl-login .rppl-benefit p {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .rppl-login .rppl-login-card,
+  .rppl-login .rppl-login-card.rppl-sap-selection-card,
+  .rppl-login .rppl-login-card:has(.rppl-sap-picker) {
+    padding: 18px;
+  }
+
+  .rppl-login-card .rppl-auth-heading {
+    margin-bottom: 8px;
+  }
+
+  .rppl-login-card .rppl-auth-heading h2 {
+    font-size: 22px;
+  }
+
+  .rppl-login-card .rppl-lock-icon {
+    flex-basis: 36px;
+
+    width: 36px;
+    height: 36px;
+
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .rppl-login-card .rppl-lock-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .rppl-login-card .rppl-step-indicator {
+    margin-bottom: 8px;
+
+    padding: 5px 9px;
+  }
+
+  .rppl-login-card .rppl-workspace-current {
+    margin-bottom: 10px;
+
+    padding: 9px;
+  }
+
+  .rppl-login-card .rppl-auth-tabs {
+    margin-bottom: 12px;
+  }
+
+  .rppl-login-card .rppl-auth-tab {
+    min-height: 36px;
+
+    padding: 7px 8px;
+  }
+
+  .rppl-login-card .rppl-form-intro {
+    margin-bottom: 12px;
+  }
+
+  .rppl-login-card .rppl-login-form {
+    gap: 10px;
+  }
+
+  .rppl-login-card .rppl-field {
+    gap: 5px;
+  }
+
+  .rppl-login-card .rppl-field input,
+  .rppl-login-card .rppl-submit {
+    height: 42px;
+    min-height: 42px;
+  }
+
+  .rppl-login-card .rppl-login-footer {
+    margin-top: 12px;
+    padding-top: 9px;
+  }
+
+  .rppl-login-card .rppl-workspace-option {
+    min-height: 84px;
+
+    padding: 12px;
+  }
+
+  .rppl-login-card .rppl-workspace-picker,
+  .rppl-login-card .rppl-sap-picker {
+    gap: 10px;
+  }
+
+  .rppl-login-card .rppl-sap-grid {
+    gap: 7px;
+  }
+
+  .rppl-login-card .rppl-sap-option {
+    min-height: 60px;
+
+    padding: 7px 9px;
+  }
+
+  .rppl-login-card .rppl-sap-option small {
+    font-size: 10px;
+  }
+
+}
+
+/* ==========================================================
+   48. EXTRA SHORT DESKTOP
+========================================================== */
+
+@media (min-width: 901px) and (max-height: 580px) {
+
+  .rppl-login {
+    align-items: start;
+
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .rppl-login .rppl-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 6px;
+  }
+
+  .rppl-login .rppl-intro h1 {
+    font-size: 27px;
+  }
+
+  .rppl-login-card .rppl-sap-option {
+    min-height: 58px;
+  }
+
+}
+
+/* ==========================================================
+   49. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 900px) {
+
+  .rppl-login {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+
+    align-content: center;
+
+    width: 100%;
+    height: auto;
+
+    min-height: 100dvh;
+    max-height: none;
+
+    gap: 26px;
+
+    padding: 28px 20px;
+
+    overflow: visible;
+  }
+
+  .rppl-login .rppl-intro,
+  .rppl-login .rppl-signin {
+    height: auto;
+  }
+
+  .rppl-login .rppl-intro-inner {
+    max-width: 620px;
+  }
+
+  .rppl-login .rppl-company-logo {
+    width: 300px;
+
+    max-height: 60px;
+  }
+
+  .rppl-login .rppl-intro h1 {
+    font-size: 34px;
+  }
+
+  .rppl-login .rppl-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rppl-login .rppl-login-card {
+    max-width: 460px;
+  }
+
+  .rppl-login .rppl-login-card.rppl-sap-selection-card,
+  .rppl-login .rppl-login-card:has(.rppl-sap-picker) {
+    max-width: 580px;
+  }
+
+  .rppl-login-card .rppl-sap-option {
+    min-height: 74px;
+  }
+
+}
+
+/* ==========================================================
+   50. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .rppl-login {
+    gap: 20px;
+
+    padding: 20px 12px;
+  }
+
+  .rppl-login .rppl-company-logo {
+    width: 240px;
+
+    max-height: 48px;
+
+    margin: 0 auto 12px;
+
+    object-position: center;
+  }
+
+  .rppl-login .rppl-intro h1 {
+    font-size: clamp(24px, 7vw, 30px);
+
+    letter-spacing: -0.8px;
+
+    text-align: center;
+    white-space: normal;
+  }
+
+  .rppl-login .rppl-intro-copy {
+    font-size: 12px;
+
+    text-align: center;
+  }
+
+  .rppl-login .rppl-benefits {
+    display: none;
+  }
+
+  .rppl-login .rppl-login-card {
+    padding: 18px;
+
+    border-radius: 18px;
+  }
+
+  .rppl-login .rppl-login-card.rppl-sap-selection-card,
+  .rppl-login .rppl-login-card:has(.rppl-sap-picker) {
+    padding: 14px;
+  }
+
+  .rppl-login-card .rppl-workspace-option {
+    gap: 10px;
+
+    min-height: 88px;
+
+    padding: 12px;
+  }
+
+  .rppl-login-card .rppl-workspace-icon,
+  .rppl-login-card .rppl-workspace-option > svg:first-child {
+    width: 42px;
+    height: 42px;
+  }
+
+  .rppl-login-card .rppl-workspace-option > svg:first-child {
+    padding: 10px;
+  }
+
+  .rppl-workspace-option strong {
+    font-size: 14px;
+  }
+
+  .rppl-workspace-option small {
+    font-size: 11px;
+  }
+
+  .rppl-login-card .rppl-sap-grid {
+    gap: 8px;
+  }
+
+  .rppl-login-card .rppl-sap-option {
+    grid-template-columns: 28px minmax(0, 1fr);
+
+    column-gap: 7px;
+
+    min-height: 74px;
+
+    padding: 8px;
+  }
+
+  .rppl-login-card .rppl-sap-module-icon {
+    width: 28px;
+    height: 28px;
+
+    border-radius: 7px;
+  }
+
+  .rppl-sap-module-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .rppl-login-card .rppl-sap-option strong {
+    font-size: 12px;
+  }
+
+  .rppl-login-card .rppl-sap-option small {
+    font-size: 10px;
+  }
+
+  .rppl-login-card .rppl-workspace-current {
+    padding: 10px;
+  }
+
+  .rppl-login-card .rppl-auth-heading h2 {
+    font-size: 22px;
+  }
+
+  .rppl-login-card .rppl-lock-icon {
+    flex-basis: 36px;
+
+    width: 36px;
+    height: 36px;
+
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .rppl-login-card .rppl-field input {
+    font-size: 16px;
+  }
+
+}
+
+/* ==========================================================
+   51. SMALL MOBILE
+========================================================== */
+
+@media (max-width: 360px) {
+
+  .rppl-login {
+    padding: 14px 10px;
+  }
+
+  .rppl-login-card .rppl-sap-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rppl-login-card .rppl-sap-option {
+    min-height: 62px;
+  }
+
+  .rppl-login-card .rppl-workspace-current {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rppl-login-card .rppl-workspace-current button {
+    width: 100%;
+  }
+
+  .rppl-login-card .rppl-auth-heading h2 {
+    font-size: 20px;
+  }
+
+}
+
+/* ==========================================================
+   52. TOUCH DEVICE SUPPORT
+========================================================== */
+
+@media (hover: none) {
+
+  .rppl-login-card
+  :is(
+    .rppl-workspace-option,
+    .rppl-sap-option,
+    .rppl-sap-back,
+    .rppl-submit,
+    .rppl-auth-tab
+  ) {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+}
+
+/* ==========================================================
+   53. BACKDROP FILTER FALLBACK
+========================================================== */
+
+@supports not (backdrop-filter: blur(10px)) {
+
+  .rppl-login .rppl-login-card {
+    background: #f8f9ff;
+  }
+
+}
+
+/* ==========================================================
+   54. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .rppl-login,
+  .rppl-login *,
+  .rppl-login *::before,
+  .rppl-login *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rppl-login .rppl-benefit:hover,
+
+  .rppl-login-card
+  :is(
+    .rppl-workspace-option,
+    .rppl-sap-option,
+    .rppl-sap-back,
+    .rppl-submit
+  ):is(:hover, :active) {
+    transform: none !important;
+  }
+
+}
+

@@ -108,9 +108,9 @@ function getChartAxis(
 
     return stacked
       ? counts.reduce(
-          (total, value) => total + value,
-          0
-        )
+        (total, value) => total + value,
+        0
+      )
       : Math.max(0, ...counts);
   });
 
@@ -999,7 +999,7 @@ export default function AgentPerformance({ reportOnly = false }) {
             agent.department_id == null
           ) ||
           String(agent.department_id) ===
-            department;
+          department;
 
         const searchMatches = [
           agent.agent_name,
@@ -1031,11 +1031,11 @@ export default function AgentPerformance({ reportOnly = false }) {
 
       })
       .sort((a, b) => {
-  return (
-    Number(b.completed ?? 0) -
-    Number(a.completed ?? 0)
-  );
-});
+        return (
+          Number(b.completed ?? 0) -
+          Number(a.completed ?? 0)
+        );
+      });
 
   }, [
     agents,
@@ -1088,9 +1088,9 @@ export default function AgentPerformance({ reportOnly = false }) {
 
       resolutionRate: total.assigned
         ? (
-            total.completed /
-            total.assigned
-          ) * 100
+          total.completed /
+          total.assigned
+        ) * 100
         : null,
     };
 
@@ -1280,183 +1280,183 @@ export default function AgentPerformance({ reportOnly = false }) {
   return (
     <div className="ap-page">
 
-          <section className={`ap-filters ap-toolbar ${reportOnly ? "ap-report-toolbar" : ""}`}>
+      <section className={`ap-filters ap-toolbar ${reportOnly ? "ap-report-toolbar" : ""}`}>
 
-            {/* DEPARTMENT FILTER */}
+        {/* DEPARTMENT FILTER */}
 
-            <div className="ap-filter">
+        <div className="ap-filter">
 
-              <label htmlFor="ap-department">
-                Department
-              </label>
+          <label htmlFor="ap-department">
+            Department
+          </label>
 
-              <div className="ap-input-wrapper">
+          <div className="ap-input-wrapper">
 
-                <Building2 size={18} />
+            <Building2 size={18} />
 
-                <select
-                  id="ap-department"
-                  value={department}
-                  onChange={(event) =>
-                    setDepartment(
-                      event.target.value
-                    )
-                  }
+            <select
+              id="ap-department"
+              value={department}
+              onChange={(event) =>
+                setDepartment(
+                  event.target.value
+                )
+              }
+            >
+
+              <option value="all">
+                All Departments
+              </option>
+
+              {departments.map((item) => (
+
+                <option
+                  key={item.id}
+                  value={String(item.id)}
                 >
+                  {item.name}
+                </option>
 
-                  <option value="all">
-                    All Departments
-                  </option>
+              ))}
 
-                  {departments.map((item) => (
+              <option value="unassigned">
+                Unassigned
+              </option>
 
-                    <option
-                      key={item.id}
-                      value={String(item.id)}
-                    >
-                      {item.name}
-                    </option>
+            </select>
 
-                  ))}
+          </div>
 
-                  <option value="unassigned">
-                    Unassigned
-                  </option>
+        </div>
 
-                </select>
+        {reportOnly && (
 
-              </div>
+          <div className="ap-filter">
 
-            </div>
+            <label htmlFor="ap-search">
+              Search Agent
+            </label>
 
-            {reportOnly && (
+            <div className="ap-input-wrapper">
 
-            <div className="ap-filter">
+              <Search size={18} />
 
-              <label htmlFor="ap-search">
-                Search Agent
-              </label>
-
-              <div className="ap-input-wrapper">
-
-                <Search size={18} />
-
-                <input
-                  id="ap-search"
-                  value={search}
-                  placeholder="Name, employee ID or email"
-                  onChange={(event) =>
-                    setSearch(event.target.value)
-                  }
-                />
-
-              </div>
-
-            </div>
-
-            )}
-
-            {/* ACCOUNT STATUS */}
-
-            <div className="ap-filter">
-
-              <label htmlFor="ap-status">
-                Account Status
-              </label>
-
-              <select
-                id="ap-status"
-                value={accountStatus}
+              <input
+                id="ap-search"
+                value={search}
+                placeholder="Name, employee ID or email"
                 onChange={(event) =>
-                  setAccountStatus(
-                    event.target.value
-                  )
+                  setSearch(event.target.value)
                 }
-              >
-
-                <option value="all">
-                  All Agents
-                </option>
-
-                <option value="active">
-                  Active Agents
-                </option>
-
-                <option value="inactive">
-                  Inactive Agents
-                </option>
-
-              </select>
+              />
 
             </div>
-            <div className="ap-toolbar-actions">
-              {/* VIEW REPORT - OVERVIEW ONLY */}
 
-{!reportOnly && (
-  <Link
-    className="ap-button ap-view-report"
-    to="/admin/agent-performance-report"
-  >
-    <Eye size={17} />
-    View Report
-  </Link>
-)}
+          </div>
 
-{/* EXPORT EXCEL - REPORT ONLY */}
+        )}
 
-{reportOnly && (
-  <button
-    type="button"
-    className="ap-button ap-export"
-    disabled={
-      loading ||
-      Boolean(error) ||
-      !filteredAgents.length
-    }
-    onClick={exportExcel}
-  >
-    <Download size={17} />
-    Export Excel
-  </button>
-)}
+        {/* ACCOUNT STATUS */}
 
-{/* REFRESH - BOTH PAGES */}
+        <div className="ap-filter">
 
-<button
-  type="button"
-  className="ap-button ap-refresh"
-  disabled={loading}
-  onClick={() =>
-    setRefreshCount((value) => value + 1)
-  }
->
-  <RefreshCw
-    size={17}
-    className={loading ? "ap-spin" : ""}
-  />
+          <label htmlFor="ap-status">
+            Account Status
+          </label>
 
-  {loading ? "Refreshing..." : "Refresh"}
-</button>
+          <select
+            id="ap-status"
+            value={accountStatus}
+            onChange={(event) =>
+              setAccountStatus(
+                event.target.value
+              )
+            }
+          >
 
-{/* RESET FILTERS - REPORT ONLY */}
+            <option value="all">
+              All Agents
+            </option>
 
-{reportOnly && (
-  <button
-    type="button"
-    className="ap-button ap-refresh"
-    onClick={() => {
-      setSearch("");
-      setDepartment("all");
-      setAccountStatus("all");
-    }}
-  >
-    <X size={17} />
-    Reset Filters
-  </button>
-)}
+            <option value="active">
+              Active Agents
+            </option>
 
-</div>
-          </section>
+            <option value="inactive">
+              Inactive Agents
+            </option>
+
+          </select>
+
+        </div>
+        <div className="ap-toolbar-actions">
+          {/* VIEW REPORT - OVERVIEW ONLY */}
+
+          {!reportOnly && (
+            <Link
+              className="ap-button ap-view-report"
+              to="/admin/agent-performance-report"
+            >
+              <Eye size={17} />
+              View Report
+            </Link>
+          )}
+
+          {/* EXPORT EXCEL - REPORT ONLY */}
+
+          {reportOnly && (
+            <button
+              type="button"
+              className="ap-button ap-export"
+              disabled={
+                loading ||
+                Boolean(error) ||
+                !filteredAgents.length
+              }
+              onClick={exportExcel}
+            >
+              <Download size={17} />
+              Export Excel
+            </button>
+          )}
+
+          {/* REFRESH - BOTH PAGES */}
+
+          <button
+            type="button"
+            className="ap-button ap-refresh"
+            disabled={loading}
+            onClick={() =>
+              setRefreshCount((value) => value + 1)
+            }
+          >
+            <RefreshCw
+              size={17}
+              className={loading ? "ap-spin" : ""}
+            />
+
+            {loading ? "Refreshing..." : "Refresh"}
+          </button>
+
+          {/* RESET FILTERS - REPORT ONLY */}
+
+          {reportOnly && (
+            <button
+              type="button"
+              className="ap-button ap-refresh"
+              onClick={() => {
+                setSearch("");
+                setDepartment("all");
+                setAccountStatus("all");
+              }}
+            >
+              <X size={17} />
+              Reset Filters
+            </button>
+          )}
+
+        </div>
+      </section>
 
       {/* ERROR MESSAGE */}
 
@@ -1497,401 +1497,399 @@ export default function AgentPerformance({ reportOnly = false }) {
         <>
 
           {!reportOnly && (<>
-          {/* PERFORMANCE OVERVIEW */}
+            {/* PERFORMANCE OVERVIEW */}
 
-          <div className="ap-section-heading">
+            <div className="ap-section-heading">
 
-            <h2>Performance Overview</h2>
+              <h2>Performance Overview</h2>
 
-            <p>
-              Agent workload and service desk
-              performance indicators
-            </p>
+              <p>
+                Agent workload and service desk
+                performance indicators
+              </p>
 
-          </div>
+            </div>
 
-          {/* KPI CARDS */}
+            {/* KPI CARDS */}
 
-          <section className="ap-card-grid">
+            <section className="ap-card-grid">
 
-            <PerformanceCard
-              title="Total Agents"
-              value={summary.totalAgents}
-              icon={Users}
-              color="indigo"
-              description="Registered support agents"
-            />
+              <PerformanceCard
+                title="Total Agents"
+                value={summary.totalAgents}
+                icon={Users}
+                color="indigo"
+                description="Registered support agents"
+              />
 
-            <PerformanceCard
-              title="Active Agents"
-              value={summary.active}
-              icon={UserCheck}
-              color="cyan"
-              description="Active agent accounts"
-            />
+              <PerformanceCard
+                title="Active Agents"
+                value={summary.active}
+                icon={UserCheck}
+                color="cyan"
+                description="Active agent accounts"
+              />
 
-            <PerformanceCard
-              title="Assigned Tickets"
-              value={formatNumber(
-                summary.assigned
-              )}
-              icon={Ticket}
-              color="purple"
-              description="Total agent workload"
-            />
+              <PerformanceCard
+                title="Assigned Tickets"
+                value={formatNumber(
+                  summary.assigned
+                )}
+                icon={Ticket}
+                color="purple"
+                description="Total agent workload"
+              />
 
-            <PerformanceCard
-              title="Completed Tickets"
-              value={formatNumber(
-                summary.completed
-              )}
-              icon={CheckCircle}
-              color="green"
-              description="Resolved and closed"
-            />
+              <PerformanceCard
+                title="Completed Tickets"
+                value={formatNumber(
+                  summary.completed
+                )}
+                icon={CheckCircle}
+                color="green"
+                description="Resolved and closed"
+              />
 
-            <PerformanceCard
-              title="Pending Tickets"
-              value={formatNumber(
-                summary.pending
-              )}
-              icon={Clock}
-              color="orange"
-              description="Tickets not completed"
-            />
+              <PerformanceCard
+                title="Pending Tickets"
+                value={formatNumber(
+                  summary.pending
+                )}
+                icon={Clock}
+                color="orange"
+                description="Tickets not completed"
+              />
 
-            <PerformanceCard
-              title="SLA Breached"
-              value={formatNumber(
-                summary.slaBreached
-              )}
-              icon={AlertCircle}
-              color="red"
-              description="Tickets exceeding SLA"
-            />
+              <PerformanceCard
+                title="SLA Breached"
+                value={formatNumber(
+                  summary.slaBreached
+                )}
+                icon={AlertCircle}
+                color="red"
+                description="Tickets exceeding SLA"
+              />
 
-            <PerformanceCard
-              title="Resolution Rate"
-              value={formatPercentage(
-                summary.resolutionRate
-              )}
-              icon={TrendingUp}
-              color="green"
-              description="Completed vs assigned"
-            />
+              <PerformanceCard
+                title="Resolution Rate"
+                value={formatPercentage(
+                  summary.resolutionRate
+                )}
+                icon={TrendingUp}
+                color="green"
+                description="Completed vs assigned"
+              />
 
-          </section>
+            </section>
 
-          {/* =================================
+            {/* =================================
               REDESIGNED PERFORMANCE CHARTS
           ================================= */}
 
-          <section className="ap-chart-grid">
+            <section className="ap-chart-grid">
 
-            <DepartmentPerformanceChart
-              data={departmentChart}
-            />
+              <DepartmentPerformanceChart
+                data={departmentChart}
+              />
 
-            <TopAgentsChart
-              data={agentChart}
-            />
+              <TopAgentsChart
+                data={agentChart}
+              />
 
-          </section>
+            </section>
 
           </>)}
 
           {reportOnly && (
-          /* AGENT PERFORMANCE TABLE */
+            /* AGENT PERFORMANCE TABLE */
 
-          <section className="ap-panel">
+            <section className="ap-panel">
 
-            <div className="ap-table-heading">
+              <div className="ap-table-heading">
 
-              <div>
+                <div>
 
-                <h3>
-                  Agent Performance Report
-                </h3>
+                  <h3>
+                    Agent Performance Report
+                  </h3>
 
-                <p>
-                  Detailed agent-wise
-                  performance statistics
-                </p>
+                  <p>
+                    Detailed agent-wise
+                    performance statistics
+                  </p>
+
+                </div>
+
+                <span className="ap-record-count">
+
+                  {filteredAgents.length}{" "}
+                  {filteredAgents.length === 1
+                    ? "Agent"
+                    : "Agents"}
+
+                </span>
 
               </div>
 
-              <span className="ap-record-count">
+              <div className="ap-table-scroll">
 
-                {filteredAgents.length}{" "}
-                {filteredAgents.length === 1
-                  ? "Agent"
-                  : "Agents"}
+                <table className="ap-table">
 
-              </span>
+                  <thead>
 
-            </div>
+                    <tr>
 
-            <div className="ap-table-scroll">
+                      <th>S.No</th>
 
-              <table className="ap-table">
+                      <th>Employee ID</th>
 
-                <thead>
+                      <th>Agent Name</th>
 
-                  <tr>
+                      <th>Department</th>
 
-                    <th>S.No</th>
+                      <th>Account Status</th>
 
-                    <th>Employee ID</th>
+                      <th>Total Assigned</th>
 
-                    <th>Agent Name</th>
+                      <th>In Progress</th>
 
-                    <th>Department</th>
+                      <th>Pending User</th>
 
-                    <th>Account Status</th>
+                      <th>On Hold</th>
 
-                    <th>Total Assigned</th>
+                      <th>Resolved</th>
 
-                    <th>In Progress</th>
+                      <th>Closed</th>
 
-                    <th>Pending User</th>
+                      <th>Reopened</th>
 
-                    <th>On Hold</th>
+                      <th>SLA Met</th>
 
-                    <th>Resolved</th>
+                      <th>SLA Breached</th>
 
-                    <th>Closed</th>
+                      <th>SLA Compliance</th>
 
-                    <th>Reopened</th>
+                      <th>Resolution Rate</th>
 
-                    <th>SLA Met</th>
+                      <th>Avg. Resolution Time</th>
 
-                    <th>SLA Breached</th>
+                      <th>Rating</th>
 
-                    <th>SLA Compliance</th>
+                      <th>Action</th>
 
-                    <th>Resolution Rate</th>
+                    </tr>
 
-                    <th>Avg. Resolution Time</th>
+                  </thead>
 
-                    <th>Rating</th>
+                  <tbody>
 
-                    <th>Action</th>
+                    {filteredAgents.map(
+                      (agent, index) => (
 
-                  </tr>
+                        <tr key={agent.agent_id}>
 
-                </thead>
+                          <td>{index + 1}</td>
 
-                <tbody>
+                          <td>
+                            {agent.employee_id}
+                          </td>
 
-                  {filteredAgents.map(
-                    (agent, index) => (
+                          <td>
 
-                      <tr key={agent.agent_id}>
+                            <div className="ap-agent">
 
-                        <td>{index + 1}</td>
+                              <span className="ap-avatar">
 
-                        <td>
-                          {agent.employee_id}
-                        </td>
+                                {String(
+                                  agent.agent_name || "A"
+                                )
+                                  .charAt(0)
+                                  .toUpperCase()}
 
-                        <td>
+                              </span>
 
-                          <div className="ap-agent">
+                              <div>
 
-                            <span className="ap-avatar">
+                                <strong>
+                                  {agent.agent_name}
+                                </strong>
 
-                              {String(
-                                agent.agent_name || "A"
-                              )
-                                .charAt(0)
-                                .toUpperCase()}
+                                <small>
+                                  {agent.email}
+                                </small>
 
-                            </span>
-
-                            <div>
-
-                              <strong>
-                                {agent.agent_name}
-                              </strong>
-
-                              <small>
-                                {agent.email}
-                              </small>
+                              </div>
 
                             </div>
 
-                          </div>
+                          </td>
 
-                        </td>
+                          <td>
+                            {agent.department}
+                          </td>
 
-                        <td>
-                          {agent.department}
-                        </td>
+                          <td>
 
-                        <td>
+                            <span
+                              className={`ap-status ${agent.is_active
+                                  ? "active"
+                                  : "inactive"
+                                }`}
+                            >
 
-                          <span
-                            className={`ap-status ${
-                              agent.is_active
-                                ? "active"
-                                : "inactive"
-                            }`}
-                          >
+                              {agent.is_active
+                                ? "Active"
+                                : "Inactive"}
 
-                            {agent.is_active
-                              ? "Active"
-                              : "Inactive"}
+                            </span>
 
-                          </span>
+                          </td>
 
-                        </td>
+                          <td>
+                            {agent.total_assigned}
+                          </td>
 
-                        <td>
-                          {agent.total_assigned}
-                        </td>
+                          <td>
+                            {agent.in_progress}
+                          </td>
 
-                        <td>
-                          {agent.in_progress}
-                        </td>
+                          <td>
+                            {agent.pending_user}
+                          </td>
 
-                        <td>
-                          {agent.pending_user}
-                        </td>
+                          <td>
+                            {agent.on_hold}
+                          </td>
 
-                        <td>
-                          {agent.on_hold}
-                        </td>
+                          <td className="ap-green">
+                            {agent.resolved}
+                          </td>
 
-                        <td className="ap-green">
-                          {agent.resolved}
-                        </td>
+                          <td>
+                            {agent.closed}
+                          </td>
 
-                        <td>
-                          {agent.closed}
-                        </td>
+                          <td>
+                            {agent.reopened}
+                          </td>
 
-                        <td>
-                          {agent.reopened}
-                        </td>
+                          <td className="ap-green">
+                            {agent.sla_met}
+                          </td>
 
-                        <td className="ap-green">
-                          {agent.sla_met}
-                        </td>
+                          <td className="ap-red">
+                            {agent.sla_breached}
+                          </td>
 
-                        <td className="ap-red">
-                          {agent.sla_breached}
-                        </td>
+                          <td>
+                            {formatPercentage(
+                              agent.sla_percentage
+                            )}
+                          </td>
 
-                        <td>
-                          {formatPercentage(
-                            agent.sla_percentage
-                          )}
-                        </td>
+                          <td>
 
-                        <td>
+                            <div className="ap-rate">
 
-                          <div className="ap-rate">
+                              <strong>
 
-                            <strong>
+                                {formatPercentage(
+                                  agent.resolution_rate
+                                )}
 
-                              {formatPercentage(
-                                agent.resolution_rate
-                              )}
+                              </strong>
 
-                            </strong>
+                              <div className="ap-progress">
 
-                            <div className="ap-progress">
-
-                              <div
-                                style={{
-                                  width: `${
-                                    Math.min(
+                                <div
+                                  style={{
+                                    width: `${Math.min(
                                       100,
                                       toCount(
                                         agent.resolution_rate
                                       )
                                     )
-                                  }%`,
-                                }}
-                              />
+                                      }%`,
+                                  }}
+                                />
+
+                              </div>
 
                             </div>
 
-                          </div>
+                          </td>
 
-                        </td>
+                          <td>
 
-                        <td>
-
-                          {formatHours(
-                            agent.average_resolution_hours
-                          )}
-
-                        </td>
-
-                        <td>
-
-                          <span className="ap-rating">
-
-                            <Star size={15} />
-
-                            {formatRating(
-                              agent.average_rating
+                            {formatHours(
+                              agent.average_resolution_hours
                             )}
 
-                          </span>
+                          </td>
 
-                        </td>
+                          <td>
 
-                        <td>
+                            <span className="ap-rating">
 
-                          <button
-                            type="button"
-                            className="ap-view-button"
-                            onClick={() =>
-                              setSelectedAgentId(
-                                agent.agent_id
-                              )
-                            }
-                          >
+                              <Star size={15} />
 
-                            <Eye size={16} />
+                              {formatRating(
+                                agent.average_rating
+                              )}
 
-                            View
+                            </span>
 
-                          </button>
+                          </td>
+
+                          <td>
+
+                            <button
+                              type="button"
+                              className="ap-view-button"
+                              onClick={() =>
+                                setSelectedAgentId(
+                                  agent.agent_id
+                                )
+                              }
+                            >
+
+                              <Eye size={16} />
+
+                              View
+
+                            </button>
+
+                          </td>
+
+                        </tr>
+
+                      )
+                    )}
+
+                    {!filteredAgents.length && (
+
+                      <tr>
+
+                        <td
+                          colSpan={19}
+                          className="ap-empty"
+                        >
+
+                          No agents found.
 
                         </td>
 
                       </tr>
 
-                    )
-                  )}
+                    )}
 
-                  {!filteredAgents.length && (
+                  </tbody>
 
-                    <tr>
+                </table>
 
-                      <td
-                        colSpan={19}
-                        className="ap-empty"
-                      >
+              </div>
 
-                        No agents found.
-
-                      </td>
-
-                    </tr>
-
-                  )}
-
-                </tbody>
-
-              </table>
-
-            </div>
-
-          </section>
+            </section>
           )}
 
         </>
