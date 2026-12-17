@@ -1,27 +1,73 @@
+
 from typing import Optional, Literal
 
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import (
+    BaseModel,
+    EmailStr,
+    Field,
+    ConfigDict,
+)
 
+
+# ============================================================
+# LOGIN
+# ============================================================
 
 class LoginRequest(BaseModel):
+
     username: str
+
     password: str
 
+    workspace: Literal["IT", "SAP"]
+
+    sap_module: Optional[
+        Literal["PS", "MM", "FI", "PM"]
+    ] = None
+
+# ============================================================
+# USER CREATE
+# ============================================================
 
 class UserCreate(BaseModel):
-    employee_id: str
-    full_name: str
-    email: EmailStr
-    department_id: int
-    designation: str
-    role: Literal["agent", "manager", "employee"] = "agent"
 
+    employee_id: str
+
+    full_name: str
+
+    email: EmailStr
+
+    department_id: int = Field(gt=0)
+
+    sub_department_id: Optional[int] = Field(
+        default=None,
+        gt=0
+    )
+
+    designation: str
+
+    role: Literal[
+        "agent",
+        "manager",
+        "employee"
+    ] = "agent"
+
+
+# ============================================================
+# FORGOT PASSWORD
+# ============================================================
 
 class ForgotPasswordRequest(BaseModel):
+
     username: str
 
 
+# ============================================================
+# RESET PASSWORD
+# ============================================================
+
 class ResetPasswordRequest(BaseModel):
+
     token: str
 
     password: str = Field(
@@ -30,16 +76,35 @@ class ResetPasswordRequest(BaseModel):
     )
 
 
+# ============================================================
+# TICKET UPDATE
+# ============================================================
+
 class TicketUpdate(BaseModel):
+
+    sub_department_id: Optional[int] = Field(
+        default=None,
+        gt=0
+    )
+
     category: Optional[str] = None
+
     subcategory: Optional[str] = None
 
     impact: Optional[
-        Literal["Low", "Medium", "High"]
+        Literal[
+            "Low",
+            "Medium",
+            "High"
+        ]
     ] = None
 
     urgency: Optional[
-        Literal["Low", "Medium", "High"]
+        Literal[
+            "Low",
+            "Medium",
+            "High"
+        ]
     ] = None
 
     status: Optional[
@@ -57,23 +122,77 @@ class TicketUpdate(BaseModel):
     assigned_to: Optional[int] = None
 
     project_name: Optional[str] = None
+
     site_location: Optional[str] = None
 
     asset_id: Optional[str] = None
+
     device_type: Optional[str] = None
+
     operating_system: Optional[str] = None
 
     payroll_month: Optional[str] = None
+
     from_date: Optional[str] = None
+
     to_date: Optional[str] = None
 
     resolution_notes: Optional[str] = None
 
 
+# ============================================================
+# TICKET CREATE
+# ============================================================
+
+class TicketCreate(BaseModel):
+
+    department_id: int = Field(gt=0)
+
+    sub_department_id: Optional[int] = Field(
+        default=None,
+        gt=0
+    )
+
+    subject: str = Field(
+        min_length=1,
+        max_length=500
+    )
+
+    description: str = Field(
+        min_length=1,
+        max_length=20000
+    )
+
+    category: str = Field(
+        min_length=1,
+        max_length=100
+    )
+
+    impact: Literal[
+        "Low",
+        "Medium",
+        "High"
+    ] = "Medium"
+
+    urgency: Literal[
+        "Low",
+        "Medium",
+        "High"
+    ] = "Medium"
+
+
+# ============================================================
+# FEEDBACK
+# ============================================================
+
 class FeedbackRequest(BaseModel):
+
     token: str
 
-    rating: int = Field(ge=1, le=5)
+    rating: int = Field(
+        ge=1,
+        le=5
+    )
 
     issue_resolved: bool
 
@@ -83,26 +202,24 @@ class FeedbackRequest(BaseModel):
     )
 
 
+# ============================================================
+# DEMO EMAIL
+# ============================================================
+
 class DemoEmailRequest(BaseModel):
+
     sender: EmailStr
+
     recipient: EmailStr
+
     subject: str
+
     body: str
 
-class TicketCreate(BaseModel):
-    department_id: int = Field(gt=0)
-    subject: str = Field(min_length=1, max_length=500)
-    description: str = Field(min_length=1, max_length=20000)
-    category: str = Field(min_length=1, max_length=100)
-    impact: Literal["Low", "Medium", "High"] = "Medium"
-    urgency: Literal["Low", "Medium", "High"] = "Medium"
 
 # ============================================================
-# ORGANIZATION MANAGEMENT SCHEMAS
+# ORGANIZATION BASE SCHEMA
 # ============================================================
-
-from pydantic import ConfigDict
-
 
 class OrganizationBaseSchema(BaseModel):
 

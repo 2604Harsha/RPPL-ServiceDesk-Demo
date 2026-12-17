@@ -3097,3 +3097,478 @@
 }
 
 
+/* =========================================
+   AGENT DEPARTMENT SERVICES
+========================================= */
+
+.agent-dashboard .agent-services-section {
+  margin: 26px 0;
+  min-width: 0;
+}
+
+.agent-dashboard .agent-service-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* =========================================
+   WORKSPACE INFORMATION
+========================================= */
+
+.agent-dashboard .agent-workspace-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 20px;
+  margin: 16px 0 20px;
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f8fafc
+  );
+  border: 1px solid #dbe3f3;
+  border-radius: 14px;
+}
+
+.agent-dashboard .agent-workspace-info-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  background: #e0e7ff;
+  color: #4338ca;
+  border-radius: 12px;
+}
+
+.agent-dashboard .agent-workspace-info-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-dashboard .agent-workspace-info-content strong {
+  display: block;
+  margin-bottom: 5px;
+  color: #1e293b;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.agent-dashboard .agent-workspace-info-content small {
+  display: block;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.agent-dashboard .agent-workspace-access {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: 1px solid #c7d2fe;
+  background: #eef2ff;
+  color: #4338ca;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* =========================================
+   SERVICE COUNT
+========================================= */
+
+.agent-dashboard .agent-service-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border: 1px solid #dbeafe;
+  background: #eff6ff;
+  color: #2563eb;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* =========================================
+   SERVICES GRID
+========================================= */
+
+.agent-dashboard .agent-services-grid {
+  display: grid;
+  grid-template-columns: repeat(
+    3,
+    minmax(0, 1fr)
+  );
+  gap: 16px;
+  min-width: 0;
+}
+
+/* =========================================
+   SERVICE CARD
+========================================= */
+
+.agent-dashboard .agent-service-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  min-height: 94px;
+  padding: 18px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #172033;
+  text-decoration: none;
+  box-shadow: 0 3px 12px rgba(
+    15,
+    23,
+    42,
+    0.035
+  );
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.agent-dashboard .agent-service-card:hover {
+  transform: translateY(-3px);
+  border-color: #a5b4fc;
+  background: #fafbff;
+  box-shadow: 0 10px 25px rgba(
+    79,
+    70,
+    229,
+    0.10
+  );
+  text-decoration: none;
+}
+
+.agent-dashboard .agent-service-card:focus-visible {
+  outline: 3px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   SERVICE ICON
+========================================= */
+
+.agent-dashboard .agent-service-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #eef2ff;
+  color: #4f46e5;
+  transition: transform 0.25s ease;
+}
+
+.agent-dashboard .agent-service-card:hover
+.agent-service-icon {
+  transform: scale(1.08);
+}
+
+.agent-dashboard .agent-service-icon.blue {
+  background: #dbeafe;
+  color: #2563eb;
+}
+
+.agent-dashboard .agent-service-icon.purple {
+  background: #ede9fe;
+  color: #7c3aed;
+}
+
+.agent-dashboard .agent-service-icon.cyan {
+  background: #cffafe;
+  color: #0891b2;
+}
+
+.agent-dashboard .agent-service-icon.orange {
+  background: #ffedd5;
+  color: #ea580c;
+}
+
+.agent-dashboard .agent-service-icon.green {
+  background: #dcfce7;
+  color: #16a34a;
+}
+
+.agent-dashboard .agent-service-icon.red {
+  background: #fee2e2;
+  color: #dc2626;
+}
+
+/* =========================================
+   SERVICE INFORMATION
+========================================= */
+
+.agent-dashboard .agent-service-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.agent-dashboard .agent-service-info h3 {
+  margin: 0 0 6px;
+  color: #172033;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.agent-dashboard .agent-service-info p {
+  margin: 0;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   SERVICE ARROW
+========================================= */
+
+.agent-dashboard .agent-service-arrow {
+  flex-shrink: 0;
+  color: #94a3b8;
+  transition:
+    transform 0.25s ease,
+    color 0.25s ease;
+}
+
+.agent-dashboard .agent-service-card:hover
+.agent-service-arrow {
+  color: #4f46e5;
+  transform: translateX(4px);
+}
+
+/* =========================================
+   EMPTY SERVICES
+========================================= */
+
+.agent-dashboard .agent-services-empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 170px;
+  padding: 25px;
+  box-sizing: border-box;
+  border: 1px dashed #cbd5e1;
+  border-radius: 14px;
+  background: #f8fafc;
+  text-align: center;
+  color: #64748b;
+}
+
+.agent-dashboard .agent-services-empty svg {
+  color: #d97706;
+}
+
+.agent-dashboard .agent-services-empty h3 {
+  margin: 0;
+  color: #334155;
+  font-size: 16px;
+}
+
+.agent-dashboard .agent-services-empty p {
+  margin: 0;
+  max-width: 480px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   WELCOME META
+========================================= */
+
+.agent-dashboard .agent-welcome-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.agent-dashboard .agent-welcome-meta > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* =========================================
+   OVERVIEW ACTIONS
+========================================= */
+
+.agent-dashboard .agent-overview-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.agent-dashboard .agent-last-updated {
+  color: #64748b;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* =========================================
+   REFRESH BUTTON
+========================================= */
+
+.agent-dashboard .agent-refresh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #334155;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.agent-dashboard .agent-refresh-button:hover {
+  background: #eef2ff;
+  color: #4f46e5;
+  border-color: #a5b4fc;
+}
+
+.agent-dashboard .agent-refresh-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   REFRESH ANIMATION
+========================================= */
+
+.agent-refresh-spin {
+  animation: agentServiceSpin 0.8s linear infinite;
+}
+
+@keyframes agentServiceSpin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1200px) {
+
+  .agent-dashboard .agent-services-grid {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+  }
+
+  .agent-dashboard .agent-overview-actions {
+    gap: 8px;
+  }
+
+}
+
+@media (max-width: 768px) {
+
+  .agent-dashboard .agent-section-heading {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .agent-dashboard .agent-workspace-info {
+    flex-wrap: wrap;
+    padding: 14px;
+  }
+
+  .agent-dashboard .agent-workspace-access {
+    margin-left: 60px;
+  }
+
+  .agent-dashboard .agent-overview-actions {
+    width: 100%;
+  }
+
+}
+
+@media (max-width: 600px) {
+
+  .agent-dashboard .agent-services-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .agent-dashboard .agent-service-card {
+    padding: 14px;
+    min-height: 85px;
+  }
+
+  .agent-dashboard .agent-service-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .agent-dashboard .agent-workspace-access {
+    margin-left: 0;
+  }
+
+  .agent-dashboard .agent-last-updated {
+    width: 100%;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .agent-dashboard .agent-service-card,
+  .agent-dashboard .agent-service-icon,
+  .agent-dashboard .agent-service-arrow {
+    transition: none;
+  }
+
+  .agent-dashboard .agent-service-card:hover,
+  .agent-dashboard .agent-service-card:hover
+  .agent-service-icon,
+  .agent-dashboard .agent-service-card:hover
+  .agent-service-arrow {
+    transform: none;
+  }
+
+  .agent-refresh-spin {
+    animation: none;
+  }
+
+}

@@ -18,6 +18,7 @@ load_dotenv()
 
 from models import (
     Department,
+    SubDepartment,
     EmailMessage,
     EmailOutbox,
     FeedbackToken,
@@ -127,29 +128,9 @@ ALLOWED_TEST_EMAILS = {
 # DEPARTMENT CATEGORIES
 # ============================================================
 
-CATEGORIES = {
+from department_services import (CATEGORIES, normalize_department, normalize_sap_module, identify_sap_category, get_sap_module_from_category)
 
-    "IT": [
-        "Hardware Support",
-        "Network & Wi-Fi",
-        "Software Support",
-        "Outlook & Email",
-        "Access & Password",
-        "IT Assets",
-        "System Errors",
-    ],
-
-    "HR": [
-        "Onboarding",
-        "Attendance",
-        "Leave Requests",
-        "Payroll & Payslips",
-        "HR Letters",
-        "Employee Master",
-        "Exit Clearance",
-    ],
-
-}
+SAP_EMAIL = os.getenv("SAP_EMAIL", "").strip().lower()
 
 
 # ============================================================
@@ -674,6 +655,9 @@ def identify_department(db, recipients):
 
         department_codes.add("HR")
 
+    if SAP_EMAIL and SAP_EMAIL in addresses:
+        department_codes.add("SAP")
+
     departments = (
         db.query(Department)
         .filter_by(is_active=True)
@@ -683,7 +667,7 @@ def identify_department(db, recipients):
     matches = [
         department
         for department in departments
-        if department.code in department_codes
+        if normalize_department(department.code) in department_codes
         or (
             department.email
             and department.email.strip().lower() in addresses
@@ -712,6 +696,9 @@ def identify_category(
     body
 ):
 
+    department_code = normalize_department(department_code)
+    if department_code == "SAP":
+        return identify_sap_category(subject, body)
     content = f"{subject} {body}".lower()
 
     rules = {
@@ -1092,7 +1079,18 @@ def create_ticket_from_email(
     # CREATE TICKET
     # ========================================================
 
+    category = identify_category(code, subject, body)
+    module_id = None
+    if department and normalize_department(code) == "SAP":
+        module_code = get_sap_module_from_category(category)
+        matches = [item for item in db.query(SubDepartment).filter_by(department_id=department.id, is_active=True).all() if module_code and normalize_sap_module(item.name) == module_code]
+        if len(matches) == 1:
+            module_id = matches[0].id
+        else:
+            category = "Unclassified"
+
     ticket = Ticket(
+        sub_department_id=module_id,
 
         ticket_number=ticket_number,
 
@@ -1126,11 +1124,7 @@ def create_ticket_from_email(
 
         description=body,
 
-        category=identify_category(
-            code,
-            subject,
-            body
-        ),
+        category=category,
 
         confidential=code in ("HR", "TRIAGE"),
 

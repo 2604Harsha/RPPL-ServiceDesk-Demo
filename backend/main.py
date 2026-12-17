@@ -2,7 +2,6 @@ import os
 import uuid
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query
-from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import Column, Integer, func, or_
 from sqlalchemy.orm import Session
 from collections import Counter
@@ -29,6 +28,7 @@ from email_service import (
 )
 from models import (
     Department,
+    SubDepartment,
     EmailOutbox,
     Feedback,
     FeedbackToken,
@@ -37,6 +37,11 @@ from models import (
     TicketHistory,
     User,
 )
+from ticket_options import (
+    build_ticket_options,
+    validate_ticket_selection,
+)
+from department_services import (normalize_department, normalize_sap_module, get_department_services, get_sap_module_from_category, get_all_sap_services, get_all_services)
 from reporting import make_reporting_router
 from schemas import (
     DemoEmailRequest,
@@ -56,6 +61,8 @@ from security import (
     require_admin,
     verify_password,
 )
+
+from fastapi.middleware.cors import CORSMiddleware
 
 
 
@@ -88,7 +95,9 @@ allowed_origins = [
     "http://127.0.0.1:5173",
 ]
 
-frontend_url = os.getenv("FRONTEND_URL", "").strip().rstrip("/")
+frontend_url = os.getenv(
+    "FRONTEND_URL", ""
+).strip().rstrip("/")
 
 if frontend_url and frontend_url not in allowed_origins:
     allowed_origins.append(frontend_url)
@@ -105,8 +114,287 @@ app.add_middleware(
 # SERIALIZATION
 # ==========================================
 
+def active_module(db, department_id, module_id):
+    module = db.get(SubDepartment, module_id) if module_id else None
+    if module and module.is_active and module.department_id == department_id and normalize_sap_module(module.name):
+        return module
+    return None
+
+
+def resolve_ticket_module(db, department, category, module_id=None):
+    if normalize_department(department.code) != "SAP":
+        if module_id is not None:
+            raise HTTPException(400, "SAP module is not applicable")
+        return None
+    if category == "Unclassified":
+        if module_id is not None and not active_module(db, department.id, module_id):
+            raise HTTPException(400, "Invalid SAP module")
+        return module_id
+    code = get_sap_module_from_category(category)
+    if not code:
+        raise HTTPException(400, "Invalid SAP service")
+    if module_id is not None:
+        module = active_module(db, department.id, module_id)
+        if not module or normalize_sap_module(module.name) != code:
+            raise HTTPException(400, "Service does not match SAP module")
+        return module.id
+    matches = [item for item in db.query(SubDepartment).filter_by(department_id=department.id, is_active=True).all() if normalize_sap_module(item.name) == code]
+    if len(matches) != 1:
+        raise HTTPException(400, "Configure a unique active SAP module for this service")
+    return matches[0].id
+
+
+def get_user_workspace(db, user):
+    department = db.get(Department, user.department_id) if user.department_id else None
+    module = active_module(db, user.department_id, user.sub_department_id)
+    code = normalize_department(department.code) if department else ""
+    module_code = normalize_sap_module(module.name) if module else None
+    services = []
+    if department and department.is_active:
+        if code == "SAP" and user.role == "manager":
+            services = get_all_sap_services()
+        else:
+            services = get_department_services(code, module_code)
+        if code != "SAP" or user.role == "manager":
+            services = list(dict.fromkeys(services + ["Unclassified"]))
+    return {"department_id": user.department_id, "department": department.name if department else None,
+            "department_code": code, "department_active": bool(department and department.is_active),
+            "sub_department_id": module.id if module else None, "sub_department": module.name if module else None,
+            "sub_department_code": module_code, "services": services}
+
+
+# ==========================================
+# WORKSPACE LOGIN VALIDATION
+# ==========================================
+
+def validate_login_workspace(
+    db: Session,
+    user: User,
+    data: LoginRequest,
+):
+
+    selected_workspace = data.workspace
+    selected_module = data.sap_module
+
+    role = str(user.role or "").strip().lower()
+
+    # ======================================
+    # VALIDATE WORKSPACE SELECTION
+    # ======================================
+
+    if selected_workspace == "SAP":
+
+        if selected_module not in {
+            "PS", "MM", "FI", "PM"
+        }:
+
+            raise HTTPException(
+                status_code=400,
+                detail="Please select a valid SAP module."
+            )
+
+    elif selected_module is not None:
+
+        raise HTTPException(
+            status_code=400,
+            detail="SAP module is not applicable to IT workspace."
+        )
+
+    # ======================================
+    # ADMIN AND EMPLOYEE ACCESS
+    # ======================================
+
+    if role in {"admin", "employee"}:
+        return
+
+    # ======================================
+    # AGENT AND MANAGER ACCESS
+    # ======================================
+
+    if role not in {"agent", "manager"}:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Unauthorized account role."
+        )
+
+    workspace = get_user_workspace(db, user)
+
+    department_code = workspace.get(
+        "department_code"
+    )
+
+    department_active = workspace.get(
+        "department_active"
+    )
+
+    assigned_module = workspace.get(
+        "sub_department_code"
+    )
+
+    # ======================================
+    # ACTIVE DEPARTMENT VALIDATION
+    # ======================================
+
+    if not department_active:
+
+        raise HTTPException(
+            status_code=403,
+            detail="Your assigned department is unavailable."
+        )
+
+    # ======================================
+    # IT WORKSPACE VALIDATION
+    # ======================================
+
+    if selected_workspace == "IT":
+
+        if department_code != "IT":
+
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "Access denied. Your account is not "
+                    "authorized to access IT Tickets."
+                )
+            )
+
+        return
+
+    # ======================================
+    # SAP WORKSPACE VALIDATION
+    # ======================================
+
+    if selected_workspace == "SAP":
+
+        if department_code != "SAP":
+
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "Access denied. Your account is not "
+                    "authorized to access SAP Tickets."
+                )
+            )
+
+        # ==================================
+        # SAP MANAGER
+        # ==================================
+
+        if role == "manager":
+            return
+
+        # ==================================
+        # SAP AGENT MODULE VALIDATION
+        # ==================================
+
+        if not assigned_module:
+
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    "No SAP module is assigned to your "
+                    "account. Please contact the administrator."
+                )
+            )
+
+        if assigned_module != selected_module:
+
+            raise HTTPException(
+                status_code=403,
+                detail=(
+                    f"Access denied. Your account is assigned "
+                    f"to SAP {assigned_module}. "
+                    f"Please select SAP {assigned_module} "
+                    f"to sign in."
+                )
+            )
+
+        return
+
+    raise HTTPException(
+        status_code=403,
+        detail="Workspace access denied."
+    )
+
+
+# ==========================================
+# AUTHENTICATION
+# ==========================================
+
+@app.post("/api/auth/login")
+def login(
+    data: LoginRequest,
+    db: Session = Depends(get_db),
+):
+
+    username = data.username.strip().lower()
+
+    # ======================================
+    # FIND USER
+    # ======================================
+
+    user = (
+        db.query(User)
+        .filter(
+            or_(
+                func.lower(User.email) == username,
+                func.lower(User.employee_id) == username,
+            )
+        )
+        .first()
+    )
+
+    # ======================================
+    # VALIDATE CREDENTIALS
+    # ======================================
+
+    if (
+        not user
+        or not user.is_active
+        or not user.password_hash
+        or not verify_password(
+            data.password,
+            user.password_hash
+        )
+    ):
+
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
+
+    # ======================================
+    # VALIDATE SELECTED WORKSPACE
+    # ======================================
+
+    validate_login_workspace(
+        db=db,
+        user=user,
+        data=data,
+    )
+
+    # ======================================
+    # GENERATE ACCESS TOKEN
+    # ======================================
+
+    access_token = create_access_token(user)
+
+    # ======================================
+    # SUCCESSFUL LOGIN RESPONSE
+    # ======================================
+
+    return {
+        "access_token": access_token,
+        "token_type": "bearer",
+        "user": serialize_user(db, user),
+        "workspace": data.workspace,
+        "sap_module": data.sap_module,
+    }
+
+
 def serialize_user(db, user):
-    department = db.get(Department, user.department_id)
+    workspace = get_user_workspace(db, user)
 
     return {
         "id": user.id,
@@ -115,9 +403,7 @@ def serialize_user(db, user):
         "email": user.email,
         "role": user.role,
         "designation": user.designation,
-        "department_id": user.department_id,
-        "department": department.name if department else None,
-        "department_code": department.code if department else None,
+        **workspace,
         "is_active": user.is_active,
     }
 
@@ -141,6 +427,9 @@ def serialize_ticket(db, ticket):
     )
 
     data["department"] = department.name if department else "Manual Triage"
+    module = db.get(SubDepartment, ticket.sub_department_id) if ticket.sub_department_id else None
+    data["sub_department"] = module.name if module else None
+    data["sub_department_code"] = normalize_sap_module(module.name) if module else None
     data["agent_name"] = agent.full_name if agent else "Unassigned"
 
     return data
@@ -152,20 +441,26 @@ def serialize_ticket(db, ticket):
 
 def scoped_tickets(db, user):
     query = db.query(Ticket)
-
-
+    if not user.is_active:
+        return query.filter(Ticket.id.is_(None))
     if user.role == "admin":
         return query
-
-
+    if user.role == "employee":
+        return query.filter(Ticket.requester_id == user.id)
+    workspace = get_user_workspace(db, user)
+    if not workspace["department_active"]:
+        return query.filter(Ticket.id.is_(None))
+    query = query.filter(Ticket.department_id == user.department_id)
+    if user.role == "manager":
+        return query
     if user.role == "agent":
-        return query.filter(
-            Ticket.assigned_to == user.id
-        )
-
-    return query.filter(
-        Ticket.department_id == user.department_id
-    )
+        query = query.filter(Ticket.assigned_to == user.id)
+        if workspace["department_code"] == "SAP":
+            if not workspace["sub_department_id"] or not workspace["services"]:
+                return query.filter(Ticket.id.is_(None))
+            query = query.filter(Ticket.sub_department_id == workspace["sub_department_id"], Ticket.category.in_(workspace["services"]))
+        return query
+    return query.filter(Ticket.id.is_(None))
 
 
 def get_ticket(db, user, ticket_id):
@@ -188,7 +483,7 @@ def get_ticket(db, user, ticket_id):
 # ==========================================
 
 def require_staff(user=Depends(get_current_user)):
-    if user.role not in {"admin", "agent", "manager"}:
+    if not user.is_active or user.role not in {"admin", "agent", "manager"}:
         raise HTTPException(403, "Support staff access required")
     return user
 
@@ -221,36 +516,6 @@ def home():
 # AUTHENTICATION
 # ==========================================
 
-@app.post("/api/auth/login")
-def login(
-    data: LoginRequest,
-    db: Session = Depends(get_db),
-):
-    username = data.username.strip().lower()
-
-    user = (
-        db.query(User)
-        .filter(
-            or_(
-                func.lower(User.email) == username,
-                func.lower(User.employee_id) == username,
-            )
-        )
-        .first()
-    )
-
-    if (
-        not user
-        or not user.is_active
-        or not verify_password(data.password, user.password_hash)
-    ):
-        raise HTTPException(401, "Invalid credentials")
-
-    return {
-        "access_token": create_access_token(user),
-        "token_type": "bearer",
-        "user": serialize_user(db, user),
-    }
 
 
 @app.get("/api/auth/me")
@@ -408,6 +673,13 @@ def create_user(
     if not department or not department.is_active:
         raise HTTPException(400, "Invalid department")
 
+    module_id = data.sub_department_id
+    is_sap = normalize_department(department.code) == "SAP"
+    if module_id is not None and (not is_sap or data.role == "manager" or not active_module(db, department.id, module_id)):
+        raise HTTPException(400, "Invalid SAP module for this account")
+    if is_sap and data.role == "agent" and module_id is None:
+        raise HTTPException(400, "SAP module is required for agents")
+
     existing = (
         db.query(User)
         .filter(
@@ -427,6 +699,7 @@ def create_user(
         full_name=data.full_name,
         email=email,
         department_id=data.department_id,
+        sub_department_id=module_id,
         designation=data.designation,
         role=data.role,
         is_active=False,
@@ -657,43 +930,221 @@ def admin_ticket_charts(
 # TICKET MANAGEMENT
 # ==========================================
 
-@app.get("/api/ticket-options")
-def ticket_options(user=Depends(require_employee), db: Session = Depends(get_db)):
-    departments = db.query(Department).filter_by(is_active=True).order_by(Department.name).all()
-    return [
-        {"id": dept.id, "name": dept.name, "categories": CATEGORIES.get(dept.code, []) + ["Unclassified"]}
-        for dept in departments
-    ]
+@app.get("/api/department-services")
+def department_services(user=Depends(require_staff), db: Session = Depends(get_db)):
+    if user.role == "admin":
+        return {"role": user.role, "services": get_all_services() + ["Unclassified"]}
+    workspace = get_user_workspace(db, user)
+    if not workspace["department_active"]:
+        raise HTTPException(403, "Department unavailable")
+    if user.role == "agent" and workspace["department_code"] == "SAP" and not workspace["sub_department_code"]:
+        raise HTTPException(403, "No SAP module assigned")
+    return {"role": user.role, **workspace}
 
+
+
+# ============================================================
+# GET TICKET CREATION OPTIONS
+# ============================================================
+
+@app.get("/api/ticket-options")
+def ticket_options(
+    user=Depends(require_employee),
+    db: Session = Depends(get_db),
+):
+
+    return build_ticket_options(
+        db=db,
+        user=user,
+    )
+
+# ============================================================
+# CREATE TICKET - EMPLOYEE PORTAL
+# ============================================================
 
 @app.post("/api/tickets", status_code=201)
-def create_ticket(data: TicketCreate, user=Depends(require_employee), db: Session = Depends(get_db)):
-    department = db.get(Department, data.department_id)
-    if not department or not department.is_active:
-        raise HTTPException(400, "Select an active department")
-    if data.category not in CATEGORIES.get(department.code, []) + ["Unclassified"]:
-        raise HTTPException(400, "Select a category for this department")
-    subject, description = data.subject.strip(), data.description.strip()
-    if not subject or not description:
-        raise HTTPException(400, "Enter a subject and description")
+def create_ticket(
+    data: TicketCreate,
+    user=Depends(require_employee),
+    db: Session = Depends(get_db),
+):
 
-    home_department = db.get(Department, user.department_id) if user.department_id else None
-    priority = calculate_priority(data.impact, data.urgency)
-    ticket = Ticket(
-        ticket_number=f"RPPL-{department.code}-{uuid.uuid4().hex[:12].upper()}",
-        requester_id=user.id, requester_name=user.full_name, requester_email=user.email,
-        employee_id=user.employee_id, employee_department=home_department.name if home_department else None,
-        department_id=department.id, category=data.category, subject=subject, description=description,
-        source="Portal", confidential=department.code == "HR", status="New",
-        impact=data.impact, urgency=data.urgency, priority=priority, sla_deadline=calculate_deadline(priority),
+    # ========================================================
+    # VALIDATE DEPARTMENT, SUB-DEPARTMENT AND CATEGORY
+    # ========================================================
+
+    validated = validate_ticket_selection(
+        db=db,
+        user=user,
+        department_id=data.department_id,
+        sub_department_id=data.sub_department_id,
+        category=data.category,
     )
-    db.add(ticket)
-    db.flush()
-    db.add(TicketHistory(ticket_id=ticket.id, changed_by=user.id, new_status="New",
-                         remarks="Ticket submitted through the employee portal"))
-    db.commit()
-    return serialize_ticket(db, ticket)
 
+    # ========================================================
+    # GET SELECTED DEPARTMENT
+    # ========================================================
+
+    department = db.get(
+        Department,
+        validated["department_id"]
+    )
+
+    if not department or not department.is_active:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Select an active department."
+        )
+
+    department_code = normalize_department(
+        department.code
+    )
+
+    # ========================================================
+    # VALIDATE SUBJECT AND DESCRIPTION
+    # ========================================================
+
+    subject = data.subject.strip()
+
+    description = data.description.strip()
+
+    if not subject or not description:
+
+        raise HTTPException(
+            status_code=400,
+            detail="Enter a subject and description."
+        )
+
+    # ========================================================
+    # EMPLOYEE HOME DEPARTMENT
+    # ========================================================
+
+    home_department = (
+        db.get(
+            Department,
+            user.department_id
+        )
+        if user.department_id
+        else None
+    )
+
+    # ========================================================
+    # PRIORITY AND SLA
+    # ========================================================
+
+    priority = calculate_priority(
+        data.impact,
+        data.urgency
+    )
+
+    sla_deadline = calculate_deadline(
+        priority
+    )
+
+    # ========================================================
+    # CREATE TICKET
+    # ========================================================
+
+    ticket = Ticket(
+
+        ticket_number=(
+            f"RPPL-{department.code}-"
+            f"{uuid.uuid4().hex[:12].upper()}"
+        ),
+
+        # EMPLOYEE INFORMATION
+
+        requester_id=user.id,
+
+        requester_name=user.full_name,
+
+        requester_email=user.email,
+
+        employee_id=user.employee_id,
+
+        employee_department=(
+            home_department.name
+            if home_department
+            else None
+        ),
+
+        # DEPARTMENT INFORMATION
+
+        department_id=validated["department_id"],
+
+        sub_department_id=validated["sub_department_id"],
+
+        category=validated["category"],
+
+        # TICKET INFORMATION
+
+        subject=subject,
+
+        description=description,
+
+        ticket_type="Service Request",
+
+        source="Portal",
+
+        confidential=department_code == "HR",
+
+        status="New",
+
+        # PRIORITY INFORMATION
+
+        impact=data.impact,
+
+        urgency=data.urgency,
+
+        priority=priority,
+
+        sla_deadline=sla_deadline,
+    )
+
+    # ========================================================
+    # SAVE TICKET AND HISTORY
+    # ========================================================
+
+    try:
+
+        db.add(ticket)
+
+        db.flush()
+
+        db.add(
+            TicketHistory(
+                ticket_id=ticket.id,
+
+                changed_by=user.id,
+
+                new_status="New",
+
+                remarks=(
+                    "Ticket submitted through "
+                    "the employee portal"
+                ),
+            )
+        )
+
+        db.commit()
+
+        db.refresh(ticket)
+
+    except Exception:
+
+        db.rollback()
+
+        raise
+
+    # ========================================================
+    # RETURN CREATED TICKET
+    # ========================================================
+
+    return serialize_ticket(
+        db,
+        ticket
+    )
 
 
 @app.get("/api/tickets")
@@ -824,6 +1275,7 @@ def agents(
             "id": agent.id,
             "full_name": agent.full_name,
             "department_id": agent.department_id,
+            "sub_department_id": agent.sub_department_id,
         }
         for agent in query.all()
     ]
@@ -981,31 +1433,26 @@ def update_ticket(
             f"Cannot change {old_status} to {new_status}",
         )
 
-    if "assigned_to" in changes:
-        agent_id = changes["assigned_to"]
-
-        if agent_id is not None:
-            agent = db.get(User, agent_id)
-
-            if (
-                not agent
-                or not agent.is_active
-                or agent.role not in ["agent", "manager"]
-                or agent.department_id != ticket.department_id
-            ):
-                raise HTTPException(400, "Invalid department agent")
-
     department = db.get(Department, ticket.department_id)
-
-    if "category" in changes:
-        allowed = CATEGORIES.get(department.code, []) + ["Unclassified"]
-
-        if changes["category"] not in allowed:
-            raise HTTPException(400, "Invalid department category")
-
+    if not department or not department.is_active:
+        raise HTTPException(400, "Invalid department")
+    category = changes.get("category", ticket.category)
+    if category not in CATEGORIES.get(normalize_department(department.code), []) + ["Unclassified"]:
+        raise HTTPException(400, "Invalid department category")
+    module_id = changes.get("sub_department_id", ticket.sub_department_id if category == ticket.category else None)
+    module_id = resolve_ticket_module(db, department, category, module_id)
+    agent_id = changes.get("assigned_to", ticket.assigned_to)
+    if agent_id is not None:
+        agent = db.get(User, agent_id)
+        if not agent or not agent.is_active or agent.role not in {"agent", "manager"} or agent.department_id != department.id:
+            raise HTTPException(400, "Invalid department agent")
+        if normalize_department(department.code) == "SAP" and agent.role == "agent":
+            if not module_id or agent.sub_department_id != module_id or category == "Unclassified":
+                raise HTTPException(400, "Agent does not match the classified SAP module")
     for field, value in changes.items():
         if value is not None or field == "assigned_to":
             setattr(ticket, field, value)
+    ticket.sub_department_id = module_id
 
     if (
         ticket.status in ["Assigned", "In Progress", "Resolved"]
@@ -1078,7 +1525,7 @@ def email_logs(
     if user.role != "admin":
         query = (
             query.join(Ticket, EmailOutbox.ticket_id == Ticket.id)
-            .filter(Ticket.department_id == user.department_id)
+            .filter(Ticket.id.in_(scoped_tickets(db, user).with_entities(Ticket.id)))
         )
 
     records = query.order_by(EmailOutbox.id.desc()).limit(100).all()

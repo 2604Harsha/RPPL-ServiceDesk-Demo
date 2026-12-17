@@ -2510,70 +2510,122 @@ form > .primary-button {
   }
 }
 
+
 /* =========================================
-   ORGANIZATION MANAGEMENT SIDEBAR
+   SAP SUB-DEPARTMENT
 ========================================= */
 
-.sidebar-org-menu {
-  width: 100%;
-  margin: 5px 0;
-}
-
-.sidebar-org-toggle,
-.sidebar-org-link {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  width: 100%;
-  padding: 11px 13px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
-  font-family: inherit;
-  font-size: 13px;
-  text-align: left;
-  text-decoration: none;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.sidebar-org-toggle svg,
-.sidebar-org-link svg {
-  flex-shrink: 0;
-}
-
-.sidebar-org-toggle span {
-  flex: 1;
-}
-
-.sidebar-org-toggle:hover,
-.sidebar-org-link:hover {
-  background: rgba(99, 102, 241, 0.12);
-}
-
-.sidebar-org-toggle.active,
-.sidebar-org-link.active {
-  background: rgba(99, 102, 241, 0.16);
-  color: #818cf8;
-}
-
-.sidebar-org-items {
+.sap-sub-department {
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  margin-top: 5px;
-  padding-left: 12px;
+  gap: 7px;
+  min-width: 0;
+  animation: sapFieldEntry 0.25s ease;
 }
 
-.sidebar-org-link {
+.sap-sub-department select {
+  width: 100%;
+  min-height: 44px;
+  transition: border-color 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.sap-sub-department select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  outline: none;
+}
+
+.required-mark {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.sap-field-hint {
   font-size: 12px;
+  color: #64748b;
+  line-height: 1.5;
 }
 
-.sidebar-org-rotate {
-  transform: rotate(180deg);
+/* =========================================
+   SAP ACCOUNT INFORMATION
+========================================= */
+
+.sap-account-info {
+  padding: 14px 16px;
+  margin: 18px 0;
+  background: #eff6ff;
+  border: 1px solid #dbeafe;
+  border-left: 4px solid #2563eb;
+  border-radius: 10px;
+  animation: sapFieldEntry 0.25s ease;
 }
 
-.sidebar-org-toggle svg {
-  transition: transform 0.2s ease;
+.sap-account-info strong {
+  font-size: 13px;
+  color: #1d4ed8;
+  font-weight: 600;
+}
+
+.sap-account-info p {
+  margin: 6px 0 0;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   EMPLOYEE ACCOUNT STATUS
+========================================= */
+
+.um-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.um-status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.um-status-active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.um-status-pending {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+/* =========================================
+   ANIMATION
+========================================= */
+
+@keyframes sapFieldEntry {
+  from {
+    opacity: 0;
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sap-sub-department,
+  .sap-account-info {
+    animation: none;
+  }
 }

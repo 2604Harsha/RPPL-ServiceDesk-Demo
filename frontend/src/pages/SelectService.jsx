@@ -14,18 +14,16 @@ import {
   Package,
   Wallet,
   Wrench,
-  Calculator,
-  Truck,
-  Users,
-  Code,
-  Server,
-  Layers,
   LogOut,
 } from "lucide-react";
 
 import rithwikLogo from "../assets/Rithwik_logo.jpg.webp";
 
 import "../styles/index.css";
+
+/* =========================================
+   SAP MODULES — ONLY FOUR
+========================================= */
 
 const SAP_MODULES = [
   {
@@ -48,37 +46,11 @@ const SAP_MODULES = [
     name: "Plant Maintenance",
     icon: Wrench,
   },
-  {
-    code: "CO",
-    name: "Controlling",
-    icon: Calculator,
-  },
-  {
-    code: "SD",
-    name: "Sales & Distribution",
-    icon: Truck,
-  },
-  {
-    code: "HCM",
-    name: "Human Capital Management",
-    icon: Users,
-  },
-  {
-    code: "ABAP",
-    name: "Technical Development",
-    icon: Code,
-  },
-  {
-    code: "BASIS",
-    name: "System Administration",
-    icon: Server,
-  },
-  {
-    code: "OTHER",
-    name: "Other SAP Services",
-    icon: Layers,
-  },
 ];
+
+/* =========================================
+   SELECT SERVICE COMPONENT
+========================================= */
 
 export default function SelectService({
   user,
@@ -103,39 +75,80 @@ export default function SelectService({
       "rppl_selected_sap_module"
     );
 
-  /* AUTHENTICATION CHECK */
+  /* =====================================
+     VALID WORKSPACE CHECK
+  ===================================== */
+
+  const validSelection =
+    currentWorkspace === "IT" ||
+    (
+      currentWorkspace === "SAP" &&
+      SAP_MODULES.some(
+        (item) => item.code === currentModule
+      )
+    );
+
+  /* =====================================
+     AUTHENTICATION CHECK
+  ===================================== */
 
   if (!user) {
     return (
-      <Navigate to="/login" replace />
-    );
-  }
-
-  /* ADMIN CANNOT SWITCH WORKSPACE */
-
-  if (role === "admin") {
-    const validSelection =
-      currentWorkspace === "IT" ||
-      (
-        currentWorkspace === "SAP" &&
-        SAP_MODULES.some(
-          (item) => item.code === currentModule
-        )
-      );
-
-    return (
       <Navigate
-        to={
-          validSelection
-            ? "/dashboard"
-            : "/login"
-        }
+        to="/login"
         replace
       />
     );
   }
 
-  /* SELECT IT WORKSPACE */
+  /* =====================================
+     ADMIN CANNOT SWITCH WORKSPACE
+  ===================================== */
+
+  if (role === "admin") {
+    if (validSelection) {
+      return (
+        <Navigate
+          to="/dashboard"
+          replace
+        />
+      );
+    }
+
+    return (
+      <main className="rppl-login">
+
+        <section className="rppl-signin">
+
+          <div className="rppl-login-card">
+
+            <h2>Workspace unavailable</h2>
+
+            <p>
+              Please log out and sign in
+              again with a valid workspace.
+            </p>
+
+            <button
+              type="button"
+              className="rppl-back-login"
+              onClick={onLogout}
+            >
+              <LogOut size={17} />
+              Logout
+            </button>
+
+          </div>
+
+        </section>
+
+      </main>
+    );
+  }
+
+  /* =====================================
+     SELECT IT WORKSPACE
+  ===================================== */
 
   function selectIT() {
     sessionStorage.setItem(
@@ -152,9 +165,18 @@ export default function SelectService({
     });
   }
 
-  /* SELECT SAP MODULE */
+  /* =====================================
+     SELECT SAP MODULE
+  ===================================== */
 
   function selectSAPModule(moduleCode) {
+    const validModule =
+      SAP_MODULES.some(
+        (item) => item.code === moduleCode
+      );
+
+    if (!validModule) return;
+
     sessionStorage.setItem(
       "rppl_selected_service",
       "SAP"
@@ -170,8 +192,16 @@ export default function SelectService({
     });
   }
 
+  /* =====================================
+     MAIN PAGE
+  ===================================== */
+
   return (
     <main className="rppl-login">
+
+      {/* =================================
+          LEFT SIDE INTRODUCTION
+      ================================= */}
 
       <section className="rppl-intro">
 
@@ -199,6 +229,10 @@ export default function SelectService({
 
       </section>
 
+      {/* =================================
+          RIGHT SIDE WORKSPACE SELECTION
+      ================================= */}
+
       <section className="rppl-signin">
 
         <div
@@ -208,6 +242,10 @@ export default function SelectService({
               : ""
           }`}
         >
+
+          {/* =============================
+              IT AND SAP WORKSPACE
+          ============================= */}
 
           {!workspace && (
 
@@ -220,6 +258,8 @@ export default function SelectService({
               <p>
                 Select your ticket workspace.
               </p>
+
+              {/* IT TICKETS */}
 
               <button
                 type="button"
@@ -249,6 +289,8 @@ export default function SelectService({
 
               </button>
 
+              {/* SAP TICKETS */}
+
               <button
                 type="button"
                 className="rppl-workspace-option"
@@ -270,7 +312,7 @@ export default function SelectService({
                   </strong>
 
                   <small>
-                    SAP Functional & Technical Support
+                    SAP PS, MM, FI and PM Support
                   </small>
 
                 </span>
@@ -283,9 +325,15 @@ export default function SelectService({
 
           )}
 
+          {/* =============================
+              SAP MODULE SELECTION
+          ============================= */}
+
           {workspace === "SAP" && (
 
             <div className="rppl-sap-picker">
+
+              {/* BACK BUTTON */}
 
               <button
                 type="button"
@@ -301,13 +349,18 @@ export default function SelectService({
 
               </button>
 
+              {/* SAP MODULE HEADING */}
+
               <h2>
                 Select SAP Module
               </h2>
 
               <p>
-                Choose your SAP module.
+                Choose your SAP module
+                to continue.
               </p>
+
+              {/* FOUR SAP MODULES */}
 
               <div className="rppl-sap-grid">
 
@@ -336,14 +389,14 @@ export default function SelectService({
 
                       <strong>
 
-                        {item.code === "OTHER"
-                          ? "Other SAP"
-                          : `SAP ${item.code}`}
+                        SAP {item.code}
 
                       </strong>
 
                       <small>
+
                         {item.name}
+
                       </small>
 
                     </button>
@@ -357,6 +410,34 @@ export default function SelectService({
 
           )}
 
+          {/* =============================
+              BACK TO CURRENT DASHBOARD
+          ============================= */}
+
+          {validSelection && (
+
+            <button
+              type="button"
+              className="rppl-back-login"
+              onClick={() =>
+                navigate("/dashboard", {
+                  replace: true,
+                })
+              }
+            >
+
+              <ArrowLeft size={17} />
+
+              Back to Dashboard
+
+            </button>
+
+          )}
+
+          {/* =============================
+              LOGOUT
+          ============================= */}
+
           <button
             type="button"
             className="rppl-back-login"
@@ -368,6 +449,8 @@ export default function SelectService({
             Logout
 
           </button>
+
+          {/* FOOTER */}
 
           <p className="rppl-login-footer">
 

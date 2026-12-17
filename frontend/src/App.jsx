@@ -38,6 +38,7 @@ import EmployeeDashboard, {
 } from "./pages/EmployeeDashboard";
 
 import EmployeeProfile from "./pages/EmployeeProfile";
+import SAPDashboard from "./pages/SAPDashboard";
 
 import Login from "./pages/Login";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -813,22 +814,50 @@ function ITAssetsRoute({ user }) {
 /* =========================================
    STAFF DASHBOARD
 ========================================= */
-
 function StaffDashboard({ user }) {
-  if (user.role === "agent") {
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const role = String(user.role || "")
+    .trim()
+    .toLowerCase();
+
+  const department = String(
+    user.department_code || user.department || ""
+  )
+    .trim()
+    .toUpperCase();
+
+  // ADMIN DASHBOARD
+  if (role === "admin") {
+    return <AdminDashboard user={user} />;
+  }
+
+  // AGENT DASHBOARD
+  if (role === "agent") {
     return <AgentDashboard user={user} />;
   }
 
-  if (user.role === "admin") {
-    return <AdminDashboard />;
-  }
+  // MANAGER DASHBOARD
+  if (role === "manager") {
+    if (
+      department === "IT" ||
+      department === "IT SUPPORT"
+    ) {
+      return <ITDashboard user={user} />;
+    }
 
-  if (isITSupport(user)) {
-    return <ITDashboard user={user} />;
-  }
+    if (department === "SAP") {
+      return <SAPDashboard user={user} />;
+    }
 
-  if (user.department_code === "HR") {
-    return <HRDashboard user={user} />;
+    if (
+      department === "HR" ||
+      department === "HUMAN RESOURCES"
+    ) {
+      return <HRDashboard user={user} />;
+    }
   }
 
   return <p>Department is not configured.</p>;

@@ -18,10 +18,6 @@ import {
   FolderTree,
   Wallet,
   Wrench,
-  Calculator,
-  Truck,
-  Code,
-  Server,
   Layers,
   ShieldCheck,
 } from "lucide-react";
@@ -57,36 +53,6 @@ const SAP_MODULES = [
     code: "PM",
     name: "Plant Maintenance",
     icon: Wrench,
-  },
-  {
-    code: "CO",
-    name: "Controlling",
-    icon: Calculator,
-  },
-  {
-    code: "SD",
-    name: "Sales & Distribution",
-    icon: Truck,
-  },
-  {
-    code: "HCM",
-    name: "Human Capital Management",
-    icon: Users,
-  },
-  {
-    code: "ABAP",
-    name: "Technical Development",
-    icon: Code,
-  },
-  {
-    code: "BASIS",
-    name: "System Administration",
-    icon: Server,
-  },
-  {
-    code: "OTHER",
-    name: "Other SAP Services",
-    icon: Layers,
   },
 ];
 
@@ -262,76 +228,167 @@ export default function Login({ onLogin }) {
      LOGIN SUBMISSION
   ===================================== */
 
-  async function submit(event) {
-    event.preventDefault();
+  /* =====================================
+   LOGIN SUBMISSION
+===================================== */
 
-    if (loading) return;
+async function submit(event) {
+  event.preventDefault();
 
-    if (!canShowLogin) {
-      setError(
-        "Please select your ticket workspace."
+  if (loading) return;
+
+  /* VALIDATE WORKSPACE */
+
+  if (!canShowLogin) {
+    setError(
+      "Please select your ticket workspace."
+    );
+
+    return;
+  }
+
+  /* VALIDATE SAP MODULE */
+
+  if (workspace === "SAP" && !sapModule) {
+    setError(
+      "Please select your SAP module."
+    );
+
+    return;
+  }
+
+  /* VALIDATE CREDENTIALS */
+
+  if (!username.trim() || !password) {
+    setError(
+      "Please enter your employee ID or email and password."
+    );
+
+    return;
+  }
+
+  setError("");
+  setMessage("");
+  setLoading(true);
+
+  /* REMOVE PREVIOUS TOKEN */
+
+  sessionStorage.removeItem("token");
+
+  try {
+
+    /* SEND LOGIN REQUEST */
+
+    const res = await api.post(
+      "/auth/login",
+      {
+        username: username.trim(),
+
+        password,
+
+        workspace,
+
+        sap_module:
+          workspace === "SAP"
+            ? sapModule
+            : null,
+      }
+    );
+
+    /* VALIDATE RESPONSE */
+
+    if (
+      !res.data?.access_token ||
+      !res.data?.user
+    ) {
+      throw new Error(
+        "Invalid authentication response."
       );
-
-      return;
     }
 
-    setError("");
-    setMessage("");
-    setLoading(true);
+    /* SAVE AUTHORIZED WORKSPACE */
 
-    try {
-      const res = await api.post(
-        "/auth/login",
-        {
-          username: username.trim(),
-          password,
-        }
-      );
+    sessionStorage.setItem(
+      "rppl_selected_service",
+      res.data.workspace
+    );
 
-      /* SAVE TOKEN */
+    /* SAVE AUTHORIZED SAP MODULE */
 
-      sessionStorage.setItem(
-        "token",
-        res.data.access_token
-      );
-
-      /* SAVE WORKSPACE */
+    if (
+      res.data.workspace === "SAP" &&
+      res.data.sap_module
+    ) {
 
       sessionStorage.setItem(
-        "rppl_selected_service",
-        workspace
+        "rppl_selected_sap_module",
+        res.data.sap_module
       );
 
-      /* SAVE SAP MODULE */
+    } else {
 
-      if (workspace === "SAP") {
-        sessionStorage.setItem(
-          "rppl_selected_sap_module",
-          sapModule
-        );
-      } else {
-        sessionStorage.removeItem(
-          "rppl_selected_sap_module"
-        );
-      }
+      sessionStorage.removeItem(
+        "rppl_selected_sap_module"
+      );
 
-      /* UPDATE LOGGED-IN USER */
+    }
 
-      onLogin(res.data.user);
+    /* SAVE ACCESS TOKEN */
 
-      /* EXISTING ROLE-BASED DASHBOARD */
+    sessionStorage.setItem(
+      "token",
+      res.data.access_token
+    );
 
-      navigate("/dashboard", {
-        replace: true,
-      });
+    /* UPDATE LOGGED-IN USER */
 
-    } catch (err) {
+    onLogin(res.data.user);
+
+    /* REDIRECT TO DASHBOARD */
+
+    navigate("/dashboard", {
+      replace: true,
+    });
+
+  } catch (err) {
+
+    sessionStorage.removeItem("token");
+
+    /* WORKSPACE ACCESS DENIED */
+
+    if (err.response?.status === 403) {
+
+      setError(
+        err.response?.data?.detail ||
+        "Your account is not authorized to access this workspace."
+      );
+
+    }
+
+    /* INVALID CREDENTIALS */
+
+    else if (err.response?.status === 401) {
+
+      setError(
+        "Invalid employee ID, email or password."
+      );
+
+    }
+
+    /* OTHER ERRORS */
+
+    else {
+
       setError(errorMessage(err));
 
-    } finally {
-      setLoading(false);
     }
+
+  } finally {
+
+    setLoading(false);
+
   }
+}
 
   /* =====================================
      FORGOT PASSWORD

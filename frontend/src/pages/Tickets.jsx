@@ -1,48 +1,109 @@
 
-import React, { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import { Download, Search } from "lucide-react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import {
+  Link,
+  useSearchParams,
+} from "react-router-dom";
+
+import {
+  Download,
+  Search,
+  RefreshCw,
+  ShieldCheck,
+  Building2,
+  Database,
+  X,
+} from "lucide-react";
+
 import api, { errorMessage } from "../api";
 
+/* =========================================
+   CONFIGURATION
+========================================= */
+
 const PAGE_SIZE = 20;
+
 const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
 
-const TICKET_COLUMNS = [
-  { header: "Ticket ID", key: "ticket_number", width: 20 },
-  { header: "Subject", key: "subject", width: 48 },
-  { header: "Requester Email", key: "requester_email", width: 36 },
-  { header: "Department", key: "department", width: 22 },
-  { header: "Category", key: "category", width: 26 },
-  { header: "Priority", key: "priority", width: 16 },
-  { header: "Status", key: "status", width: 20 },
-  { header: "Assigned Agent", key: "agent_name", width: 24 },
-  { header: "Created Date", key: "created_at", width: 28 },
+const PRIORITIES = [
+  "Critical",
+  "High",
+  "Medium",
+  "Low",
 ];
 
-const PRIORITIES = ["Critical", "High", "Medium", "Low"];
+const EMPTY_DATA = {
+  items: [],
+  total: 0,
+};
 
-function formatCreatedDate(value) {
-  if (!value) return "—";
+/* =========================================
+   TICKET TABLE COLUMNS
+========================================= */
 
-  const date = new Date(value);
+const TICKET_COLUMNS = [
+  {
+    header: "Ticket ID",
+    key: "ticket_number",
+    width: 20,
+  },
+  {
+    header: "Subject",
+    key: "subject",
+    width: 48,
+  },
+  {
+    header: "Requester Email",
+    key: "requester_email",
+    width: 36,
+  },
+  {
+    header: "Department",
+    key: "department",
+    width: 22,
+  },
+  {
+    header: "Category",
+    key: "category",
+    width: 26,
+  },
+  {
+    header: "Priority",
+    key: "priority",
+    width: 16,
+  },
+  {
+    header: "Status",
+    key: "status",
+    width: 20,
+  },
+  {
+    header: "Assigned Agent",
+    key: "agent_name",
+    width: 24,
+  },
+  {
+    header: "Created Date",
+    key: "created_at",
+    width: 28,
+  },
+];
 
-  return Number.isNaN(date.getTime())
-    ? "—"
-    : date.toLocaleString("en-IN", {
-        timeZone: "Asia/Kolkata",
-        day: "2-digit",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-      });
-}
+/* =========================================
+   DATE FORMAT
+========================================= */
 
-function toExcelIndiaTime(value) {
+function parseTicketDate(value) {
   if (!value) return null;
 
-  let timestamp = String(value).trim().replace(" ", "T");
+  let timestamp = String(value)
+    .trim()
+    .replace(" ", "T");
 
   if (/T.*[+-]\d{2}$/.test(timestamp)) {
     timestamp += ":00";
@@ -54,10 +115,40 @@ function toExcelIndiaTime(value) {
 
   const instant = Date.parse(timestamp);
 
-  if (Number.isNaN(instant)) return null;
-
-  return new Date(instant + IST_OFFSET_MS);
+  return Number.isNaN(instant)
+    ? null
+    : new Date(instant);
 }
+
+function formatCreatedDate(value) {
+  const date = parseTicketDate(value);
+
+  if (!date) return "—";
+
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
+}
+
+function toExcelIndiaTime(value) {
+  const date = parseTicketDate(value);
+
+  if (!date) return null;
+
+  return new Date(
+    date.getTime() + IST_OFFSET_MS
+  );
+}
+
+/* =========================================
+   TICKET CELL
+========================================= */
 
 function ticketCell(ticket, key) {
   if (key === "created_at") {
@@ -66,26 +157,55 @@ function ticketCell(ticket, key) {
 
   if (key === "priority" && ticket.priority) {
     return (
-      <span className={`priority ${ticket.priority.toLowerCase()}`}>
+      <span
+        className={`priority ${String(
+          ticket.priority
+        ).toLowerCase()}`}
+      >
         {ticket.priority}
       </span>
     );
   }
 
   if (key === "status" && ticket.status) {
-    const statusClass = ticket.status
+    const statusClass = String(ticket.status)
       .toLowerCase()
       .replace(/\s+/g, "-");
 
     return (
-      <span className={`ticket-status ${statusClass}`}>
+      <span
+        className={`ticket-status ${statusClass}`}
+      >
         {ticket.status}
       </span>
     );
   }
 
-  return ticket[key] ?? "";
+  if (key === "agent_name") {
+    return ticket.agent_name || "Unassigned";
+  }
+
+  return ticket[key] ?? "—";
 }
+
+/* =========================================
+   REMOVE DUPLICATE TICKETS
+========================================= */
+
+function uniqueTickets(tickets = []) {
+  return Array.from(
+    new Map(
+      tickets.map((ticket) => [
+        ticket.id,
+        ticket,
+      ])
+    ).values()
+  );
+}
+
+/* =========================================
+   GET TICKETS
+========================================= */
 
 async function getTicketsPage(filters, page) {
   const response = await api.get("/tickets", {
@@ -99,143 +219,393 @@ async function getTicketsPage(filters, page) {
   return response.data;
 }
 
+/* =========================================
+   GET ALL FILTERED TICKETS FOR EXPORT
+========================================= */
+
 async function getTicketsForExport(filters) {
-  const firstPage = await getTicketsPage(filters, 1);
+  const firstPage = await getTicketsPage(
+    filters,
+    1
+  );
 
-  const tickets = [...firstPage.items];
+  const tickets = [
+    ...(firstPage.items || []),
+  ];
 
-  const totalPages = Math.ceil(firstPage.total / PAGE_SIZE);
+  const totalPages = Math.ceil(
+    firstPage.total / PAGE_SIZE
+  );
 
-  for (let page = 2; page <= totalPages; page += 1) {
-    const result = await getTicketsPage(filters, page);
-    tickets.push(...result.items);
+  for (
+    let page = 2;
+    page <= totalPages;
+    page += 1
+  ) {
+    const result = await getTicketsPage(
+      filters,
+      page
+    );
+
+    tickets.push(...(result.items || []));
   }
 
-  const uniqueIds = new Set(tickets.map((ticket) => ticket.id));
+  const unique = uniqueTickets(tickets);
 
   if (
     tickets.length !== firstPage.total ||
-    uniqueIds.size !== tickets.length
+    unique.length !== tickets.length
   ) {
     throw new Error(
       "The ticket list changed during export. Please try again."
     );
   }
 
-  return tickets;
+  return unique;
 }
 
+/* =========================================
+   EXCEL EXPORT
+========================================= */
+
 async function downloadTicketsExcel(tickets) {
-  const { default: ExcelJS } = await import("exceljs");
+  const { default: ExcelJS } = await import(
+    "exceljs"
+  );
 
   const workbook = new ExcelJS.Workbook();
-  const sheet = workbook.addWorksheet("Tickets");
 
-  sheet.columns = TICKET_COLUMNS.map((column) => ({
-    ...column,
-    header:
-      column.key === "created_at"
-        ? "Created Date (IST)"
-        : column.header,
-  }));
+  workbook.creator = "RPPL Service Desk";
+
+  const sheet = workbook.addWorksheet(
+    "Tickets"
+  );
+
+  sheet.columns = TICKET_COLUMNS.map(
+    (column) => ({
+      ...column,
+      header:
+        column.key === "created_at"
+          ? "Created Date (IST)"
+          : column.header,
+    })
+  );
 
   for (const ticket of tickets) {
     sheet.addRow({
       ...ticket,
-      created_at: toExcelIndiaTime(ticket.created_at),
+      created_at: toExcelIndiaTime(
+        ticket.created_at
+      ),
     });
   }
 
   sheet.getColumn("created_at").numFmt =
     "dd-mm-yyyy hh:mm:ss AM/PM";
 
-  sheet.getRow(1).font = { bold: true };
-  sheet.views = [{ state: "frozen", ySplit: 1 }];
+  sheet.getRow(1).height = 26;
+
+  sheet.getRow(1).font = {
+    bold: true,
+    color: {
+      argb: "FFFFFFFF",
+    },
+  };
+
+  sheet.getRow(1).fill = {
+    type: "pattern",
+    pattern: "solid",
+    fgColor: {
+      argb: "FF172554",
+    },
+  };
+
+  sheet.getRow(1).alignment = {
+    vertical: "middle",
+    horizontal: "center",
+  };
+
+  sheet.views = [
+    {
+      state: "frozen",
+      ySplit: 1,
+    },
+  ];
 
   sheet.autoFilter = {
-    from: { row: 1, column: 1 },
+    from: {
+      row: 1,
+      column: 1,
+    },
     to: {
       row: 1,
       column: TICKET_COLUMNS.length,
     },
   };
 
-  const buffer = await workbook.xlsx.writeBuffer();
+  const buffer =
+    await workbook.xlsx.writeBuffer();
 
   const blob = new Blob([buffer], {
     type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
 
-  const indiaDate = new Date(Date.now() + IST_OFFSET_MS)
+  const indiaDate = new Date(
+    Date.now() + IST_OFFSET_MS
+  )
     .toISOString()
     .slice(0, 10);
 
   const url = URL.createObjectURL(blob);
+
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = `RPPL-Tickets-${indiaDate}.xlsx`;
+
+  link.download =
+    `RPPL-Tickets-${indiaDate}.xlsx`;
 
   document.body.appendChild(link);
+
   link.click();
+
   link.remove();
 
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  window.setTimeout(
+    () => URL.revokeObjectURL(url),
+    1000
+  );
 }
 
-export default function Tickets() {
-  const [params] = useSearchParams();
+/* =========================================
+   MAIN TICKETS COMPONENT
+========================================= */
+
+export default function Tickets({ user }) {
+  const [params, setParams] =
+    useSearchParams();
 
   const status = params.get("status") || "";
-  const category = params.get("category") || "";
+
+  const category =
+    params.get("category") || "";
+
+  /* =======================================
+     USER PERMISSIONS
+  ======================================= */
+
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
+
+  const isAdmin = role === "admin";
+
+  const isAgent = role === "agent";
+
+  const isManager = [
+    "manager",
+    "ho_admin",
+  ].includes(role);
+
+  /* =======================================
+     FILTER STATES
+  ======================================= */
 
   const [search, setSearch] = useState("");
-  const [priority, setPriority] = useState("");
-  const [departmentId, setDepartmentId] = useState("");
 
-  const [departments, setDepartments] = useState([]);
-  const [departmentError, setDepartmentError] = useState("");
+  const [priority, setPriority] =
+    useState("");
+
+  const [departmentId, setDepartmentId] =
+    useState("");
+
+  const [departments, setDepartments] =
+    useState([]);
+
+  const [
+    departmentError,
+    setDepartmentError,
+  ] = useState("");
+
+  /* =======================================
+     DEPARTMENT SERVICES
+  ======================================= */
+
+  const [workspace, setWorkspace] =
+    useState(null);
+
+  const [services, setServices] =
+    useState([]);
+
+  const [serviceError, setServiceError] =
+    useState("");
+
+  const [
+    servicesLoading,
+    setServicesLoading,
+  ] = useState(true);
+
+  /* =======================================
+     TICKET STATES
+  ======================================= */
 
   const [page, setPage] = useState(1);
 
-  const [data, setData] = useState({
-    items: [],
-    total: 0,
-  });
+  const [data, setData] =
+    useState(EMPTY_DATA);
 
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  const [exporting, setExporting] = useState(false);
-  const [exportMessage, setExportMessage] = useState("");
+  const [loading, setLoading] =
+    useState(true);
 
-  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [refreshCount, setRefreshCount] =
+    useState(0);
+
+  const [lastUpdated, setLastUpdated] =
+    useState(null);
+
+  /* =======================================
+     EXPORT STATES
+  ======================================= */
+
+  const [exporting, setExporting] =
+    useState(false);
+
+  const [exportMessage, setExportMessage] =
+    useState("");
+
+  /* =======================================
+     TICKET DETAILS
+  ======================================= */
+
+  const [
+    selectedTicket,
+    setSelectedTicket,
+  ] = useState(null);
 
   const detailsDialog = useRef(null);
+
+  /* =======================================
+     WORKSPACE INFORMATION
+  ======================================= */
+
+  const departmentCode = String(
+    workspace?.department_code ||
+    user?.department_code ||
+    ""
+  )
+    .trim()
+    .toUpperCase();
+
+  const isSAP = [
+    "SAP",
+    "SAP SUPPORT",
+  ].includes(departmentCode);
+
+  const sapModule =
+    workspace?.sub_department_code ||
+    user?.sub_department_code ||
+    "";
+
+  const departmentName =
+    workspace?.department ||
+    user?.department?.name ||
+    user?.department ||
+    "Assigned Department";
+
+  const subDepartmentName =
+    workspace?.sub_department ||
+    user?.sub_department ||
+    "";
+
+  const effectiveDepartmentId = isAdmin
+    ? departmentId
+    : workspace?.department_id ||
+      user?.department_id ||
+      "";
+
+  /* =======================================
+     ACTIVE FILTERS
+  ======================================= */
 
   const activeFilters = {
     status,
     category,
     priority,
-    department_id: departmentId || undefined,
+
+    department_id:
+      effectiveDepartmentId || undefined,
+
     search: search.trim(),
   };
 
-  // Load departments
+  const invalidCategory =
+    !isAdmin &&
+    !servicesLoading &&
+    !serviceError &&
+    Boolean(category) &&
+    !services.includes(category);
+
+  const canLoadTickets =
+    Boolean(user) &&
+    (
+      isAdmin ||
+      (
+        (isAgent || isManager) &&
+        !servicesLoading &&
+        !serviceError &&
+        Boolean(effectiveDepartmentId)
+      )
+    ) &&
+    !invalidCategory;
+
+  /* =======================================
+     LOAD DEPARTMENTS
+     ADMIN ONLY
+  ======================================= */
+
   useEffect(() => {
     let active = true;
 
+    if (!isAdmin) {
+      setDepartments([]);
+      setDepartmentError("");
+
+      return;
+    }
+
     async function loadDepartments() {
       try {
-        const response = await api.get("/departments");
+        const response = await api.get(
+          "/departments"
+        );
 
         if (active) {
-          setDepartments(response.data || []);
+          const items = Array.isArray(
+            response.data
+          )
+            ? response.data
+            : [];
+
+          setDepartments(
+            Array.from(
+              new Map(
+                items.map((item) => [
+                  item.id,
+                  item,
+                ])
+              ).values()
+            )
+          );
+
           setDepartmentError("");
         }
       } catch (err) {
         if (active) {
-          setDepartmentError(errorMessage(err));
+          setDepartmentError(
+            errorMessage(err)
+          );
         }
       }
     }
@@ -245,76 +615,318 @@ export default function Tickets() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [isAdmin, user?.id]);
 
-  // Reset pagination when filters change
-  useEffect(() => {
-    setPage(1);
-    setExportMessage("");
-  }, [status, category, search, priority, departmentId]);
+  /* =======================================
+     LOAD AUTHORIZED DEPARTMENT SERVICES
+  ======================================= */
 
-  // Fetch filtered tickets
   useEffect(() => {
     let active = true;
+
+    setServicesLoading(true);
+
+    setServiceError("");
+
+    setServices([]);
+
+    setWorkspace(null);
+
+    setData(EMPTY_DATA);
+
+    if (!user) {
+      setServicesLoading(false);
+
+      return;
+    }
+
+    async function loadServices() {
+      try {
+        const response = await api.get(
+          "/department-services"
+        );
+
+        if (active) {
+          const result = response.data || {};
+
+          setWorkspace(result);
+
+          setServices(
+            Array.isArray(result.services)
+              ? [...new Set(result.services)]
+              : []
+          );
+
+          setServiceError("");
+        }
+      } catch (err) {
+        if (active) {
+          setWorkspace(null);
+
+          setServices([]);
+
+          setServiceError(
+            errorMessage(err)
+          );
+        }
+      } finally {
+        if (active) {
+          setServicesLoading(false);
+        }
+      }
+    }
+
+    loadServices();
+
+    return () => {
+      active = false;
+    };
+  }, [
+    user?.id,
+    user?.role,
+    user?.department_id,
+    user?.sub_department_id,
+  ]);
+
+  /* =======================================
+     RESET PAGINATION
+  ======================================= */
+
+  useEffect(() => {
+    setPage(1);
+
+    setExportMessage("");
+  }, [
+    status,
+    category,
+    search,
+    priority,
+    effectiveDepartmentId,
+    user?.id,
+  ]);
+
+  /* =======================================
+     FETCH FILTERED TICKETS
+  ======================================= */
+
+  useEffect(() => {
+    let active = true;
+
+    if (!canLoadTickets) {
+      setData(EMPTY_DATA);
+
+      setLoading(false);
+
+      return;
+    }
+
+    setLoading(true);
+
+    setError("");
 
     const filters = {
       status,
       category,
       priority,
-      department_id: departmentId || undefined,
+
+      department_id:
+        effectiveDepartmentId || undefined,
+
       search: search.trim(),
     };
 
-    const timeout = window.setTimeout(async () => {
-      setLoading(true);
+    const timeout = window.setTimeout(
+      async () => {
+        try {
+          const result =
+            await getTicketsPage(
+              filters,
+              page
+            );
 
-      try {
-        const result = await getTicketsPage(filters, page);
+          if (active) {
+            setData({
+              items: uniqueTickets(
+                result.items || []
+              ),
 
-        if (active) {
-          setData(result);
-          setError("");
+              total: result.total || 0,
+            });
+
+            setLastUpdated(new Date());
+
+            setError("");
+          }
+        } catch (err) {
+          if (active) {
+            setData(EMPTY_DATA);
+
+            setError(
+              errorMessage(err)
+            );
+          }
+        } finally {
+          if (active) {
+            setLoading(false);
+          }
         }
-      } catch (err) {
-        if (active) {
-          setError(errorMessage(err));
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }, 250);
+      },
+      250
+    );
 
     return () => {
       active = false;
+
       window.clearTimeout(timeout);
     };
-  }, [status, category, search, priority, departmentId, page]);
+  }, [
+    status,
+    category,
+    search,
+    priority,
+    effectiveDepartmentId,
+    page,
+    refreshCount,
+    user?.id,
+    canLoadTickets,
+  ]);
 
-  // Open ticket details
+  /* =======================================
+     OPEN TICKET DETAILS DIALOG
+  ======================================= */
+
   useEffect(() => {
     const dialog = detailsDialog.current;
 
-    if (selectedTicket && dialog && !dialog.open) {
+    if (
+      selectedTicket &&
+      dialog &&
+      !dialog.open
+    ) {
       dialog.showModal();
     }
   }, [selectedTicket]);
 
-  // Export filtered tickets
+  /* =======================================
+     CLOSE DETAILS ON ACCOUNT CHANGE
+  ======================================= */
+
+  useEffect(() => {
+    if (detailsDialog.current?.open) {
+      detailsDialog.current.close();
+    }
+
+    setSelectedTicket(null);
+  }, [user?.id]);
+
+  /* =======================================
+     SERVICE SELECTION
+  ======================================= */
+
+  function handleServiceChange(event) {
+    const value = event.target.value;
+
+    const nextParams =
+      new URLSearchParams(params);
+
+    if (value) {
+      nextParams.set(
+        "category",
+        value
+      );
+    } else {
+      nextParams.delete("category");
+    }
+
+    setPage(1);
+
+    setExportMessage("");
+
+    setParams(nextParams);
+  }
+
+  /* =======================================
+     DEPARTMENT SELECTION
+  ======================================= */
+
+  function handleDepartmentChange(event) {
+    setDepartmentId(event.target.value);
+
+    setPage(1);
+
+    const nextParams =
+      new URLSearchParams(params);
+
+    nextParams.delete("category");
+
+    setParams(nextParams);
+  }
+
+  /* =======================================
+     REFRESH
+  ======================================= */
+
+  function handleRefresh() {
+    setRefreshCount(
+      (current) => current + 1
+    );
+
+    setExportMessage("");
+  }
+
+  /* =======================================
+     CLEAR FILTERS
+  ======================================= */
+
+  function handleClearFilters() {
+    setSearch("");
+
+    setPriority("");
+
+    setDepartmentId("");
+
+    setPage(1);
+
+    setExportMessage("");
+
+    const nextParams =
+      new URLSearchParams(params);
+
+    nextParams.delete("category");
+
+    // Preserve the sidebar status and scope.
+
+    setParams(nextParams);
+  }
+
+  /* =======================================
+     EXPORT FILTERED TICKETS
+  ======================================= */
+
   async function handleExport() {
-    if (exporting) return;
+    if (
+      exporting ||
+      loading ||
+      !canLoadTickets
+    ) {
+      return;
+    }
 
     setExporting(true);
+
     setExportMessage("");
 
     try {
-      const tickets = await getTicketsForExport(activeFilters);
+      const tickets =
+        await getTicketsForExport(
+          activeFilters
+        );
 
       if (tickets.length === 0) {
         setExportMessage(
           "No tickets match the selected filters."
         );
+
         return;
       }
 
@@ -327,64 +939,206 @@ export default function Tickets() {
       setExportMessage(
         err.response
           ? errorMessage(err)
-          : err.message || "Excel export failed. Please try again."
+          : err.message ||
+            "Excel export failed. Please try again."
       );
     } finally {
       setExporting(false);
     }
   }
 
-  // Clear manually selected filters
-  function handleClearFilters() {
-    setSearch("");
-    setPriority("");
-    setDepartmentId("");
-    setPage(1);
-    setExportMessage("");
-  }
+  /* =======================================
+     PAGINATION
+  ======================================= */
 
   const totalPages = Math.max(
     1,
     Math.ceil(data.total / PAGE_SIZE)
   );
 
-  const selectedDepartment = departments.find(
-    (department) => String(department.id) === departmentId
-  );
+  useEffect(() => {
+    if (
+      !loading &&
+      page > totalPages
+    ) {
+      setPage(totalPages);
+    }
+  }, [page, totalPages, loading]);
+
+  const selectedDepartment =
+    departments.find(
+      (department) =>
+        String(department.id) ===
+        String(departmentId)
+    );
+
+  /* =======================================
+     PAGE TITLE
+  ======================================= */
+
+  const pageTitle =
+    category ||
+    status ||
+    (isAgent
+      ? "My Tickets"
+      : "All Tickets");
+
+  /* =======================================
+     RENDER
+  ======================================= */
 
   return (
     <div className="tickets-page">
 
-      {/* PAGE HEADING */}
+      {/* ===================================
+          PAGE HEADING
+      =================================== */}
+
       <div className="page-heading">
+
         <div>
-          <h1>{category || status || "All Tickets"}</h1>
-          <p>Manage incoming departmental support requests</p>
+
+          <h1>{pageTitle}</h1>
+
+          <p>
+            {isAgent
+              ? "Manage tickets assigned to your workspace"
+              : "Manage incoming departmental support requests"}
+          </p>
+
         </div>
+
+        {lastUpdated && (
+          <span className="tickets-last-updated">
+
+            Last updated:{" "}
+
+            {lastUpdated.toLocaleTimeString(
+              "en-IN",
+              {
+                timeZone: "Asia/Kolkata",
+                hour: "2-digit",
+                minute: "2-digit",
+                second: "2-digit",
+              }
+            )}
+
+          </span>
+        )}
+
       </div>
 
-      {/* FILTER PANEL */}
+      {/* ===================================
+          AGENT / MANAGER WORKSPACE
+      =================================== */}
+
+      {(isAgent || isManager) && (
+
+        <section
+          className="tickets-workspace-banner"
+        >
+
+          <div className="tickets-workspace-icon">
+
+            {isSAP ? (
+              <Database size={25} />
+            ) : (
+              <Building2 size={25} />
+            )}
+
+          </div>
+
+          <div className="tickets-workspace-content">
+
+            <span className="tickets-workspace-label">
+
+              ASSIGNED WORKSPACE
+
+            </span>
+
+            <h3>
+
+              {departmentName}
+
+              {isSAP && sapModule
+                ? ` - ${sapModule}`
+                : ""}
+
+            </h3>
+
+            <p>
+
+              {isSAP && isAgent
+                ? subDepartmentName ||
+                  "SAP module-based ticket access"
+                : isAgent
+                ? "Access to assigned department services"
+                : "Department-level ticket management"}
+
+            </p>
+
+          </div>
+
+          <div className="tickets-workspace-right">
+
+            <span className="tickets-workspace-access">
+
+              <ShieldCheck size={16} />
+
+              Department Access
+
+            </span>
+
+            <span className="tickets-workspace-count">
+
+              {servicesLoading
+                ? "Loading..."
+                : `${services.length} Services`}
+
+            </span>
+
+          </div>
+
+        </section>
+
+      )}
+
+      {/* ===================================
+          FILTER PANEL
+      =================================== */}
+
       <section
         className="glass panel tickets-filter-panel"
         aria-label="Ticket filters"
       >
+
         <div className="filter-bar tickets-filter-bar">
 
           {/* SEARCH */}
+
           <div className="search-box">
-            <Search size={18} aria-hidden="true" />
+
+            <Search
+              size={18}
+              aria-hidden="true"
+            />
 
             <input
               type="search"
               aria-label="Search tickets"
               placeholder="Search tickets..."
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) =>
+                setSearch(event.target.value)
+              }
             />
+
           </div>
 
           {/* STATUS */}
+
           <div className="tickets-status-filter">
+
             <input
               type="text"
               className="status-readonly"
@@ -392,264 +1146,718 @@ export default function Tickets() {
               readOnly
               aria-label="Selected ticket status"
             />
+
           </div>
 
           {/* PRIORITY */}
+
           <div className="tickets-dropdown-filter">
+
             <select
               aria-label="Filter by priority"
               value={priority}
-              onChange={(event) => setPriority(event.target.value)}
+              onChange={(event) =>
+                setPriority(
+                  event.target.value
+                )
+              }
             >
-              <option value="">All Priorities</option>
+
+              <option value="">
+                All Priorities
+              </option>
 
               {PRIORITIES.map((value) => (
-                <option key={value} value={value}>
+
+                <option
+                  key={value}
+                  value={value}
+                >
                   {value}
                 </option>
+
               ))}
+
             </select>
+
           </div>
 
           {/* DEPARTMENT */}
-          <div className="tickets-dropdown-filter">
-            <select
-              aria-label="Filter by department"
-              value={departmentId}
-              onChange={(event) =>
-                setDepartmentId(event.target.value)
-              }
-            >
-              <option value="">All Departments</option>
 
-              {departments.map((department) => (
-                <option
-                  key={department.id}
-                  value={department.id}
-                >
-                  {department.name}
+          <div className="tickets-dropdown-filter">
+
+            {isAdmin ? (
+
+              <select
+                aria-label="Filter by department"
+                value={departmentId}
+                onChange={
+                  handleDepartmentChange
+                }
+              >
+
+                <option value="">
+                  All Departments
                 </option>
-              ))}
-            </select>
+
+                {departments.map(
+                  (department) => (
+
+                    <option
+                      key={department.id}
+                      value={department.id}
+                    >
+                      {department.name}
+                    </option>
+
+                  )
+                )}
+
+              </select>
+
+            ) : (
+
+              <input
+                type="text"
+                className="status-readonly"
+                value={departmentName}
+                readOnly
+                aria-label="Assigned department"
+              />
+
+            )}
+
           </div>
 
-          {/* TOP-RIGHT ACTION BUTTONS */}
+          {/* SAP MODULE */}
+
+          {isSAP && isAgent && (
+
+            <div className="tickets-dropdown-filter">
+
+              <input
+                type="text"
+                className="status-readonly"
+                value={
+                  sapModule
+                    ? `SAP ${sapModule}`
+                    : "Module Not Assigned"
+                }
+                readOnly
+                aria-label="Assigned SAP module"
+              />
+
+            </div>
+
+          )}
+
+          {/* DEPARTMENT SERVICES */}
+
+          <div className="tickets-dropdown-filter">
+
+            <select
+              aria-label="Filter by department service"
+              value={category}
+              onChange={handleServiceChange}
+              disabled={
+                servicesLoading ||
+                Boolean(serviceError)
+              }
+            >
+
+              <option value="">
+
+                {servicesLoading
+                  ? "Loading Services..."
+                  : "All Services"}
+
+              </option>
+
+              {category &&
+                !services.includes(category) && (
+
+                  <option
+                    value={category}
+                    disabled
+                  >
+                    {category}
+                  </option>
+
+                )}
+
+              {services.map((service) => (
+
+                <option
+                  key={service}
+                  value={service}
+                >
+                  {service}
+                </option>
+
+              ))}
+
+            </select>
+
+          </div>
+
+          {/* ACTION BUTTONS */}
+
           <div className="tickets-filter-actions">
 
-            {(search || priority || departmentId) && (
+            {(search ||
+              priority ||
+              departmentId ||
+              category) && (
+
               <button
                 type="button"
                 className="tickets-clear-filter"
                 onClick={handleClearFilters}
               >
+
+                <X size={15} />
+
                 Clear Filters
+
               </button>
+
             )}
+
+            {/* REFRESH */}
+
+            <button
+              type="button"
+              className="tickets-refresh-btn"
+              onClick={handleRefresh}
+              disabled={
+                loading ||
+                !canLoadTickets
+              }
+            >
+
+              <RefreshCw
+                size={16}
+                className={
+                  loading
+                    ? "tickets-refresh-spin"
+                    : ""
+                }
+              />
+
+              {loading
+                ? "Refreshing..."
+                : "Refresh"}
+
+            </button>
+
+            {/* EXPORT EXCEL */}
 
             <button
               type="button"
               className="tickets-export-btn"
               onClick={handleExport}
-              disabled={exporting || loading}
+              disabled={
+                exporting ||
+                loading ||
+                !canLoadTickets ||
+                Boolean(error) ||
+                data.total === 0
+              }
               aria-busy={exporting}
             >
-              <Download size={16} aria-hidden="true" />
-              {exporting ? "Exporting..." : "Export Excel"}
+
+              <Download
+                size={16}
+                aria-hidden="true"
+              />
+
+              {exporting
+                ? "Exporting..."
+                : "Export Excel"}
+
             </button>
 
           </div>
+
         </div>
 
-        {/* FILTER INFORMATION */}
+        {/* =================================
+            FILTER INFORMATION
+        ================================= */}
+
         <div className="tickets-filter-info">
+
           <span>
-            Selected Status: <strong>{status || "All Statuses"}</strong>
+
+            Status:{" "}
+
+            <strong>
+              {status || "All Statuses"}
+            </strong>
+
           </span>
 
-          {category && (
+          <span>
+
+            Priority:{" "}
+
+            <strong>
+              {priority || "All Priorities"}
+            </strong>
+
+          </span>
+
+          <span>
+
+            Department:{" "}
+
+            <strong>
+
+              {isAdmin
+                ? selectedDepartment?.name ||
+                  "All Departments"
+                : departmentName}
+
+            </strong>
+
+          </span>
+
+          {isSAP && sapModule && (
+
             <span>
-              Category: <strong>{category}</strong>
+
+              SAP Module:{" "}
+
+              <strong>{sapModule}</strong>
+
             </span>
+
           )}
 
           <span>
-            Priority: <strong>{priority || "All Priorities"}</strong>
-          </span>
 
-          <span>
-            Department:{" "}
+            Service:{" "}
+
             <strong>
-              {selectedDepartment?.name || "All Departments"}
+              {category || "All Services"}
             </strong>
+
           </span>
 
           <span>
-            Total Tickets: <strong>{data.total}</strong>
+
+            Total Tickets:{" "}
+
+            <strong>{data.total}</strong>
+
           </span>
+
         </div>
 
+        {/* ERRORS */}
+
         {departmentError && (
-          <p className="error" role="alert">
-            Could not load departments: {departmentError}
+
+          <p
+            className="error"
+            role="alert"
+          >
+            Could not load departments:{" "}
+            {departmentError}
           </p>
+
         )}
+
+        {serviceError && (
+
+          <p
+            className="error"
+            role="alert"
+          >
+            Could not load department services:{" "}
+            {serviceError}
+          </p>
+
+        )}
+
+        {invalidCategory && (
+
+          <p
+            className="error"
+            role="alert"
+          >
+            This service is not available
+            in your assigned workspace.
+            Please select an authorized service.
+          </p>
+
+        )}
+
+        {!servicesLoading &&
+          !serviceError &&
+          isSAP &&
+          isAgent &&
+          !sapModule && (
+
+            <p
+              className="error"
+              role="alert"
+            >
+              No SAP module has been assigned.
+              Contact your administrator.
+            </p>
+
+          )}
 
         {exportMessage && (
-          <p role="status">{exportMessage}</p>
+
+          <p
+            className="tickets-export-message"
+            role="status"
+          >
+            {exportMessage}
+          </p>
+
         )}
+
       </section>
 
-      {/* TICKET RESULTS */}
+      {/* ===================================
+          TICKET RESULTS
+      =================================== */}
+
       <section
         className="glass panel"
         aria-label="Ticket results"
       >
+
         {error && (
-          <div className="error" role="alert">
+
+          <div
+            className="error"
+            role="alert"
+          >
             {error}
           </div>
+
         )}
 
         <div className="table-wrapper">
+
           <table>
+
             <thead>
+
               <tr>
-                {TICKET_COLUMNS.map((column) => (
-                  <th key={column.key} scope="col">
-                    {column.header}
-                  </th>
-                ))}
-                <th scope="col">Action</th>
+
+                {TICKET_COLUMNS.map(
+                  (column) => (
+
+                    <th
+                      key={column.key}
+                      scope="col"
+                    >
+                      {column.header}
+                    </th>
+
+                  )
+                )}
+
+                <th scope="col">
+                  Action
+                </th>
+
               </tr>
+
             </thead>
 
             <tbody>
-              {loading ? (
+
+              {loading ||
+              servicesLoading ? (
+
                 <tr>
-                  <td colSpan={TICKET_COLUMNS.length + 1}>
+
+                  <td
+                    colSpan={
+                      TICKET_COLUMNS.length + 1
+                    }
+                    className="tickets-empty-state"
+                  >
+
                     Loading tickets...
+
                   </td>
+
                 </tr>
-              ) : data.items.length > 0 ? (
+
+              ) : data.items.length > 0 &&
+                canLoadTickets ? (
+
                 data.items.map((ticket) => (
+
                   <tr key={ticket.id}>
-                    {TICKET_COLUMNS.map((column) => (
-                      <td key={column.key}>
-                        {ticketCell(ticket, column.key)}
-                      </td>
-                    ))}
+
+                    {TICKET_COLUMNS.map(
+                      (column) => (
+
+                        <td key={column.key}>
+
+                          {ticketCell(
+                            ticket,
+                            column.key
+                          )}
+
+                        </td>
+
+                      )
+                    )}
 
                     <td>
+
                       <div className="pagination tickets-row-action">
+
                         <button
                           type="button"
                           aria-haspopup="dialog"
                           aria-label={`View details for ticket ${ticket.ticket_number}`}
-                          onClick={() => setSelectedTicket(ticket)}
+                          onClick={() =>
+                            setSelectedTicket(
+                              ticket
+                            )
+                          }
                         >
+
                           View Details
+
                         </button>
+
                       </div>
+
                     </td>
+
                   </tr>
+
                 ))
+
               ) : (
+
                 <tr>
-                  <td colSpan={TICKET_COLUMNS.length + 1}>
-                    No tickets found.
+
+                  <td
+                    colSpan={
+                      TICKET_COLUMNS.length + 1
+                    }
+                    className="tickets-empty-state"
+                  >
+
+                    {invalidCategory
+                      ? "Service access is restricted."
+                      : !canLoadTickets
+                      ? "Workspace unavailable."
+                      : error
+                      ? "Unable to load tickets."
+                      : "No tickets found."}
+
                   </td>
+
                 </tr>
+
               )}
+
             </tbody>
+
           </table>
+
         </div>
 
-        {/* PAGINATION */}
+        {/* =================================
+            PAGINATION
+        ================================= */}
+
         <div className="pagination tickets-pagination">
+
           <button
             type="button"
-            disabled={page <= 1 || loading}
-            onClick={() => setPage((current) => current - 1)}
+            disabled={
+              page <= 1 ||
+              loading ||
+              !canLoadTickets
+            }
+            onClick={() =>
+              setPage(
+                (current) => current - 1
+              )
+            }
           >
+
             Previous
+
           </button>
 
           <span>
+
             Page {page} of {totalPages}
+
           </span>
 
           <button
             type="button"
-            disabled={page >= totalPages || loading}
-            onClick={() => setPage((current) => current + 1)}
+            disabled={
+              page >= totalPages ||
+              loading ||
+              !canLoadTickets
+            }
+            onClick={() =>
+              setPage(
+                (current) => current + 1
+              )
+            }
           >
+
             Next
+
           </button>
+
         </div>
+
       </section>
 
-      {/* READ-ONLY TICKET DETAILS */}
+      {/* ===================================
+          READ-ONLY TICKET DETAILS
+      =================================== */}
+
       <dialog
         ref={detailsDialog}
         className="glass panel ticket-details-dialog"
         aria-labelledby="ticket-details-title"
-        onClose={() => setSelectedTicket(null)}
+        onClose={() =>
+          setSelectedTicket(null)
+        }
       >
+
         {selectedTicket && (
+
           <>
+
             <div className="page-heading">
+
               <div>
+
                 <h2 id="ticket-details-title">
-                  Ticket {selectedTicket.ticket_number}
+
+                  Ticket{" "}
+                  {selectedTicket.ticket_number}
+
                 </h2>
-                <p>{selectedTicket.subject}</p>
+
+                <p>
+                  {selectedTicket.subject}
+                </p>
+
               </div>
+
+              <button
+                type="button"
+                className="tickets-dialog-close"
+                aria-label="Close ticket details"
+                onClick={() =>
+                  detailsDialog.current?.close()
+                }
+              >
+
+                <X size={20} />
+
+              </button>
+
             </div>
 
             <div className="table-wrapper">
+
               <table>
+
                 <thead>
+
                   <tr>
-                    <th scope="col">Field</th>
-                    <th scope="col">Details</th>
+
+                    <th scope="col">
+                      Field
+                    </th>
+
+                    <th scope="col">
+                      Details
+                    </th>
+
                   </tr>
+
                 </thead>
 
                 <tbody>
-                  {TICKET_COLUMNS.map((column) => (
-                    <tr key={column.key}>
-                      <td>{column.header}</td>
-                      <td>
-                        {ticketCell(selectedTicket, column.key) ||
-                          (column.key === "agent_name"
-                            ? "Unassigned"
-                            : "—")}
-                      </td>
-                    </tr>
-                  ))}
+
+                  {TICKET_COLUMNS.map(
+                    (column) => (
+
+                      <tr key={column.key}>
+
+                        <td>
+                          {column.header}
+                        </td>
+
+                        <td>
+
+                          {ticketCell(
+                            selectedTicket,
+                            column.key
+                          )}
+
+                        </td>
+
+                      </tr>
+
+                    )
+                  )}
+
                 </tbody>
+
               </table>
+
             </div>
 
             <div className="pagination">
+
               <Link
                 to={`/tickets/${selectedTicket.id}`}
                 onClick={() => {
-                  if (detailsDialog.current?.open) {
+                  if (
+                    detailsDialog.current?.open
+                  ) {
                     detailsDialog.current.close();
                   }
                 }}
               >
-                Open full ticket
+
+                Open Full Ticket
+
               </Link>
 
               <form method="dialog">
-                <button type="submit">Close</button>
+
+                <button type="submit">
+
+                  Close
+
+                </button>
+
               </form>
+
             </div>
+
           </>
+
         )}
+
       </dialog>
+
     </div>
   );
 }
