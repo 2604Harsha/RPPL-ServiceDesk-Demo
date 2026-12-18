@@ -2918,3 +2918,132 @@
     animation: none;
   }
 }
+
+/* =========================================
+   SAP MODULE ACCESS PERMISSIONS
+========================================= */
+
+.rppl-sap-option {
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+/* =========================================
+   AUTHORIZED MODULE
+========================================= */
+
+.rppl-sap-option.rppl-sap-authorized {
+  background: #f0fdf4;
+  border: 1px solid #86efac;
+  cursor: pointer;
+}
+
+.rppl-sap-option.rppl-sap-authorized:hover {
+  background: #dcfce7;
+  border-color: #16a34a;
+  box-shadow: 0 4px 12px rgba(22, 163, 74, 0.10);
+}
+
+.rppl-sap-authorized .rppl-sap-module-icon {
+  color: #15803d;
+  background: #dcfce7;
+}
+
+/* =========================================
+   RESTRICTED MODULE
+========================================= */
+
+.rppl-sap-option.rppl-sap-locked,
+.rppl-sap-option.rppl-sap-locked:disabled {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  color: #94a3b8;
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.rppl-sap-option.rppl-sap-locked:hover {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  box-shadow: none;
+  transform: none;
+}
+
+.rppl-sap-locked .rppl-sap-module-icon {
+  background: #e2e8f0;
+  color: #64748b;
+}
+
+.rppl-sap-locked strong,
+.rppl-sap-locked small {
+  color: #64748b;
+}
+
+/* =========================================
+   MODULE ACCESS STATUS
+========================================= */
+
+.rppl-module-allowed,
+.rppl-module-locked {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 8px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.rppl-module-allowed {
+  color: #15803d;
+}
+
+.rppl-module-locked {
+  color: #64748b;
+}
+
+/* =========================================
+   ASSIGNED SAP MODULE INFORMATION
+========================================= */
+
+.rppl-sap-access-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 10px 0 14px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 8px;
+  color: #166534;
+  font-size: 12px;
+}
+
+.rppl-sap-access-info svg {
+  flex-shrink: 0;
+}
+
+/* =========================================
+   SAP ACCESS ERROR
+========================================= */
+
+.rppl-sap-access-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 10px 0 14px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  color: #b91c1c;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.rppl-sap-access-error svg {
+  flex-shrink: 0;
+}

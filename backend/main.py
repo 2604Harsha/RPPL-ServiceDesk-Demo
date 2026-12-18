@@ -182,6 +182,9 @@ def validate_login_workspace(
     # VALIDATE WORKSPACE SELECTION
     # ======================================
 
+    if selected_workspace not in {"IT", "SAP", "ADMIN"}:
+        raise HTTPException(400, "Invalid workspace selected.")
+
     if selected_workspace == "SAP":
 
         if selected_module not in {
@@ -197,21 +200,35 @@ def validate_login_workspace(
 
         raise HTTPException(
             status_code=400,
-            detail="SAP module is not applicable to IT workspace."
+            detail="SAP module is not applicable to IT or Admin workspace."
         )
 
     # ======================================
-    # ADMIN AND EMPLOYEE ACCESS
+    # EXCLUSIVE ADMIN LOGIN AND EMPLOYEE ACCESS
     # ======================================
 
-    if role in {"admin", "employee"}:
+    if selected_workspace == "ADMIN":
+        if role != "admin":
+            raise HTTPException(
+                status_code=403,
+                detail="Access denied. Only administrators are authorized to use Admin Login."
+            )
+        return
+
+    if role == "admin":
+        raise HTTPException(
+            status_code=403,
+            detail="Please sign in through Admin Login."
+        )
+
+    if role == "employee" and selected_workspace == "IT":
         return
 
     # ======================================
     # AGENT AND MANAGER ACCESS
     # ======================================
 
-    if role not in {"agent", "manager"}:
+    if role not in {"employee", "agent", "manager"}:
 
         raise HTTPException(
             status_code=403,
@@ -378,7 +395,11 @@ def login(
     # GENERATE ACCESS TOKEN
     # ======================================
 
-    access_token = create_access_token(user)
+    access_token = create_access_token(
+        user,
+        workspace=data.workspace,
+        sap_module=data.sap_module,
+    )
 
     # ======================================
     # SUCCESSFUL LOGIN RESPONSE
@@ -677,8 +698,8 @@ def create_user(
     is_sap = normalize_department(department.code) == "SAP"
     if module_id is not None and (not is_sap or data.role == "manager" or not active_module(db, department.id, module_id)):
         raise HTTPException(400, "Invalid SAP module for this account")
-    if is_sap and data.role == "agent" and module_id is None:
-        raise HTTPException(400, "SAP module is required for agents")
+    if is_sap and data.role in {"agent", "employee"} and module_id is None:
+        raise HTTPException(400, "SAP module is required for employees and agents")
 
     existing = (
         db.query(User)

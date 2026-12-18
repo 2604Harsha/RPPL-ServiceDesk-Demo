@@ -2698,9 +2698,7 @@ input:is(
   display: none !important;
 }
 
-/* =========================================
-   SAP SERVICE LINKS
-========================================= */
+
 
 .sidebar .sap-module-services .menu-link {
   display: flex;

@@ -6,6 +6,7 @@ from pydantic import (
     EmailStr,
     Field,
     ConfigDict,
+    model_validator,
 )
 
 
@@ -19,12 +20,34 @@ class LoginRequest(BaseModel):
 
     password: str
 
-    workspace: Literal["IT", "SAP"]
+    workspace: Literal[
+        "IT",
+        "SAP",
+        "ADMIN"
+    ]
 
     sap_module: Optional[
         Literal["PS", "MM", "FI", "PM"]
     ] = None
 
+    @model_validator(mode="after")
+    def validate_workspace(self):
+
+        if self.workspace == "SAP":
+
+            if self.sap_module is None:
+                raise ValueError(
+                    "Please select a SAP module."
+                )
+
+        elif self.sap_module is not None:
+
+            raise ValueError(
+                "SAP module is not applicable "
+                "to IT or Admin Login."
+            )
+
+        return self
 # ============================================================
 # USER CREATE
 # ============================================================
@@ -146,40 +169,36 @@ class TicketUpdate(BaseModel):
 
 class TicketCreate(BaseModel):
 
-    department_id: int = Field(gt=0)
+    department_id: int
 
-    sub_department_id: Optional[int] = Field(
-        default=None,
-        gt=0
+    sub_department_id: Optional[int] = None
+
+    category: str = Field(
+        min_length=1,
+        max_length=100,
     )
 
     subject: str = Field(
         min_length=1,
-        max_length=500
+        max_length=500,
     )
 
     description: str = Field(
         min_length=1,
-        max_length=20000
-    )
-
-    category: str = Field(
-        min_length=1,
-        max_length=100
+        max_length=20000,
     )
 
     impact: Literal[
         "Low",
         "Medium",
-        "High"
+        "High",
     ] = "Medium"
 
     urgency: Literal[
         "Low",
         "Medium",
-        "High"
+        "High",
     ] = "Medium"
-
 
 # ============================================================
 # FEEDBACK

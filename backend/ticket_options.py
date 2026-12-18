@@ -212,13 +212,14 @@ def build_ticket_options(
                 SubDepartment.is_active.is_(True),
             )
 
-            # SAP agent - assigned module only.
-            # Employees and SAP managers can select
-            # all active modules in their allowed department.
+            # Employees and agents may access only their assigned SAP module.
+            # SAP managers and administrators retain their existing access.
+            if role in {"employee", "agent"}:
 
-            if role == "agent":
-
-                if not user.sub_department_id:
+                if (
+                    not user.sub_department_id
+                    or user.department_id != department.id
+                ):
                     continue
 
                 module_query = module_query.filter(
@@ -299,6 +300,7 @@ def build_ticket_options(
                     "for department ID=%s",
                     department.id,
                 )
+                continue
 
         # ====================================================
         # IT / HR DEPARTMENTS

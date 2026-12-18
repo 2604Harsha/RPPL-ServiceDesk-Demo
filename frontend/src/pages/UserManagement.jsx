@@ -141,11 +141,10 @@ export default function UserManagement() {
     selectedDepartment
   );
 
-  const showSubDepartment =
-    isSAP && form.role !== "manager";
-
   const requiresSubDepartment =
-    isSAP && form.role === "agent";
+    isSAP && ["employee", "agent"].includes(form.role);
+
+  const showSubDepartment = requiresSubDepartment;
 
   /* =======================================
      LOAD SAP SUB-DEPARTMENTS
@@ -644,8 +643,8 @@ export default function UserManagement() {
               <small className="sap-field-hint">
 
                 {requiresSubDepartment
-                  ? "Agent access is restricted to this SAP module."
-                  : "SAP module selection is optional for employees."}
+                  ? "Employee or agent access is restricted to this SAP module."
+                  : "Select the assigned SAP module."}
 
               </small>
 
@@ -713,7 +712,9 @@ export default function UserManagement() {
 
               {form.role === "employee"
 
-                ? "Employees can raise and view their own tickets."
+                ? isSAP
+                  ? "Employees can raise and view their own tickets and access only their assigned SAP module."
+                  : "Employees can raise and view their own tickets."
 
                 : form.role === "manager"
 

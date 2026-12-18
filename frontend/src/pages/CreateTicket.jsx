@@ -145,15 +145,6 @@ export default function CreateTicket({ user }) {
             signal: controller.signal,
           }
         );
-        console.log("Ticket Options:", data);
-
-        console.log(
-          "SAP Department:",
-          data.find(
-            (item) => isSAPDepartment(item)
-          )
-        );
-
         if (controller.signal.aborted) {
           return;
         }
@@ -171,14 +162,31 @@ export default function CreateTicket({ user }) {
           ).values()
         );
 
-        setDepartments(uniqueDepartments);
+        // Keep the server-authorized options and narrow SAP access
+        // further for employees and agents using their assigned IDs.
+        const authorizedDepartments = uniqueDepartments.flatMap((department) => {
+          if (!isSAPDepartment(department) || !["employee", "agent"].includes(role)) {
+            return [department];
+          }
+          if (!user?.sub_department_id || !user?.department_id ||
+              String(department.id) !== String(user.department_id)) {
+            return [];
+          }
+          const modules = (Array.isArray(department.sub_departments)
+            ? department.sub_departments : []).filter((module) =>
+              String(module.id) === String(user.sub_department_id)
+            );
+          return modules.length ? [{ ...department, sub_departments: modules }] : [];
+        });
+
+        setDepartments(authorizedDepartments);
 
         /* Automatically select when only
            one department is authorized. */
 
-        if (uniqueDepartments.length === 1) {
+        if (authorizedDepartments.length === 1) {
           const department =
-            uniqueDepartments[0];
+            authorizedDepartments[0];
 
           setDepartmentId(
             String(department.id)
@@ -491,7 +499,7 @@ export default function CreateTicket({ user }) {
                   disabled={
                     saving ||
                     subDepartments.length <= 1 ||
-                    isAgent
+                    isAgent || isEmployee
                   }
                   required
                 >

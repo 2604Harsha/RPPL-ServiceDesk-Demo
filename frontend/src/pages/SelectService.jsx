@@ -15,6 +15,8 @@ import {
   Wallet,
   Wrench,
   LogOut,
+  LockKeyhole,
+  CheckCircle2,
 } from "lucide-react";
 
 import rithwikLogo from "../assets/Rithwik_logo.jpg.webp";
@@ -22,7 +24,7 @@ import rithwikLogo from "../assets/Rithwik_logo.jpg.webp";
 import "../styles/index.css";
 
 /* =========================================
-   SAP MODULES — ONLY FOUR
+   SAP MODULES
 ========================================= */
 
 const SAP_MODULES = [
@@ -49,6 +51,56 @@ const SAP_MODULES = [
 ];
 
 /* =========================================
+   NORMALIZE VALUE
+========================================= */
+
+function normalizeValue(value) {
+  return String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[-_\s]+/g, "");
+}
+
+/* =========================================
+   GET ASSIGNED SAP MODULE
+========================================= */
+
+function getAssignedSAPModule(user) {
+  if (!user) return "";
+
+  const values = [
+    user.sap_module,
+    user.module_code,
+    user.sub_department_code,
+    user.sub_department_name,
+    user.sub_department?.module_code,
+    user.sub_department?.code,
+    user.sub_department?.name,
+
+    typeof user.sub_department === "string"
+      ? user.sub_department
+      : "",
+  ];
+
+  for (const value of values) {
+    const normalized = normalizeValue(value);
+
+    const matchedModule = SAP_MODULES.find(
+      (item) =>
+        normalized === item.code ||
+        normalized === `SAP${item.code}` ||
+        normalized === normalizeValue(item.name)
+    );
+
+    if (matchedModule) {
+      return matchedModule.code;
+    }
+  }
+
+  return "";
+}
+
+/* =========================================
    SELECT SERVICE COMPONENT
 ========================================= */
 
@@ -61,9 +113,23 @@ export default function SelectService({
   const [workspace, setWorkspace] =
     useState("");
 
+  const [error, setError] =
+    useState("");
+
+  /* =====================================
+     USER ROLE
+  ===================================== */
+
   const role = String(user?.role || "")
     .trim()
     .toLowerCase();
+
+  const assignedSAPModule =
+    getAssignedSAPModule(user);
+
+  /* =====================================
+     CURRENT WORKSPACE
+  ===================================== */
 
   const currentWorkspace =
     sessionStorage.getItem(
@@ -76,15 +142,49 @@ export default function SelectService({
     );
 
   /* =====================================
+     SAP MODULE PERMISSION
+  ===================================== */
+
+  function canAccessSAPModule(moduleCode) {
+    if (!user) return false;
+
+    if (user.is_active === false) {
+      return false;
+    }
+
+    if (role === "admin") {
+      return false;
+    }
+
+    const normalizedModule =
+      normalizeValue(moduleCode);
+
+    if (!assignedSAPModule) {
+      return false;
+    }
+
+    return (
+      assignedSAPModule === normalizedModule
+    );
+  }
+
+  /* =====================================
      VALID WORKSPACE CHECK
   ===================================== */
 
   const validSelection =
-    currentWorkspace === "IT" ||
     (
-      currentWorkspace === "SAP" &&
-      SAP_MODULES.some(
-        (item) => item.code === currentModule
+      role === "admin" &&
+      currentWorkspace === "ADMIN"
+    ) ||
+    (
+      role !== "admin" &&
+      (
+        currentWorkspace === "IT" ||
+        (
+          currentWorkspace === "SAP" &&
+          canAccessSAPModule(currentModule)
+        )
       )
     );
 
@@ -102,10 +202,11 @@ export default function SelectService({
   }
 
   /* =====================================
-     ADMIN CANNOT SWITCH WORKSPACE
+     ADMIN WORKSPACE VALIDATION
   ===================================== */
 
   if (role === "admin") {
+
     if (validSelection) {
       return (
         <Navigate
@@ -122,11 +223,13 @@ export default function SelectService({
 
           <div className="rppl-login-card">
 
-            <h2>Workspace unavailable</h2>
+            <h2>
+              Workspace unavailable
+            </h2>
 
             <p>
               Please log out and sign in
-              again with a valid workspace.
+              again through Admin Login.
             </p>
 
             <button
@@ -134,8 +237,58 @@ export default function SelectService({
               className="rppl-back-login"
               onClick={onLogout}
             >
+
               <LogOut size={17} />
+
               Logout
+
+            </button>
+
+          </div>
+
+        </section>
+
+      </main>
+    );
+  }
+
+  /* =====================================
+     BLOCK NON-ADMIN USERS
+     FROM ADMIN WORKSPACE
+  ===================================== */
+
+  if (
+    role !== "admin" &&
+    currentWorkspace === "ADMIN"
+  ) {
+    return (
+      <main className="rppl-login">
+
+        <section className="rppl-signin">
+
+          <div className="rppl-login-card">
+
+            <h2>
+              Access denied
+            </h2>
+
+            <p>
+              Only administrators are authorized
+              to access the Admin workspace.
+              Please log out and select your
+              authorized workspace.
+            </p>
+
+            <button
+              type="button"
+              className="rppl-back-login"
+              onClick={onLogout}
+            >
+
+              <LogOut size={17} />
+
+              Logout
+
             </button>
 
           </div>
@@ -151,6 +304,9 @@ export default function SelectService({
   ===================================== */
 
   function selectIT() {
+
+    setError("");
+
     sessionStorage.setItem(
       "rppl_selected_service",
       "IT"
@@ -166,16 +322,60 @@ export default function SelectService({
   }
 
   /* =====================================
+     OPEN SAP MODULE SELECTION
+  ===================================== */
+
+  function openSAPWorkspace() {
+
+    setError("");
+
+    setWorkspace("SAP");
+  }
+
+  /* =====================================
      SELECT SAP MODULE
+     WITH ACCESS VALIDATION
   ===================================== */
 
   function selectSAPModule(moduleCode) {
-    const validModule =
-      SAP_MODULES.some(
-        (item) => item.code === moduleCode
+
+    setError("");
+
+    const normalizedModule =
+      normalizeValue(moduleCode);
+
+    const validModule = SAP_MODULES.some(
+      (item) =>
+        item.code === normalizedModule
+    );
+
+    if (!validModule) {
+
+      setError(
+        "Invalid SAP module selected."
       );
 
-    if (!validModule) return;
+      return;
+    }
+
+    /* ===================================
+       CHECK EMPLOYEE MODULE ACCESS
+    =================================== */
+
+    if (
+      !canAccessSAPModule(normalizedModule)
+    ) {
+
+      setError(
+        `You are not authorized to access SAP ${normalizedModule}.`
+      );
+
+      return;
+    }
+
+    /* ===================================
+       SAVE AUTHORIZED SAP WORKSPACE
+    =================================== */
 
     sessionStorage.setItem(
       "rppl_selected_service",
@@ -184,12 +384,23 @@ export default function SelectService({
 
     sessionStorage.setItem(
       "rppl_selected_sap_module",
-      moduleCode
+      normalizedModule
     );
 
     navigate("/dashboard", {
       replace: true,
     });
+  }
+
+  /* =====================================
+     BACK TO WORKSPACES
+  ===================================== */
+
+  function backToWorkspaces() {
+
+    setError("");
+
+    setWorkspace("");
   }
 
   /* =====================================
@@ -220,8 +431,8 @@ export default function SelectService({
           <p className="rppl-intro-copy">
 
             Welcome, {user.full_name}.
-            Select your service workspace
-            to continue.
+            Select your authorized service
+            workspace to continue.
 
           </p>
 
@@ -294,9 +505,7 @@ export default function SelectService({
               <button
                 type="button"
                 className="rppl-workspace-option"
-                onClick={() =>
-                  setWorkspace("SAP")
-                }
+                onClick={openSAPWorkspace}
               >
 
                 <div className="rppl-workspace-icon">
@@ -338,9 +547,7 @@ export default function SelectService({
               <button
                 type="button"
                 className="rppl-sap-back"
-                onClick={() =>
-                  setWorkspace("")
-                }
+                onClick={backToWorkspaces}
               >
 
                 <ArrowLeft size={17} />
@@ -356,11 +563,74 @@ export default function SelectService({
               </h2>
 
               <p>
-                Choose your SAP module
-                to continue.
+                Choose your authorized SAP
+                module to continue.
               </p>
 
-              {/* FOUR SAP MODULES */}
+              {/* ASSIGNED MODULE */}
+
+              {assignedSAPModule && (
+
+                <div className="rppl-sap-access-info">
+
+                  <CheckCircle2 size={17} />
+
+                  <span>
+
+                    Assigned Module:
+                    {" "}
+                    <strong>
+                      SAP {assignedSAPModule}
+                    </strong>
+
+                  </span>
+
+                </div>
+
+              )}
+
+              {/* NO SAP MODULE ASSIGNED */}
+
+              {!assignedSAPModule && (
+
+                <div className="rppl-sap-access-error">
+
+                  <LockKeyhole size={17} />
+
+                  <span>
+
+                    No SAP module is assigned
+                    to your account.
+                    Please contact the administrator.
+
+                  </span>
+
+                </div>
+
+              )}
+
+              {/* ACCESS ERROR */}
+
+              {error && (
+
+                <div
+                  className="rppl-sap-access-error"
+                  role="alert"
+                >
+
+                  <LockKeyhole size={17} />
+
+                  <span>
+                    {error}
+                  </span>
+
+                </div>
+
+              )}
+
+              {/* =========================
+                  FOUR SAP MODULES
+              ========================= */}
 
               <div className="rppl-sap-grid">
 
@@ -368,12 +638,31 @@ export default function SelectService({
 
                   const Icon = item.icon;
 
+                  const hasAccess =
+                    canAccessSAPModule(
+                      item.code
+                    );
+
                   return (
 
                     <button
                       key={item.code}
                       type="button"
-                      className="rppl-sap-option"
+
+                      disabled={!hasAccess}
+
+                      className={`rppl-sap-option ${
+                        hasAccess
+                          ? "rppl-sap-authorized"
+                          : "rppl-sap-locked"
+                      }`}
+
+                      title={
+                        hasAccess
+                          ? `Open SAP ${item.code}`
+                          : `Access restricted to SAP ${item.code}`
+                      }
+
                       onClick={() =>
                         selectSAPModule(
                           item.code
@@ -381,11 +670,15 @@ export default function SelectService({
                       }
                     >
 
+                      {/* MODULE ICON */}
+
                       <div className="rppl-sap-module-icon">
 
                         <Icon size={22} />
 
                       </div>
+
+                      {/* MODULE CODE */}
 
                       <strong>
 
@@ -393,11 +686,37 @@ export default function SelectService({
 
                       </strong>
 
+                      {/* MODULE NAME */}
+
                       <small>
 
                         {item.name}
 
                       </small>
+
+                      {/* ACCESS STATUS */}
+
+                      {hasAccess ? (
+
+                        <span className="rppl-module-allowed">
+
+                          <CheckCircle2 size={13} />
+
+                          Access Allowed
+
+                        </span>
+
+                      ) : (
+
+                        <span className="rppl-module-locked">
+
+                          <LockKeyhole size={13} />
+
+                          Access Restricted
+
+                        </span>
+
+                      )}
 
                     </button>
 

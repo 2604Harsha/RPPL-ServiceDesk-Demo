@@ -2,11 +2,6 @@ from sqlalchemy import inspect, text
 
 from database import engine
 
-
-# ==========================================
-# DATABASE RESET
-# ==========================================
-
 def reset_database():
 
     print("=" * 60)
@@ -18,10 +13,6 @@ def reset_database():
 
     print(f"Database Name : {database_name}")
     print(f"Database Host : {database_host}")
-
-    # ==========================================
-    # DATABASE SAFETY CHECK
-    # ==========================================
 
     if engine.dialect.name != "postgresql":
         print("ERROR: PostgreSQL database required.")
@@ -69,10 +60,6 @@ def reset_database():
             print("\nDatabase reset cancelled.")
             return
 
-        # ==========================================
-        # CLEAR ALL TABLE DATA
-        # ==========================================
-
         preparer = engine.dialect.identifier_preparer
 
         table_names = ", ".join(
@@ -108,10 +95,6 @@ def reset_database():
 
         engine.dispose()
 
-
-# ==========================================
-# RUN SCRIPT
-# ==========================================
 
 if __name__ == "__main__":
     reset_database()

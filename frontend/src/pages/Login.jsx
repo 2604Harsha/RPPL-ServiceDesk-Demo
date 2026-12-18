@@ -60,6 +60,34 @@ const SAP_MODULES = [
    LOGIN COMPONENT
 ========================================= */
 
+function getAssignedSAPModule(user) {
+  const normalize = (value) => String(value || "")
+    .trim().toUpperCase().replace(/[-_\s]+/g, "");
+
+  const values = [
+    user?.sap_module,
+    user?.module_code,
+    user?.sub_department_code,
+    user?.sub_department_name,
+    user?.sub_department?.module_code,
+    user?.sub_department?.code,
+    user?.sub_department?.name,
+    typeof user?.sub_department === "string" ? user.sub_department : "",
+  ];
+
+  const matches = new Set();
+  for (const value of values) {
+    const normalized = normalize(value);
+    const module = SAP_MODULES.find((item) =>
+      normalized === item.code ||
+      normalized === `SAP${item.code}` ||
+      normalized === normalize(item.name)
+    );
+    if (module) matches.add(module.code);
+  }
+  return matches.size === 1 ? [...matches][0] : "";
+}
+
 export default function Login({ onLogin }) {
   const navigate = useNavigate();
 
@@ -98,6 +126,7 @@ export default function Login({ onLogin }) {
   );
 
   const canShowLogin =
+    workspace === "ADMIN" ||
     workspace === "IT" ||
     (
       workspace === "SAP" &&
@@ -124,7 +153,7 @@ export default function Login({ onLogin }) {
   function selectWorkspace(service) {
     if (loading) return;
 
-    if (!["IT", "SAP"].includes(service)) {
+    if (!["IT", "SAP", "ADMIN"].includes(service)) {
       return;
     }
 
@@ -274,6 +303,8 @@ async function submit(event) {
   /* REMOVE PREVIOUS TOKEN */
 
   sessionStorage.removeItem("token");
+  sessionStorage.removeItem("rppl_selected_service");
+  sessionStorage.removeItem("rppl_selected_sap_module");
 
   try {
 
@@ -304,6 +335,38 @@ async function submit(event) {
       throw new Error(
         "Invalid authentication response."
       );
+    }
+
+    // Defense in depth: backend must enforce these rules before issuing a token.
+    const role = String(res.data.user.role || "").trim().toLowerCase();
+    if (workspace === "ADMIN" && role !== "admin") {
+      throw new Error("Access denied. Only administrators are authorized to use Admin Login.");
+    }
+    if (workspace !== "ADMIN" && role === "admin") {
+      throw new Error("Please sign in through Admin Login.");
+    }
+    if (res.data.workspace !== workspace) {
+      throw new Error("The server did not authorize the selected workspace.");
+    }
+    if (workspace === "SAP" && res.data.sap_module !== sapModule) {
+      throw new Error("The server did not authorize the selected SAP module.");
+    }
+
+    // Verify the account assignment independently of the requested module.
+    if (res.data.user.is_active === false) {
+      throw new Error("Your account is inactive. Contact the administrator.");
+    }
+
+    if (workspace === "SAP") {
+      const assignedModule = getAssignedSAPModule(res.data.user);
+
+      if (!assignedModule) {
+        throw new Error("Your SAP module assignment could not be verified. Contact the administrator.");
+      }
+
+      if (assignedModule !== sapModule) {
+        throw new Error(`Access denied. Your account is not authorized to access SAP ${sapModule}.`);
+      }
     }
 
     /* SAVE AUTHORIZED WORKSPACE */
@@ -353,6 +416,8 @@ async function submit(event) {
   } catch (err) {
 
     sessionStorage.removeItem("token");
+  sessionStorage.removeItem("rppl_selected_service");
+  sessionStorage.removeItem("rppl_selected_sap_module");
 
     /* WORKSPACE ACCESS DENIED */
 
@@ -379,7 +444,7 @@ async function submit(event) {
 
     else {
 
-      setError(errorMessage(err));
+      setError(err.response ? errorMessage(err) : (err.message || "Sign in failed."));
 
     }
 
@@ -690,6 +755,22 @@ async function submit(event) {
 
               </button>
 
+              {/* ADMIN LOGIN */}
+              <button
+                type="button"
+                className="rppl-workspace-option"
+                onClick={() => selectWorkspace("ADMIN")}
+              >
+                <div className="rppl-workspace-icon">
+                  <ShieldCheck size={27} />
+                </div>
+                <span>
+                  <strong>Admin Login</strong>
+                  <small>System administration. Authorized administrators only.</small>
+                </span>
+                <ArrowRight size={19} />
+              </button>
+
             </div>
 
           )}
@@ -799,7 +880,9 @@ async function submit(event) {
 
                 <div className="rppl-current-service">
 
-                  {workspace === "SAP" ? (
+                  {workspace === "ADMIN" ? (
+                    <ShieldCheck size={19} />
+                  ) : workspace === "SAP" ? (
                     <Database size={19} />
                   ) : (
                     <Monitor size={19} />
@@ -812,13 +895,13 @@ async function submit(event) {
                         ? sapModule === "OTHER"
                           ? "Other SAP Service Desk"
                           : `SAP ${sapModule} Service Desk`
-                        : "IT Service Desk"}
+                        : workspace === "ADMIN" ? "Admin Portal" : "IT Service Desk"}
                     </strong>
 
                     <small>
                       {workspace === "SAP"
                         ? selectedSAPModule?.name
-                        : "IT Support Services"}
+                        : workspace === "ADMIN" ? "Administrators only" : "IT Support Services"}
                     </small>
 
                   </div>
@@ -929,16 +1012,14 @@ async function submit(event) {
                     </div>
 
                     <h2 id="signin-title">
-                      Employee sign in
+                      {workspace === "ADMIN" ? "Administrator sign in" : "Employee sign in"}
                     </h2>
 
                   </div>
 
                   <p className="rppl-form-intro">
 
-                    Enter your RPPL credentials
-                    to access your selected
-                    workspace.
+                    {workspace === "ADMIN" ? "Enter your authorized administrator credentials." : "Enter your RPPL credentials to access your selected workspace."}
 
                   </p>
 

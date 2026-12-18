@@ -86,44 +86,62 @@ const NOTIFICATION_REFRESH_MS = 15000;
    AGENT    - PROFILE, LOGOUT
    EMPLOYEE - PROFILE, PASSWORD, LOGOUT
 ========================================= */
-function RequireService({ children }) {
-  const workspace = sessionStorage.getItem(
-    "rppl_selected_service"
-  );
+const SAP_MODULE_CODES = ["PS", "MM", "FI", "PM"];
 
-  const sapModule = sessionStorage.getItem(
-    "rppl_selected_sap_module"
-  );
+function normalizeSAPValue(value) {
+  return String(value || "").trim().toUpperCase().replace(/[-_\s]+/g, "");
+}
 
-  const validSAPModules = [
-    "PS",
-    "MM",
-    "FI",
-    "PM",
-    "CO",
-    "SD",
-    "HCM",
-    "ABAP",
-    "BASIS",
-    "OTHER",
+function getAssignedSAPModule(user) {
+  const values = [
+    user?.sap_module,
+    user?.module_code,
+    user?.sub_department_code,
+    user?.sub_department_name,
+    user?.sub_department?.module_code,
+    user?.sub_department?.code,
+    user?.sub_department?.name,
+    typeof user?.sub_department === "string" ? user.sub_department : "",
   ];
-
-  const validWorkspace =
-    workspace === "IT" ||
-    (
-      workspace === "SAP" &&
-      validSAPModules.includes(sapModule)
+  const names = { PS: "PROJECTSYSTEM", MM: "MATERIALSMANAGEMENT", FI: "FINANCIALACCOUNTING", PM: "PLANTMAINTENANCE" };
+  for (const value of values) {
+    const normalized = normalizeSAPValue(value);
+    const match = SAP_MODULE_CODES.find(code =>
+      normalized === code || normalized === `SAP${code}` || normalized === names[code]
     );
+    if (match) return match;
+  }
+  return "";
+}
 
-  if (!validWorkspace) {
-    return (
-      <Navigate
-        to="/select-service"
-        replace
-      />
-    );
+function hasValidWorkspace(user) {
+  if (!user || user.is_active === false) return false;
+
+  const role = String(user.role || "").trim().toLowerCase();
+  const workspace = sessionStorage.getItem("rppl_selected_service");
+  const sapModule = sessionStorage.getItem("rppl_selected_sap_module");
+
+  if (role === "admin") return workspace === "ADMIN" && !sapModule;
+  if (!["employee", "agent", "manager"].includes(role)) return false;
+
+  const department = String(user.department_code || user.department?.code || user.department || "")
+    .trim().toUpperCase().replace(/[-_\s]+/g, " ");
+  const isSAP = ["SAP", "SAP SUPPORT", "SAP SERVICES"].includes(department);
+
+  if (workspace === "IT") {
+    return !sapModule && (role === "employee" || ["IT", "IT SUPPORT"].includes(department));
   }
 
+  if (workspace !== "SAP" || !SAP_MODULE_CODES.includes(sapModule)) return false;
+  if (role === "manager") return isSAP;
+  if (role === "agent" && !isSAP) return false;
+
+  return getAssignedSAPModule(user) === sapModule;
+}
+
+function RequireService({ user, children }) {
+  if (!user) return <Navigate to="/login" replace />;
+  if (!hasValidWorkspace(user)) return <Navigate to="/select-service" replace />;
   return children;
 }
 
@@ -976,9 +994,8 @@ export default function App() {
   const isAdmin = role === "admin" && user?.is_active !== false;
   const isAgent = role === "agent";
 
-  const workspace = sessionStorage.getItem("rppl_selected_service");
   const homePath = user
-    ? (["IT", "SAP"].includes(workspace) ? "/dashboard" : "/select-service")
+    ? (hasValidWorkspace(user) ? "/dashboard" : "/select-service")
     : "/login";
 
   function handleLogin(authenticatedUser) {
@@ -1042,7 +1059,7 @@ export default function App() {
         path="/select-service"
         element={
           user ? (
-            <SelectService user={user} onLogout={logout} />
+            <SelectService user={user} onLogout={logout} validSelection={hasValidWorkspace(user)} />
           ) : (
             <Navigate to="/login" replace />
           )
@@ -1052,7 +1069,7 @@ export default function App() {
       {user && (
         <Route
           element={
-            <RequireService>
+            <RequireService user={user}>
               <AppLayout
                 key={user.id}
                 user={user}
