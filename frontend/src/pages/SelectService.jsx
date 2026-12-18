@@ -61,6 +61,16 @@ function normalizeValue(value) {
     .replace(/[-_\s]+/g, "");
 }
 
+function isSAPDepartment(user) {
+  return [
+    user?.department_code,
+    user?.department_name,
+    user?.department?.code,
+    user?.department?.name,
+    typeof user?.department === "string" ? user.department : "",
+  ].some((value) => ["SAP", "SAPSUPPORT", "SAPSERVICES"].includes(normalizeValue(value)));
+}
+
 /* =========================================
    GET ASSIGNED SAP MODULE
 ========================================= */
@@ -124,6 +134,8 @@ export default function SelectService({
     .trim()
     .toLowerCase();
 
+  const isSAPManager = role === "manager" && isSAPDepartment(user) && user?.department_active === true && user?.is_active !== false;
+
   const assignedSAPModule =
     getAssignedSAPModule(user);
 
@@ -146,26 +158,12 @@ export default function SelectService({
   ===================================== */
 
   function canAccessSAPModule(moduleCode) {
-    if (!user) return false;
-
-    if (user.is_active === false) {
-      return false;
-    }
-
-    if (role === "admin") {
-      return false;
-    }
-
-    const normalizedModule =
-      normalizeValue(moduleCode);
-
-    if (!assignedSAPModule) {
-      return false;
-    }
-
-    return (
-      assignedSAPModule === normalizedModule
-    );
+    if (!user || user.is_active === false || role === "admin") return false;
+    const normalizedModule = normalizeValue(moduleCode);
+    if (!SAP_MODULES.some((item) => item.code === normalizedModule)) return false;
+    if (isSAPManager) return true;
+    if (role === "manager") return false;
+    return assignedSAPModule === normalizedModule;
   }
 
   /* =====================================
@@ -180,7 +178,7 @@ export default function SelectService({
     (
       role !== "admin" &&
       (
-        currentWorkspace === "IT" ||
+        (currentWorkspace === "IT" && !isSAPManager) ||
         (
           currentWorkspace === "SAP" &&
           canAccessSAPModule(currentModule)
@@ -304,6 +302,7 @@ export default function SelectService({
   ===================================== */
 
   function selectIT() {
+    if (isSAPManager || user.is_active === false) return;
 
     setError("");
 
@@ -476,6 +475,7 @@ export default function SelectService({
                 type="button"
                 className="rppl-workspace-option"
                 onClick={selectIT}
+                disabled={isSAPManager || user.is_active === false}
               >
 
                 <div className="rppl-workspace-icon">
@@ -506,6 +506,7 @@ export default function SelectService({
                 type="button"
                 className="rppl-workspace-option"
                 onClick={openSAPWorkspace}
+                disabled={!SAP_MODULES.some((item) => canAccessSAPModule(item.code))}
               >
 
                 <div className="rppl-workspace-icon">
@@ -569,7 +570,14 @@ export default function SelectService({
 
               {/* ASSIGNED MODULE */}
 
-              {assignedSAPModule && (
+              {isSAPManager && (
+                <div className="rppl-sap-access-info">
+                  <CheckCircle2 size={17} />
+                  <span>SAP Department Manager — All SAP modules authorized</span>
+                </div>
+              )}
+
+              {!isSAPManager && assignedSAPModule && (
 
                 <div className="rppl-sap-access-info">
 
@@ -591,7 +599,7 @@ export default function SelectService({
 
               {/* NO SAP MODULE ASSIGNED */}
 
-              {!assignedSAPModule && (
+              {!isSAPManager && !assignedSAPModule && (
 
                 <div className="rppl-sap-access-error">
 

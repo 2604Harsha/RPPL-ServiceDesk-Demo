@@ -357,7 +357,21 @@ async function submit(event) {
       throw new Error("Your account is inactive. Contact the administrator.");
     }
 
-    if (workspace === "SAP") {
+    const departmentCode = String(res.data.user.department_code || "")
+      .trim().toUpperCase();
+    const isSAPManager = role === "manager" &&
+      departmentCode === "SAP" &&
+      res.data.user.department_active === true;
+
+    if (workspace === "SAP" && role === "manager" && !isSAPManager) {
+      throw new Error("Only active SAP Department Managers can access SAP as a manager.");
+    }
+
+    if (workspace === "IT" && isSAPManager) {
+      throw new Error("Please sign in through SAP Tickets.");
+    }
+
+    if (workspace === "SAP" && !isSAPManager) {
       const assignedModule = getAssignedSAPModule(res.data.user);
 
       if (!assignedModule) {
