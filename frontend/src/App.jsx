@@ -67,6 +67,13 @@ import SubDepartments from "./pages/SubDepartment";
 import SiteManagement from "./pages/SiteManagement";
 import RolesPermissions from "./pages/RolesPermission";
 
+import ServiceCatalog from "./pages/service-management/ServiceCatlog";
+import TicketConfiguration from "./pages/service-management/TicketConfiguration";
+import SLAConfiguration from "./pages/service-management/SLAConfiguration";
+import EscalationRules from "./pages/service-management/EscalationRules";
+import KnowledgeBase from "./pages/service-management/KnowledgeBase";
+import Announcements from "./pages/service-management/Anouncements";
+
 import SelectService from "./pages/SelectService";
 
 import ITAssets, {
@@ -1310,6 +1317,12 @@ export default function App() {
               <Route path="/admin/site-management" element={<SiteManagement />} />
               <Route path="/admin/roles-permissions" element={<RolesPermissions />} />
               <Route path="/admin/users" element={<UserManagement />} />
+              <Route path="/admin/service-catalog" element={<ServiceCatalog />} />
+              <Route path="/admin/ticket-configuration" element={<TicketConfiguration />} />
+              <Route path="/admin/sla-configuration" element={<SLAConfiguration />} />
+              <Route path="/admin/escalation-rules" element={<EscalationRules />} />
+              <Route path="/admin/knowledge-base" element={<KnowledgeBase />} />
+              <Route path="/admin/announcements" element={<Announcements />} />
             </>
           )}
         </Route>

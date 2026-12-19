@@ -67,8 +67,6 @@ export default function CreateTicket({ user }) {
     .trim()
     .toLowerCase();
 
-  const isAdmin = role === "admin";
-
   const isEmployee = role === "employee";
 
   const isAgent = role === "agent";
@@ -162,29 +160,15 @@ export default function CreateTicket({ user }) {
           ).values()
         );
 
-        // Keep the server-authorized options and narrow SAP access
-        // further for employees and agents using their assigned IDs.
-        const authorizedDepartments = uniqueDepartments.flatMap((department) => {
-          if (!isSAPDepartment(department) || !["employee", "agent"].includes(role)) {
-            return [department];
-          }
-          if (!user?.sub_department_id || !user?.department_id ||
-              String(department.id) !== String(user.department_id)) {
-            return [];
-          }
-          const modules = (Array.isArray(department.sub_departments)
-            ? department.sub_departments : []).filter((module) =>
-              String(module.id) === String(user.sub_department_id)
-            );
-          return modules.length ? [{ ...department, sub_departments: modules }] : [];
-        });
+        // The authenticated backend is the source of authorized options.
+        const authorizedDepartments = uniqueDepartments;
 
         setDepartments(authorizedDepartments);
 
         /* Automatically select when only
            one department is authorized. */
 
-        if (authorizedDepartments.length === 1) {
+        if (authorizedDepartments.length === 1 && !isEmployee) {
           const department =
             authorizedDepartments[0];
 
@@ -456,7 +440,7 @@ export default function CreateTicket({ user }) {
                 onChange={handleDepartmentChange}
                 disabled={
                   saving ||
-                  departments.length === 1 ||
+                  (!isEmployee && departments.length === 1) ||
                   isAgent ||
                   isManager
                 }

@@ -62,6 +62,12 @@ from security import (
     verify_password,
 )
 
+from service_management import (
+    router as service_management_router,
+)
+
+from employee_services import router as employee_services_router
+
 from fastapi.middleware.cors import CORSMiddleware
 
 
@@ -2042,6 +2048,15 @@ app.include_router(it_assets_router, prefix="/api")
 app.include_router(agent_performance_router)
 app.include_router(
     organization_management_router
+)
+app.include_router(
+    service_management_router,
+    prefix="/api",
+)
+
+app.include_router(
+    employee_services_router,
+    prefix="/api",
 )
 
 @app.patch("/api/profile")

@@ -5788,6 +5788,46 @@
 
 }
 
-
-
-
+/* ==========================================================
+   EMPLOYEE DASHBOARD - RESPONSIVE TICKET OVERVIEW
+========================================================== */
+.employee-overview .employee-count-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+.employee-overview .employee-count-card {
+  position: relative;
+  min-width: 0;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid rgba(148, 163, 184, .2);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at top right, var(--ticket-glow, #e0e7ff), transparent 65%), rgba(255,255,255,.82);
+  color: var(--ticket-color, #4f46e5);
+  text-decoration: none;
+  box-shadow: var(--et-shadow);
+  transition: transform var(--et-transition), box-shadow var(--et-transition);
+}
+.employee-overview .employee-count-label { color: var(--et-muted); font-size: 13px; font-weight: 600; }
+.employee-overview .employee-count-value { color: var(--ticket-color, #4f46e5); font-size: 34px; font-weight: 800; line-height: 1.2; }
+.employee-overview .employee-count-arrow { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; background: var(--ticket-glow, #e0e7ff); color: var(--ticket-color, #4f46e5); }
+.employee-overview .employee-count-card--total { --ticket-color: #4f46e5; --ticket-glow: #e0e7ff; }
+.employee-overview .employee-count-card--progress, .employee-overview .employee-count-card--high { --ticket-color: #0e7490; --ticket-glow: #cffafe; }
+.employee-overview .employee-count-card--hold, .employee-overview .employee-count-card--medium { --ticket-color: #b45309; --ticket-glow: #fef3c7; }
+.employee-overview .employee-count-card--resolved, .employee-overview .employee-count-card--low { --ticket-color: #047857; --ticket-glow: #d1fae5; }
+.employee-overview .employee-count-card--critical { --ticket-color: #be123c; --ticket-glow: #ffe4e6; }
+.employee-overview .employee-count-card[href$="/pending"] { --ticket-color: #b45309; --ticket-glow: #fef3c7; }
+.employee-overview .employee-count-card[href$="/closed"] { --ticket-color: #475569; --ticket-glow: #e2e8f0; }
+.employee-overview .employee-count-card[href$="/reopened"] { --ticket-color: #7c3aed; --ticket-glow: #ede9fe; }
+.employee-overview .employee-count-card:focus-visible { outline: 2px solid var(--et-primary); outline-offset: 3px; }
+@media (hover: hover) and (pointer: fine) {
+  .employee-overview .employee-count-card:hover { transform: translateY(-3px); box-shadow: var(--et-hover-shadow); }
+}
+@media (max-width: 1100px) { .employee-overview .employee-count-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .employee-overview .employee-count-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .employee-overview .employee-count-card { transition: none; } .employee-overview .employee-count-card:hover { transform: none; } }

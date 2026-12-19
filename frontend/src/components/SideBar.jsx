@@ -41,6 +41,14 @@ import {
   Package,
   Wallet,
   Wrench,
+  Settings,
+  BookOpen,
+  SlidersHorizontal,
+  Timer,
+  GitBranch,
+  Library,
+  Megaphone,
+
 } from "lucide-react";
 
 /* =========================================
@@ -335,6 +343,15 @@ const ORGANIZATION_MENU = [
 /* =========================================
    MENU QUERY PARAMETERS
 ========================================= */
+
+const SERVICE_MANAGEMENT_MENU = [
+  { name: "Service Catalog", icon: BookOpen, path: "/admin/service-catalog" },
+  { name: "Ticket Configuration", icon: SlidersHorizontal, path: "/admin/ticket-configuration" },
+  { name: "SLA Configuration", icon: Timer, path: "/admin/sla-configuration" },
+  { name: "Escalation Rules", icon: GitBranch, path: "/admin/escalation-rules" },
+  { name: "Knowledge Base", icon: Library, path: "/admin/knowledge-base" },
+  { name: "Announcements", icon: Megaphone, path: "/admin/announcements" },
+];
 
 const MENU_PARAMS = [
   "status",
@@ -1285,6 +1302,10 @@ export default function Sidebar({
      PROFILE PATH
   ===================================== */
 
+  const activeServiceManagementPath = SERVICE_MANAGEMENT_MENU.some(
+    (item) => item.path === normalizedPath
+  ) ? normalizedPath : null;
+
   const profilePath = isAgent
     ? "/agent/profile"
     : "/profile";
@@ -1702,6 +1723,18 @@ export default function Sidebar({
                 User Management
 
               </SidebarLink>
+
+              <SidebarDropdown
+                label="Service Management"
+                icon={Settings}
+                activePath={activeServiceManagementPath}
+              >
+                {SERVICE_MANAGEMENT_MENU.map((item) => (
+                  <SidebarLink key={item.path} to={item.path} icon={item.icon} size={16}>
+                    {item.name}
+                  </SidebarLink>
+                ))}
+              </SidebarDropdown>
 
             </>
 

@@ -1,5 +1,6 @@
 import React, {
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -15,6 +16,11 @@ import {
 
 import {
   Bell,
+  Layers,
+  ChevronDown,
+  Hourglass,
+  Archive,
+  RotateCcw,
   CalendarDays,
   CheckCircle,
   Clock,
@@ -33,6 +39,7 @@ import api, { errorMessage } from "../api";
 import logo from "../assets/Rithwik_logo.jpg.webp";
 
 import "./EmployeeNotification.css";
+import EmployeeServices, { SERVICE_PAGES } from "./EmployeeServices";
 
 /* =========================================
    EMPLOYEE SIDEBAR MENU
@@ -55,6 +62,11 @@ const MENU = [
     icon: Folder,
   },
   {
+    label: "Pending User",
+    path: "/employee/pending",
+    icon: Hourglass,
+  },
+  {
     label: "In Progress",
     path: "/employee/progress",
     icon: Clock,
@@ -68,6 +80,16 @@ const MENU = [
     label: "Resolved",
     path: "/employee/resolved",
     icon: CheckCircle,
+  },
+  {
+    label: "Closed Tickets",
+    path: "/employee/closed",
+    icon: Archive,
+  },
+  {
+    label: "Reopened Tickets",
+    path: "/employee/reopened",
+    icon: RotateCcw,
   },
   {
     label: "Ticket Calendar",
@@ -86,9 +108,12 @@ const MENU = [
 ========================================= */
 
 const STATUS_FILTERS = {
-  progress: "In Progress",
-  hold: "On Hold",
-  resolved: "Resolved",
+  pending: ["Pending User"],
+  progress: ["In Progress"],
+  hold: ["On Hold"],
+  resolved: ["Resolved"],
+  closed: ["Closed"],
+  reopened: ["Reopened"],
 };
 
 /* =========================================
@@ -98,6 +123,9 @@ const STATUS_FILTERS = {
 const TITLES = {
   dashboard: "Employee Dashboard",
   tickets: "All Tickets",
+  pending: "Pending User",
+  closed: "Closed Tickets",
+  reopened: "Reopened Tickets",
   progress: "In Progress",
   hold: "On Hold",
   resolved: "Resolved Tickets",
@@ -174,69 +202,70 @@ function getError(error) {
    EMPLOYEE SIDEBAR
 ========================================= */
 
-export function EmployeeSidebar({
-  user,
-}) {
+export function EmployeeSidebar({ user }) {
+  const { pathname } = useLocation();
+  const panelId = useId();
+  const activeService = SERVICE_PAGES.some(
+    (item) => item.path === pathname.replace(/\/$/, "")
+  );
+  const [servicesOpen, setServicesOpen] = useState(activeService);
+
+  useEffect(() => {
+    if (activeService) setServicesOpen(true);
+  }, [pathname, activeService]);
+
+  function renderLink({ label, path, icon: Icon }) {
+    return (
+      <NavLink
+        key={path}
+        to={path}
+        end
+        title={label}
+        aria-label={label}
+        className={({ isActive }) =>
+          isActive ? "menu-link active" : "menu-link"
+        }
+      >
+        <Icon size={18} aria-hidden="true" />
+        <span>{label}</span>
+      </NavLink>
+    );
+  }
+
   return (
-    <aside
-      className="sidebar"
-      aria-label="Employee sidebar"
-    >
-
-      {/* COMPANY LOGO */}
-
+    <aside className="sidebar" aria-label="Employee sidebar">
       <div className="brand">
-
-        <div
-          className="sidebar-logo-frame"
-          title="Rithwik Projects"
-        >
+        <div className="sidebar-logo-frame" title="Rithwik Projects">
           <img
             src={logo}
             alt="Rithwik Projects"
             className="sidebar-brand-logo"
           />
         </div>
-
       </div>
-
-      {/* EMPLOYEE LABEL */}
-
-      <div className="department-label">
-        Employee
-      </div>
-
-      {/* EMPLOYEE NAVIGATION */}
-
+      <div className="department-label">Employee</div>
       <nav aria-label="Employee navigation">
+        {MENU.filter((item) => item.path !== "/employee/feedback").map(renderLink)}
 
-        {MENU.map(
-          ({ label, path, icon: Icon }) => (
-            <NavLink
-              key={path}
-              to={path}
-              end
-              title={label}
-              aria-label={label}
-              className={({ isActive }) =>
-                isActive
-                  ? "menu-link active"
-                  : "menu-link"
-              }
-            >
-              <Icon
-                size={18}
-                aria-hidden="true"
-              />
-
-              <span>{label}</span>
-
-            </NavLink>
-          )
-        )}
-
+        <div className="employee-services-menu">
+          <button
+            type="button"
+            className={`menu-link employee-services-toggle${activeService ? " active" : ""}`}
+            aria-expanded={servicesOpen}
+            aria-controls={panelId}
+            title="Employee Services"
+            onClick={() => setServicesOpen((previous) => !previous)}
+          >
+            <Layers size={18} aria-hidden="true" />
+            <span>Employee Services</span>
+            <ChevronDown size={16} className="employee-services-chevron" aria-hidden="true" />
+          </button>
+          <div id={panelId} className="employee-services-submenu" hidden={!servicesOpen}>
+            {SERVICE_PAGES.map(renderLink)}
+          </div>
+        </div>
+        {MENU.filter((item) => item.path === "/employee/feedback").map(renderLink)}
       </nav>
-
     </aside>
   );
 }
@@ -693,12 +722,22 @@ function TicketTable({ tickets }) {
 function DashboardOverview({ data }) {
   const { counts, tickets } = data;
 
+  const countByView = (view) => tickets.filter(
+    (ticket) => STATUS_FILTERS[view].includes(ticket.status)
+  ).length;
+
   const statusCards = [
     {
       label: "Total Tickets",
       value: counts.total,
       tone: "total",
       path: "/employee/tickets",
+    },
+    {
+      label: "Pending User",
+      value: countByView("pending"),
+      tone: "hold",
+      path: "/employee/pending",
     },
     {
       label: "In Progress",
@@ -717,6 +756,18 @@ function DashboardOverview({ data }) {
       value: counts.resolved,
       tone: "resolved",
       path: "/employee/resolved",
+    },
+    {
+      label: "Closed Tickets",
+      value: countByView("closed"),
+      tone: "resolved",
+      path: "/employee/closed",
+    },
+    {
+      label: "Reopened Tickets",
+      value: countByView("reopened"),
+      tone: "total",
+      path: "/employee/reopened",
     },
   ];
 
@@ -1423,7 +1474,7 @@ function AccountForm({
    IN APP.JSX GLOBAL TOP BAR
 ========================================= */
 
-export default function EmployeeDashboard({
+function EmployeeTicketWorkspace({
   user,
   onUserChange,
   onPasswordChanged,
@@ -1563,11 +1614,11 @@ export default function EmployeeDashboard({
 
   const filteredTickets = tickets.filter(
     (ticket) => {
-      const status = STATUS_FILTERS[view];
+      const statuses = STATUS_FILTERS[view];
 
       if (
-        status &&
-        ticket.status !== status
+        statuses &&
+        !statuses.includes(ticket.status)
       ) {
         return false;
       }
@@ -1750,4 +1801,16 @@ export default function EmployeeDashboard({
 
     </div>
   );
+}
+
+/* Employee-only dynamic routes already defined in App.jsx */
+export default function EmployeeDashboard(props) {
+  const { view = "dashboard" } = useParams();
+  const service = SERVICE_PAGES.find((item) => item.view === view);
+
+  if (service) {
+    return <EmployeeServices key={`${props.user.id}-${view}`} page={service} />;
+  }
+
+  return <EmployeeTicketWorkspace {...props} />;
 }
