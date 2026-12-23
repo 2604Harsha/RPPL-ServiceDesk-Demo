@@ -135,8 +135,6 @@ const TITLES = {
   password: "Change Password",
 };
 
-const REFRESH_INTERVAL_MS = 15000;
-
 /* =========================================
    DATE FORMATTERS
 ========================================= */
@@ -276,7 +274,9 @@ export function EmployeeSidebar({ user }) {
 
 export function EmployeeNotificationBell({
   items = [],
+  total = items.length,
   reload,
+  onCleared,
   loading = false,
   loadError = "",
 }) {
@@ -295,7 +295,7 @@ export function EmployeeNotificationBell({
 
   const location = useLocation();
 
-  const notificationCount = items.length;
+  const notificationCount = total;
 
   /* =====================================
      CLOSE WHEN PAGE CHANGES
@@ -364,7 +364,6 @@ export function EmployeeNotificationBell({
     if (!open) {
       setNotice("");
       setError("");
-      reload();
     }
 
     setOpen((previous) => !previous);
@@ -375,7 +374,7 @@ export function EmployeeNotificationBell({
   ===================================== */
 
   async function clearAll() {
-    if (clearing || items.length === 0) {
+    if (clearing || loading || notificationCount === 0) {
       return;
     }
 
@@ -391,7 +390,7 @@ export function EmployeeNotificationBell({
 
     try {
       const { data } = await api.delete(
-        "/employee/notifications"
+        "/notifications/clear-all"
       );
 
       setNotice(
@@ -399,7 +398,9 @@ export function EmployeeNotificationBell({
           "All notifications cleared successfully."
       );
 
-      reload();
+      // Clear the shared bell state only after the server commits.
+      // A separate GET is not needed.
+      onCleared?.();
     } catch (err) {
       setError(getError(err));
     } finally {
@@ -495,7 +496,7 @@ export function EmployeeNotificationBell({
               className="employee-popup-clear"
               onClick={clearAll}
               disabled={
-                clearing || items.length === 0
+                clearing || loading || notificationCount === 0
               }
             >
               {clearing
@@ -584,10 +585,10 @@ export function EmployeeNotificationBell({
                     <h4>{item.subject}</h4>
 
                     <p>
-                      {item.old_status
-                        ? `${item.old_status} → ${item.new_status}`
-                        : `Ticket created · ${item.new_status}`}
+                      {item.title || "Ticket Update"}
                     </p>
+
+                    {item.message && <p>{item.message}</p>}
 
                     <small>
                       {new Date(
@@ -600,7 +601,9 @@ export function EmployeeNotificationBell({
 
                   </div>
 
-                  <span className="employee-popup-dot" />
+                  {!item.is_read && (
+                    <span className="employee-popup-dot" />
+                  )}
 
                 </Link>
               ))
@@ -1499,6 +1502,11 @@ function EmployeeTicketWorkspace({
 
   const ticketId = params.get("id");
 
+  const needsTickets =
+    !accountPage &&
+    Object.hasOwn(TITLES, view) &&
+    view !== "notifications";
+
   /* =====================================
      RELOAD DASHBOARD DATA
   ===================================== */
@@ -1510,70 +1518,55 @@ function EmployeeTicketWorkspace({
   }
 
   /* =====================================
-     LOAD WORKSPACE AND AUTO REFRESH
+     LOAD TICKET WORKSPACE
   ===================================== */
 
   useEffect(() => {
+    if (!needsTickets) {
+      setLoading(false);
+      return;
+    }
+
     const controller = new AbortController();
 
-    let requestRunning = false;
-
-    async function load(showLoading = false) {
-      if (
-        requestRunning ||
-        controller.signal.aborted
-      ) {
-        return;
-      }
-
-      requestRunning = true;
-
-      if (showLoading) {
-        setLoading(true);
-      }
+    async function load() {
+      setLoading(true);
+      setError("");
 
       try {
-        const response = await api.get(
+        const { data: workspace } = await api.get(
           "/employee/workspace",
-          {
-            signal: controller.signal,
-          }
+          { signal: controller.signal }
         );
 
         if (!controller.signal.aborted) {
-          setData(response.data);
-          setError("");
+          setData(workspace);
         }
 
       } catch (err) {
-        if (!controller.signal.aborted) {
+        if (
+          !controller.signal.aborted &&
+          err.code !== "ERR_CANCELED"
+        ) {
           setError(getError(err));
         }
 
       } finally {
-        requestRunning = false;
-
         if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
     }
 
-    load(true);
-
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        load();
-      }
-    }, REFRESH_INTERVAL_MS);
+    setLoading(true);
+    const timer = setTimeout(load, 0);
 
     return () => {
+      clearTimeout(timer);
       controller.abort();
-      clearInterval(interval);
     };
-
   }, [
-    view,
+    needsTickets,
     revision,
     user.id,
   ]);

@@ -3594,3 +3594,1178 @@ svg:not(.manager-spinning) {
 }
 
 
+/* ==========================================================
+   RPPL SERVICE DESK
+   PREMIUM TICKET LIST REDESIGN
+========================================================== */
+
+.tickets-page {
+  --tk-control-height: 36px;
+
+  width: 100%;
+  min-width: 0;
+  color: #334155;
+}
+
+/* ==========================================================
+   01. PREMIUM PAGE HEADER
+========================================================== */
+
+.tickets-page > .page-heading {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+  min-height: 105px;
+
+  margin-bottom: 22px;
+  padding: 24px 28px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 18px;
+
+  background: linear-gradient(
+    120deg,
+    #0b1426,
+    #172554,
+    #312e81
+  );
+
+  box-shadow: 0 12px 28px rgba(30, 41, 80, 0.14);
+
+  overflow: hidden;
+}
+
+.tickets-page > .page-heading::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 25px 25px;
+
+  pointer-events: none;
+}
+
+.tickets-page > .page-heading::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -110px;
+  right: -40px;
+
+  width: 280px;
+  height: 280px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.3),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+.tickets-page > .page-heading h1,
+.tickets-page > .page-heading h2 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -0.7px;
+}
+
+.tickets-page > .page-heading p,
+.tickets-page > .page-heading small {
+  color: #c7d2fe;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ==========================================================
+   02. REFRESH BUTTON
+========================================================== */
+
+.tickets-page > .page-heading button,
+.tickets-page > .page-heading .tickets-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-width: 38px;
+  min-height: 38px;
+
+  padding: 9px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.09);
+
+  color: #ffffff;
+
+  cursor: pointer;
+
+  transition: 0.25s ease;
+}
+
+.tickets-page > .page-heading button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.18);
+
+  border-color: rgba(255, 255, 255, 0.4);
+
+  transform: translateY(-2px);
+}
+
+.tickets-page > .page-heading button svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* ==========================================================
+   03. TICKET RESULTS PANEL
+========================================================== */
+
+.tickets-page > section[aria-label="Ticket results"] {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 22px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 8px 28px rgba(30, 41, 80, 0.07);
+
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* TOP ACCENT */
+
+.tickets-page > section[aria-label="Ticket results"]::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 22px;
+  right: 22px;
+
+  height: 3px;
+
+  border-radius: 0 0 5px 5px;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #8b5cf6,
+    #0891b2
+  );
+
+  pointer-events: none;
+}
+
+/* ==========================================================
+   04. PRIORITY FILTER INFORMATION
+========================================================== */
+
+.tickets-page > section[aria-label="Ticket results"] > p {
+  margin: 0 0 12px;
+
+  color: #475569;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  line-height: 1.6;
+}
+
+.tickets-page > section[aria-label="Ticket results"] > p strong {
+  color: #4338ca;
+
+  font-weight: 750;
+}
+
+/* ==========================================================
+   05. SHOW ALL MY TICKETS LINK
+========================================================== */
+
+.tickets-page > section[aria-label="Ticket results"] > a,
+.tickets-page > section[aria-label="Ticket results"] > p > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  width: fit-content;
+  min-height: 32px;
+
+  margin-bottom: 14px;
+  padding: 7px 12px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  text-decoration: none;
+
+  transition: 0.25s ease;
+}
+
+.tickets-page > section[aria-label="Ticket results"] > a:hover,
+.tickets-page > section[aria-label="Ticket results"] > p > a:hover {
+  border-color: transparent;
+
+  background: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+  );
+
+  color: #ffffff;
+}
+
+/* ==========================================================
+   06. COMPACT FILTER PANEL
+========================================================== */
+
+.tickets-page .tickets-filter-panel {
+  padding: 16px 18px;
+
+  margin-bottom: 20px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 15px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 5px 18px rgba(30, 41, 80, 0.05);
+}
+
+.tickets-page .tickets-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  width: 100%;
+}
+
+/* ==========================================================
+   07. COMPACT SEARCH BAR
+========================================================== */
+
+.tickets-page .tickets-filter-bar .search-box {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 260px;
+
+  width: 260px;
+  max-width: 260px;
+  min-width: 0;
+
+  height: 36px;
+  min-height: 36px;
+
+  padding: 0 11px;
+  gap: 8px;
+
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+
+  background: #f8fafc;
+
+  transition: 0.25s ease;
+}
+
+.tickets-page .tickets-filter-bar .search-box input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 34px;
+  min-height: 0;
+
+  padding: 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+
+  color: #17233d;
+
+  font-size: 12px;
+
+  box-shadow: none;
+}
+
+.tickets-page .search-box > svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  color: #64748b;
+}
+
+.tickets-page .search-box:focus-within {
+  border-color: #818cf8;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* ==========================================================
+   08. COMPACT DROPDOWN FILTERS
+========================================================== */
+
+.tickets-page .tickets-dropdown-filter,
+.tickets-page .tickets-status-filter,
+.tickets-page .tickets-filter-bar > select {
+  flex: 0 1 150px;
+
+  width: 150px;
+  min-width: 120px;
+  max-width: 170px;
+}
+
+.tickets-page .tickets-dropdown-filter select,
+.tickets-page .tickets-status-filter select,
+.tickets-page .tickets-filter-bar > select,
+.tickets-page .tickets-status-filter input,
+.tickets-page .tickets-status-filter .status-readonly {
+  height: 36px;
+  min-height: 36px;
+
+  padding-left: 11px;
+
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tickets-page .tickets-filter-actions button,
+.tickets-page .tickets-export-action button {
+  min-height: 36px;
+
+  padding: 8px 12px;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+}
+
+/* ==========================================================
+   09. TABLE WRAPPER
+========================================================== */
+
+.tickets-page
+  > section[aria-label="Ticket results"]
+  > .table-wrapper {
+
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  max-height: 600px;
+
+  overflow: auto;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+
+  overscroll-behavior: contain;
+}
+
+/* ==========================================================
+   10. MAIN TICKET TABLE
+========================================================== */
+
+.tickets-page
+  > section[aria-label="Ticket results"]
+  > .table-wrapper table {
+
+  width: 100%;
+  min-width: 780px;
+
+  table-layout: auto;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  font-size: 12px;
+}
+
+/* ==========================================================
+   11. TABLE HEADER
+========================================================== */
+
+.tickets-page
+  > section[aria-label="Ticket results"]
+  > .table-wrapper thead th {
+
+  position: sticky;
+
+  top: 0;
+  z-index: 5;
+
+  padding: 15px 16px;
+
+  border-bottom: 1px solid #c7d2fe;
+
+  background: #eef2ff;
+
+  color: #3730a3;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  letter-spacing: 0.45px;
+
+  text-align: left;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+
+  box-shadow: none;
+}
+
+/* ==========================================================
+   12. TABLE BODY
+========================================================== */
+
+.tickets-page
+  > section[aria-label="Ticket results"]
+  > .table-wrapper tbody td {
+
+  max-width: none;
+
+  padding: 16px;
+
+  border-bottom: 1px solid #edf0f5;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+
+  vertical-align: middle;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   13. TICKET ID COLUMN
+========================================================== */
+
+.tickets-page
+  > section[aria-label="Ticket results"]
+  > .table-wrapper tbody td:first-child:not([colspan]) {
+
+  color: #4338ca;
+
+  font-size: 11.5px;
+  font-weight: 700;
+
+  letter-spacing: 0.1px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================
+   14. SUBJECT COLUMN
+========================================================== */
+
+.tickets-page
+  > section[aria-label="Ticket results"]
+  > .table-wrapper tbody td:nth-child(2) {
+
+  color: #17233d;
+
+  font-size: 12.5px;
+  font-weight: 650;
+}
+
+.tickets-page .table-wrapper details {
+  width: 100%;
+  min-width: 0;
+}
+
+.tickets-page .table-wrapper summary {
+  padding: 5px 0;
+
+  color: #17233d;
+
+  font-size: 12.5px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.tickets-page .table-wrapper summary::marker {
+  color: #6366f1;
+}
+
+.tickets-page .table-wrapper summary:hover {
+  color: #4f46e5;
+}
+
+.tickets-page .table-wrapper details[open] summary {
+  margin-bottom: 8px;
+
+  color: #4338ca;
+}
+
+/* ==========================================================
+   15. TABLE ROW DESIGN
+========================================================== */
+
+.tickets-page .table-wrapper tbody tr {
+  background: #ffffff;
+
+  transition: background-color 0.2s ease;
+}
+
+.tickets-page .table-wrapper tbody tr:nth-child(even) {
+  background: #f8faff;
+}
+
+.tickets-page .table-wrapper tbody tr:hover {
+  background: #eef2ff;
+}
+
+.tickets-page .table-wrapper tbody tr:focus-within {
+  background: #eef2ff;
+}
+
+.tickets-page .table-wrapper tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* ==========================================================
+   16. PRIORITY AND STATUS BADGES
+========================================================== */
+
+.tickets-page :is(
+  .priority,
+  .ticket-priority,
+  .agent-priority,
+  .ticket-status,
+  .agent-status,
+  .status
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  width: fit-content;
+  max-width: 100%;
+
+  min-height: 26px;
+
+  padding: 5px 10px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+
+  background: #f1f5f9;
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+/* CRITICAL */
+
+.tickets-page :is(
+  .priority,
+  .ticket-priority,
+  .agent-priority
+).critical {
+  border-color: #fecdd3;
+
+  background: #ffe4e6;
+
+  color: #be123c;
+}
+
+/* HIGH */
+
+.tickets-page :is(
+  .priority,
+  .ticket-priority,
+  .agent-priority
+).high {
+  border-color: #fed7aa;
+
+  background: #ffedd5;
+
+  color: #c2410c;
+}
+
+/* MEDIUM */
+
+.tickets-page :is(
+  .priority,
+  .ticket-priority,
+  .agent-priority
+).medium {
+  border-color: #fde68a;
+
+  background: #fef3c7;
+
+  color: #92400e;
+}
+
+/* LOW */
+
+.tickets-page :is(
+  .priority,
+  .ticket-priority,
+  .agent-priority
+).low {
+  border-color: #a7f3d0;
+
+  background: #d1fae5;
+
+  color: #047857;
+}
+
+/* ==========================================================
+   17. STATUS COLORS
+========================================================== */
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).new {
+  background: #dbeafe;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).assigned {
+  background: #ede9fe;
+  border-color: #ddd6fe;
+  color: #6d28d9;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).in-progress {
+  background: #cffafe;
+  border-color: #a5f3fc;
+  color: #0e7490;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).pending-user {
+  background: #ffedd5;
+  border-color: #fed7aa;
+  color: #9a3412;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).on-hold {
+  background: #fef3c7;
+  border-color: #fde68a;
+  color: #92400e;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).resolved {
+  background: #d1fae5;
+  border-color: #a7f3d0;
+  color: #047857;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).closed {
+  background: #e2e8f0;
+  border-color: #cbd5e1;
+  color: #475569;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).reopened {
+  background: #ffe4e6;
+  border-color: #fecdd3;
+  color: #be123c;
+}
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+).archived {
+  background: #f1f5f9;
+  border-color: #e2e8f0;
+  color: #64748b;
+}
+
+/* STATUS INDICATOR */
+
+.tickets-page :is(
+  .status,
+  .ticket-status,
+  .agent-status
+)::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+/* ==========================================================
+   18. EMPTY STATE
+========================================================== */
+
+.tickets-page .table-wrapper td[colspan],
+.tickets-page .tickets-empty-state {
+  height: 180px;
+
+  padding: 30px 20px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  font-size: 13px;
+  font-weight: 500;
+
+  text-align: center;
+}
+
+/* ==========================================================
+   19. PAGINATION
+========================================================== */
+
+.tickets-page .pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: 18px;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+.tickets-page .pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 34px;
+
+  padding: 7px 12px;
+
+  border: 1px solid #dbe3ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #4338ca;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.tickets-page .pagination button:hover:not(:disabled),
+.tickets-page .pagination button.active,
+.tickets-page .pagination button[aria-current="page"] {
+  border-color: transparent;
+
+  background: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+  );
+
+  color: #ffffff;
+}
+
+.tickets-page .pagination button:disabled {
+  opacity: 0.45;
+
+  cursor: not-allowed;
+}
+
+.tickets-page .pagination.tickets-row-action {
+  justify-content: flex-start;
+
+  margin: 0;
+}
+
+/* ==========================================================
+   20. TICKET DETAILS DIALOG
+========================================================== */
+
+dialog.ticket-details-dialog,
+.tickets-page .ticket-details-dialog {
+  width: min(760px, calc(100% - 32px));
+
+  max-height: 85vh;
+
+  padding: 24px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  box-shadow:
+    0 30px 80px rgba(15, 23, 42, 0.25);
+
+  overflow-y: auto;
+}
+
+.ticket-details-dialog::backdrop {
+  background: rgba(11, 20, 38, 0.6);
+
+  backdrop-filter: blur(6px);
+}
+
+.ticket-details-dialog .page-heading {
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.ticket-details-dialog .page-heading h2 {
+  color: #17233d;
+
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.ticket-details-dialog table {
+  width: 100%;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  overflow: hidden;
+}
+
+.ticket-details-dialog th {
+  padding: 13px 15px;
+
+  background: #eef2ff;
+
+  color: #3730a3;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.ticket-details-dialog td {
+  padding: 13px 15px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   21. CUSTOM SCROLLBAR
+========================================================== */
+
+.tickets-page .table-wrapper::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.tickets-page .table-wrapper::-webkit-scrollbar-track {
+  background: #f1f5f9;
+
+  border-radius: 10px;
+}
+
+.tickets-page .table-wrapper::-webkit-scrollbar-thumb {
+  background: #a5b4fc;
+
+  border-radius: 10px;
+}
+
+.tickets-page .table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #6366f1;
+}
+
+/* ==========================================================
+   22. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.tickets-page button:focus-visible,
+.tickets-page a:focus-visible,
+.tickets-page summary:focus-visible,
+.tickets-page select:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* ==========================================================
+   23. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 1024px) {
+
+  .tickets-page > .page-heading {
+    min-height: 95px;
+
+    padding: 20px;
+  }
+
+  .tickets-page
+    > section[aria-label="Ticket results"] {
+
+    padding: 18px;
+  }
+
+  .tickets-page
+    > section[aria-label="Ticket results"]
+    > .table-wrapper tbody td {
+
+    padding: 13px 12px;
+  }
+
+}
+
+/* ==========================================================
+   24. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .tickets-page > .page-heading {
+    min-height: 85px;
+
+    padding: 18px;
+
+    border-radius: 14px;
+  }
+
+  .tickets-page > .page-heading h1 {
+    font-size: 23px;
+  }
+
+  .tickets-page
+    > section[aria-label="Ticket results"] {
+
+    padding: 14px;
+
+    border-radius: 14px;
+  }
+
+  .tickets-page .tickets-filter-panel {
+    padding: 14px;
+  }
+
+  .tickets-page .tickets-filter-bar .search-box {
+    flex: 1 1 100%;
+
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .tickets-page .tickets-dropdown-filter,
+  .tickets-page .tickets-status-filter,
+  .tickets-page .tickets-filter-bar > select {
+    flex: 1 1 140px;
+
+    max-width: 100%;
+  }
+
+  .tickets-page .tickets-filter-actions {
+    width: 100%;
+
+    margin-left: 0;
+
+    justify-content: flex-start;
+  }
+
+}
+
+/* ==========================================================
+   25. SMALL MOBILE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .tickets-page > .page-heading {
+    padding: 16px;
+  }
+
+  .tickets-page > .page-heading h1 {
+    font-size: 21px;
+  }
+
+  .tickets-page
+    > section[aria-label="Ticket results"] {
+
+    padding: 12px;
+  }
+
+  .tickets-page .tickets-dropdown-filter,
+  .tickets-page .tickets-status-filter,
+  .tickets-page .tickets-filter-bar > select {
+    flex: 1 1 100%;
+
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .tickets-page .pagination {
+    justify-content: center;
+  }
+
+  .tickets-page .pagination.tickets-row-action {
+    justify-content: flex-start;
+  }
+
+  dialog.ticket-details-dialog,
+  .tickets-page .ticket-details-dialog {
+    padding: 16px;
+
+    border-radius: 14px;
+  }
+
+}
+
+/* ==========================================================
+   26. REDUCED MOTION
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tickets-page,
+  .tickets-page *,
+  .tickets-page *::before,
+  .tickets-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+}

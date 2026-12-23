@@ -16,6 +16,8 @@ import {
   RefreshCw,
   ArrowRight,
   CheckCircle,
+  AlertTriangle,
+  ShieldAlert,
 } from "lucide-react";
 
 import api, { errorMessage } from "../api";
@@ -23,6 +25,7 @@ import api, { errorMessage } from "../api";
 import "./StaffNotificationBell.css";
 
 const REFRESH_INTERVAL_MS = 15000;
+const NOTIFICATION_LIMIT = 50;
 
 /* =========================================
    DATE FORMAT
@@ -49,17 +52,119 @@ function formatDate(value) {
 }
 
 /* =========================================
-   TICKET VERSION
+   ESCALATION LEVEL
 ========================================= */
 
-function getTicketVersion(ticket) {
-  return [
-    ticket.status,
-    ticket.updated_at ||
-      ticket.created_at ||
-      "",
-    ticket.priority,
-  ].join("|");
+function getEscalationLevel(notification) {
+  const type = String(
+    notification?.notification_type || ""
+  ).toUpperCase();
+
+  switch (type) {
+    case "SLA_ESCALATION_L1":
+      return 1;
+
+    case "SLA_ESCALATION_L2":
+      return 2;
+
+    case "SLA_ESCALATION_L3":
+      return 3;
+
+    default:
+      return null;
+  }
+}
+
+/* =========================================
+   NOTIFICATION TYPE LABEL
+========================================= */
+
+function getNotificationLabel(notification) {
+  const level = getEscalationLevel(notification);
+
+  if (level) {
+    return `SLA Escalation - Level ${level}`;
+  }
+
+  const type = String(
+    notification?.notification_type || ""
+  ).toUpperCase();
+
+  const labels = {
+    TICKET_CREATED: "New Ticket",
+    TICKET_ASSIGNED: "Ticket Assigned",
+    TICKET_UPDATED: "Ticket Updated",
+    STATUS_CHANGED: "Status Changed",
+    TICKET_STATUS_CHANGED: "Status Changed",
+    TICKET_RESOLVED: "Ticket Resolved",
+    TICKET_CLOSED: "Ticket Closed",
+    TICKET_REOPENED: "Ticket Reopened",
+    SLA_WARNING: "SLA Warning",
+    SLA_BREACHED: "SLA Breached",
+  };
+
+  return labels[type] || "Ticket Update";
+}
+
+/* =========================================
+   NOTIFICATION ICON
+========================================= */
+
+function NotificationIcon({ notification }) {
+  const level = getEscalationLevel(notification);
+
+  if (level === 3) {
+    return (
+      <ShieldAlert
+        size={19}
+        color="#dc2626"
+      />
+    );
+  }
+
+  if (level === 2) {
+    return (
+      <AlertTriangle
+        size={19}
+        color="#ea580c"
+      />
+    );
+  }
+
+  if (level === 1) {
+    return (
+      <AlertTriangle
+        size={19}
+        color="#d97706"
+      />
+    );
+  }
+
+  return <Bell size={18} />;
+}
+
+/* =========================================
+   REMOVE DUPLICATE NOTIFICATIONS
+========================================= */
+
+function uniqueNotifications(items) {
+  const notifications = new Map();
+
+  for (const item of items) {
+    if (item?.id == null) continue;
+
+    notifications.set(item.id, item);
+  }
+
+  return Array.from(
+    notifications.values()
+  ).sort((a, b) => {
+    return (
+      new Date(b.created_at || 0).getTime() -
+        new Date(a.created_at || 0).getTime() ||
+      Number(b.id) - Number(a.id)
+    );
+  });
 }
 
 /* =========================================
@@ -69,19 +174,48 @@ function getTicketVersion(ticket) {
 export default function StaffNotificationBell({
   user,
 }) {
+  if (!user?.id) {
+    return null;
+  }
+
+  return (
+    <StaffNotificationContent
+      key={`${user.id}-${user.role}`}
+      user={user}
+    />
+  );
+}
+
+/* =========================================
+   STAFF NOTIFICATION CONTENT
+========================================= */
+
+function StaffNotificationContent({ user }) {
   const location = useLocation();
 
   const notificationRef = useRef(null);
   const bellRef = useRef(null);
+
   const activeRequest = useRef(null);
+  const actionInProgress = useRef(false);
+  const mountedRef = useRef(false);
 
   const [open, setOpen] = useState(false);
 
-  const [tickets, setTickets] =
+  const [notifications, setNotifications] =
     useState([]);
+
+  const [unreadCount, setUnreadCount] =
+    useState(0);
+
+  const [total, setTotal] =
+    useState(0);
 
   const [loading, setLoading] =
     useState(true);
+
+  const [processing, setProcessing] =
+    useState(false);
 
   const [error, setError] =
     useState("");
@@ -98,44 +232,25 @@ export default function StaffNotificationBell({
 
   const isAgent = role === "agent";
 
-  const storageKey =
-    `rppl-staff-notifications-${user.id}`;
-
   const notificationLabel = isAdmin
-    ? "All department ticket updates"
+    ? "All department notifications"
     : isAgent
-    ? "My ticket updates"
-    : "Department ticket updates";
+    ? "My tickets and SLA alerts"
+    : "Department tickets and SLA alerts";
 
   /* =====================================
-     CLEARED NOTIFICATIONS
-  ===================================== */
-
-  const [cleared, setCleared] =
-    useState(() => {
-      try {
-        const stored = JSON.parse(
-          sessionStorage.getItem(storageKey) ||
-            "{}"
-        );
-
-        return stored &&
-          typeof stored === "object" &&
-          !Array.isArray(stored)
-          ? stored
-          : {};
-      } catch {
-        return {};
-      }
-    });
-
-  /* =====================================
-     LOAD NOTIFICATIONS
+     LOAD NOTIFICATIONS FROM BACKEND
   ===================================== */
 
   const loadNotifications = useCallback(
     async () => {
-      if (activeRequest.current) return;
+      if (
+        activeRequest.current ||
+        actionInProgress.current ||
+        !mountedRef.current
+      ) {
+        return;
+      }
 
       const controller =
         new AbortController();
@@ -144,62 +259,66 @@ export default function StaffNotificationBell({
 
       try {
         const { data } = await api.get(
-          "/tickets",
+          "/notifications",
           {
             signal: controller.signal,
+
             params: {
               page: 1,
-              limit: 50,
+              limit: NOTIFICATION_LIMIT,
             },
           }
         );
 
-        if (controller.signal.aborted) {
+        if (
+          controller.signal.aborted ||
+          !mountedRef.current
+        ) {
           return;
         }
 
-        const rows = Array.isArray(data)
-          ? data
-          : data?.items;
-
-        if (!Array.isArray(rows)) {
+        if (!Array.isArray(data?.items)) {
           throw new Error(
-            "Invalid ticket response."
+            "Invalid notification response."
           );
         }
 
-        const sortedTickets = [...rows].sort(
-          (a, b) =>
-            new Date(
-              b.updated_at ||
-                b.created_at ||
-                0
-            ).getTime() -
-            new Date(
-              a.updated_at ||
-                a.created_at ||
-                0
-            ).getTime()
+        const rows = uniqueNotifications(
+          data.items
         );
 
-        setTickets(sortedTickets);
+        setNotifications(rows);
+
+        setUnreadCount(
+          Number(data.unread_count ?? 0)
+        );
+
+        setTotal(
+          Number(data.total ?? rows.length)
+        );
+
         setError("");
 
       } catch (err) {
-        if (!controller.signal.aborted) {
+        if (
+          !controller.signal.aborted &&
+          mountedRef.current
+        ) {
           setError(
             errorMessage(err) ||
               "Unable to load notifications."
           );
         }
-
       } finally {
         if (
           activeRequest.current === controller
         ) {
           activeRequest.current = null;
 
-          if (!controller.signal.aborted) {
+          if (
+            !controller.signal.aborted &&
+            mountedRef.current
+          ) {
             setLoading(false);
           }
         }
@@ -213,6 +332,8 @@ export default function StaffNotificationBell({
   ===================================== */
 
   useEffect(() => {
+    mountedRef.current = true;
+
     void loadNotifications();
 
     const interval = setInterval(() => {
@@ -221,8 +342,26 @@ export default function StaffNotificationBell({
       }
     }, REFRESH_INTERVAL_MS);
 
+    function handleVisibilityChange() {
+      if (!document.hidden) {
+        void loadNotifications();
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
     return () => {
+      mountedRef.current = false;
+
       clearInterval(interval);
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
 
       activeRequest.current?.abort();
       activeRequest.current = null;
@@ -289,65 +428,175 @@ export default function StaffNotificationBell({
   }, [open]);
 
   /* =====================================
-     VISIBLE NOTIFICATIONS
+     CANCEL ACTIVE FETCH
   ===================================== */
 
-  const notifications = tickets.filter(
-    (ticket) =>
-      cleared[String(ticket.id)] !==
-      getTicketVersion(ticket)
-  );
-
-  const notificationCount =
-    notifications.length;
+  function cancelActiveRequest() {
+    activeRequest.current?.abort();
+    activeRequest.current = null;
+  }
 
   /* =====================================
-     SAVE CLEARED NOTIFICATIONS
+     CLEAR ALL NOTIFICATIONS
+     PERMANENT DATABASE UPDATE
   ===================================== */
 
-  function saveCleared(next) {
-    setCleared(next);
+  async function clearAll() {
+    if (
+      actionInProgress.current ||
+      total === 0
+    ) {
+      return;
+    }
+
+    actionInProgress.current = true;
+
+    cancelActiveRequest();
+
+    setProcessing(true);
+    setError("");
 
     try {
-      sessionStorage.setItem(
-        storageKey,
-        JSON.stringify(next)
+      const { data } = await api.delete(
+        "/notifications/clear-all"
       );
+
+      if (!mountedRef.current) return;
+
+      setNotifications([]);
+      setUnreadCount(
+        Number(data?.unread_count ?? 0)
+      );
+      setTotal(0);
+      setLoading(false);
+
     } catch (err) {
-      console.error(
-        "Unable to save notifications:",
-        err
-      );
+      if (mountedRef.current) {
+        setError(
+          errorMessage(err) ||
+            "Unable to clear notifications."
+        );
+      }
+    } finally {
+      actionInProgress.current = false;
+
+      if (mountedRef.current) {
+        setProcessing(false);
+      }
     }
   }
 
   /* =====================================
-     CLEAR ALL
+     MARK ALL NOTIFICATIONS AS READ
   ===================================== */
 
-  function clearAll() {
-    const next = { ...cleared };
+  async function markAllAsRead() {
+    if (
+      actionInProgress.current ||
+      unreadCount === 0
+    ) {
+      return;
+    }
 
-    notifications.forEach((ticket) => {
-      next[String(ticket.id)] =
-        getTicketVersion(ticket);
-    });
+    actionInProgress.current = true;
 
-    saveCleared(next);
+    cancelActiveRequest();
+
+    setProcessing(true);
+    setError("");
+
+    try {
+      const { data } = await api.patch(
+        "/notifications/read-all"
+      );
+
+      if (!mountedRef.current) return;
+
+      setNotifications((previous) =>
+        previous.map((notification) => ({
+          ...notification,
+          is_read: true,
+        }))
+      );
+
+      setUnreadCount(
+        Number(data?.unread_count ?? 0)
+      );
+
+    } catch (err) {
+      if (mountedRef.current) {
+        setError(
+          errorMessage(err) ||
+            "Unable to mark notifications as read."
+        );
+      }
+    } finally {
+      actionInProgress.current = false;
+
+      if (mountedRef.current) {
+        setProcessing(false);
+      }
+    }
   }
 
   /* =====================================
-     MARK AS READ
+     MARK SINGLE NOTIFICATION AS READ
   ===================================== */
 
-  function markAsRead(ticket) {
-    saveCleared({
-      ...cleared,
-      [String(ticket.id)]:
-        getTicketVersion(ticket),
-    });
-
+  async function markAsRead(notification) {
     setOpen(false);
+
+    if (
+      notification.is_read ||
+      actionInProgress.current
+    ) {
+      return;
+    }
+
+    actionInProgress.current = true;
+
+    cancelActiveRequest();
+
+    setProcessing(true);
+
+    try {
+      const { data } = await api.patch(
+        `/notifications/${notification.id}/read`
+      );
+
+      if (!mountedRef.current) return;
+
+      setNotifications((previous) =>
+        previous.map((item) =>
+          item.id === notification.id
+            ? {
+                ...item,
+                is_read: true,
+              }
+            : item
+        )
+      );
+
+      setUnreadCount(
+        Number(data?.unread_count ?? 0)
+      );
+
+      setError("");
+
+    } catch (err) {
+      if (mountedRef.current) {
+        setError(
+          errorMessage(err) ||
+            "Unable to update notification."
+        );
+      }
+    } finally {
+      actionInProgress.current = false;
+
+      if (mountedRef.current) {
+        setProcessing(false);
+      }
+    }
   }
 
   /* =====================================
@@ -367,6 +616,10 @@ export default function StaffNotificationBell({
     bellRef.current?.focus();
   }
 
+  /* =====================================
+     RENDER NOTIFICATION BELL
+  ===================================== */
+
   return (
     <div
       className="staff-notification-wrapper"
@@ -383,20 +636,18 @@ export default function StaffNotificationBell({
         }`}
         onClick={toggleNotifications}
         title="Notifications"
-        aria-label={`Notifications, ${notificationCount} updates`}
+        aria-label={`Notifications, ${unreadCount} unread`}
         aria-expanded={open}
         aria-controls="staff-notification-popup"
       >
 
         <Bell size={22} />
 
-        {notificationCount > 0 && (
+        {unreadCount > 0 && (
           <span className="staff-bell-count">
-
-            {notificationCount > 99
+            {unreadCount > 99
               ? "99+"
-              : notificationCount}
-
+              : unreadCount}
           </span>
         )}
 
@@ -422,13 +673,12 @@ export default function StaffNotificationBell({
               </div>
 
               <div>
-
                 <h3>Notifications</h3>
 
                 <p>
-                  {notificationCount} ticket updates
+                  {unreadCount} unread notification
+                  {unreadCount !== 1 ? "s" : ""}
                 </p>
-
               </div>
 
             </div>
@@ -453,16 +703,40 @@ export default function StaffNotificationBell({
               {notificationLabel}
             </span>
 
-            <button
-              type="button"
-              className="staff-popup-clear"
-              onClick={clearAll}
-              disabled={
-                notificationCount === 0
-              }
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                flexWrap: "wrap",
+              }}
             >
-              Clear All
-            </button>
+
+              <button
+                type="button"
+                className="staff-popup-clear"
+                onClick={markAllAsRead}
+                disabled={
+                  unreadCount === 0 ||
+                  processing
+                }
+              >
+                Read All
+              </button>
+
+              <button
+                type="button"
+                className="staff-popup-clear"
+                onClick={clearAll}
+                disabled={
+                  total === 0 ||
+                  processing
+                }
+              >
+                Clear All
+              </button>
+
+            </div>
 
           </div>
 
@@ -479,7 +753,10 @@ export default function StaffNotificationBell({
 
           {/* NOTIFICATION BODY */}
 
-          <div className="staff-popup-body">
+          <div
+            className="staff-popup-body"
+            aria-busy={loading || processing}
+          >
 
             {loading ? (
 
@@ -515,7 +792,7 @@ export default function StaffNotificationBell({
 
                 <p>
                   {error
-                    ? "Unable to retrieve ticket updates."
+                    ? "Unable to retrieve notifications."
                     : "You are all caught up."}
                 </p>
 
@@ -525,90 +802,145 @@ export default function StaffNotificationBell({
 
               <div className="staff-notification-list">
 
-                {notifications.map((ticket) => (
-                  <article
-                    key={ticket.id}
-                    className="staff-notification-item"
-                  >
+                {notifications.map((notification) => {
 
-                    <div className="staff-notification-icon">
-                      <Bell size={18} />
-                    </div>
+                  const escalationLevel =
+                    getEscalationLevel(notification);
 
-                    <div className="staff-notification-content">
+                  const priorityClass =
+                    escalationLevel === 3
+                      ? "critical"
+                      : escalationLevel === 2
+                      ? "high"
+                      : "medium";
 
-                      <Link
-                        className="staff-ticket-link"
-                        to={`/tickets/${ticket.id}`}
-                        onClick={() =>
-                          markAsRead(ticket)
-                        }
-                      >
+                  return (
+                    <article
+                      key={notification.id}
+                      className="staff-notification-item"
+                      style={{
+                        borderLeft: escalationLevel
+                          ? `3px solid ${
+                              escalationLevel === 3
+                                ? "#dc2626"
+                                : escalationLevel === 2
+                                ? "#ea580c"
+                                : "#d97706"
+                            }`
+                          : undefined,
+                      }}
+                    >
 
-                        <strong>
-                          {ticket.ticket_number}
-                        </strong>
+                      {/* NOTIFICATION ICON */}
 
-                        <span>
-                          {ticket.subject}
-                        </span>
+                      <div className="staff-notification-icon">
 
-                      </Link>
-
-                      {/* STATUS AND PRIORITY */}
-
-                      <div className="staff-ticket-badges">
-
-                        <span className="staff-status-badge">
-
-                          {ticket.status || "New"}
-
-                        </span>
-
-                        <span
-                          className={`staff-priority-badge priority-${String(
-                            ticket.priority || "Medium"
-                          ).toLowerCase()}`}
-                        >
-
-                          {ticket.priority || "Medium"}
-
-                        </span>
+                        <NotificationIcon
+                          notification={notification}
+                        />
 
                       </div>
 
-                      {/* REQUESTER */}
+                      {/* NOTIFICATION CONTENT */}
 
-                      {ticket.requester_name && (
-                        <p className="staff-requester">
+                      <div className="staff-notification-content">
 
-                          Requester:{" "}
-                          {ticket.requester_name}
+                        {/* TICKET DETAILS */}
 
-                        </p>
+                        <Link
+                          className="staff-ticket-link"
+                          to={`/tickets/${notification.ticket_id}`}
+                          onClick={() =>
+                            void markAsRead(notification)
+                          }
+                        >
+
+                          <strong>
+                            {notification.ticket_number}
+                          </strong>
+
+                          <span>
+                            {notification.subject}
+                          </span>
+
+                        </Link>
+
+                        {/* NOTIFICATION TYPE */}
+
+                        <div className="staff-ticket-badges">
+
+                          <span className="staff-status-badge">
+
+                            {getNotificationLabel(
+                              notification
+                            )}
+
+                          </span>
+
+                          {escalationLevel && (
+                            <span
+                              className={`staff-priority-badge priority-${priorityClass}`}
+                            >
+                              Level {escalationLevel}
+                            </span>
+                          )}
+
+                        </div>
+
+                        {/* NOTIFICATION TITLE */}
+
+                        {notification.title && (
+                          <p
+                            className="staff-requester"
+                            style={{
+                              fontWeight: 600,
+                              marginTop: "8px",
+                            }}
+                          >
+                            {notification.title}
+                          </p>
+                        )}
+
+                        {/* NOTIFICATION MESSAGE */}
+
+                        {notification.message && (
+                          <p
+                            className="staff-requester"
+                            style={{
+                              whiteSpace: "normal",
+                              overflowWrap: "anywhere",
+                              lineHeight: 1.5,
+                            }}
+                          >
+                            {notification.message}
+                          </p>
+                        )}
+
+                        {/* NOTIFICATION TIME */}
+
+                        <small className="staff-notification-time">
+
+                          {formatDate(
+                            notification.created_at
+                          )}{" "}
+                          IST
+
+                        </small>
+
+                      </div>
+
+                      {/* UNREAD INDICATOR */}
+
+                      {!notification.is_read && (
+                        <span
+                          className="staff-unread-dot"
+                          aria-label="Unread notification"
+                        />
                       )}
 
-                      {/* UPDATED TIME */}
-
-                      <small className="staff-notification-time">
-
-                        {formatDate(
-                          ticket.updated_at ||
-                            ticket.created_at
-                        )}{" "}
-                        IST
-
-                      </small>
-
-                    </div>
-
-                    <span
-                      className="staff-unread-dot"
-                      aria-label="Unread update"
-                    />
-
-                  </article>
-                ))}
+                    </article>
+                  );
+                })}
 
               </div>
 
@@ -619,6 +951,12 @@ export default function StaffNotificationBell({
           {/* POPUP FOOTER */}
 
           <div className="staff-popup-footer">
+
+            {total > NOTIFICATION_LIMIT && (
+              <small>
+                Showing latest {NOTIFICATION_LIMIT} of {total}
+              </small>
+            )}
 
             <Link
               to="/tickets"

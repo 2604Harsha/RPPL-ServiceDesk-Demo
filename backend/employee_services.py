@@ -1,8 +1,4 @@
-"""Read-only employee Services APIs: Catalog, My IT Assets, Knowledge Base, Announcements, Help & Support.
 
-Register this router with prefix="/api" if the application uses that prefix.
-The admin service-management router remains unchanged.
-"""
 
 from datetime import datetime, timezone
 from zoneinfo import ZoneInfo

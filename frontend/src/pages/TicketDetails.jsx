@@ -1,299 +1,2825 @@
 import React, {
   useState,
-  useEffect
+  useEffect,
+  useRef,
+  useCallback,
 } from "react";
 
 import {
   useParams,
-  Link
+  Link,
 } from "react-router-dom";
+
+import {
+  Clock,
+  AlertTriangle,
+  ShieldAlert,
+  CheckCircle,
+  RefreshCw,
+  Bell,
+  Mail,
+  History,
+} from "lucide-react";
 
 import api, { errorMessage } from "../api";
 
-
-const IT_CATEGORIES = [
-  "Unclassified",
-  "Hardware Support",
-  "Network & Wi-Fi",
-  "Software Support",
-  "Outlook & Email",
-  "Access & Password",
-  "IT Assets",
-  "System Errors"
-];
-
-
-const HR_CATEGORIES = [
-  "Unclassified",
-  "Onboarding",
-  "Attendance",
-  "Leave Requests",
-  "Payroll & Payslips",
-  "HR Letters",
-  "Employee Master",
-  "Exit Clearance"
-];
-
+/* ==========================================
+   TICKET STATUS TRANSITIONS
+========================================== */
 
 const TRANSITIONS = {
-  "New": ["Assigned", "In Progress"],
+  New: [
+    "Assigned",
+    "In Progress",
+  ],
 
-  "Assigned": [
+  Assigned: [
     "In Progress",
     "Pending User",
-    "On Hold"
+    "On Hold",
   ],
 
   "In Progress": [
     "Pending User",
     "On Hold",
-    "Resolved"
+    "Resolved",
   ],
 
-  "Pending User": ["In Progress"],
+  "Pending User": [
+    "In Progress",
+  ],
 
-  "On Hold": ["In Progress"],
+  "On Hold": [
+    "In Progress",
+  ],
 
-  "Resolved": ["Reopened"],
+  Resolved: [
+    "Reopened",
+  ],
 
-  "Reopened": ["Assigned", "In Progress"],
+  Reopened: [
+    "Assigned",
+    "In Progress",
+  ],
 
-  "Closed": []
+  Closed: [],
 };
 
+const TERMINAL_STATUSES = new Set([
+  "resolved",
+  "closed",
+  "archived",
+  "rejected",
+  "cancelled",
+  "canceled",
+]);
 
-export default function TicketDetails({ user }) {
+const SLA_REFRESH_INTERVAL = 15000;
 
+/* ==========================================
+   DATE AND TIME HELPERS
+========================================== */
+
+function getTimestamp(value) {
+  if (!value) return null;
+
+  let normalized = value;
+
+  // Backend treats legacy timezone-naive
+  // database timestamps as UTC.
+
+  if (
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(value) &&
+    !/(Z|[+-]\d{2}:?\d{2})$/i.test(value)
+  ) {
+    normalized = `${value}Z`;
+  }
+
+  const timestamp = new Date(
+    normalized
+  ).getTime();
+
+  return Number.isFinite(timestamp)
+    ? timestamp
+    : null;
+}
+
+function formatDateTime(value) {
+  const timestamp = getTimestamp(value);
+
+  if (timestamp === null) {
+    return "—";
+  }
+
+  return new Date(timestamp).toLocaleString(
+    "en-IN",
+    {
+      timeZone: "Asia/Kolkata",
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }
+  );
+}
+
+/* ==========================================
+   FORMAT SLA DURATION
+========================================== */
+
+function formatDuration(milliseconds) {
+  if (
+    milliseconds == null ||
+    !Number.isFinite(milliseconds)
+  ) {
+    return "—";
+  }
+
+  const totalMinutes = Math.max(
+    0,
+    Math.floor(milliseconds / 60000)
+  );
+
+  const days = Math.floor(
+    totalMinutes / 1440
+  );
+
+  const hours = Math.floor(
+    (totalMinutes % 1440) / 60
+  );
+
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`;
+  }
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+
+  return `${minutes}m`;
+}
+
+/* ==========================================
+   NORMALIZE ESCALATION LEVEL
+========================================== */
+
+function normalizeEscalationLevel(value) {
+  const normalized = String(value ?? "")
+    .trim()
+    .toUpperCase()
+    .replace(/^LEVEL\s*/, "")
+    .replace(/^L/, "");
+
+  const level = Number(normalized);
+
+  return [1, 2, 3].includes(level)
+    ? level
+    : null;
+}
+
+/* ==========================================
+   CALCULATE SLA PROGRESS
+
+   Uses the actual SLA deadline stored
+   in the backend.
+
+   No hardcoded priority durations.
+========================================== */
+
+function calculateSLAProgress(
+  ticket,
+  currentTime
+) {
+  const start = getTimestamp(
+    ticket.sla_started_at ||
+      ticket.created_at
+  );
+
+  const deadline = getTimestamp(
+    ticket.sla_deadline
+  );
+
+  const status = String(
+    ticket.status || ""
+  )
+    .trim()
+    .toLowerCase();
+
+  const completed =
+    TERMINAL_STATUSES.has(status);
+
+  const duration =
+    start !== null &&
+    deadline !== null &&
+    deadline > start
+      ? deadline - start
+      : null;
+
+  let completionTime = null;
+
+  /* ======================================
+     STOP SLA CLOCK FOR COMPLETED TICKETS
+  ====================================== */
+
+  if (completed) {
+    const candidates = [
+      getTimestamp(ticket.resolved_at),
+      getTimestamp(ticket.closed_at),
+    ];
+
+    for (const history of ticket.history || []) {
+      const oldStatus = String(
+        history.old_status || ""
+      )
+        .trim()
+        .toLowerCase();
+
+      const newStatus = String(
+        history.new_status || ""
+      )
+        .trim()
+        .toLowerCase();
+
+      if (
+        TERMINAL_STATUSES.has(newStatus) &&
+        oldStatus !== newStatus
+      ) {
+        candidates.push(
+          getTimestamp(
+            history.created_at
+          )
+        );
+      }
+    }
+
+    const validTimes = candidates.filter(
+      (value) =>
+        value !== null &&
+        (
+          start === null ||
+          value >= start
+        )
+    );
+
+    if (validTimes.length > 0) {
+      completionTime = Math.min(
+        ...validTimes
+      );
+    }
+  }
+
+  const effectiveTime = completed
+    ? completionTime
+    : currentTime;
+
+  const elapsed =
+    start !== null &&
+    effectiveTime !== null
+      ? Math.max(
+          0,
+          effectiveTime - start
+        )
+      : null;
+
+  const percentage =
+    duration !== null &&
+    elapsed !== null
+      ? (elapsed / duration) * 100
+      : null;
+
+  const remaining =
+    !completed &&
+    deadline !== null
+      ? Math.max(
+          0,
+          deadline - currentTime
+        )
+      : null;
+
+  const overdue =
+    deadline !== null &&
+    effectiveTime !== null
+      ? Math.max(
+          0,
+          effectiveTime - deadline
+        )
+      : null;
+
+  const breached =
+    deadline !== null &&
+    effectiveTime !== null &&
+    (
+      completed
+        ? effectiveTime > deadline
+        : effectiveTime >= deadline
+    );
+
+  let label = "SLA Not Configured";
+
+  let color = "#64748b";
+
+  let background = "#f1f5f9";
+
+  if (deadline !== null) {
+    if (completed) {
+      if (completionTime === null) {
+        label = "SLA Inactive";
+      } else if (breached) {
+        label = "Completed After SLA Deadline";
+        color = "#b91c1c";
+        background = "#fef2f2";
+      } else {
+        label = "Completed Within SLA Deadline";
+        color = "#15803d";
+        background = "#f0fdf4";
+      }
+    } else if (breached) {
+      label = "SLA Breached";
+      color = "#b91c1c";
+      background = "#fef2f2";
+    } else {
+      label = "Within SLA Deadline";
+      color = "#15803d";
+      background = "#f0fdf4";
+    }
+  }
+
+  return {
+    start,
+    deadline,
+    duration,
+    elapsed,
+    percentage,
+    remaining,
+    overdue,
+    completed,
+    completionTime,
+    breached,
+    label,
+    color,
+    background,
+  };
+}
+
+/* ==========================================
+   ESCALATION LEVEL BADGE
+========================================== */
+
+function EscalationLevelBadge({
+  level,
+}) {
+  const normalized =
+    normalizeEscalationLevel(level);
+
+  const colors = {
+    1: {
+      color: "#92400e",
+      background: "#fef3c7",
+      border: "#fde68a",
+    },
+
+    2: {
+      color: "#c2410c",
+      background: "#fff7ed",
+      border: "#fed7aa",
+    },
+
+    3: {
+      color: "#b91c1c",
+      background: "#fef2f2",
+      border: "#fecaca",
+    },
+  };
+
+  if (!normalized) {
+    return <span>—</span>;
+  }
+
+  const style = colors[normalized];
+
+  const Icon =
+    normalized === 3
+      ? ShieldAlert
+      : AlertTriangle;
+
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        padding: "5px 10px",
+        borderRadius: "6px",
+        fontSize: "12px",
+        fontWeight: 600,
+        whiteSpace: "nowrap",
+        color: style.color,
+        background: style.background,
+        border: `1px solid ${style.border}`,
+      }}
+    >
+      <Icon size={14} />
+
+      Level {normalized}
+    </span>
+  );
+}
+
+/* ==========================================
+   NOTIFICATION QUEUE BADGE
+========================================== */
+
+function QueueBadge({
+  queued,
+  icon: Icon,
+  label,
+}) {
+  return (
+    <span
+      style={{
+        display: "inline-flex",
+        alignItems: "center",
+        gap: "6px",
+        color: queued
+          ? "#15803d"
+          : "#64748b",
+        background: queued
+          ? "#f0fdf4"
+          : "#f1f5f9",
+        borderRadius: "6px",
+        padding: "5px 9px",
+        fontSize: "12px",
+        fontWeight: 500,
+      }}
+    >
+      <Icon size={14} />
+
+      {label}:{" "}
+
+      {queued
+        ? "Queued"
+        : "Not queued"}
+    </span>
+  );
+}
+
+/* ==========================================
+   SLA MONITORING AND ESCALATION PANEL
+========================================== */
+
+function TicketSLAMonitoring({
+  ticket,
+  user,
+}) {
+  const [currentTime, setCurrentTime] =
+    useState(Date.now());
+
+  const [escalations, setEscalations] =
+    useState([]);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [refreshing, setRefreshing] =
+    useState(false);
+
+  const [error, setError] =
+    useState("");
+
+  const [historyFilter, setHistoryFilter] =
+    useState("all");
+
+  const requestRef = useRef(null);
+
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
+
+  const canViewHistory =
+    user?.is_active !== false &&
+    [
+      "admin",
+      "manager",
+      "agent",
+    ].includes(role);
+
+  /* ======================================
+     LOAD ESCALATION HISTORY
+  ====================================== */
+
+  const loadEscalations = useCallback(
+    async () => {
+      if (
+        !canViewHistory ||
+        !ticket.id ||
+        requestRef.current
+      ) {
+        return;
+      }
+
+      const controller =
+        new AbortController();
+
+      requestRef.current = controller;
+
+      setRefreshing(true);
+
+      try {
+        const { data } = await api.get(
+          `/tickets/${ticket.id}/escalations`,
+          {
+            signal: controller.signal,
+          }
+        );
+
+        if (controller.signal.aborted) {
+          return;
+        }
+
+        if (!Array.isArray(data)) {
+          throw new Error(
+            "Invalid escalation history response."
+          );
+        }
+
+        const uniqueRows = Array.from(
+          new Map(
+            data.map((item) => [
+              item.id,
+              item,
+            ])
+          ).values()
+        );
+
+        uniqueRows.sort((a, b) => {
+          return (
+            (
+              getTimestamp(
+                b.triggered_at
+              ) ?? 0
+            ) -
+            (
+              getTimestamp(
+                a.triggered_at
+              ) ?? 0
+            ) ||
+            Number(b.id) - Number(a.id)
+          );
+        });
+
+        setEscalations(uniqueRows);
+        setError("");
+
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setError(
+            errorMessage(err) ||
+              "Unable to load escalation history."
+          );
+        }
+      } finally {
+        if (
+          requestRef.current === controller
+        ) {
+          requestRef.current = null;
+
+          if (!controller.signal.aborted) {
+            setLoading(false);
+            setRefreshing(false);
+          }
+        }
+      }
+    },
+    [
+      ticket.id,
+      canViewHistory,
+    ]
+  );
+
+  /* ======================================
+     AUTOMATIC SLA REFRESH
+
+     Refreshes SLA history independently.
+
+     Does not reset the ticket processing
+     form or overwrite unsaved changes.
+  ====================================== */
+
+  useEffect(() => {
+    setCurrentTime(Date.now());
+
+    if (canViewHistory) {
+      void loadEscalations();
+    } else {
+      setLoading(false);
+    }
+
+    const interval = setInterval(() => {
+      if (!document.hidden) {
+        setCurrentTime(Date.now());
+
+        if (canViewHistory) {
+          void loadEscalations();
+        }
+      }
+    }, SLA_REFRESH_INTERVAL);
+
+    function handleVisibilityChange() {
+      if (!document.hidden) {
+        setCurrentTime(Date.now());
+
+        if (canViewHistory) {
+          void loadEscalations();
+        }
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    return () => {
+      clearInterval(interval);
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
+
+      requestRef.current?.abort();
+      requestRef.current = null;
+    };
+  }, [
+    loadEscalations,
+    canViewHistory,
+    ticket.sla_started_at,
+    ticket.sla_deadline,
+    ticket.status,
+  ]);
+
+  /* ======================================
+     SLA PROGRESS
+  ====================================== */
+
+  const sla = calculateSLAProgress(
+    ticket,
+    currentTime
+  );
+
+  /* ======================================
+     CURRENT SLA CYCLE ESCALATIONS
+  ====================================== */
+
+  const cycleStart = getTimestamp(
+    ticket.sla_started_at ||
+      ticket.created_at
+  );
+
+  const currentCycleEscalations =
+    escalations.filter((item) => {
+      const itemCycle = getTimestamp(
+        item.cycle_started_at
+      );
+
+      return (
+        cycleStart !== null &&
+        itemCycle !== null &&
+        itemCycle === cycleStart
+      );
+    });
+
+  const latestLevel =
+    currentCycleEscalations.reduce(
+      (highest, item) => {
+        return Math.max(
+          highest,
+          normalizeEscalationLevel(
+            item.escalation_level
+          ) || 0
+        );
+      },
+      0
+    );
+
+  const highestRecordedLevel =
+    latestLevel || null;
+
+  const previousCycleCount =
+    escalations.length -
+    currentCycleEscalations.length;
+
+  const visibleHistory =
+    historyFilter === "current"
+      ? currentCycleEscalations
+      : escalations;
+
+  const progressColor =
+    sla.breached
+      ? "#dc2626"
+      : highestRecordedLevel === 3
+      ? "#dc2626"
+      : highestRecordedLevel === 2
+      ? "#ea580c"
+      : highestRecordedLevel === 1
+      ? "#d97706"
+      : "#16a34a";
+
+  /* ======================================
+     SLA MONITORING CARD
+  ====================================== */
+
+  return (
+    <>
+
+      <div className="glass panel">
+
+        {/* SLA HEADER */}
+
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: "12px",
+            marginBottom: "18px",
+          }}
+        >
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: "10px",
+            }}
+          >
+
+            <Clock size={22} />
+
+            <h3 style={{ margin: 0 }}>
+              SLA Monitoring
+            </h3>
+
+          </div>
+
+          <span
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "6px",
+              background: sla.background,
+              color: sla.color,
+              padding: "7px 12px",
+              borderRadius: "6px",
+              fontSize: "13px",
+              fontWeight: 600,
+            }}
+          >
+
+            {sla.breached
+              ? <ShieldAlert size={16} />
+              : sla.completed
+              ? <CheckCircle size={16} />
+              : <Clock size={16} />}
+
+            {sla.label}
+
+          </span>
+
+        </div>
+
+        {/* SLA INFORMATION */}
+
+        <div className="details-grid">
+
+          <div>
+            <small>Priority</small>
+
+            <strong>
+              {ticket.priority || "—"}
+            </strong>
+          </div>
+
+          <div>
+            <small>SLA Start Time (IST)</small>
+
+            <strong>
+              {formatDateTime(
+                ticket.sla_started_at ||
+                  ticket.created_at
+              )}
+            </strong>
+          </div>
+
+          <div>
+            <small>SLA Deadline (IST)</small>
+
+            <strong>
+              {formatDateTime(
+                ticket.sla_deadline
+              )}
+            </strong>
+          </div>
+
+          <div>
+            <small>Configured SLA Duration</small>
+
+            <strong>
+              {formatDuration(
+                sla.duration
+              )}
+            </strong>
+          </div>
+
+          <div>
+            <small>Elapsed Time</small>
+
+            <strong>
+              {formatDuration(
+                sla.elapsed
+              )}
+            </strong>
+          </div>
+
+          <div>
+            <small>
+              {sla.completed
+                ? "SLA Completion Time (IST)"
+                : "Remaining Time"}
+            </small>
+
+            <strong>
+              {sla.completed
+                ? sla.completionTime !== null
+                  ? formatDateTime(
+                      sla.completionTime
+                    )
+                  : "—"
+                : formatDuration(
+                    sla.remaining
+                  )}
+            </strong>
+          </div>
+
+          <div>
+            <small>Overdue Duration</small>
+
+            <strong
+              style={{
+                color: sla.breached
+                  ? "#dc2626"
+                  : undefined,
+              }}
+            >
+              {formatDuration(
+                sla.overdue
+              )}
+            </strong>
+          </div>
+
+          {canViewHistory && (
+            <div>
+
+              <small>
+                Recorded Escalation Level
+              </small>
+
+              {highestRecordedLevel ? (
+
+                <EscalationLevelBadge
+                  level={highestRecordedLevel}
+                />
+
+              ) : (
+
+                <strong>
+                  {loading
+                    ? "Loading..."
+                    : error
+                    ? "Unavailable"
+                    : "Not recorded"}
+                </strong>
+
+              )}
+
+            </div>
+          )}
+
+        </div>
+
+        {/* SLA PROGRESS BAR */}
+
+        {sla.percentage !== null && (
+          <div
+            style={{
+              marginTop: "24px",
+            }}
+          >
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: "8px",
+              }}
+            >
+
+              <strong>
+                SLA Duration Consumed
+              </strong>
+
+              <strong
+                style={{
+                  color: progressColor,
+                }}
+              >
+                {sla.percentage.toFixed(1)}%
+              </strong>
+
+            </div>
+
+            <div
+              role="progressbar"
+              aria-label="SLA duration consumed"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.min(
+                100,
+                sla.percentage
+              )}
+              aria-valuetext={`${sla.percentage.toFixed(
+                1
+              )}% consumed`}
+              style={{
+                width: "100%",
+                height: "12px",
+                background: "#e2e8f0",
+                borderRadius: "8px",
+                overflow: "hidden",
+              }}
+            >
+
+              <div
+                style={{
+                  height: "100%",
+                  width: `${Math.min(
+                    100,
+                    sla.percentage
+                  )}%`,
+                  background: progressColor,
+                  borderRadius: "8px",
+                  transition: "width 0.4s ease",
+                }}
+              />
+
+            </div>
+
+          </div>
+        )}
+
+        {/* SLA BREACH WARNING */}
+
+        {!sla.completed &&
+          sla.breached && (
+            <div
+              role="status"
+              style={{
+                marginTop: "18px",
+                padding: "14px",
+                borderRadius: "8px",
+                color: "#b91c1c",
+                background: "#fef2f2",
+                border: "1px solid #fecaca",
+                display: "flex",
+                alignItems: "flex-start",
+                gap: "10px",
+              }}
+            >
+
+              <ShieldAlert
+                size={20}
+                style={{
+                  flexShrink: 0,
+                }}
+              />
+
+              <div>
+
+                <strong>
+                  SLA Deadline Exceeded
+                </strong>
+
+                <p
+                  style={{
+                    margin: "5px 0 0",
+                  }}
+                >
+                  This ticket requires attention.
+                  The backend escalation monitor
+                  processes the applicable
+                  escalation rules.
+                </p>
+
+              </div>
+
+            </div>
+          )}
+
+        {ticket.status === "Reopened" && (
+          <p
+            style={{
+              marginTop: "16px",
+              fontSize: "13px",
+            }}
+          >
+            A new SLA cycle applies to this
+            reopened ticket.
+          </p>
+        )}
+
+        {!sla.completed && (
+          <p
+            style={{
+              fontSize: "12px",
+              marginTop: "14px",
+              opacity: 0.7,
+            }}
+          >
+            SLA progress refreshes every 15 seconds.
+            The timer uses the ticket's stored
+            SLA deadline.
+          </p>
+        )}
+
+      </div>
+
+      {/* ====================================
+          ESCALATION HISTORY
+      ==================================== */}
+
+      {canViewHistory && (
+        <div className="glass panel">
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "12px",
+              marginBottom: "16px",
+            }}
+          >
+
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+              }}
+            >
+              <History size={21} />
+
+              <h3 style={{ margin: 0 }}>
+                Escalation History
+              </h3>
+            </div>
+
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={refreshing}
+              onClick={() => {
+                setCurrentTime(Date.now());
+                void loadEscalations();
+              }}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "7px",
+              }}
+            >
+
+              <RefreshCw size={15} />
+
+              {refreshing
+                ? "Refreshing..."
+                : "Refresh"}
+
+            </button>
+
+          </div>
+
+          {/* ESCALATION SUMMARY */}
+
+          <div className="details-grid">
+
+            <div>
+              <small>
+                Current Cycle Records
+              </small>
+
+              <strong>
+                {loading
+                  ? "—"
+                  : currentCycleEscalations.length}
+              </strong>
+            </div>
+
+            <div>
+              <small>
+                Previous Cycle Records
+              </small>
+
+              <strong>
+                {loading
+                  ? "—"
+                  : previousCycleCount}
+              </strong>
+            </div>
+
+            <div>
+              <small>
+                Total Notification Records
+              </small>
+
+              <strong>
+                {loading
+                  ? "—"
+                  : escalations.length}
+              </strong>
+            </div>
+
+          </div>
+
+          {/* HISTORY FILTER */}
+
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "10px",
+              margin: "18px 0",
+            }}
+          >
+
+            <label htmlFor="sla-history-filter">
+              SLA Cycle
+            </label>
+
+            <select
+              id="sla-history-filter"
+              value={historyFilter}
+              onChange={(event) =>
+                setHistoryFilter(
+                  event.target.value
+                )
+              }
+            >
+
+              <option value="all">
+                All SLA Cycles
+              </option>
+
+              <option value="current">
+                Current SLA Cycle
+              </option>
+
+            </select>
+
+          </div>
+
+          {/* ERROR MESSAGE */}
+
+          {error && (
+            <div
+              className="error"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+
+          {/* LOADING STATE */}
+
+          {loading && (
+            <p>Loading escalation history...</p>
+          )}
+
+          {/* EMPTY STATE */}
+
+          {!loading &&
+            !error &&
+            visibleHistory.length === 0 && (
+              <p>
+                No escalation notification records
+                are available for the selected
+                SLA cycle.
+              </p>
+            )}
+
+          {/* ESCALATION HISTORY RECORDS */}
+
+          {visibleHistory.map((item) => {
+            const itemCycle =
+              getTimestamp(
+                item.cycle_started_at
+              );
+
+            const isCurrentCycle =
+              cycleStart !== null &&
+              itemCycle !== null &&
+              itemCycle === cycleStart;
+
+            return (
+              <div
+                key={item.id}
+                className="timeline-item"
+              >
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: "10px",
+                    marginBottom: "10px",
+                  }}
+                >
+
+                  <EscalationLevelBadge
+                    level={
+                      item.escalation_level
+                    }
+                  />
+
+                  <strong>
+                    SLA Escalation
+                  </strong>
+
+                  <small>
+                    {isCurrentCycle
+                      ? "Current SLA Cycle"
+                      : "Previous SLA Cycle"}
+                  </small>
+
+                </div>
+
+                <p>
+
+                  Recipient User ID:{" "}
+
+                  <strong>
+                    {item.user_id ?? "—"}
+                  </strong>
+
+                </p>
+
+                <p>
+
+                  Escalation Rule ID:{" "}
+
+                  {item.rule_id ?? "—"}
+
+                </p>
+
+                <p>
+
+                  Triggered At:{" "}
+
+                  {formatDateTime(
+                    item.triggered_at
+                  )}{" "}
+                  IST
+
+                </p>
+
+                <p>
+
+                  SLA Cycle Started:{" "}
+
+                  {formatDateTime(
+                    item.cycle_started_at
+                  )}{" "}
+                  IST
+
+                </p>
+
+                {/* NOTIFICATION QUEUE STATUS */}
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                    marginTop: "10px",
+                  }}
+                >
+
+                  <QueueBadge
+                    queued={
+                      item.in_app_queued
+                    }
+                    icon={Bell}
+                    label="In-app"
+                  />
+
+                  <QueueBadge
+                    queued={
+                      item.email_queued
+                    }
+                    icon={Mail}
+                    label="Email"
+                  />
+
+                </div>
+
+              </div>
+            );
+          })}
+
+          {role === "agent" && (
+            <p
+              style={{
+                fontSize: "12px",
+                opacity: 0.7,
+              }}
+            >
+              Agents can view their own escalation
+              notification records.
+            </p>
+          )}
+
+        </div>
+      )}
+
+    </>
+  );
+}
+
+/* ==========================================
+   ATTACHMENT PREVIEW CONFIGURATION
+========================================== */
+
+const PREVIEW_TYPES = {
+  ".pdf": {
+    kind: "pdf",
+    mime: "application/pdf",
+  },
+
+  ".png": {
+    kind: "image",
+    mime: "image/png",
+  },
+
+  ".jpg": {
+    kind: "image",
+    mime: "image/jpeg",
+  },
+
+  ".jpeg": {
+    kind: "image",
+    mime: "image/jpeg",
+  },
+
+  ".gif": {
+    kind: "image",
+    mime: "image/gif",
+  },
+
+  ".webp": {
+    kind: "image",
+    mime: "image/webp",
+  },
+
+  ".txt": {
+    kind: "text",
+  },
+
+  ".csv": {
+    kind: "text",
+  },
+
+  ".log": {
+    kind: "text",
+  },
+};
+
+const TEXT_PREVIEW_LIMIT =
+  256 * 1024;
+
+/* ==========================================
+   GET PREVIEW TYPE
+========================================== */
+
+function getPreviewType(filename) {
+  const extension = String(
+    filename || ""
+  )
+    .toLowerCase()
+    .match(/\.[^.]+$/)?.[0];
+
+  return PREVIEW_TYPES[extension] || null;
+}
+
+/* ==========================================
+   VERIFY FILE SIGNATURE
+========================================== */
+
+async function hasExpectedSignature(
+  blob,
+  mime
+) {
+  const bytes = new Uint8Array(
+    await blob
+      .slice(0, 12)
+      .arrayBuffer()
+  );
+
+  const matches = (
+    signature,
+    offset = 0
+  ) =>
+    signature.every(
+      (byte, index) =>
+        bytes[offset + index] === byte
+    );
+
+  switch (mime) {
+
+    case "application/pdf":
+
+      return matches([
+        37, 80, 68, 70, 45,
+      ]);
+
+    case "image/png":
+
+      return matches([
+        137, 80, 78, 71, 13, 10, 26, 10,
+      ]);
+
+    case "image/jpeg":
+
+      return matches([
+        255, 216, 255,
+      ]);
+
+    case "image/gif":
+
+      return (
+        matches([
+          71, 73, 70, 56, 55, 97,
+        ]) ||
+        matches([
+          71, 73, 70, 56, 57, 97,
+        ])
+      );
+
+    case "image/webp":
+
+      return (
+        matches([
+          82, 73, 70, 70,
+        ]) &&
+        matches(
+          [87, 69, 66, 80],
+          8
+        )
+      );
+
+    default:
+
+      return false;
+  }
+}
+
+/* ==========================================
+   ATTACHMENT PREVIEW DIALOG
+========================================== */
+
+function AttachmentPreviewDialog({
+  preview,
+  onClose,
+  onDownload,
+  downloading,
+}) {
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+
+    return () => {
+      if (dialog?.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="attachment-preview-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      className="glass panel"
+      style={{
+        width: "min(960px, 94vw)",
+        maxWidth: "94vw",
+        maxHeight: "90vh",
+        margin: "auto",
+        overflow: "auto",
+        padding: "20px",
+        border: "1px solid var(--border-color, #94a3b8)",
+        borderRadius: "12px",
+        background: "var(--panel-bg, Canvas)",
+        color: "var(--text-color, CanvasText)",
+        boxShadow: "0 18px 60px rgba(0,0,0,0.25)",
+      }}
+    >
+
+      {/* PREVIEW HEADER */}
+
+      <div
+        style={{
+          display: "flex",
+          alignItems: "flex-start",
+          justifyContent: "space-between",
+          gap: "16px",
+          marginBottom: "16px",
+        }}
+      >
+
+        <div style={{ minWidth: 0 }}>
+
+          <h3
+            id="attachment-preview-title"
+            style={{ margin: 0 }}
+          >
+            Attachment Preview
+          </h3>
+
+          <p
+            style={{
+              margin: "8px 0 0",
+              overflowWrap: "anywhere",
+            }}
+          >
+            {preview.attachment.filename}
+          </p>
+
+          <small>
+            {(
+              Number(
+                preview.attachment.size_bytes || 0
+              ) / 1024
+            ).toFixed(1)}{" "}
+            KB
+          </small>
+
+        </div>
+
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={onClose}
+          autoFocus
+          aria-label="Close attachment preview"
+        >
+          Close
+        </button>
+
+      </div>
+
+      {/* PREVIEW BODY */}
+
+      <div
+        style={{
+          minHeight: "100px",
+          border: "1px solid var(--border-color, #94a3b8)",
+          borderRadius: "8px",
+          overflow: "auto",
+          background: "Canvas",
+          color: "CanvasText",
+        }}
+      >
+
+        {preview.kind === "loading" && (
+          <p
+            role="status"
+            style={{
+              padding: "24px",
+            }}
+          >
+            Loading attachment...
+          </p>
+        )}
+
+        {/* IMAGE PREVIEW */}
+
+        {preview.kind === "image" && (
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "center",
+              padding: "12px",
+            }}
+          >
+            <img
+              src={preview.url}
+              alt={preview.attachment.filename}
+              style={{
+                maxWidth: "100%",
+                maxHeight: "64vh",
+                objectFit: "contain",
+              }}
+            />
+          </div>
+        )}
+
+        {/* PDF PREVIEW */}
+
+        {preview.kind === "pdf" && (
+          <iframe
+            src={preview.url}
+            title={`PDF preview: ${preview.attachment.filename}`}
+            referrerPolicy="no-referrer"
+            style={{
+              width: "100%",
+              height: "60vh",
+              display: "block",
+              border: 0,
+            }}
+          />
+        )}
+
+        {/* TEXT PREVIEW */}
+
+        {preview.kind === "text" && (
+          <>
+            <pre
+              style={{
+                margin: 0,
+                padding: "16px",
+                maxHeight: "58vh",
+                overflow: "auto",
+                whiteSpace: "pre-wrap",
+                overflowWrap: "anywhere",
+                fontSize: "14px",
+              }}
+            >
+              {preview.text ||
+                "(Empty text file)"}
+            </pre>
+
+            {preview.truncated && (
+              <p
+                style={{
+                  padding: "0 16px",
+                }}
+              >
+                Showing the first 256 KB.
+                Download the complete file.
+              </p>
+            )}
+          </>
+        )}
+
+        {/* UNSUPPORTED FILE OR ERROR */}
+
+        {(
+          preview.kind === "unsupported" ||
+          preview.kind === "error"
+        ) && (
+          <p
+            role={
+              preview.kind === "error"
+                ? "alert"
+                : "status"
+            }
+            style={{
+              padding: "24px",
+              margin: 0,
+            }}
+          >
+            {preview.message ||
+              "Preview is not available for this file type. Download it to open in its appropriate application."}
+          </p>
+        )}
+
+      </div>
+
+      {/* PREVIEW FOOTER */}
+
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          gap: "10px",
+          marginTop: "16px",
+        }}
+      >
+
+        {preview.kind === "pdf" && (
+          <a
+            href={preview.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open PDF in new tab
+          </a>
+        )}
+
+        <button
+          type="button"
+          className="primary-button"
+          disabled={downloading !== null}
+          onClick={() =>
+            onDownload(
+              preview.attachment
+            )
+          }
+        >
+          {downloading ===
+          preview.attachment.id
+            ? "Downloading..."
+            : "Download"}
+        </button>
+
+      </div>
+
+    </dialog>
+  );
+}
+
+/* ==========================================
+   MAIN TICKET DETAILS COMPONENT
+
+   Reset component state when ticket
+   or authenticated user changes.
+========================================== */
+
+export default function TicketDetails({
+  user,
+}) {
   const { id } = useParams();
 
-  const [ticket, setTicket] = useState(null);
+  return (
+    <TicketDetailsContent
+      key={`${id}-${user?.id}-${user?.role}`}
+      id={id}
+      user={user}
+    />
+  );
+}
 
-  const [agents, setAgents] = useState([]);
+/* ==========================================
+   TICKET DETAILS CONTENT
+========================================== */
 
-  const [departments, setDepartments] = useState([]);
+function TicketDetailsContent({
+  id,
+  user,
+}) {
+  const [ticket, setTicket] =
+    useState(null);
+
+  const [agents, setAgents] =
+    useState([]);
+
+  const [departments, setDepartments] =
+    useState([]);
 
   const [routeDepartment, setRouteDepartment] =
     useState("");
 
-  const [form, setForm] = useState({});
+  const [form, setForm] =
+    useState({});
 
-  const [message, setMessage] = useState("");
+  const [message, setMessage] =
+    useState("");
 
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] =
+    useState(false);
 
+  const [uploading, setUploading] =
+    useState(false);
 
-  async function loadTicket() {
+  const [downloading, setDownloading] =
+    useState(null);
 
-    try {
+  const [attachmentPreview, setAttachmentPreview] =
+    useState(null);
 
-      const [ticketRes, agentsRes, departmentRes] =
-        await Promise.all([
+  const [loading, setLoading] =
+    useState(true);
 
-          api.get(`/tickets/${id}`),
+  const previewRequest = useRef(null);
 
-          api.get("/agents"),
+  const previewObjectUrl = useRef(null);
 
-          api.get("/departments")
+  const ticketRequest = useRef(null);
+
+  const mountedRef = useRef(false);
+
+  /* ======================================
+     LOAD TICKET DETAILS
+  ====================================== */
+
+  const loadTicket = useCallback(
+    async () => {
+      if (!mountedRef.current) {
+        return false;
+      }
+
+      ticketRequest.current?.abort();
+
+      const controller =
+        new AbortController();
+
+      ticketRequest.current = controller;
+
+      setLoading(true);
+
+      try {
+        const [
+          ticketRes,
+          agentsRes,
+          departmentRes,
+        ] = await Promise.all([
+
+          api.get(`/tickets/${id}`, {
+            signal: controller.signal,
+          }),
+
+          api.get("/agents", {
+            signal: controller.signal,
+          }),
+
+          api.get("/departments", {
+            signal: controller.signal,
+          }),
 
         ]);
 
-      const t = ticketRes.data;
+        if (
+          controller.signal.aborted ||
+          !mountedRef.current
+        ) {
+          return false;
+        }
 
-      setTicket(t);
+        const t = ticketRes.data;
 
-      setAgents(agentsRes.data);
+        setTicket(t);
 
-      setDepartments(departmentRes.data);
+        setAgents(
+          Array.isArray(agentsRes.data)
+            ? agentsRes.data
+            : []
+        );
 
-      setForm({
-        category: t.category,
-        subcategory: t.subcategory || "",
-        impact: t.impact,
-        urgency: t.urgency,
-        status: t.status,
-        assigned_to: t.assigned_to || "",
-        project_name: t.project_name || "",
-        site_location: t.site_location || "",
-        asset_id: t.asset_id || "",
-        device_type: t.device_type || "",
-        operating_system: t.operating_system || "",
-        payroll_month: t.payroll_month || "",
-        from_date: t.from_date || "",
-        to_date: t.to_date || "",
-        resolution_notes: t.resolution_notes || ""
-      });
+        setDepartments(
+          Array.isArray(departmentRes.data)
+            ? departmentRes.data
+            : []
+        );
 
-    } catch (error) {
+        setForm({
+          category: t.category || "",
 
-      setMessage(errorMessage(error));
-    }
-  }
+          sub_department_id:
+            t.sub_department_id || "",
 
+          subcategory:
+            t.subcategory || "",
+
+          impact:
+            t.impact || "Medium",
+
+          urgency:
+            t.urgency || "Medium",
+
+          status:
+            t.status,
+
+          assigned_to:
+            t.assigned_to || "",
+
+          project_name:
+            t.project_name || "",
+
+          site_location:
+            t.site_location || "",
+
+          asset_id:
+            t.asset_id || "",
+
+          device_type:
+            t.device_type || "",
+
+          operating_system:
+            t.operating_system || "",
+
+          payroll_month:
+            t.payroll_month || "",
+
+          from_date:
+            t.from_date || "",
+
+          to_date:
+            t.to_date || "",
+
+          resolution_notes:
+            t.resolution_notes || "",
+        });
+
+        return true;
+
+      } catch (error) {
+        if (
+          !controller.signal.aborted &&
+          mountedRef.current
+        ) {
+          setMessage(
+            errorMessage(error) ||
+              "Unable to load ticket."
+          );
+        }
+
+        return false;
+
+      } finally {
+        if (
+          ticketRequest.current === controller
+        ) {
+          ticketRequest.current = null;
+
+          if (
+            !controller.signal.aborted &&
+            mountedRef.current
+          ) {
+            setLoading(false);
+          }
+        }
+      }
+    },
+    [id]
+  );
+
+  /* ======================================
+     LOAD TICKET ON PAGE OPEN
+  ====================================== */
 
   useEffect(() => {
-    loadTicket();
-  }, [id]);
+    mountedRef.current = true;
 
+    void loadTicket();
 
-  function change(e) {
+    return () => {
+      mountedRef.current = false;
 
-    setForm(previous => ({
+      ticketRequest.current?.abort();
+      ticketRequest.current = null;
+    };
+  }, [loadTicket]);
+
+  /* ======================================
+     FORM CHANGE
+  ====================================== */
+
+  function change(event) {
+    const {
+      name,
+      value,
+    } = event.target;
+
+    setForm((previous) => ({
       ...previous,
-      [e.target.name]: e.target.value
+      [name]: value,
     }));
   }
 
+  /* ======================================
+     SAVE TICKET
+  ====================================== */
 
-  async function save(e) {
+  async function save(event) {
+    event.preventDefault();
 
-    e.preventDefault();
+    if (saving) return;
 
     setSaving(true);
-
     setMessage("");
 
     try {
+      const payload = {
 
-      await api.patch(`/tickets/${id}`, {
+        category:
+          form.category,
 
-        ...form,
+        subcategory:
+          form.subcategory,
 
-        assigned_to: form.assigned_to
-          ? Number(form.assigned_to)
-          : null
+        impact:
+          form.impact,
 
-      });
+        urgency:
+          form.urgency,
+
+        status:
+          form.status,
+
+        assigned_to:
+          form.assigned_to
+            ? Number(form.assigned_to)
+            : null,
+
+        resolution_notes:
+          form.resolution_notes,
+      };
+
+      /* SAP MODULE */
+
+      if (isSAP) {
+        if (!selectedModule) {
+          throw new Error(
+            "Select a SAP module."
+          );
+        }
+
+        payload.sub_department_id =
+          Number(form.sub_department_id);
+      }
+
+      /* IT DEPARTMENT FIELDS */
+
+      if (isIT) {
+        for (const field of [
+          "project_name",
+          "site_location",
+          "asset_id",
+          "device_type",
+          "operating_system",
+        ]) {
+          payload[field] = form[field];
+        }
+      }
+
+      /* HR DEPARTMENT FIELDS */
+
+      if (isHR) {
+        for (const field of [
+          "payroll_month",
+          "from_date",
+          "to_date",
+        ]) {
+          payload[field] = form[field];
+        }
+      }
+
+      /* CATEGORY VALIDATION */
+
+      if (
+        !categories.includes(
+          payload.category
+        )
+      ) {
+        throw new Error(
+          "Select a category for the ticket department and module."
+        );
+      }
+
+      await api.patch(
+        `/tickets/${id}`,
+        payload
+      );
+
+      if (!mountedRef.current) {
+        return;
+      }
 
       setMessage(
-
         form.status === "Resolved" &&
         ticket.status !== "Resolved"
 
           ? "Ticket resolved. Resolution and feedback email queued."
 
-          : "Ticket updated successfully."
+          : form.status === "Reopened" &&
+            ticket.status !== "Reopened"
 
+          ? "Ticket reopened. A new SLA cycle has started."
+
+          : "Ticket updated successfully."
       );
 
       await loadTicket();
 
     } catch (error) {
-
-      setMessage(errorMessage(error));
-
+      if (mountedRef.current) {
+        setMessage(
+          errorMessage(error) ||
+            error.message
+        );
+      }
     } finally {
-      setSaving(false);
+      if (mountedRef.current) {
+        setSaving(false);
+      }
     }
   }
 
+  /* ======================================
+     AGENT STATUS UPDATE
+  ====================================== */
 
-  async function updateAgentStatus(nextStatus) {
-    if (!ticket || saving || nextStatus === ticket.status) return;
+  async function updateAgentStatus(
+    nextStatus
+  ) {
+    if (
+      !ticket ||
+      saving ||
+      nextStatus === ticket.status
+    ) {
+      return;
+    }
 
     setSaving(true);
     setMessage("");
 
     try {
-      await api.patch(`/tickets/${id}/status`, {
-        status: nextStatus
-      });
-
-      setMessage("Ticket status updated successfully.");
-      await loadTicket();
-    } catch (error) {
-      setMessage(errorMessage(error));
-    } finally {
-      setSaving(false);
-    }
-  }
-
-
-  async function routeTicket() {
-
-    try {
-
       await api.patch(
-        `/tickets/${id}/route`,
-        null,
-
+        `/tickets/${id}/status`,
         {
-          params: {
-            department_id: routeDepartment
-          }
+          status: nextStatus,
         }
+      );
+
+      if (!mountedRef.current) {
+        return;
+      }
+
+      setMessage(
+        nextStatus === "Reopened"
+          ? "Ticket reopened. A new SLA cycle has started."
+          : "Ticket status updated successfully."
       );
 
       await loadTicket();
 
-      setMessage("Ticket assigned to department.");
-
     } catch (error) {
-
-      setMessage(errorMessage(error));
+      if (mountedRef.current) {
+        setMessage(
+          errorMessage(error)
+        );
+      }
+    } finally {
+      if (mountedRef.current) {
+        setSaving(false);
+      }
     }
   }
 
+  /* ======================================
+     MANUAL DEPARTMENT ROUTING
+  ====================================== */
+
+  async function routeTicket() {
+    if (
+      !routeDepartment ||
+      saving
+    ) {
+      return;
+    }
+
+    setSaving(true);
+    setMessage("");
+
+    try {
+      await api.patch(
+        `/tickets/${id}/route`,
+        null,
+        {
+          params: {
+            department_id:
+              routeDepartment,
+          },
+        }
+      );
+
+      if (!mountedRef.current) {
+        return;
+      }
+
+      setMessage(
+        "Ticket assigned to department."
+      );
+
+      await loadTicket();
+
+    } catch (error) {
+      if (mountedRef.current) {
+        setMessage(
+          errorMessage(error)
+        );
+      }
+    } finally {
+      if (mountedRef.current) {
+        setSaving(false);
+      }
+    }
+  }
+
+  /* ======================================
+     UPLOAD ATTACHMENT
+  ====================================== */
+
+  async function uploadAttachment(event) {
+    const file =
+      event.target.files?.[0];
+
+    event.target.value = "";
+
+    if (!file || uploading) {
+      return;
+    }
+
+    if (
+      file.size >
+      10 * 1024 * 1024
+    ) {
+      setMessage(
+        "Attachment must be 10 MB or smaller."
+      );
+
+      return;
+    }
+
+    setUploading(true);
+    setMessage("");
+
+    try {
+      const response = await api.post(
+        `/tickets/${id}/attachments`,
+        file,
+        {
+          params: {
+            filename: file.name,
+          },
+
+          headers: {
+            "Content-Type":
+              file.type ||
+              "application/octet-stream",
+          },
+        }
+      );
+
+      if (!mountedRef.current) {
+        return;
+      }
+
+      setTicket((previous) => {
+        if (!previous) return previous;
+
+        return {
+          ...previous,
+
+          attachments: [
+            ...(
+              previous.attachments || []
+            ),
+
+            response.data,
+          ],
+        };
+      });
+
+      setMessage(
+        "Attachment uploaded successfully."
+      );
+
+    } catch (error) {
+      if (mountedRef.current) {
+        setMessage(
+          errorMessage(error)
+        );
+      }
+    } finally {
+      if (mountedRef.current) {
+        setUploading(false);
+      }
+    }
+  }
+
+  /* ======================================
+     RELEASE PREVIEW RESOURCES
+  ====================================== */
+
+  const releasePreviewResources =
+    useCallback(() => {
+
+      if (previewRequest.current) {
+        previewRequest.current.abort();
+
+        previewRequest.current = null;
+      }
+
+      if (previewObjectUrl.current) {
+        URL.revokeObjectURL(
+          previewObjectUrl.current
+        );
+
+        previewObjectUrl.current = null;
+      }
+
+    }, []);
+
+  function closeAttachmentPreview() {
+    releasePreviewResources();
+
+    setAttachmentPreview(null);
+  }
+
+  useEffect(() => {
+    return releasePreviewResources;
+  }, [releasePreviewResources]);
+
+  /* ======================================
+     VIEW ATTACHMENT
+  ====================================== */
+
+  async function viewAttachment(
+    attachment
+  ) {
+    releasePreviewResources();
+
+    const type = getPreviewType(
+      attachment.filename
+    );
+
+    if (!type) {
+      setAttachmentPreview({
+        attachment,
+
+        kind: "unsupported",
+
+        message:
+          "This file type cannot be previewed directly. Download it to open in Excel, Word, PowerPoint or its appropriate application.",
+      });
+
+      return;
+    }
+
+    const controller =
+      new AbortController();
+
+    previewRequest.current =
+      controller;
+
+    setAttachmentPreview({
+      attachment,
+      kind: "loading",
+    });
+
+    try {
+      const response = await api.get(
+        `/tickets/${id}/attachments/${attachment.id}/download`,
+        {
+          responseType: "blob",
+          signal: controller.signal,
+        }
+      );
+
+      const blob = response.data;
+
+      if (
+        controller.signal.aborted ||
+        previewRequest.current !== controller
+      ) {
+        return;
+      }
+
+      /* TEXT FILE PREVIEW */
+
+      if (type.kind === "text") {
+        const text = await blob
+          .slice(0, TEXT_PREVIEW_LIMIT)
+          .text();
+
+        if (
+          controller.signal.aborted ||
+          previewRequest.current !== controller
+        ) {
+          return;
+        }
+
+        setAttachmentPreview({
+          attachment,
+          kind: "text",
+          text,
+
+          truncated:
+            blob.size >
+            TEXT_PREVIEW_LIMIT,
+        });
+
+        return;
+      }
+
+      /* VALIDATE PDF AND IMAGE CONTENT */
+
+      const valid =
+        await hasExpectedSignature(
+          blob,
+          type.mime
+        );
+
+      if (
+        controller.signal.aborted ||
+        previewRequest.current !== controller
+      ) {
+        return;
+      }
+
+      if (!valid) {
+        setAttachmentPreview({
+          attachment,
+
+          kind: "error",
+
+          message:
+            "The file contents do not match the expected preview format. Preview is unavailable.",
+        });
+
+        return;
+      }
+
+      const url = URL.createObjectURL(
+        new Blob([blob], {
+          type: type.mime,
+        })
+      );
+
+      previewObjectUrl.current = url;
+
+      setAttachmentPreview({
+        attachment,
+        kind: type.kind,
+        url,
+      });
+
+    } catch (error) {
+      if (
+        controller.signal.aborted ||
+        previewRequest.current !== controller
+      ) {
+        return;
+      }
+
+      setAttachmentPreview({
+        attachment,
+        kind: "error",
+        message: errorMessage(error),
+      });
+
+    } finally {
+      if (
+        previewRequest.current === controller
+      ) {
+        previewRequest.current = null;
+      }
+    }
+  }
+
+  /* ======================================
+     DOWNLOAD ATTACHMENT
+  ====================================== */
+
+  async function downloadAttachment(
+    attachment
+  ) {
+    if (downloading !== null) {
+      return;
+    }
+
+    setDownloading(attachment.id);
+
+    setMessage("");
+
+    try {
+      const response = await api.get(
+        `/tickets/${id}/attachments/${attachment.id}/download`,
+        {
+          responseType: "blob",
+        }
+      );
+
+      if (!mountedRef.current) {
+        return;
+      }
+
+      const url = URL.createObjectURL(
+        response.data
+      );
+
+      const link =
+        document.createElement("a");
+
+      link.href = url;
+
+      link.download =
+        attachment.filename;
+
+      document.body.appendChild(link);
+
+      link.click();
+
+      link.remove();
+
+      setTimeout(() => {
+        URL.revokeObjectURL(url);
+      }, 1000);
+
+    } catch (error) {
+      if (mountedRef.current) {
+        setMessage(
+          errorMessage(error)
+        );
+      }
+    } finally {
+      if (mountedRef.current) {
+        setDownloading(null);
+      }
+    }
+  }
+
+  /* ======================================
+     LOADING AND ERROR STATE
+  ====================================== */
 
   if (!ticket) {
-
     return (
       <div className="glass panel">
-        {message || "Loading ticket..."}
+
+        <p>
+          {loading
+            ? "Loading ticket..."
+            : message ||
+              "Unable to load ticket."}
+        </p>
+
+        {!loading && (
+          <button
+            type="button"
+            className="secondary-button"
+            onClick={() => {
+              setMessage("");
+              void loadTicket();
+            }}
+          >
+            Retry
+          </button>
+        )}
+
       </div>
     );
   }
 
+  /* ======================================
+     TICKET ROLE AND DEPARTMENT
+  ====================================== */
 
-  const isAgent = user?.role === "agent";
-  const isHR = ticket.department === "Human Resources";
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
 
-  const categories = isHR
-    ? HR_CATEGORIES
-    : IT_CATEGORIES;
+  const isAgent =
+    role === "agent";
 
+  const canProcessTicket =
+    ["admin", "manager"].includes(role);
+
+  const departmentCode = String(
+    ticket.department_code || ""
+  ).toUpperCase();
+
+  const isIT =
+    departmentCode === "IT";
+
+  const isSAP =
+    departmentCode === "SAP";
+
+  const isHR =
+    departmentCode === "HR";
+
+  const isEmailTicket = String(
+    ticket.source || ""
+  )
+    .trim()
+    .toLowerCase() === "email";
+
+  /* ======================================
+     DEPARTMENT PROCESSING OPTIONS
+  ====================================== */
+
+  const options =
+    ticket.processing_options || {};
+
+  const modules =
+    options.sub_departments || [];
+
+  const selectedModule = modules.find(
+    (module) =>
+      Number(module.id) ===
+      Number(form.sub_department_id)
+  );
+
+  const fixedModule = modules.find(
+    (module) =>
+      Number(module.id) ===
+      Number(ticket.sub_department_id)
+  );
+
+  const categories = isSAP
+    ? selectedModule?.categories || []
+    : options.categories || [];
+
+  /* ======================================
+     FILTER AGENTS BY DEPARTMENT AND MODULE
+  ====================================== */
+
+  const filteredAgents = agents.filter(
+    (agent) =>
+      Number(agent.department_id) ===
+        Number(ticket.department_id) &&
+      (
+        !isSAP ||
+        (
+          Boolean(selectedModule) &&
+          Number(agent.sub_department_id) ===
+            Number(selectedModule.id)
+        )
+      )
+  );
+
+  /* ======================================
+     ATTACHMENT PERMISSIONS
+  ====================================== */
+
+  const canUpload =
+    canProcessTicket &&
+    ![
+      "resolved",
+      "closed",
+      "archived",
+    ].includes(
+      String(ticket.status)
+        .toLowerCase()
+    );
+
+  /* ======================================
+     TICKET INFORMATION FIELDS
+  ====================================== */
 
   const fields = [
-    ["Ticket ID", ticket.ticket_number],
-    ["Employee ID", ticket.employee_id],
-    ["Requester", ticket.requester_name],
-    ["Requester Email", ticket.requester_email],
-    ["Employee Department", ticket.employee_department],
-    ["Support Department", ticket.department],
-    ["Source", ticket.source],
-    ["Priority", ticket.priority],
-    ["Status", ticket.status],
+
     [
-      "Created At",
-      new Date(ticket.created_at).toLocaleString()
+      "Ticket ID",
+      ticket.ticket_number,
     ],
+
     [
-      "SLA Deadline",
-      ticket.sla_deadline
-        ? new Date(ticket.sla_deadline).toLocaleString()
-        : "-"
+      "Employee ID",
+      ticket.employee_id,
     ],
+
     [
-      "Resolved At",
-      ticket.resolved_at
-        ? new Date(ticket.resolved_at).toLocaleString()
-        : "-"
-    ]
+      "Requester",
+      ticket.requester_name,
+    ],
+
+    [
+      "Requester Email",
+      ticket.requester_email,
+    ],
+
+    [
+      "Employee Department",
+      ticket.employee_department,
+    ],
+
+    [
+      "Support Department",
+      ticket.department,
+    ],
+
+    ...(isSAP
+      ? [
+          [
+            "SAP Module",
+            ticket.sub_department ||
+              "Not selected",
+          ],
+        ]
+      : []),
+
+    [
+      "Category",
+      ticket.category,
+    ],
+
+    [
+      "Source",
+      ticket.source,
+    ],
+
+    [
+      "Assigned Agent",
+      ticket.agent_name ||
+        "Unassigned",
+    ],
+
+    [
+      "Priority",
+      ticket.priority,
+    ],
+
+    [
+      "Status",
+      ticket.status,
+    ],
+
+    [
+      "Created At (IST)",
+      formatDateTime(ticket.created_at),
+    ],
+
+    [
+      "SLA Deadline (IST)",
+      formatDateTime(ticket.sla_deadline),
+    ],
+
+    [
+      "Resolved At (IST)",
+      formatDateTime(ticket.resolved_at),
+    ],
+
   ];
 
+  /* ======================================
+     MAIN TICKET DETAILS UI
+  ====================================== */
 
   return (
     <div>
 
+      {/* ==================================
+          PAGE HEADER
+      ================================== */}
+
       <div className="page-heading">
 
         <div>
-          <Link to={isAgent ? "/tickets?scope=assigned" : "/tickets"}>
-            {isAgent ? "Back to My Tickets" : "Back to Tickets"}
+
+          <Link
+            to={
+              isAgent
+                ? "/tickets?scope=assigned"
+                : "/tickets"
+            }
+          >
+
+            {isAgent
+              ? "Back to My Tickets"
+              : "Back to Tickets"}
+
           </Link>
 
-          <h1>{ticket.subject}</h1>
+          <h1>
+            {ticket.subject}
+          </h1>
 
-          <p>{ticket.ticket_number}</p>
+          <p>
+            {ticket.ticket_number}
+          </p>
+
         </div>
 
         <span className="status">
@@ -302,9 +2828,17 @@ export default function TicketDetails({ user }) {
 
       </div>
 
+      {/* MESSAGE */}
+
       {message && (
-        <div className="notice">{message}</div>
+        <div className="notice">
+          {message}
+        </div>
       )}
+
+      {/* ==================================
+          TICKET INFORMATION
+      ================================== */}
 
       <div className="glass panel">
 
@@ -312,80 +2846,178 @@ export default function TicketDetails({ user }) {
 
         <div className="details-grid">
 
-          {fields.map(([label, value]) => (
+          {fields.map(
+            ([label, value]) => (
+              <div key={label}>
 
-            <div key={label}>
+                <small>{label}</small>
 
-              <small>{label}</small>
+                <strong>
+                  {value || "—"}
+                </strong>
 
-              <strong>{value || "-"}</strong>
-
-            </div>
-
-          ))}
+              </div>
+            )
+          )}
 
         </div>
 
       </div>
+
+      {/* ==================================
+          SLA AND ESCALATION MONITORING
+      ================================== */}
+
+      <TicketSLAMonitoring
+        ticket={ticket}
+        user={user}
+      />
+
+      {/* ==================================
+          TICKET DESCRIPTION / ORIGINAL EMAIL
+      ================================== */}
 
       <div className="glass panel">
 
-        <h3>Original Email</h3>
+        <h3>
+          {isEmailTicket
+            ? "Original Email"
+            : "Ticket Description"}
+        </h3>
 
-        <p>From: {ticket.requester_email}</p>
+        {isEmailTicket && (
+          <>
 
-        <p>Subject: {ticket.subject}</p>
+            <p>
+              From:{" "}
 
-        <div className="email-body">
-          {ticket.description}
+              {ticket.original_email?.sender ||
+                ticket.requester_email}
+            </p>
+
+            <p>
+              Subject:{" "}
+
+              {ticket.original_email?.subject ||
+                ticket.subject}
+            </p>
+
+          </>
+        )}
+
+        <div
+          className="email-body"
+          style={{
+            whiteSpace: "pre-wrap",
+            overflowWrap: "anywhere",
+          }}
+        >
+
+          {isEmailTicket
+            ? (
+                ticket.original_email?.body ??
+                ticket.description
+              )
+            : ticket.description}
+
         </div>
 
       </div>
 
+      {/* ==================================
+          AGENT STATUS UPDATE
+      ================================== */}
+
       {isAgent && (
         <div className="glass panel">
-          <h3>Update Ticket Status</h3>
+
+          <h3>
+            Update Ticket Status
+          </h3>
+
           <p>
-            Ticket information is read-only. You can update only the
-            status of tickets assigned to you.
+            Ticket information is read-only.
+            You can update only the status of
+            tickets assigned to you.
           </p>
 
           <div className="form-grid">
+
             <div>
-              <label htmlFor="agent-ticket-status">Ticket Status</label>
+
+              <label htmlFor="agent-ticket-status">
+                Ticket Status
+              </label>
+
               <select
                 id="agent-ticket-status"
                 value={ticket.status}
-                disabled={saving || ticket.status === "Closed"}
-                onChange={(e) => updateAgentStatus(e.target.value)}
+                disabled={
+                  saving ||
+                  loading ||
+                  ticket.status === "Closed"
+                }
+                onChange={(event) =>
+                  updateAgentStatus(
+                    event.target.value
+                  )
+                }
               >
-                <option value={ticket.status}>{ticket.status}</option>
-                {(TRANSITIONS[ticket.status] || []).map((status) => (
-                  <option key={status} value={status}>
+
+                <option value={ticket.status}>
+                  {ticket.status}
+                </option>
+
+                {(
+                  TRANSITIONS[ticket.status] || []
+                ).map((status) => (
+
+                  <option
+                    key={status}
+                    value={status}
+                  >
                     {status}
                   </option>
+
                 ))}
+
               </select>
+
             </div>
+
           </div>
 
           {ticket.status === "Closed" && (
-            <p>This ticket is closed and cannot be changed.</p>
+            <p>
+              This ticket is closed and cannot
+              be changed.
+            </p>
           )}
+
         </div>
       )}
 
-      {!isAgent && !ticket.department_id &&
-        user.role === "admin" && (
+      {/* ==================================
+          MANUAL DEPARTMENT ROUTING
+          ADMIN ONLY
+      ================================== */}
+
+      {!ticket.department_id &&
+        role === "admin" && (
 
           <div className="glass panel">
 
-            <h3>Manual Department Routing</h3>
+            <h3>
+              Manual Department Routing
+            </h3>
 
             <select
               value={routeDepartment}
-              onChange={
-                e => setRouteDepartment(e.target.value)
+              disabled={saving}
+              onChange={(event) =>
+                setRouteDepartment(
+                  event.target.value
+                )
               }
             >
 
@@ -393,32 +3025,48 @@ export default function TicketDetails({ user }) {
                 Select Department
               </option>
 
-              {departments.map(department => (
+              {departments.map(
+                (department) => (
 
-                <option
-                  key={department.id}
-                  value={department.id}
-                >
-                  {department.name}
-                </option>
+                  <option
+                    key={department.id}
+                    value={department.id}
+                  >
+                    {department.name}
+                  </option>
 
-              ))}
+                )
+              )}
 
             </select>
 
             <button
+              type="button"
               className="primary-button"
-              disabled={!routeDepartment}
+              disabled={
+                !routeDepartment ||
+                saving
+              }
               onClick={routeTicket}
             >
-              Assign Department
+
+              {saving
+                ? "Assigning..."
+                : "Assign Department"}
+
             </button>
 
           </div>
 
-      )}
+        )}
 
-      {!isAgent && ticket.department_id &&
+      {/* ==================================
+          TICKET PROCESSING
+          ADMIN AND MANAGER
+      ================================== */}
+
+      {canProcessTicket &&
+        ticket.department_id &&
         ticket.status !== "Closed" && (
 
           <form
@@ -426,56 +3074,180 @@ export default function TicketDetails({ user }) {
             onSubmit={save}
           >
 
-            <h3>Ticket Processing</h3>
+            <h3>
+              Ticket Processing
+            </h3>
 
             <div className="form-grid">
 
+              {/* SAP MODULE */}
+
+              {isSAP && (
+                <div>
+
+                  <label>
+                    SAP Module
+                  </label>
+
+                  <select
+                    name="sub_department_id"
+                    value={
+                      selectedModule
+                        ? form.sub_department_id
+                        : ""
+                    }
+                    disabled={
+                      Boolean(fixedModule) ||
+                      saving
+                    }
+                    required
+                    onChange={(event) => {
+                      const value =
+                        event.target.value;
+
+                      setForm((previous) => ({
+                        ...previous,
+
+                        sub_department_id:
+                          value,
+
+                        category: "",
+
+                        subcategory: "",
+
+                        assigned_to: "",
+                      }));
+                    }}
+                  >
+
+                    <option value="">
+                      Select SAP Module
+                    </option>
+
+                    {modules.map((module) => (
+
+                      <option
+                        key={module.id}
+                        value={module.id}
+                      >
+                        {module.name}
+                      </option>
+
+                    ))}
+
+                  </select>
+
+                </div>
+              )}
+
+              {/* CATEGORY */}
+
               <div>
-                <label>Category</label>
+
+                <label>
+                  Category
+                </label>
 
                 <select
                   name="category"
-                  value={form.category}
-                  onChange={change}
+                  value={
+                    categories.includes(
+                      form.category
+                    )
+                      ? form.category
+                      : ""
+                  }
+                  onChange={(event) =>
+                    setForm((previous) => ({
+                      ...previous,
+
+                      category:
+                        event.target.value,
+
+                      subcategory: "",
+                    }))
+                  }
+                  required
+                  disabled={
+                    !categories.length ||
+                    saving
+                  }
                 >
 
-                  {categories.map(category => (
+                  <option value="">
+                    {isSAP && !selectedModule
+                      ? "Select SAP Module first"
+                      : "Select Category"}
+                  </option>
 
-                    <option key={category}>
+                  {categories.map((category) => (
+
+                    <option
+                      key={category}
+                      value={category}
+                    >
                       {category}
                     </option>
 
                   ))}
 
                 </select>
+
               </div>
 
+              {/* SUBCATEGORY */}
+
               <div>
-                <label>Subcategory</label>
+
+                <label>
+                  Subcategory
+                </label>
 
                 <input
                   name="subcategory"
                   value={form.subcategory}
                   onChange={change}
                 />
+
               </div>
 
+              {/* ASSIGN AGENT */}
+
               <div>
-                <label>Assign Agent</label>
+
+                <label>
+                  Assign Agent
+                </label>
 
                 <select
                   name="assigned_to"
                   value={form.assigned_to}
                   onChange={change}
+                  disabled={saving}
                 >
 
-                  <option value="">Unassigned</option>
+                  <option value="">
+                    Unassigned
+                  </option>
 
-                  {agents.filter(
-                    agent =>
-                      agent.department_id ===
-                      ticket.department_id
-                  ).map(agent => (
+                  {form.assigned_to &&
+                    !filteredAgents.some(
+                      (agent) =>
+                        Number(agent.id) ===
+                        Number(form.assigned_to)
+                    ) && (
+
+                      <option
+                        value={form.assigned_to}
+                        disabled
+                      >
+                        {ticket.agent_name ||
+                          "Previously assigned (unavailable)"}
+                      </option>
+
+                    )}
+
+                  {filteredAgents.map((agent) => (
 
                     <option
                       key={agent.id}
@@ -487,36 +3259,58 @@ export default function TicketDetails({ user }) {
                   ))}
 
                 </select>
+
               </div>
 
+              {/* TICKET STATUS */}
+
               <div>
-                <label>Ticket Status</label>
+
+                <label>
+                  Ticket Status
+                </label>
 
                 <select
                   name="status"
                   value={form.status}
                   onChange={change}
+                  disabled={saving}
                 >
 
                   {[
                     ticket.status,
-                    ...(TRANSITIONS[ticket.status] || [])
-                  ].map(status => (
 
-                    <option key={status}>
+                    ...(
+                      TRANSITIONS[ticket.status] ||
+                      []
+                    ),
+                  ].map((status) => (
+
+                    <option
+                      key={status}
+                      value={status}
+                    >
                       {status}
                     </option>
 
                   ))}
 
                 </select>
+
               </div>
 
-              {["impact", "urgency"].map(field => (
+              {/* IMPACT AND URGENCY */}
+
+              {[
+                "impact",
+                "urgency",
+              ].map((field) => (
 
                 <div key={field}>
 
-                  <label>{field.toUpperCase()}</label>
+                  <label>
+                    {field.toUpperCase()}
+                  </label>
 
                   <select
                     name={field}
@@ -524,9 +3318,18 @@ export default function TicketDetails({ user }) {
                     onChange={change}
                   >
 
-                    {["Low", "Medium", "High"].map(v => (
+                    {[
+                      "Low",
+                      "Medium",
+                      "High",
+                    ].map((value) => (
 
-                      <option key={v}>{v}</option>
+                      <option
+                        key={value}
+                        value={value}
+                      >
+                        {value}
+                      </option>
 
                     ))}
 
@@ -536,41 +3339,60 @@ export default function TicketDetails({ user }) {
 
               ))}
 
-              <div>
-                <label>Project Name</label>
+              {/* =================================
+                  IT DEPARTMENT FIELDS
+              ================================= */}
 
-                <input
-                  name="project_name"
-                  value={form.project_name}
-                  onChange={change}
-                />
-              </div>
-
-              <div>
-                <label>Site Location</label>
-
-                <input
-                  name="site_location"
-                  value={form.site_location}
-                  onChange={change}
-                />
-              </div>
-
-              {!isHR ? (
-
+              {isIT && (
                 <>
+
                   <div>
-                    <label>Asset ID</label>
+
+                    <label>
+                      Project Name
+                    </label>
+
+                    <input
+                      name="project_name"
+                      value={form.project_name}
+                      onChange={change}
+                    />
+
+                  </div>
+
+                  <div>
+
+                    <label>
+                      Site Location
+                    </label>
+
+                    <input
+                      name="site_location"
+                      value={form.site_location}
+                      onChange={change}
+                    />
+
+                  </div>
+
+                  <div>
+
+                    <label>
+                      Asset ID
+                    </label>
 
                     <input
                       name="asset_id"
                       value={form.asset_id}
                       onChange={change}
                     />
+
                   </div>
 
                   <div>
-                    <label>Device Type</label>
+
+                    <label>
+                      Device Type
+                    </label>
 
                     <select
                       name="device_type"
@@ -578,7 +3400,9 @@ export default function TicketDetails({ user }) {
                       onChange={change}
                     >
 
-                      <option value="">Select Device</option>
+                      <option value="">
+                        Select Device
+                      </option>
 
                       {[
                         "Laptop",
@@ -586,32 +3410,53 @@ export default function TicketDetails({ user }) {
                         "Printer",
                         "Mobile",
                         "Network Device",
-                        "Other"
-                      ].map(device => (
+                        "Other",
+                      ].map((device) => (
 
-                        <option key={device}>{device}</option>
+                        <option
+                          key={device}
+                          value={device}
+                        >
+                          {device}
+                        </option>
 
                       ))}
 
                     </select>
+
                   </div>
 
                   <div>
-                    <label>Operating System</label>
+
+                    <label>
+                      Operating System
+                    </label>
 
                     <input
                       name="operating_system"
-                      value={form.operating_system}
+                      value={
+                        form.operating_system
+                      }
                       onChange={change}
                     />
+
                   </div>
+
                 </>
+              )}
 
-              ) : (
+              {/* =================================
+                  HR DEPARTMENT FIELDS
+              ================================= */}
 
+              {isHR && (
                 <>
+
                   <div>
-                    <label>Payroll Month</label>
+
+                    <label>
+                      Payroll Month
+                    </label>
 
                     <input
                       type="month"
@@ -619,10 +3464,14 @@ export default function TicketDetails({ user }) {
                       value={form.payroll_month}
                       onChange={change}
                     />
+
                   </div>
 
                   <div>
-                    <label>From Date</label>
+
+                    <label>
+                      From Date
+                    </label>
 
                     <input
                       type="date"
@@ -630,10 +3479,14 @@ export default function TicketDetails({ user }) {
                       value={form.from_date}
                       onChange={change}
                     />
+
                   </div>
 
                   <div>
-                    <label>To Date</label>
+
+                    <label>
+                      To Date
+                    </label>
 
                     <input
                       type="date"
@@ -641,104 +3494,321 @@ export default function TicketDetails({ user }) {
                       value={form.to_date}
                       onChange={change}
                     />
-                  </div>
-                </>
 
+                  </div>
+
+                </>
               )}
 
             </div>
 
-            <label>Resolution Notes</label>
+            {/* RESOLUTION NOTES */}
+
+            <label>
+              Resolution Notes
+            </label>
 
             <textarea
               name="resolution_notes"
               value={form.resolution_notes}
               onChange={change}
               rows={5}
-              required={form.status === "Resolved"}
+              required={
+                form.status === "Resolved"
+              }
               placeholder="Describe the issue and resolution..."
             />
 
+            {/* SAVE TICKET */}
+
             <button
+              type="submit"
               className="primary-button"
-              disabled={saving}
-            >
-              {
-                saving
-                  ? "Saving..."
-                  : form.status === "Resolved"
-                    ? "Save Resolution & Send Email"
-                    : "Update Ticket"
+              disabled={
+                saving ||
+                loading ||
+                !categories.includes(
+                  form.category
+                ) ||
+                (
+                  isSAP &&
+                  !selectedModule
+                )
               }
+            >
+
+              {saving
+                ? "Saving..."
+                : form.status === "Resolved"
+                ? "Save Resolution & Send Email"
+                : "Update Ticket"}
+
             </button>
 
           </form>
 
+        )}
+
+      {/* ==================================
+          SAP ATTACHMENTS
+      ================================== */}
+
+      {isSAP && (
+        <div className="glass panel">
+
+          <h3>
+            Attachments
+          </h3>
+
+          {!(ticket.attachments || []).length && (
+            <p>
+              No attachments available.
+            </p>
+          )}
+
+          {(ticket.attachments || []).map(
+            (attachment) => (
+
+              <div
+                key={attachment.id}
+                className="timeline-item"
+              >
+
+                <strong
+                  style={{
+                    overflowWrap: "anywhere",
+                  }}
+                >
+                  {attachment.filename}
+                </strong>
+
+                <p>
+
+                  {(
+                    Number(
+                      attachment.size_bytes || 0
+                    ) / 1024
+                  ).toFixed(1)}{" "}
+
+                  KB · {attachment.source}
+
+                </p>
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                  }}
+                >
+
+                  {/* VIEW ATTACHMENT */}
+
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    onClick={() =>
+                      viewAttachment(
+                        attachment
+                      )
+                    }
+                  >
+                    View
+                  </button>
+
+                  {/* DOWNLOAD ATTACHMENT */}
+
+                  <button
+                    type="button"
+                    className="primary-button"
+                    disabled={
+                      downloading !== null
+                    }
+                    onClick={() =>
+                      downloadAttachment(
+                        attachment
+                      )
+                    }
+                  >
+
+                    {downloading ===
+                    attachment.id
+                      ? "Downloading..."
+                      : "Download"}
+
+                  </button>
+
+                </div>
+
+              </div>
+            )
+          )}
+
+          {/* UPLOAD ATTACHMENT */}
+
+          {canUpload && (
+            <div>
+
+              <label htmlFor="ticket-attachment">
+
+                Add attachment
+                (maximum 10 MB per file)
+
+              </label>
+
+              <input
+                id="ticket-attachment"
+                type="file"
+                accept=".pdf,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.xls,.xlsx,.doc,.docx,.ppt,.pptx,.log"
+                disabled={uploading}
+                onChange={uploadAttachment}
+              />
+
+              {uploading && (
+                <p>
+                  Uploading attachment...
+                </p>
+              )}
+
+            </div>
+          )}
+
+        </div>
       )}
+
+      {/* ATTACHMENT PREVIEW DIALOG */}
+
+      {isSAP && attachmentPreview && (
+        <AttachmentPreviewDialog
+          preview={attachmentPreview}
+          onClose={closeAttachmentPreview}
+          onDownload={downloadAttachment}
+          downloading={downloading}
+        />
+      )}
+
+      {/* ==================================
+          TICKET ACTIVITY HISTORY
+      ================================== */}
 
       <div className="glass panel">
 
-        <h3>Ticket Activity History</h3>
+        <h3>
+          Ticket Activity History
+        </h3>
 
-        {(ticket.history || []).map(history => (
+        {(ticket.history || []).length === 0 && (
+          <p>
+            No ticket history available.
+          </p>
+        )}
 
-          <div
-            className="timeline-item"
-            key={history.id}
-          >
+        {(ticket.history || []).map(
+          (history) => (
 
-            <strong>
-              {history.old_status || "Email Received"}
-              {" → "}
-              {history.new_status}
-            </strong>
+            <div
+              key={history.id}
+              className="timeline-item"
+            >
 
-            <p>{history.remarks}</p>
+              <strong>
 
-            <small>
-              {
-                new Date(
+                {history.old_status ||
+                  (
+                    isEmailTicket
+                      ? "Email Received"
+                      : "Ticket Created"
+                  )}
+
+                {" → "}
+
+                {history.new_status}
+
+              </strong>
+
+              <p>
+                {history.remarks}
+              </p>
+
+              <small>
+
+                {formatDateTime(
                   history.created_at
-                ).toLocaleString()
-              }
-            </small>
+                )}{" "}
+                IST
 
-          </div>
+              </small>
 
-        ))}
+            </div>
+          )
+        )}
 
       </div>
 
+      {/* ==================================
+          EMPLOYEE FEEDBACK
+      ================================== */}
+
       <div className="glass panel">
 
-        <h3>Employee Feedback</h3>
+        <h3>
+          Employee Feedback
+        </h3>
 
-        {(!ticket.feedback || ticket.feedback.length === 0) && (
-          <p>Feedback not received yet.</p>
+        {(
+          !ticket.feedback ||
+          ticket.feedback.length === 0
+        ) && (
+          <p>
+            Feedback not received yet.
+          </p>
         )}
 
-        {(ticket.feedback || []).map(feedback => (
+        {(ticket.feedback || []).map(
+          (feedback) => {
 
-          <div
-            key={feedback.id}
-            className="timeline-item"
-          >
+            const rating = Math.max(
+              0,
+              Math.min(
+                5,
+                Math.floor(
+                  Number(feedback.rating) || 0
+                )
+              )
+            );
 
-            <div className="stars">
-              {"★".repeat(feedback.rating)}
-              {"☆".repeat(5 - feedback.rating)}
-            </div>
+            return (
+              <div
+                key={feedback.id}
+                className="timeline-item"
+              >
 
-            <p>
-              Issue resolved:
-              {feedback.issue_resolved ? " Yes" : " No"}
-            </p>
+                <div className="stars">
 
-            <p>{feedback.comments}</p>
+                  {"★".repeat(rating)}
 
-          </div>
+                  {"☆".repeat(5 - rating)}
 
-        ))}
+                </div>
+
+                <p>
+
+                  Issue resolved:
+
+                  {feedback.issue_resolved
+                    ? " Yes"
+                    : " No"}
+
+                </p>
+
+                <p>
+                  {feedback.comments}
+                </p>
+
+              </div>
+            );
+          }
+        )}
 
       </div>
 

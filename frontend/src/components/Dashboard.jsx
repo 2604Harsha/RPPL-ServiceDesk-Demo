@@ -18,13 +18,18 @@ import {
   RefreshCw,
   AlertCircle,
   CalendarDays,
+  ClipboardCheck,
   ArrowRight,
   ArrowLeft,
   Activity,
   Eye,
   BarChart3,
   Monitor,
-  UserCircle,
+  Siren,
+  Search,
+  UserX,
+  AlertTriangle,
+  ShieldAlert,
 } from "lucide-react";
 
 import api, { errorMessage } from "../api";
@@ -33,28 +38,70 @@ import ITAssets, {
   isITSupport,
 } from "../pages/ITAssets";
 
-const REFRESH_INTERVAL_MS = 15000;
+import ManagerApprovals from "../components/ManagerApprovals";
+
+import TeamManagement from "../components/TeamManagement";
+
+import "../components/ManagerEscalation.css";
 
 /* =========================================
-   IT ASSETS PERMISSION
+   CONFIGURATION
 ========================================= */
 
-function canViewITAssets(user) {
-  if (!user) return false;
+const REFRESH_INTERVAL_MS = 15000;
 
-  const role = String(user.role || "")
+const SLA_PAGE_SIZE = 50;
+
+const PRIORITIES = [
+  "All",
+  "Critical",
+  "High",
+  "Medium",
+  "Low",
+];
+
+const TEAM_MANAGEMENT_VIEWS = [
+  "department-agents",
+  "agent-performance",
+  "workload-management",
+  "task-management",
+];
+
+/* =========================================
+   ROLE BASED PERMISSIONS
+========================================= */
+
+function getUserRole(user) {
+  return String(user?.role || "")
     .trim()
     .toLowerCase();
+}
 
+function isDepartmentManager(user) {
   return (
-    role === "manager" &&
-    user.is_active !== false &&
+    getUserRole(user) === "manager" &&
+    user?.is_active !== false
+  );
+}
+
+function canViewSLAAlerts(user) {
+  return (
+    user?.is_active !== false &&
+    ["admin", "manager", "agent"].includes(
+      getUserRole(user)
+    )
+  );
+}
+
+function canViewITAssets(user) {
+  return (
+    isDepartmentManager(user) &&
     isITSupport(user)
   );
 }
 
 /* =========================================
-   TICKET CARDS
+   TICKET STATUS CARDS
 ========================================= */
 
 const cards = [
@@ -126,152 +173,1702 @@ const statusLabels = {
 function formatDate(value) {
   if (!value) return "—";
 
-  return new Date(value).toLocaleDateString("en-IN", {
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  return date.toLocaleDateString("en-IN", {
     timeZone: "Asia/Kolkata",
   });
 }
 
 /* =========================================
-   MAIN DASHBOARD
+   DATE AND TIME FORMAT
 ========================================= */
 
-export default function Dashboard({
-  title,
-  subtitle,
-  departmentCode,
-  user,
+function formatDateTime(value) {
+  if (!value) return "—";
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) {
+    return "—";
+  }
+
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
+}
+
+/* =========================================
+   ESCALATION LEVEL
+========================================= */
+
+function getEscalationLevel(ticket) {
+  const value = String(
+    ticket?.escalation_level ?? ""
+  )
+    .trim()
+    .toUpperCase()
+    .replace(/^LEVEL\s*/, "")
+    .replace(/^L/, "");
+
+  const level = Number(value);
+
+  return [1, 2, 3].includes(level)
+    ? level
+    : null;
+}
+
+/* =========================================
+   ESCALATION RECIPIENT
+========================================= */
+
+function getEscalationRecipient(ticket) {
+  const role = String(
+    ticket?.escalate_to_role || ""
+  )
+    .trim()
+    .toLowerCase();
+
+  const labels = {
+    agent: "Assigned Agent",
+    manager: "Department Manager",
+    admin: "Admin",
+    admin_manager: "Admin & Manager",
+  };
+
+  return labels[role] || "—";
+}
+
+/* =========================================
+   SLA BREACH CHECK
+========================================= */
+
+function isSLABreached(ticket) {
+  if (typeof ticket?.sla_breached === "boolean") {
+    return ticket.sla_breached;
+  }
+
+  if (!ticket?.sla_deadline) {
+    return false;
+  }
+
+  const deadline = new Date(
+    ticket.sla_deadline
+  ).getTime();
+
+  if (Number.isNaN(deadline)) {
+    return false;
+  }
+
+  return Date.now() >= deadline;
+}
+
+/* =========================================
+   SLA OVERDUE DURATION
+========================================= */
+
+function getOverdueDuration(ticket) {
+  if (!ticket?.sla_deadline) {
+    return "—";
+  }
+
+  if (!isSLABreached(ticket)) {
+    return "Not overdue";
+  }
+
+  let totalMinutes;
+
+  if (
+    ticket.overdue_minutes != null &&
+    Number.isFinite(
+      Number(ticket.overdue_minutes)
+    )
+  ) {
+    totalMinutes = Math.max(
+      0,
+      Math.floor(
+        Number(ticket.overdue_minutes)
+      )
+    );
+  } else {
+    const deadline = new Date(
+      ticket.sla_deadline
+    ).getTime();
+
+    if (Number.isNaN(deadline)) {
+      return "—";
+    }
+
+    totalMinutes = Math.max(
+      0,
+      Math.floor(
+        (Date.now() - deadline) / 60000
+      )
+    );
+  }
+
+  const days = Math.floor(
+    totalMinutes / 1440
+  );
+
+  const hours = Math.floor(
+    (totalMinutes % 1440) / 60
+  );
+
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) {
+    return `${days}d ${hours}h ${minutes}m`;
+  }
+
+  if (hours > 0) {
+    return `${hours}h ${minutes}m`;
+  }
+
+  return `${minutes}m`;
+}
+
+/* =========================================
+   ESCALATION BADGE
+========================================= */
+
+function EscalationBadge({ ticket }) {
+  const level = getEscalationLevel(ticket);
+
+  if (!level) {
+    return <span>—</span>;
+  }
+
+  const colors = {
+    1: {
+      color: "#92400e",
+      background: "#fef3c7",
+      border: "#fde68a",
+    },
+    2: {
+      color: "#c2410c",
+      background: "#fff7ed",
+      border: "#fed7aa",
+    },
+    3: {
+      color: "#b91c1c",
+      background: "#fef2f2",
+      border: "#fecaca",
+    },
+  };
+
+  const Icon =
+    level === 3
+      ? ShieldAlert
+      : AlertTriangle;
+
+  const style = colors[level];
+
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "flex-start",
+        gap: "5px",
+      }}
+    >
+      <span
+        className="manager-escalation-badge"
+        style={{
+          color: style.color,
+          background: style.background,
+          border: `1px solid ${style.border}`,
+          whiteSpace: "nowrap",
+        }}
+      >
+        <Icon size={14} />
+
+        Level {level}
+      </span>
+
+      <small>
+        {getEscalationRecipient(ticket)}
+      </small>
+    </div>
+  );
+}
+
+/* =========================================
+   SLA PROGRESS BAR
+========================================= */
+
+function SLAProgress({ ticket }) {
+  const rawPercentage =
+    ticket?.sla_percentage;
+
+  const hasPercentage =
+    rawPercentage != null &&
+    rawPercentage !== "" &&
+    Number.isFinite(Number(rawPercentage));
+
+  const percentage = hasPercentage
+    ? Math.max(0, Number(rawPercentage))
+    : null;
+
+  const breached = isSLABreached(ticket);
+
+  const status =
+    ticket.sla_status ||
+    (breached ? "Breached" : "At Risk");
+
+  const color = breached
+    ? "#dc2626"
+    : getEscalationLevel(ticket) === 2
+      ? "#ea580c"
+      : "#d97706";
+
+  return (
+    <div
+      style={{
+        minWidth: "120px",
+      }}
+    >
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "8px",
+          marginBottom: "6px",
+        }}
+      >
+        <strong
+          style={{
+            color,
+            fontSize: "13px",
+          }}
+        >
+          {hasPercentage
+            ? `${percentage.toFixed(1)}%`
+            : "—"}
+        </strong>
+      </div>
+
+      {hasPercentage && (
+        <div
+          className="agent-progress-track"
+          role="progressbar"
+          aria-label="SLA duration consumed"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.min(
+            100,
+            percentage
+          )}
+          aria-valuetext={`${percentage.toFixed(
+            1
+          )}% of SLA consumed`}
+        >
+          <div
+            style={{
+              width: `${Math.min(
+                100,
+                percentage
+              )}%`,
+              background: color,
+            }}
+          />
+        </div>
+      )}
+
+      <small
+        style={{
+          display: "block",
+          color,
+          marginTop: "5px",
+          fontWeight: 600,
+        }}
+      >
+        {status}
+      </small>
+    </div>
+  );
+}
+
+/* =========================================
+   PRIORITY BADGE
+========================================= */
+
+function PriorityBadge({ priority }) {
+  return (
+    <span
+      className={`agent-priority ${String(
+        priority || ""
+      ).toLowerCase()}`}
+    >
+      {priority || "—"}
+    </span>
+  );
+}
+
+/* =========================================
+   STATISTICS CARD
+========================================= */
+
+function StatCard({
+  label,
+  value,
+  color,
+  icon: Icon,
+  description,
+  to,
+  extraClass = "",
 }) {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [refreshing, setRefreshing] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState("");
+  const className =
+    `agent-stat-card ${color || ""} ${extraClass}`.trim();
 
-  const activeRequest = useRef(null);
+  const content = (
+    <>
+      <div className="agent-stat-top">
+        <span>{label}</span>
+        <Icon size={21} />
+      </div>
 
-  // IT ASSET REGISTER
+      <strong>
+        {value ?? "—"}
+      </strong>
 
-  const [searchParams] = useSearchParams();
+      <small>
+        {description}
 
-  const showITAssets = canViewITAssets(user);
+        {to && <ArrowRight size={12} />}
+      </small>
+    </>
+  );
 
-  const showAssetRegister =
-    showITAssets &&
-    searchParams.get("view") === "register";
+  if (to) {
+    return (
+      <Link
+        to={to}
+        className={className}
+      >
+        {content}
+      </Link>
+    );
+  }
+
+  return (
+    <div className={className}>
+      {content}
+    </div>
+  );
+}
+
+/* =========================================
+   QUICK ACCESS LINK
+========================================= */
+
+function QuickAccessLink({
+  to,
+  icon: Icon,
+  color,
+  title,
+  description,
+}) {
+  return (
+    <Link to={to}>
+      <span className={`quick-icon ${color}`}>
+        <Icon />
+      </span>
+
+      <span>
+        <strong>{title}</strong>
+        <small>{description}</small>
+      </span>
+
+      <ArrowRight size={17} />
+    </Link>
+  );
+}
+
+/* =========================================
+   REFRESH BUTTON
+========================================= */
+
+function RefreshButton({
+  refreshing,
+  onRefresh,
+}) {
+  return (
+    <button
+      type="button"
+      className="manager-refresh-button"
+      onClick={onRefresh}
+      disabled={refreshing}
+    >
+      <RefreshCw
+        size={15}
+        className={
+          refreshing
+            ? "manager-spinning"
+            : ""
+        }
+      />
+
+      {refreshing
+        ? "Refreshing..."
+        : "Refresh"}
+    </button>
+  );
+}
+
+/* =========================================
+   BACK TO DASHBOARD
+========================================= */
+
+function BackToDashboard() {
+  return (
+    <Link
+      to="/dashboard"
+      className="agent-text-link"
+    >
+      <ArrowLeft size={16} />
+      Back to Dashboard
+    </Link>
+  );
+}
+
+/* =========================================
+   ACCESS DENIED
+========================================= */
+
+function AccessDenied({ message }) {
+  return (
+    <div className="glass panel">
+      <p className="error" role="alert">
+        {message}
+      </p>
+
+      <BackToDashboard />
+    </div>
+  );
+}
+
+/* =========================================
+   REUSABLE API AUTO REFRESH HOOK
+========================================= */
+
+function useDashboardRequest(
+  endpoint,
+  page = null
+) {
+  const requestRef = useRef(null);
+
+  const requestKey =
+    `${endpoint}:${page ?? ""}`;
+
+  const [state, setState] = useState({
+    key: requestKey,
+    data: null,
+    error: "",
+    loading: true,
+    refreshing: false,
+    lastUpdated: "",
+  });
 
   /* =====================================
-     LOAD DASHBOARD DATA
+     LOAD DATA
   ===================================== */
 
-  const loadDashboard = useCallback(async () => {
-    activeRequest.current?.abort();
+  const loadData = useCallback(
+    async () => {
+      if (requestRef.current) {
+        return;
+      }
 
-    const controller = new AbortController();
+      const controller =
+        new AbortController();
 
-    activeRequest.current = controller;
+      requestRef.current = controller;
 
-    setRefreshing(true);
+      setState((previous) => {
+        if (previous.key !== requestKey) {
+          return {
+            key: requestKey,
+            data: null,
+            error: "",
+            loading: true,
+            refreshing: true,
+            lastUpdated: "",
+          };
+        }
 
-    try {
-      const response = await api.get("/dashboard", {
-        signal: controller.signal,
-        params: { _t: Date.now() },
+        return {
+          ...previous,
+          refreshing: true,
+        };
       });
 
-      if (controller.signal.aborted) return;
+      try {
+        const params =
+          page == null
+            ? {
+                _t: Date.now(),
+              }
+            : {
+                page,
+                limit: SLA_PAGE_SIZE,
+                _t: Date.now(),
+              };
 
-      setData(response.data);
+        const response = await api.get(
+          endpoint,
+          {
+            params,
+            signal: controller.signal,
+          }
+        );
 
-      setError("");
+        if (controller.signal.aborted) {
+          return;
+        }
 
-      setLastUpdated(
-        new Date().toLocaleTimeString("en-IN", {
-          timeZone: "Asia/Kolkata",
-          hour: "2-digit",
-          minute: "2-digit",
-          second: "2-digit",
-          hour12: true,
-        })
-      );
-    } catch (err) {
-      if (!controller.signal.aborted) {
-        setError(errorMessage(err));
+        if (
+          !response.data ||
+          typeof response.data !== "object"
+        ) {
+          throw new Error(
+            "Invalid dashboard response."
+          );
+        }
+
+        setState({
+          key: requestKey,
+          data: response.data,
+          error: "",
+          loading: false,
+          refreshing: false,
+          lastUpdated: formatDateTime(
+            new Date()
+          ),
+        });
+
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setState((previous) => ({
+            ...previous,
+            key: requestKey,
+            loading: false,
+            refreshing: false,
+            error:
+              errorMessage(err) ||
+              "Unable to load dashboard data.",
+          }));
+        }
+      } finally {
+        if (
+          requestRef.current === controller
+        ) {
+          requestRef.current = null;
+        }
       }
-    } finally {
-      if (activeRequest.current === controller) {
-        activeRequest.current = null;
-
-        setRefreshing(false);
-
-        setLoading(false);
-      }
-    }
-  }, []);
+    },
+    [
+      endpoint,
+      page,
+      requestKey,
+    ]
+  );
 
   /* =====================================
-     AUTO REFRESH
+     AUTOMATIC REFRESH
   ===================================== */
 
   useEffect(() => {
-    // Pause dashboard refresh while viewing assets.
-
-    if (showAssetRegister) return;
-
-    void loadDashboard();
+    void loadData();
 
     const interval = setInterval(() => {
-      if (!activeRequest.current) {
-        void loadDashboard();
+      if (!document.hidden) {
+        void loadData();
       }
     }, REFRESH_INTERVAL_MS);
+
+    function handleVisibilityChange() {
+      if (!document.hidden) {
+        void loadData();
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
 
     return () => {
       clearInterval(interval);
 
-      activeRequest.current?.abort();
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
 
-      activeRequest.current = null;
+      requestRef.current?.abort();
+      requestRef.current = null;
     };
-  }, [loadDashboard, showAssetRegister]);
+
+  }, [loadData]);
+
+  const currentState =
+    state.key === requestKey
+      ? state
+      : {
+          data: null,
+          loading: true,
+          refreshing: true,
+          error: "",
+          lastUpdated: "",
+        };
+
+  return {
+    ...currentState,
+    refresh: loadData,
+  };
+}
+
+/* =========================================
+   ESCALATION AND SLA TICKETS TABLE
+========================================= */
+
+function EscalationTable({
+  tickets = [],
+  title,
+  description,
+  isAlertView = false,
+  loading = false,
+}) {
+  const [search, setSearch] =
+    useState("");
+
+  const [priority, setPriority] =
+    useState("All");
+
+  const [level, setLevel] =
+    useState("All");
+
+  const [slaStatus, setSLAStatus] =
+    useState("All");
 
   /* =====================================
-     IT ASSET REGISTER
-     IT SUPPORT MANAGER ONLY
+     APPLY FILTERS
   ===================================== */
 
-  if (showAssetRegister) {
-    return (
-      <div className="agent-dashboard department-manager-dashboard">
+  const filteredTickets = tickets.filter(
+    (ticket) => {
+      const searchValue = search
+        .trim()
+        .toLowerCase();
 
-        <div className="agent-section-heading">
-          <div>
-            <h2>IT Asset Register</h2>
+      const searchableText = [
+        ticket.ticket_number,
+        ticket.subject,
+        ticket.requester_name,
+        ticket.assigned_to_name,
+        ticket.agent_name,
+        ticket.category,
+        ticket.status,
+        ticket.escalation_rule_name,
+        ticket.escalation_reason,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
 
-            <p>
-              View site-wise IT assets and employee
-              allocation details.
-            </p>
-          </div>
+      const matchesSearch =
+        !searchValue ||
+        searchableText.includes(
+          searchValue
+        );
 
-          <div className="manager-heading-actions">
-            <Link
-              to="/dashboard"
-              className="agent-text-link"
-            >
-              <ArrowLeft size={16} />
+      const matchesPriority =
+        priority === "All" ||
+        String(ticket.priority || "")
+          .toLowerCase() ===
+          priority.toLowerCase();
 
-              Back to Dashboard
-            </Link>
-          </div>
+      const ticketLevel =
+        getEscalationLevel(ticket);
+
+      const matchesLevel =
+        level === "All" ||
+        (
+          level === "None"
+            ? ticketLevel === null
+            : ticketLevel === Number(level)
+        );
+
+      const breached =
+        isSLABreached(ticket);
+
+      const matchesSLA =
+        slaStatus === "All" ||
+        (
+          slaStatus === "Breached" &&
+          breached
+        ) ||
+        (
+          slaStatus === "At Risk" &&
+          !breached
+        );
+
+      return (
+        matchesSearch &&
+        matchesPriority &&
+        matchesLevel &&
+        matchesSLA
+      );
+    }
+  );
+
+  /* =====================================
+     CLEAR FILTERS
+  ===================================== */
+
+  function clearFilters() {
+    setSearch("");
+    setPriority("All");
+    setLevel("All");
+    setSLAStatus("All");
+  }
+
+  return (
+    <section className="agent-panel manager-escalation-panel">
+
+      {/* TABLE HEADER */}
+
+      <div className="agent-panel-heading">
+
+        <div>
+          <h3>{title}</h3>
+          <p>{description}</p>
         </div>
 
-        {/* EXISTING IT ASSET REGISTER */}
-
-        <ITAssets readOnly={true} />
+        <span className="manager-escalation-count">
+          {filteredTickets.length} Tickets
+          {isAlertView ? " on this page" : ""}
+        </span>
 
       </div>
+
+      {/* SEARCH AND FILTERS */}
+
+      <div
+        className="manager-escalation-filters"
+        style={{
+          flexWrap: "wrap",
+        }}
+      >
+
+        <div className="manager-escalation-search">
+
+          <Search size={18} />
+
+          <input
+            type="search"
+            aria-label="Search tickets"
+            placeholder="Search ticket ID, subject or agent..."
+            value={search}
+            onChange={(event) =>
+              setSearch(event.target.value)
+            }
+          />
+
+        </div>
+
+        {/* PRIORITY FILTER */}
+
+        <select
+          aria-label="Filter by priority"
+          value={priority}
+          onChange={(event) =>
+            setPriority(event.target.value)
+          }
+        >
+          {PRIORITIES.map((item) => (
+            <option
+              key={item}
+              value={item}
+            >
+              {item === "All"
+                ? "All Priorities"
+                : item}
+            </option>
+          ))}
+        </select>
+
+        {/* ESCALATION LEVEL FILTER */}
+
+        <select
+          aria-label="Filter by escalation level"
+          value={level}
+          onChange={(event) =>
+            setLevel(event.target.value)
+          }
+        >
+          <option value="All">
+            All Levels
+          </option>
+
+          <option value="1">
+            Level 1
+          </option>
+
+          <option value="2">
+            Level 2
+          </option>
+
+          <option value="3">
+            Level 3
+          </option>
+
+          {isAlertView && (
+            <option value="None">
+              No Matching Rule
+            </option>
+          )}
+        </select>
+
+        {/* SLA STATUS FILTER */}
+
+        <select
+          aria-label="Filter by SLA status"
+          value={slaStatus}
+          onChange={(event) =>
+            setSLAStatus(event.target.value)
+          }
+        >
+          <option value="All">
+            All SLA Statuses
+          </option>
+
+          <option value="At Risk">
+            At Risk
+          </option>
+
+          <option value="Breached">
+            Breached
+          </option>
+        </select>
+
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={clearFilters}
+        >
+          Clear Filters
+        </button>
+
+      </div>
+
+      {/* ESCALATION TABLE */}
+
+      <div className="agent-table-wrap">
+
+        <table className="agent-table manager-escalation-table">
+
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Subject</th>
+              <th>Requester</th>
+              <th>Assigned Agent</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Escalation Level</th>
+              <th>Escalation Reason</th>
+              <th>SLA Progress</th>
+              <th>SLA Deadline (IST)</th>
+              <th>Overdue</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {filteredTickets.map((ticket) => (
+              <tr key={ticket.id}>
+
+                {/* TICKET NUMBER */}
+
+                <td className="agent-ticket-number">
+                  {ticket.ticket_number}
+                </td>
+
+                {/* SUBJECT */}
+
+                <td>
+                  {ticket.subject}
+                </td>
+
+                {/* REQUESTER */}
+
+                <td>
+                  {ticket.requester_name ||
+                    "—"}
+                </td>
+
+                {/* ASSIGNED AGENT */}
+
+                <td>
+                  {ticket.assigned_to_name ||
+                    ticket.agent_name ||
+                    "Unassigned"}
+                </td>
+
+                {/* PRIORITY */}
+
+                <td>
+                  <PriorityBadge
+                    priority={ticket.priority}
+                  />
+                </td>
+
+                {/* STATUS */}
+
+                <td>
+                  <span className="agent-status">
+                    {ticket.status || "—"}
+                  </span>
+                </td>
+
+                {/* ESCALATION LEVEL */}
+
+                <td>
+                  <EscalationBadge
+                    ticket={ticket}
+                  />
+                </td>
+
+                {/* ESCALATION REASON */}
+
+                <td>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      gap: "5px",
+                    }}
+                  >
+
+                    <span className="manager-escalation-badge">
+
+                      <AlertCircle size={13} />
+
+                      {ticket.escalation_reason ||
+                        (
+                          isSLABreached(ticket)
+                            ? "SLA Breached"
+                            : "—"
+                        )}
+
+                    </span>
+
+                    {ticket.escalation_rule_name && (
+                      <small>
+                        {ticket.escalation_rule_name}
+                      </small>
+                    )}
+
+                    {ticket.escalated_at && (
+                      <small>
+                        Threshold reached:{" "}
+                        {formatDateTime(
+                          ticket.escalated_at
+                        )}
+                      </small>
+                    )}
+
+                  </div>
+
+                </td>
+
+                {/* SLA PROGRESS */}
+
+                <td>
+                  <SLAProgress
+                    ticket={ticket}
+                  />
+                </td>
+
+                {/* SLA DEADLINE */}
+
+                <td>
+                  {formatDateTime(
+                    ticket.sla_deadline
+                  )}
+                </td>
+
+                {/* OVERDUE DURATION */}
+
+                <td>
+                  <span
+                    className={
+                      isSLABreached(ticket)
+                        ? "manager-overdue-text"
+                        : ""
+                    }
+                  >
+                    {getOverdueDuration(
+                      ticket
+                    )}
+                  </span>
+                </td>
+
+                {/* VIEW TICKET */}
+
+                <td>
+                  <Link
+                    to={`/tickets/${ticket.id}`}
+                    className="agent-view-link"
+                  >
+                    <Eye size={15} />
+                    View
+                  </Link>
+                </td>
+
+              </tr>
+            ))}
+
+            {/* EMPTY STATE */}
+
+            {filteredTickets.length === 0 && (
+              <tr>
+                <td
+                  colSpan={12}
+                  className="agent-empty"
+                >
+                  {loading
+                    ? "Loading tickets..."
+                    : tickets.length === 0
+                    ? "No tickets available."
+                    : "No tickets match your filters."}
+                </td>
+              </tr>
+            )}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </section>
+  );
+}
+
+/* =========================================
+   ESCALATED DEPARTMENT TICKETS
+   MANAGER ONLY
+========================================= */
+
+function EscalatedTicketsView({
+  data,
+  refreshing,
+  lastUpdated,
+  error,
+  onRefresh,
+}) {
+  const hasEscalationData =
+    Array.isArray(
+      data?.escalated_tickets
     );
+
+  const tickets = hasEscalationData
+    ? data.escalated_tickets
+    : [];
+
+  const summary =
+    data?.escalation_summary || {};
+
+  function countPriority(priority) {
+    return tickets.filter(
+      (ticket) =>
+        String(ticket.priority || "")
+          .toLowerCase() ===
+        priority.toLowerCase()
+    ).length;
   }
+
+  const totalEscalated =
+    summary.total ??
+    data?.escalated ??
+    (
+      hasEscalationData
+        ? tickets.length
+        : "—"
+    );
+
+  const breachedCount =
+    summary.sla_breached ??
+    (
+      hasEscalationData
+        ? tickets.filter(
+            isSLABreached
+          ).length
+        : "—"
+    );
+
+  return (
+    <div className="agent-dashboard department-manager-dashboard">
+
+      {/* PAGE HEADER */}
+
+      <div className="agent-section-heading">
+
+        <div>
+          <h2>Escalated Tickets</h2>
+
+          <p>
+            Monitor department tickets
+            requiring manager attention.
+          </p>
+
+          {lastUpdated && (
+            <small className="manager-last-updated">
+              Last updated: {lastUpdated} IST
+            </small>
+          )}
+        </div>
+
+        <div className="manager-heading-actions">
+
+          <RefreshButton
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+          />
+
+          <Link
+            to="/dashboard?view=sla-alerts"
+            className="agent-text-link"
+          >
+            <Clock size={16} />
+            SLA Alerts
+          </Link>
+
+          <BackToDashboard />
+
+        </div>
+
+      </div>
+
+      {/* ERROR MESSAGE */}
+
+      {error && (
+        <div
+          className="error"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+
+      {!hasEscalationData && (
+        <div
+          className="error"
+          role="alert"
+        >
+          Escalation data is unavailable.
+          Check the dashboard backend API.
+        </div>
+      )}
+
+      {/* ESCALATION STATISTICS */}
+
+      <section className="agent-stat-grid">
+
+        <StatCard
+          label="Total Escalated"
+          value={totalEscalated}
+          color="red"
+          icon={Siren}
+          description="Requires manager attention"
+        />
+
+        <StatCard
+          label="SLA Breached"
+          value={breachedCount}
+          color="orange"
+          icon={Clock}
+          description="Resolution deadline exceeded"
+        />
+
+        <StatCard
+          label="Critical Tickets"
+          value={
+            summary.critical ??
+            (
+              hasEscalationData
+                ? countPriority("Critical")
+                : "—"
+            )
+          }
+          color="red"
+          icon={AlertCircle}
+          description="Immediate action required"
+        />
+
+        <StatCard
+          label="High Priority"
+          value={
+            summary.high ??
+            (
+              hasEscalationData
+                ? countPriority("High")
+                : "—"
+            )
+          }
+          color="orange"
+          icon={Activity}
+          description="High priority escalations"
+        />
+
+        <StatCard
+          label="Medium Priority"
+          value={
+            summary.medium ??
+            (
+              hasEscalationData
+                ? countPriority("Medium")
+                : "—"
+            )
+          }
+          color="blue"
+          icon={Clock}
+          description="Medium priority escalations"
+        />
+
+        <StatCard
+          label="Low Priority"
+          value={
+            summary.low ??
+            (
+              hasEscalationData
+                ? countPriority("Low")
+                : "—"
+            )
+          }
+          color="green"
+          icon={Ticket}
+          description="Low priority escalations"
+        />
+
+      </section>
+
+      {/* ESCALATED TICKETS */}
+
+      <EscalationTable
+        tickets={tickets}
+        title="Escalated Department Tickets"
+        description="Review escalation levels, SLA progress and overdue department tickets."
+      />
+
+    </div>
+  );
+}
+
+/* =========================================
+   SLA ALERTS VIEW
+   ADMIN / MANAGER / AGENT
+========================================= */
+
+function SLAAlertsView({ user }) {
+  const [page, setPage] =
+    useState(1);
+
+  const {
+    data,
+    loading,
+    refreshing,
+    error,
+    lastUpdated,
+    refresh,
+  } = useDashboardRequest(
+    "/sla/alerts",
+    page
+  );
+
+  const role = getUserRole(user);
+
+  const validResponse =
+    Array.isArray(data?.items);
+
+  const tickets = validResponse
+    ? data.items
+    : [];
+
+  const total = validResponse
+    ? Number(data.total ?? tickets.length)
+    : null;
+
+  const breachedCount = validResponse
+    ? Number(data.sla_breached ?? 0)
+    : null;
+
+  const atRiskCount = validResponse
+    ? Math.max(0, total - breachedCount)
+    : null;
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(
+      (total ?? 0) / SLA_PAGE_SIZE
+    )
+  );
+
+  /* =====================================
+     CORRECT PAGE AFTER TICKET RESOLUTION
+  ===================================== */
+
+  useEffect(() => {
+    if (
+      validResponse &&
+      page > totalPages
+    ) {
+      setPage(totalPages);
+    }
+  }, [
+    validResponse,
+    page,
+    totalPages,
+  ]);
+
+  const description =
+    role === "admin"
+      ? "Monitor SLA alerts across all accessible departments."
+      : role === "manager"
+      ? "Monitor SLA alerts and escalations in your department."
+      : "Monitor SLA alerts for your assigned tickets.";
+
+  return (
+    <div className="agent-dashboard department-manager-dashboard">
+
+      {/* SLA PAGE HEADER */}
+
+      <div className="agent-section-heading">
+
+        <div>
+
+          <h2>SLA Alerts</h2>
+
+          <p>{description}</p>
+
+          {lastUpdated && (
+            <small className="manager-last-updated">
+              Last updated: {lastUpdated} IST
+            </small>
+          )}
+
+        </div>
+
+        <div className="manager-heading-actions">
+
+          <RefreshButton
+            refreshing={refreshing}
+            onRefresh={refresh}
+          />
+
+          <BackToDashboard />
+
+        </div>
+
+      </div>
+
+      {/* ERROR MESSAGE */}
+
+      {error && (
+        <div
+          className="error"
+          role="alert"
+        >
+          {error}
+        </div>
+      )}
+
+      {data && !validResponse && (
+        <div
+          className="error"
+          role="alert"
+        >
+          Invalid SLA alerts response.
+          Check the /api/sla/alerts endpoint.
+        </div>
+      )}
+
+      {/* SLA ALERT STATISTICS */}
+
+      <section className="agent-stat-grid">
+
+        <StatCard
+          label="Total SLA Alerts"
+          value={total}
+          color="blue"
+          icon={Siren}
+          description="Active SLA alerts"
+        />
+
+        <StatCard
+          label="At Risk"
+          value={atRiskCount}
+          color="orange"
+          icon={AlertTriangle}
+          description="Active escalation before deadline"
+        />
+
+        <StatCard
+          label="SLA Breached"
+          value={breachedCount}
+          color="red"
+          icon={ShieldAlert}
+          description="SLA deadline reached or exceeded"
+        />
+
+      </section>
+
+      {/* SLA ALERT TICKETS */}
+
+      <EscalationTable
+        tickets={tickets}
+        title="SLA Alert Tickets"
+        description="Review SLA deadlines and escalation rules matching your role. Filters apply to the current page."
+        isAlertView={true}
+        loading={loading}
+      />
+
+      {/* PAGINATION */}
+
+      {validResponse && total > SLA_PAGE_SIZE && (
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            gap: "12px",
+            flexWrap: "wrap",
+            padding: "16px 0",
+          }}
+        >
+
+          <span>
+            Page {page} of {totalPages}
+            {" • "}
+            {total} alerts
+          </span>
+
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+            }}
+          >
+
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={
+                page <= 1 ||
+                loading
+              }
+              onClick={() =>
+                setPage((previous) =>
+                  Math.max(1, previous - 1)
+                )
+              }
+            >
+              <ArrowLeft size={15} />
+              Previous
+            </button>
+
+            <button
+              type="button"
+              className="secondary-button"
+              disabled={
+                page >= totalPages ||
+                loading
+              }
+              onClick={() =>
+                setPage((previous) =>
+                  Math.min(
+                    totalPages,
+                    previous + 1
+                  )
+                )
+              }
+            >
+              Next
+              <ArrowRight size={15} />
+            </button>
+
+          </div>
+
+        </div>
+      )}
+
+    </div>
+  );
+}
+
+/* =========================================
+   RECENT TICKETS TABLE
+========================================= */
+
+function RecentTickets({
+  tickets,
+  scopeLabel,
+}) {
+  return (
+    <div className="agent-panel">
+
+      <div className="agent-panel-heading">
+
+        <div>
+          <h3>
+            Recent {scopeLabel} Tickets
+          </h3>
+
+          <p>
+            Latest accessible tickets
+          </p>
+        </div>
+
+        <Link to="/tickets">
+          View All Tickets
+        </Link>
+
+      </div>
+
+      <div className="agent-table-wrap">
+
+        <table className="agent-table">
+
+          <thead>
+            <tr>
+              <th>Ticket ID</th>
+              <th>Subject</th>
+              <th>Requester</th>
+              <th>Priority</th>
+              <th>Status</th>
+              <th>Created</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            {tickets.map((ticket) => (
+              <tr key={ticket.id}>
+
+                <td className="agent-ticket-number">
+                  {ticket.ticket_number}
+                </td>
+
+                <td>
+                  {ticket.subject}
+                </td>
+
+                <td>
+                  {ticket.requester_name ||
+                    "—"}
+                </td>
+
+                <td>
+                  <PriorityBadge
+                    priority={ticket.priority}
+                  />
+                </td>
+
+                <td>
+                  <span className="agent-status">
+                    {ticket.status || "—"}
+                  </span>
+                </td>
+
+                <td>
+                  {formatDate(
+                    ticket.created_at
+                  )}
+                </td>
+
+                <td>
+                  <Link
+                    to={`/tickets/${ticket.id}`}
+                    className="agent-view-link"
+                  >
+                    <Eye size={15} />
+                    View
+                  </Link>
+                </td>
+
+              </tr>
+            ))}
+
+            {tickets.length === 0 && (
+              <tr>
+                <td
+                  colSpan={7}
+                  className="agent-empty"
+                >
+                  No tickets received yet.
+                </td>
+              </tr>
+            )}
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    </div>
+  );
+}
+
+/* =========================================
+   DEPARTMENT DASHBOARD OVERVIEW
+========================================= */
+
+function DashboardOverview({
+  title,
+  subtitle,
+  user,
+  currentView,
+}) {
+  const {
+    data,
+    loading,
+    error,
+    refreshing,
+    lastUpdated,
+    refresh,
+  } = useDashboardRequest(
+    "/dashboard"
+  );
+
+  const role = getUserRole(user);
+
+  const isManager =
+    isDepartmentManager(user);
+
+  const showITAssets =
+    canViewITAssets(user);
+
+  const showSLAAlerts =
+    canViewSLAAlerts(user);
 
   /* =====================================
      LOADING STATE
@@ -280,7 +1877,7 @@ export default function Dashboard({
   if (loading && !data) {
     return (
       <div className="agent-loading">
-        Loading department dashboard...
+        Loading dashboard...
       </div>
     );
   }
@@ -292,20 +1889,42 @@ export default function Dashboard({
   if (!data) {
     return (
       <div className="glass panel">
-        <p className="error" role="alert">
-          {error || "Unable to load dashboard."}
+
+        <p
+          className="error"
+          role="alert"
+        >
+          {error ||
+            "Unable to load dashboard."}
         </p>
 
         <button
           type="button"
           className="secondary-button"
-          onClick={() => void loadDashboard()}
+          onClick={refresh}
+          disabled={refreshing}
         >
           <RefreshCw size={16} />
-
           Retry
         </button>
+
       </div>
+    );
+  }
+
+  /* =====================================
+     ESCALATED TICKETS VIEW
+  ===================================== */
+
+  if (currentView === "escalated") {
+    return (
+      <EscalatedTicketsView
+        data={data}
+        refreshing={refreshing}
+        lastUpdated={lastUpdated}
+        error={error}
+        onRefresh={refresh}
+      />
     );
   }
 
@@ -313,41 +1932,107 @@ export default function Dashboard({
      DASHBOARD DATA
   ===================================== */
 
-  const recentTickets = data.recent_tickets || [];
+  const recentTickets =
+    Array.isArray(data.recent_tickets)
+      ? data.recent_tickets
+      : [];
 
-  const statusChart = data.status_chart || [];
+  const statusChart =
+    Array.isArray(data.status_chart)
+      ? data.status_chart
+      : [];
+
+  const unassignedCount =
+    data.unassigned ?? "—";
+
+  const approvalsPendingCount =
+    data.approvals_pending ?? "—";
+
+  const escalatedCount =
+    data.escalated ??
+    (
+      Array.isArray(data.escalated_tickets)
+        ? data.escalated_tickets.length
+        : "—"
+    );
 
   const firstName =
-    user?.full_name?.split(" ")[0] || "Manager";
+    user?.full_name
+      ?.trim()
+      .split(/\s+/)[0] ||
+    (
+      isManager
+        ? "Manager"
+        : "User"
+    );
+
+  const scopeLabel =
+    isManager
+      ? "Department"
+      : role === "agent"
+      ? "Assigned"
+      : "All";
+
+  const workspaceLabel =
+    isManager
+      ? "DEPARTMENT MANAGER WORKSPACE"
+      : role === "admin"
+      ? "ADMIN WORKSPACE"
+      : "AGENT WORKSPACE";
+
+  /* =====================================
+     MAIN DASHBOARD UI
+  ===================================== */
 
   return (
     <div className="agent-dashboard department-manager-dashboard">
 
-      {/* WELCOME SECTION */}
+      {/* =================================
+          WELCOME SECTION
+      ================================= */}
 
       <section className="agent-welcome">
+
         <div>
+
           <span className="agent-eyebrow">
-            DEPARTMENT MANAGER WORKSPACE
+            {workspaceLabel}
           </span>
 
-          <h1>Welcome, {firstName}!</h1>
+          <h1>
+            Welcome, {firstName}!
+          </h1>
 
           <p>
-            Monitor department tickets, track team performance,
-            manage progress, and monitor service-level targets.
+            {subtitle ||
+              (
+                isManager
+                  ? "Monitor department tickets, track team performance, manage progress, and monitor service-level targets."
+                  : "Monitor tickets, track progress and manage service-level targets."
+              )}
           </p>
 
           <div className="agent-welcome-meta">
+
             <span>
-              {user?.department || title || "Department"}
+              {user?.department ||
+                title ||
+                "Department"}
             </span>
 
             <span>•</span>
 
             <span>
-              {user?.designation || "Department Manager"}
+              {user?.designation ||
+                (
+                  isManager
+                    ? "Department Manager"
+                    : role === "admin"
+                    ? "Administrator"
+                    : "Agent"
+                )}
             </span>
+
           </div>
 
           {lastUpdated && (
@@ -355,204 +2040,247 @@ export default function Dashboard({
               Last updated: {lastUpdated} IST
             </small>
           )}
+
         </div>
+
       </section>
 
-      {/* TICKET OVERVIEW */}
+      {/* =================================
+          TICKET OVERVIEW HEADER
+      ================================= */}
 
       <div className="agent-section-heading">
+
         <div>
-          <h2>Department Ticket Overview</h2>
+          <h2>
+            {scopeLabel} Ticket Overview
+          </h2>
 
           <p>
-            Statistics of all tickets belonging to your department
+            Statistics of all accessible tickets
           </p>
         </div>
 
         <div className="manager-heading-actions">
-          <button
-            type="button"
-            className="manager-refresh-button"
-            onClick={() => void loadDashboard()}
-            disabled={refreshing}
-          >
-            <RefreshCw
-              size={15}
-              className={
-                refreshing ? "manager-spinning" : ""
-              }
-            />
 
-            {refreshing ? "Refreshing..." : "Refresh"}
-          </button>
+          <RefreshButton
+            refreshing={refreshing}
+            onRefresh={refresh}
+          />
 
           <Link
             to="/tickets"
             className="agent-text-link"
           >
-            View Department Tickets
-
+            View {scopeLabel} Tickets
             <ArrowRight size={16} />
           </Link>
+
         </div>
+
       </div>
 
+      {/* ERROR NOTIFICATION */}
+
       {error && (
-        <div className="error" role="alert">
+        <div
+          className="error"
+          role="alert"
+        >
           {error}
         </div>
       )}
 
-      {/* STATISTICS */}
+      {/* =================================
+          DASHBOARD STATISTICS
+      ================================= */}
 
       <section className="agent-stat-grid">
 
-        <Link
+        {/* TOTAL TICKETS */}
+
+        <StatCard
+          label={`Total ${scopeLabel} Tickets`}
+          value={data.total ?? 0}
+          color="total-card"
+          icon={Ticket}
+          description="All accessible tickets"
           to="/tickets"
-          className="agent-stat-card total-card"
-        >
-          <div className="agent-stat-top">
-            <span>Total Department Tickets</span>
+        />
 
-            <Ticket size={21} />
-          </div>
+        {/* UNASSIGNED TICKETS */}
 
-          <strong>{data.total ?? 0}</strong>
+        {isManager && (
+          <StatCard
+            label="Unassigned Tickets"
+            value={unassignedCount}
+            color="orange"
+            icon={UserX}
+            description="Awaiting agent assignment"
+            to="/tickets?assignment=unassigned"
+          />
+        )}
 
-          <small>
-            All department tickets
+        {/* EXISTING TICKET STATUS CARDS */}
 
-            <ArrowRight size={12} />
-          </small>
-        </Link>
-
-        {cards.map(({ key, label, color, icon: Icon }) => (
-          <Link
+        {cards.map((card) => (
+          <StatCard
+            key={card.key}
+            label={card.label}
+            value={data[card.key] ?? 0}
+            color={card.color}
+            icon={card.icon}
+            description={`View ${scopeLabel.toLowerCase()} tickets`}
             to={`/tickets?status=${encodeURIComponent(
-              statusLabels[key]
+              statusLabels[card.key]
             )}`}
-            className={`agent-stat-card ${color}`}
-            key={key}
-          >
-            <div className="agent-stat-top">
-              <span>{label}</span>
-
-              <Icon size={21} />
-            </div>
-
-            <strong>{data[key] ?? 0}</strong>
-
-            <small>
-              View department tickets
-
-              <ArrowRight size={12} />
-            </small>
-          </Link>
+          />
         ))}
+
+        {/* PENDING APPROVALS */}
+
+        {isManager && (
+          <StatCard
+            label="Pending Approvals"
+            value={approvalsPendingCount}
+            color="purple"
+            icon={ClipboardCheck}
+            description="Awaiting manager approval"
+            to="/dashboard?view=approvals"
+          />
+        )}
+
+        {/* ESCALATED TICKETS */}
+
+        {isManager && (
+          <StatCard
+            label="Escalated Tickets"
+            value={escalatedCount}
+            color="red"
+            icon={Siren}
+            description="Requires manager attention"
+            to="/dashboard?view=escalated"
+            extraClass="manager-escalated-card"
+          />
+        )}
+
+        {/* SLA BREACHED TICKETS */}
+
+        {showSLAAlerts && (
+          <StatCard
+            label="SLA Breached"
+            value={data.sla_breached ?? 0}
+            color="red"
+            icon={ShieldAlert}
+            description="View active SLA alerts"
+            to="/dashboard?view=sla-alerts"
+          />
+        )}
 
       </section>
 
-      {/* RECENT TICKETS AND QUICK ACCESS */}
+      {/* =================================
+          ESCALATION ALERT
+      ================================= */}
+
+      {isManager &&
+        Number(escalatedCount) > 0 && (
+          <section
+            className="manager-escalation-alert"
+            role="status"
+          >
+
+            <div className="manager-escalation-alert-icon">
+              <Siren size={25} />
+            </div>
+
+            <div className="manager-escalation-alert-content">
+
+              <h3>
+                Escalated Tickets Require Attention
+              </h3>
+
+              <p>
+                You have {escalatedCount}{" "}
+                escalated ticket
+                {Number(escalatedCount) !== 1
+                  ? "s"
+                  : ""}{" "}
+                in your department.
+
+                Review their escalation levels
+                and SLA deadlines.
+              </p>
+
+            </div>
+
+            <Link
+              to="/dashboard?view=escalated"
+              className="manager-escalation-alert-link"
+            >
+              View Escalated Tickets
+
+              <ArrowRight size={16} />
+            </Link>
+
+          </section>
+        )}
+
+      {/* =================================
+          SLA BREACH ALERT
+      ================================= */}
+
+      {showSLAAlerts &&
+        Number(data.sla_breached) > 0 && (
+          <section
+            className="manager-escalation-alert"
+            role="status"
+          >
+
+            <div className="manager-escalation-alert-icon">
+              <ShieldAlert size={25} />
+            </div>
+
+            <div className="manager-escalation-alert-content">
+
+              <h3>
+                SLA Breached Tickets
+              </h3>
+
+              <p>
+                {data.sla_breached} active ticket
+                {Number(data.sla_breached) !== 1
+                  ? "s have"
+                  : " has"}{" "}
+                exceeded the configured SLA deadline.
+              </p>
+
+            </div>
+
+            <Link
+              to="/dashboard?view=sla-alerts"
+              className="manager-escalation-alert-link"
+            >
+              View SLA Alerts
+
+              <ArrowRight size={16} />
+            </Link>
+
+          </section>
+        )}
+
+      {/* =================================
+          RECENT TICKETS AND QUICK ACCESS
+      ================================= */}
 
       <section className="agent-content-grid">
 
-        {/* RECENT DEPARTMENT TICKETS */}
+        {/* RECENT TICKETS */}
 
-        <div className="agent-panel">
-
-          <div className="agent-panel-heading">
-            <div>
-              <h3>Recent Department Tickets</h3>
-
-              <p>
-                Latest tickets received by your department
-              </p>
-            </div>
-
-            <Link to="/tickets">
-              View All Tickets
-            </Link>
-          </div>
-
-          <div className="agent-table-wrap">
-            <table className="agent-table">
-
-              <thead>
-                <tr>
-                  <th>Ticket ID</th>
-                  <th>Subject</th>
-                  <th>Requester</th>
-                  <th>Priority</th>
-                  <th>Status</th>
-                  <th>Created</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {recentTickets.map((ticket) => (
-                  <tr key={ticket.id}>
-
-                    <td className="agent-ticket-number">
-                      {ticket.ticket_number}
-                    </td>
-
-                    <td>{ticket.subject}</td>
-
-                    <td>
-                      {ticket.requester_name || "—"}
-                    </td>
-
-                    <td>
-                      <span
-                        className={`agent-priority ${String(
-                          ticket.priority || ""
-                        ).toLowerCase()}`}
-                      >
-                        {ticket.priority || "—"}
-                      </span>
-                    </td>
-
-                    <td>
-                      <span className="agent-status">
-                        {ticket.status}
-                      </span>
-                    </td>
-
-                    <td>
-                      {formatDate(ticket.created_at)}
-                    </td>
-
-                    <td>
-                      <Link
-                        to={`/tickets/${ticket.id}`}
-                        className="agent-view-link"
-                      >
-                        <Eye size={15} />
-
-                        View
-                      </Link>
-                    </td>
-
-                  </tr>
-                ))}
-
-                {recentTickets.length === 0 && (
-                  <tr>
-                    <td
-                      colSpan="7"
-                      className="agent-empty"
-                    >
-                      No department tickets received yet.
-                    </td>
-                  </tr>
-                )}
-
-              </tbody>
-            </table>
-          </div>
-
-        </div>
+        <RecentTickets
+          tickets={recentTickets}
+          scopeLabel={scopeLabel}
+        />
 
         {/* QUICK ACCESS */}
 
@@ -561,142 +2289,170 @@ export default function Dashboard({
           <h3>Quick Access</h3>
 
           <p>
-            Frequently used department manager tools
+            Frequently used workspace tools
           </p>
 
           {/* IT ASSET REGISTER */}
 
           {showITAssets && (
-            <Link to="/dashboard?view=register">
-              <span className="quick-icon blue">
-                <Monitor />
-              </span>
-
-              <span>
-                <strong>View Asset Register</strong>
-
-                <small>
-                  View site-wise IT assets and asset counts
-                </small>
-              </span>
-
-              <ArrowRight size={17} />
-            </Link>
+            <QuickAccessLink
+              to="/dashboard?view=register"
+              icon={Monitor}
+              color="blue"
+              title="View Asset Register"
+              description="View site-wise IT assets and employee allocations"
+            />
           )}
 
           {/* ALL TICKETS */}
 
-          <Link to="/tickets">
-            <span className="quick-icon blue">
-              <Ticket />
-            </span>
+          <QuickAccessLink
+            to="/tickets"
+            icon={Ticket}
+            color="blue"
+            title={`All ${scopeLabel} Tickets`}
+            description="View and monitor tickets"
+          />
 
-            <span>
-              <strong>All Department Tickets</strong>
+          {/* UNASSIGNED TICKETS */}
 
-              <small>
-                View and monitor department tickets
-              </small>
-            </span>
+          {isManager && (
+            <QuickAccessLink
+              to="/tickets?assignment=unassigned"
+              icon={UserX}
+              color="orange"
+              title="Unassigned Tickets"
+              description="View tickets awaiting agent assignment"
+            />
+          )}
 
-            <ArrowRight size={17} />
-          </Link>
+          {/* APPROVALS */}
+
+          {isManager && (
+            <QuickAccessLink
+              to="/dashboard?view=approvals"
+              icon={ClipboardCheck}
+              color="purple"
+              title="Approvals"
+              description="Review and manage approval requests"
+            />
+          )}
+
+          {/* ESCALATED TICKETS */}
+
+          {isManager && (
+            <QuickAccessLink
+              to="/dashboard?view=escalated"
+              icon={Siren}
+              color="manager-escalation-quick-icon"
+              title="Escalated Tickets"
+              description="Monitor tickets requiring manager attention"
+            />
+          )}
+
+          {/* SLA ALERTS */}
+
+          {showSLAAlerts && (
+            <QuickAccessLink
+              to="/dashboard?view=sla-alerts"
+              icon={AlertTriangle}
+              color="orange"
+              title="SLA Alerts"
+              description="Monitor SLA risks, breaches and escalation levels"
+            />
+          )}
 
           {/* TICKET CALENDAR */}
 
-          <Link to="/ticket-calendar">
-            <span className="quick-icon purple">
-              <CalendarDays />
-            </span>
-
-            <span>
-              <strong>Ticket Calendar</strong>
-
-              <small>
-                View ticket schedules
-              </small>
-            </span>
-
-            <ArrowRight size={17} />
-          </Link>
+          <QuickAccessLink
+            to="/ticket-calendar"
+            icon={CalendarDays}
+            color="purple"
+            title="Ticket Calendar"
+            description="View ticket schedules"
+          />
 
           {/* REPORTS */}
 
-          <Link to="/reports">
-            <span className="quick-icon green">
-              <BarChart3 />
-            </span>
+          <QuickAccessLink
+            to="/reports"
+            icon={BarChart3}
+            color="green"
+            title={
+              isManager
+                ? "Department Reports"
+                : "Reports"
+            }
+            description="Monitor ticket performance"
+          />
 
-            <span>
-              <strong>Department Reports</strong>
+          {/* SLA MEASUREMENT */}
 
-              <small>
-                Monitor department performance
-              </small>
-            </span>
-
-            <ArrowRight size={17} />
-          </Link>
-
-          {/* SLA */}
-
-          <Link to="/sla-measurement">
-            <span className="quick-icon orange">
-              <Clock />
-            </span>
-
-            <span>
-              <strong>SLA Measurement</strong>
-
-              <small>
-                Monitor department SLA targets
-              </small>
-            </span>
-
-            <ArrowRight size={17} />
-          </Link>
+          <QuickAccessLink
+            to="/sla-measurement"
+            icon={Clock}
+            color="orange"
+            title="SLA Measurement"
+            description="Monitor service-level targets"
+          />
 
         </div>
 
       </section>
 
-      {/* STATUS SUMMARY AND SLA */}
+      {/* =================================
+          STATUS SUMMARY AND SLA MONITORING
+      ================================= */}
 
       <section className="agent-bottom-grid">
 
-        {/* STATUS SUMMARY */}
+        {/* TICKET STATUS SUMMARY */}
 
         <div className="agent-panel">
 
-          <h3>Department Ticket Status Summary</h3>
+          <h3>
+            {scopeLabel} Ticket Status Summary
+          </h3>
 
           <p>
-            Distribution of tickets across your department
+            Distribution of tickets by status
           </p>
 
           {statusChart.map((item) => {
             const percentage = data.total
-              ? Math.round((item.value / data.total) * 100)
+              ? Math.round(
+                  (
+                    Number(item.value) /
+                    Number(data.total)
+                  ) * 100
+                )
               : 0;
 
             return (
               <div
-                className="agent-progress-item"
                 key={item.name}
+                className="agent-progress-item"
               >
 
                 <div>
                   <span>{item.name}</span>
-
                   <strong>{item.value}</strong>
                 </div>
 
                 <div className="agent-progress-track">
+
                   <div
                     style={{
-                      width: `${percentage}%`,
+                      width: `${Math.max(
+                        0,
+                        Math.min(
+                          100,
+                          percentage
+                        )
+                      )}%`,
                     }}
                   />
+
                 </div>
 
               </div>
@@ -704,7 +2460,10 @@ export default function Dashboard({
           })}
 
           {statusChart.length === 0 && (
-            <p>No ticket status information available.</p>
+            <p>
+              No ticket status information
+              available.
+            </p>
           )}
 
         </div>
@@ -717,31 +2476,220 @@ export default function Dashboard({
             <Clock size={26} />
           </div>
 
-          <h3>Department SLA Monitoring</h3>
+          <h3>
+            {isManager
+              ? "Department SLA Monitoring"
+              : "SLA Monitoring"}
+          </h3>
 
           <p>
-            Tickets currently beyond their SLA deadline
+            Tickets currently beyond their
+            configured SLA deadline
           </p>
 
           <strong>
             {data.sla_breached ?? 0}
           </strong>
 
-          <span>Breached tickets</span>
+          <span>
+            Breached tickets
+          </span>
+
+          {showSLAAlerts && (
+            <Link to="/dashboard?view=sla-alerts">
+              View SLA Alerts
+              <ArrowRight size={15} />
+            </Link>
+          )}
 
           <Link to="/sla-measurement">
-            View SLA Details
-
+            View SLA Measurement
             <ArrowRight size={15} />
           </Link>
 
-          
-
         </div>
-        
 
       </section>
 
     </div>
+  );
+}
+
+/* =========================================
+   IT ASSET REGISTER VIEW
+========================================= */
+
+function AssetRegisterView() {
+  return (
+    <div className="agent-dashboard department-manager-dashboard">
+
+      <div className="agent-section-heading">
+
+        <div>
+
+          <h2>
+            IT Asset Register
+          </h2>
+
+          <p>
+            View site-wise IT assets and
+            employee allocation details.
+          </p>
+
+        </div>
+
+        <div className="manager-heading-actions">
+          <BackToDashboard />
+        </div>
+
+      </div>
+
+      <ITAssets readOnly={true} />
+
+    </div>
+  );
+}
+
+/* =========================================
+   MAIN DASHBOARD COMPONENT
+========================================= */
+
+export default function Dashboard({
+  title,
+  subtitle,
+  departmentCode,
+  user,
+}) {
+  const [searchParams] =
+    useSearchParams();
+
+  const currentView =
+    searchParams.get("view");
+
+  const isManager =
+    isDepartmentManager(user);
+
+  const userScopeKey = [
+    user?.id,
+    user?.role,
+    user?.department_id,
+    user?.sub_department_id,
+    departmentCode,
+  ].join("-");
+
+  /* =====================================
+     TEAM MANAGEMENT
+  ===================================== */
+
+  if (
+    TEAM_MANAGEMENT_VIEWS.includes(
+      currentView
+    )
+  ) {
+    if (!isManager) {
+      return (
+        <AccessDenied
+          message="Access denied. Only department managers can access Team Management."
+        />
+      );
+    }
+
+    return (
+      <TeamManagement
+        key={`${userScopeKey}-${currentView}`}
+        view={currentView}
+      />
+    );
+  }
+
+  /* =====================================
+     APPROVALS VIEW
+  ===================================== */
+
+  if (currentView === "approvals") {
+    if (!isManager) {
+      return (
+        <AccessDenied
+          message="Access denied. Only department managers can access approvals."
+        />
+      );
+    }
+
+    return (
+      <ManagerApprovals
+        key={userScopeKey}
+      />
+    );
+  }
+
+  /* =====================================
+     IT ASSET REGISTER
+  ===================================== */
+
+  if (currentView === "register") {
+    if (!canViewITAssets(user)) {
+      return (
+        <AccessDenied
+          message="Access denied. Only IT department managers can access this asset register."
+        />
+      );
+    }
+
+    return (
+      <AssetRegisterView
+        key={userScopeKey}
+      />
+    );
+  }
+
+  /* =====================================
+     SLA ALERTS
+     ADMIN / MANAGER / AGENT
+  ===================================== */
+
+  if (currentView === "sla-alerts") {
+    if (!canViewSLAAlerts(user)) {
+      return (
+        <AccessDenied
+          message="Access denied. Only admins, department managers and agents can access SLA alerts."
+        />
+      );
+    }
+
+    return (
+      <SLAAlertsView
+        key={userScopeKey}
+        user={user}
+      />
+    );
+  }
+
+  /* =====================================
+     ESCALATED TICKETS PERMISSION
+  ===================================== */
+
+  if (
+    currentView === "escalated" &&
+    !isManager
+  ) {
+    return (
+      <AccessDenied
+        message="Access denied. Only department managers can access this escalated tickets view."
+      />
+    );
+  }
+
+  /* =====================================
+     MAIN DASHBOARD
+  ===================================== */
+
+  return (
+    <DashboardOverview
+      key={userScopeKey}
+      title={title}
+      subtitle={subtitle}
+      user={user}
+      currentView={currentView}
+    />
   );
 }

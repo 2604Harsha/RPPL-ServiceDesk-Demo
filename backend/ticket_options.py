@@ -1,6 +1,5 @@
 
 import logging
-import re
 
 from fastapi import HTTPException
 from sqlalchemy.orm import Session
@@ -11,15 +10,14 @@ from models import (
     User,
 )
 
-from department_services import (
-    SAP_MODULE_NAMES,
-    normalize,
-    normalize_department,
-    normalize_sap_module,
-)
+from department_services import normalize
 
 from service_management_runtime import (
     get_catalog_services,
+    resolve_department_code,
+    resolve_module_code,
+    unique_services,
+    canonical_category,
 )
 
 
@@ -42,20 +40,7 @@ def get_user_role(user):
 # ============================================================
 
 def get_department_code(department):
-
-    if not department:
-        return ""
-
-    code = normalize_department(
-        department.code
-    )
-
-    if code in {"IT", "HR", "SAP"}:
-        return code
-
-    return normalize_department(
-        department.name
-    )
+    return resolve_department_code(department)
 
 
 # ============================================================
@@ -63,56 +48,7 @@ def get_department_code(department):
 # ============================================================
 
 def resolve_sap_module(module):
-
-    if not module:
-        return ""
-
-    values = [
-        module.name,
-        module.sub_department_id,
-    ]
-
-    for value in values:
-
-        code = normalize_sap_module(
-            value
-        )
-
-        if code:
-            return code
-
-    matches = set()
-
-    for value in values:
-
-        text = str(
-            value or ""
-        ).upper()
-
-        text = re.sub(
-            r"[^A-Z0-9]+",
-            " ",
-            text,
-        ).strip()
-
-        tokens = text.split()
-
-        for code, name in SAP_MODULE_NAMES.items():
-
-            if (
-                code in tokens
-                or name.upper() in text
-            ):
-
-                matches.add(code)
-
-    if len(matches) == 1:
-
-        return next(
-            iter(matches)
-        )
-
-    return ""
+    return resolve_module_code(module)
 
 
 # ============================================================
@@ -120,32 +56,7 @@ def resolve_sap_module(module):
 # ============================================================
 
 def clean_categories(categories):
-
-    result = []
-    seen = set()
-
-    for category in categories or []:
-
-        name = str(
-            category or ""
-        ).strip()
-
-        key = normalize(name)
-
-        if not key:
-            continue
-
-        if key == "UNCLASSIFIED":
-            continue
-
-        if key in seen:
-            continue
-
-        seen.add(key)
-
-        result.append(name)
-
-    return result
+    return unique_services(categories or [])
 
 
 # ============================================================
@@ -530,30 +441,8 @@ def build_ticket_options(
 # FIND VALID CATEGORY
 # ============================================================
 
-def find_valid_category(
-    categories,
-    category,
-):
-
-    category_key = normalize(
-        category
-    )
-
-    if not category_key:
-
-        return None
-
-    if category_key == "UNCLASSIFIED":
-
-        return None
-
-    for service_name in categories or []:
-
-        if normalize(service_name) == category_key:
-
-            return service_name
-
-    return None
+def find_valid_category(categories, category):
+    return canonical_category(categories, category)
 
 
 # ============================================================

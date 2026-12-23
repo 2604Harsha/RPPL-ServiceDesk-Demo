@@ -216,6 +216,13 @@ async function getTicketsPage(filters, page) {
     },
   });
 
+  if (
+    filters.assignment === "unassigned" &&
+    response.data?.assignment !== "unassigned"
+  ) {
+    throw new Error("Update the backend to enable unassigned ticket filtering.");
+  }
+
   return response.data;
 }
 
@@ -294,6 +301,7 @@ async function downloadTicketsExcel(tickets) {
   for (const ticket of tickets) {
     sheet.addRow({
       ...ticket,
+      agent_name: ticket.agent_name || "Unassigned",
       created_at: toExcelIndiaTime(
         ticket.created_at
       ),
@@ -386,6 +394,8 @@ export default function Tickets({ user }) {
     useSearchParams();
 
   const status = params.get("status") || "";
+  const assignment = params.get("assignment") || "";
+  const isUnassigned = assignment === "unassigned";
 
   const category =
     params.get("category") || "";
@@ -522,8 +532,8 @@ export default function Tickets({ user }) {
   const effectiveDepartmentId = isAdmin
     ? departmentId
     : workspace?.department_id ||
-      user?.department_id ||
-      "";
+    user?.department_id ||
+    "";
 
   /* =======================================
      ACTIVE FILTERS
@@ -531,6 +541,7 @@ export default function Tickets({ user }) {
 
   const activeFilters = {
     status,
+    assignment: assignment || undefined,
     category,
     priority,
 
@@ -698,6 +709,7 @@ export default function Tickets({ user }) {
     setExportMessage("");
   }, [
     status,
+    assignment,
     category,
     search,
     priority,
@@ -726,6 +738,7 @@ export default function Tickets({ user }) {
 
     const filters = {
       status,
+      assignment: assignment || undefined,
       category,
       priority,
 
@@ -781,6 +794,7 @@ export default function Tickets({ user }) {
     };
   }, [
     status,
+    assignment,
     category,
     search,
     priority,
@@ -940,7 +954,7 @@ export default function Tickets({ user }) {
         err.response
           ? errorMessage(err)
           : err.message ||
-            "Excel export failed. Please try again."
+          "Excel export failed. Please try again."
       );
     } finally {
       setExporting(false);
@@ -977,6 +991,7 @@ export default function Tickets({ user }) {
   ======================================= */
 
   const pageTitle =
+    (isUnassigned ? "Unassigned Tickets" : "") ||
     category ||
     status ||
     (isAgent
@@ -1001,9 +1016,11 @@ export default function Tickets({ user }) {
           <h1>{pageTitle}</h1>
 
           <p>
-            {isAgent
-              ? "Manage tickets assigned to your workspace"
-              : "Manage incoming departmental support requests"}
+            {isUnassigned
+              ? "Manage active tickets awaiting agent assignment"
+              : isAgent
+                ? "Manage tickets assigned to your workspace"
+                : "Manage incoming departmental support requests"}
           </p>
 
         </div>
@@ -1070,10 +1087,10 @@ export default function Tickets({ user }) {
 
               {isSAP && isAgent
                 ? subDepartmentName ||
-                  "SAP module-based ticket access"
+                "SAP module-based ticket access"
                 : isAgent
-                ? "Access to assigned department services"
-                : "Department-level ticket management"}
+                  ? "Access to assigned department services"
+                  : "Department-level ticket management"}
 
             </p>
 
@@ -1142,7 +1159,11 @@ export default function Tickets({ user }) {
             <input
               type="text"
               className="status-readonly"
-              value={status || "All Statuses"}
+              value={
+                isUnassigned
+                  ? "Unassigned"
+                  : status || "All Statuses"
+              }
               readOnly
               aria-label="Selected ticket status"
             />
@@ -1309,19 +1330,19 @@ export default function Tickets({ user }) {
               departmentId ||
               category) && (
 
-              <button
-                type="button"
-                className="tickets-clear-filter"
-                onClick={handleClearFilters}
-              >
+                <button
+                  type="button"
+                  className="tickets-clear-filter"
+                  onClick={handleClearFilters}
+                >
 
-                <X size={15} />
+                  <X size={15} />
 
-                Clear Filters
+                  Clear Filters
 
-              </button>
+                </button>
 
-            )}
+              )}
 
             {/* REFRESH */}
 
@@ -1387,12 +1408,20 @@ export default function Tickets({ user }) {
 
         <div className="tickets-filter-info">
 
+          {isUnassigned && (
+            <span>
+              Assignment: <strong>Unassigned</strong>
+            </span>
+          )}
+
           <span>
 
             Status:{" "}
 
             <strong>
-              {status || "All Statuses"}
+              {isUnassigned
+                ? "Unassigned"
+                : status || "All Statuses"}
             </strong>
 
           </span>
@@ -1415,7 +1444,7 @@ export default function Tickets({ user }) {
 
               {isAdmin
                 ? selectedDepartment?.name ||
-                  "All Departments"
+                "All Departments"
                 : departmentName}
 
             </strong>
@@ -1574,7 +1603,7 @@ export default function Tickets({ user }) {
             <tbody>
 
               {loading ||
-              servicesLoading ? (
+                servicesLoading ? (
 
                 <tr>
 
@@ -1654,10 +1683,12 @@ export default function Tickets({ user }) {
                     {invalidCategory
                       ? "Service access is restricted."
                       : !canLoadTickets
-                      ? "Workspace unavailable."
-                      : error
-                      ? "Unable to load tickets."
-                      : "No tickets found."}
+                        ? "Workspace unavailable."
+                        : error
+                          ? "Unable to load tickets."
+                          : isUnassigned
+                            ? "No unassigned tickets found."
+                            : "No tickets found."}
 
                   </td>
 

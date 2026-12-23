@@ -20,6 +20,8 @@ import {
   CalendarDays,
   CheckCircle,
   ChevronDown,
+  ClipboardCheck,
+  ClipboardList,
   Clock,
   FileText,
   Folder,
@@ -48,7 +50,8 @@ import {
   GitBranch,
   Library,
   Megaphone,
-
+  Siren,
+  UserX,
 } from "lucide-react";
 
 /* =========================================
@@ -63,31 +66,40 @@ function normalize(value) {
 }
 
 /* =========================================
+   NORMALIZE ROLE
+========================================= */
+
+function getUserRole(user) {
+  return String(user?.role || "")
+    .trim()
+    .toLowerCase();
+}
+
+/* =========================================
    IT ASSETS PERMISSION
 ========================================= */
 
 function canManageITAssets(user) {
-  if (!user || user.is_active === false) {
+  if (
+    !user ||
+    user.is_active === false
+  ) {
     return false;
   }
 
-  const role = String(user.role || "")
-    .trim()
-    .toLowerCase();
+  const role = getUserRole(user);
 
   const isITDepartment = [
     user.department_code,
     user.department,
     user.department_name,
-  ].some((value) => {
-    const department = normalize(value);
-
-    return [
+  ].some((value) =>
+    [
       "IT",
       "IT SUPPORT",
       "INFORMATION TECHNOLOGY",
-    ].includes(department);
-  });
+    ].includes(normalize(value))
+  );
 
   return (
     isITDepartment &&
@@ -101,16 +113,29 @@ function canManageITAssets(user) {
 }
 
 /* =========================================
-   SAP MODULE SERVICES
+   CURRENT SLA AND ESCALATION PERMISSIONS
+========================================= */
+function canAccessSLAOperations(user) {
+  return Boolean(
+    user &&
+    user.is_active !== false &&
+    ["admin", "manager"].includes(getUserRole(user))
+  );
+}
 
-   NESTED MENU FOR SAP MANAGER ONLY
+/* =========================================
+   SAP MODULE SERVICES
 ========================================= */
 
 const SAP_MODULE_SERVICES = [
+
   {
     code: "PS",
+
     name: "SAP PS",
+
     description: "Project System",
+
     icon: FolderTree,
 
     services: [
@@ -125,8 +150,11 @@ const SAP_MODULE_SERVICES = [
 
   {
     code: "MM",
+
     name: "SAP MM",
+
     description: "Materials Management",
+
     icon: Package,
 
     services: [
@@ -141,8 +169,11 @@ const SAP_MODULE_SERVICES = [
 
   {
     code: "FI",
+
     name: "SAP FI",
+
     description: "Financial Accounting",
+
     icon: Wallet,
 
     services: [
@@ -157,8 +188,11 @@ const SAP_MODULE_SERVICES = [
 
   {
     code: "PM",
+
     name: "SAP PM",
+
     description: "Plant Maintenance",
+
     icon: Wrench,
 
     services: [
@@ -170,6 +204,7 @@ const SAP_MODULE_SERVICES = [
       "Maintenance Reports",
     ],
   },
+
 ];
 
 /* =========================================
@@ -177,27 +212,43 @@ const SAP_MODULE_SERVICES = [
 ========================================= */
 
 const SAP_MODULE_MAPPING = {
+
   PS: "PS",
+
   "SAP PS": "PS",
+
   "PROJECT SYSTEM": "PS",
+
   "SAP PROJECT SYSTEM": "PS",
 
   MM: "MM",
+
   "SAP MM": "MM",
+
   "MATERIAL MANAGEMENT": "MM",
+
   "MATERIALS MANAGEMENT": "MM",
+
   "SAP MATERIAL MANAGEMENT": "MM",
+
   "SAP MATERIALS MANAGEMENT": "MM",
 
   FI: "FI",
+
   "SAP FI": "FI",
+
   "FINANCIAL ACCOUNTING": "FI",
+
   "SAP FINANCIAL ACCOUNTING": "FI",
 
   PM: "PM",
+
   "SAP PM": "PM",
+
   "PLANT MAINTENANCE": "PM",
+
   "SAP PLANT MAINTENANCE": "PM",
+
 };
 
 /* =========================================
@@ -205,6 +256,7 @@ const SAP_MODULE_MAPPING = {
 ========================================= */
 
 const TICKET_MENU = [
+
   {
     name: "All Tickets",
     icon: Ticket,
@@ -258,13 +310,52 @@ const TICKET_MENU = [
     icon: Ticket,
     path: "/tickets?status=Reopened",
   },
+
 ];
 
 /* =========================================
-   REPORT MENU
+   TEAM MANAGEMENT
+   DEPARTMENT MANAGER ONLY
+========================================= */
+
+const TEAM_MANAGEMENT_MENU = [
+
+  {
+    name: "Department Agents",
+    icon: Users,
+    view: "department-agents",
+    path: "/dashboard?view=department-agents",
+  },
+
+  {
+    name: "Agent Performance",
+    icon: TrendingUp,
+    view: "agent-performance",
+    path: "/dashboard?view=agent-performance",
+  },
+
+  {
+    name: "Workload Management",
+    icon: Layers,
+    view: "workload-management",
+    path: "/dashboard?view=workload-management",
+  },
+
+  {
+    name: "Task Management",
+    icon: ClipboardList,
+    view: "task-management",
+    path: "/dashboard?view=task-management",
+  },
+
+];
+
+/* =========================================
+   REPORTS AND ANALYTICS
 ========================================= */
 
 const REPORT_MENU = [
+
   {
     name: "Reports",
     icon: FileText,
@@ -288,14 +379,16 @@ const REPORT_MENU = [
     icon: MessageSquare,
     path: "/feedback-results",
   },
+
 ];
 
 /* =========================================
-   AGENT PERFORMANCE MENU
+   AGENT PERFORMANCE
    ADMIN ONLY
 ========================================= */
 
 const AGENT_PERFORMANCE_MENU = [
+
   {
     name: "Performance Overview",
     icon: BarChart3,
@@ -307,14 +400,15 @@ const AGENT_PERFORMANCE_MENU = [
     icon: FileText,
     path: "/admin/agent-performance-report",
   },
+
 ];
 
 /* =========================================
-   ORGANIZATION MANAGEMENT MENU
-   ADMIN ONLY
+   ORGANIZATION MANAGEMENT
 ========================================= */
 
 const ORGANIZATION_MENU = [
+
   {
     name: "All Departments",
     icon: Building2,
@@ -338,42 +432,94 @@ const ORGANIZATION_MENU = [
     icon: ShieldCheck,
     path: "/admin/roles-permissions",
   },
+
+];
+
+/* =========================================
+   SERVICE MANAGEMENT
+   ADMIN ONLY
+========================================= */
+
+const SERVICE_MANAGEMENT_MENU = [
+
+  {
+    name: "Service Catalog",
+    icon: BookOpen,
+    path: "/admin/service-catalog",
+  },
+
+  {
+    name: "Ticket Configuration",
+    icon: SlidersHorizontal,
+    path: "/admin/ticket-configuration",
+  },
+
+  {
+    name: "SLA Configuration",
+    icon: Timer,
+    path: "/admin/sla-configuration",
+  },
+
+  {
+    name: "Escalation Rules",
+    icon: GitBranch,
+    path: "/admin/escalation-rules",
+  },
+
+  {
+    name: "Knowledge Base",
+    icon: Library,
+    path: "/admin/knowledge-base",
+  },
+
+  {
+    name: "Announcements",
+    icon: Megaphone,
+    path: "/admin/announcements",
+  },
+
 ];
 
 /* =========================================
    MENU QUERY PARAMETERS
 ========================================= */
 
-const SERVICE_MANAGEMENT_MENU = [
-  { name: "Service Catalog", icon: BookOpen, path: "/admin/service-catalog" },
-  { name: "Ticket Configuration", icon: SlidersHorizontal, path: "/admin/ticket-configuration" },
-  { name: "SLA Configuration", icon: Timer, path: "/admin/sla-configuration" },
-  { name: "Escalation Rules", icon: GitBranch, path: "/admin/escalation-rules" },
-  { name: "Knowledge Base", icon: Library, path: "/admin/knowledge-base" },
-  { name: "Announcements", icon: Megaphone, path: "/admin/announcements" },
-];
-
 const MENU_PARAMS = [
+
   "status",
+
+  "assignment",
+
   "category",
+
   "view",
+
 ];
 
 /* =========================================
    AGENT TICKET PATH
 ========================================= */
 
-function getTicketPath(path, isAgent) {
+function getTicketPath(
+  path,
+  isAgent
+) {
   if (!isAgent) {
     return path;
   }
 
-  const [pathname, search = ""] =
-    path.split("?");
+  const [
+    pathname,
+    search = "",
+  ] = path.split("?");
 
-  const params = new URLSearchParams(search);
+  const params =
+    new URLSearchParams(search);
 
-  params.set("scope", "assigned");
+  params.set(
+    "scope",
+    "assigned"
+  );
 
   return `${pathname}?${params.toString()}`;
 }
@@ -382,20 +528,30 @@ function getTicketPath(path, isAgent) {
    SERVICE TICKET PATH
 ========================================= */
 
-function getServicePath(service, isAgent = false) {
-  const params = new URLSearchParams();
+function getServicePath(
+  service,
+  isAgent = false
+) {
+  const params =
+    new URLSearchParams();
 
-  params.set("category", service);
+  params.set(
+    "category",
+    service
+  );
 
   if (isAgent) {
-    params.set("scope", "assigned");
+    params.set(
+      "scope",
+      "assigned"
+    );
   }
 
   return `/tickets?${params.toString()}`;
 }
 
 /* =========================================
-   SIDEBAR LINK
+   COMMON SIDEBAR LINK
 ========================================= */
 
 function SidebarLink({
@@ -404,20 +560,28 @@ function SidebarLink({
   size = 18,
   children,
 }) {
-  const { pathname, search } = useLocation();
+  const {
+    pathname,
+    search,
+  } = useLocation();
 
-  const [targetPath, targetSearch = ""] =
-    to.split("?");
+  const [
+    targetPath,
+    targetSearch = "",
+  ] = to.split("?");
 
   const currentParams =
     new URLSearchParams(search);
 
   const targetParams =
-    new URLSearchParams(targetSearch);
+    new URLSearchParams(
+      targetSearch
+    );
 
   const isSelected =
     pathname.replace(/\/$/, "") ===
-    targetPath &&
+      targetPath.replace(/\/$/, "") &&
+
     MENU_PARAMS.every(
       (key) =>
         currentParams.get(key) ===
@@ -433,7 +597,9 @@ function SidebarLink({
           : "menu-link"
       }
       aria-current={
-        isSelected ? "page" : undefined
+        isSelected
+          ? "page"
+          : undefined
       }
       title={
         typeof children === "string"
@@ -446,13 +612,53 @@ function SidebarLink({
           : undefined
       }
     >
+
       <Icon
         size={size}
         aria-hidden="true"
       />
 
-      <span>{children}</span>
+      <span>
+        {children}
+      </span>
+
     </Link>
+  );
+}
+
+/* =========================================
+   COMMON MENU LIST
+========================================= */
+
+function SidebarMenuItems({
+  items,
+  isAgent = false,
+  size = 18,
+}) {
+  return (
+    <>
+      {items.map((item) => (
+
+        <SidebarLink
+          key={item.path}
+          to={
+            isAgent
+              ? getTicketPath(
+                  item.path,
+                  true
+                )
+              : item.path
+          }
+          icon={item.icon}
+          size={size}
+        >
+
+          {item.name}
+
+        </SidebarLink>
+
+      ))}
+    </>
   );
 }
 
@@ -472,9 +678,11 @@ function SidebarDropdown({
     useState(Boolean(activePath));
 
   useEffect(() => {
+
     if (activePath) {
       setIsOpen(true);
     }
+
   }, [activePath]);
 
   return (
@@ -482,28 +690,37 @@ function SidebarDropdown({
 
       <button
         type="button"
-        className={`menu-link sidebar-dropdown-toggle ${activePath ? "active" : ""
-          }`}
+        className={`menu-link sidebar-dropdown-toggle ${
+          activePath
+            ? "active"
+            : ""
+        }`}
         aria-expanded={isOpen}
         aria-controls={panelId}
         aria-label={label}
         title={label}
         onClick={() =>
-          setIsOpen((open) => !open)
+          setIsOpen(
+            (open) => !open
+          )
         }
       >
+
         <Icon
           size={18}
           aria-hidden="true"
         />
 
-        <span>{label}</span>
+        <span>
+          {label}
+        </span>
 
         <ChevronDown
           size={16}
           className="sidebar-dropdown-chevron"
           aria-hidden="true"
         />
+
       </button>
 
       <div
@@ -511,7 +728,9 @@ function SidebarDropdown({
         className="sidebar-submenu"
         hidden={!isOpen}
       >
+
         {children}
+
       </div>
 
     </div>
@@ -523,22 +742,27 @@ function SidebarDropdown({
 ========================================= */
 
 function useDepartmentServices(user) {
+  const [result, setResult] =
+    useState({
 
-  const [result, setResult] = useState({
-    key: "",
-    services: [],
-    loading: false,
-    error: "",
-  });
+      key: "",
+
+      services: [],
+
+      loading: false,
+
+      error: "",
+
+    });
 
   const [refreshCount, setRefreshCount] =
     useState(0);
 
-  const role = String(user?.role || "")
-    .trim()
-    .toLowerCase();
+  const role =
+    getUserRole(user);
 
-  const userId = user?.id;
+  const userId =
+    user?.id;
 
   const departmentId =
     user?.department_id;
@@ -550,136 +774,199 @@ function useDepartmentServices(user) {
     user?.is_active !== false;
 
   const canLoadServices = Boolean(
+
     userId &&
+
     isActive &&
+
     [
       "agent",
       "manager",
       "ho_admin",
     ].includes(role)
+
   );
 
   const requestKey = JSON.stringify([
+
     userId,
+
     role,
+
     departmentId,
+
     subDepartmentId,
+
     isActive,
+
     refreshCount,
+
   ]);
 
-  useEffect(() => {
+  /* =====================================
+     LOAD DEPARTMENT SERVICES
+  ===================================== */
 
-    let cancelled = false;
+  useEffect(() => {
 
     if (!canLoadServices) {
       return;
     }
 
+    const controller =
+      new AbortController();
+
     setResult({
+
       key: requestKey,
+
       services: [],
+
       loading: true,
+
       error: "",
+
     });
 
     async function loadServices() {
-
       try {
 
         const { data } = await api.get(
-          "/department-services"
+          "/department-services",
+          {
+            signal:
+              controller.signal,
+          }
         );
 
+        if (controller.signal.aborted) {
+          return;
+        }
+
         if (!Array.isArray(data?.services)) {
+
           throw new Error(
             "Invalid department services response."
           );
+
         }
 
         const services = data.services
+
           .filter(
             (service) =>
               typeof service === "string"
           )
-          .map((service) => service.trim())
+
+          .map(
+            (service) =>
+              service.trim()
+          )
+
           .filter(
             (service) =>
+
               service &&
-              normalize(service) !== "UNCLASSIFIED"
+
+              normalize(service) !==
+                "UNCLASSIFIED"
           );
+
         const uniqueServices = [
           ...new Set(services),
         ];
 
-        if (!cancelled) {
+        setResult({
 
-          setResult({
-            key: requestKey,
-            services: uniqueServices,
-            loading: false,
-            error: "",
-          });
+          key: requestKey,
 
-        }
+          services: uniqueServices,
+
+          loading: false,
+
+          error: "",
+
+        });
 
       } catch (error) {
+
+        if (controller.signal.aborted) {
+          return;
+        }
 
         console.error(
           "Department services error:",
           error
         );
 
-        if (!cancelled) {
+        setResult({
 
-          setResult({
-            key: requestKey,
-            services: [],
-            loading: false,
-            error:
-              "Unable to load department services.",
-          });
+          key: requestKey,
 
-        }
+          services: [],
 
+          loading: false,
+
+          error:
+            "Unable to load department services.",
+
+        });
       }
-
     }
 
-    loadServices();
+    void loadServices();
 
     return () => {
-      cancelled = true;
+
+      controller.abort();
+
     };
 
-  }, [requestKey, canLoadServices]);
+  }, [
+    requestKey,
+    canLoadServices,
+  ]);
 
   const isCurrentResult =
+
     canLoadServices &&
+
     result.key === requestKey;
 
   return {
 
     services: isCurrentResult
+
       ? result.services
+
       : [],
 
     loading:
+
       canLoadServices &&
-      (!isCurrentResult || result.loading),
+
+      (
+        !isCurrentResult ||
+        result.loading
+      ),
 
     error: isCurrentResult
+
       ? result.error
+
       : "",
 
     refresh: () =>
-      setRefreshCount((value) => value + 1),
+
+      setRefreshCount(
+        (value) => value + 1
+      ),
 
   };
 }
 
 /* =========================================
-   COMMON SERVICE LOADING MESSAGE
+   SERVICE LOADING MESSAGE
 ========================================= */
 
 function ServicesLoading({
@@ -690,19 +977,23 @@ function ServicesLoading({
       className="sidebar-service-message"
       role="status"
     >
+
       <RefreshCw
         size={15}
         className="sidebar-service-spinner"
         aria-hidden="true"
       />
 
-      <span>{message}</span>
+      <span>
+        {message}
+      </span>
+
     </div>
   );
 }
 
 /* =========================================
-   COMMON SERVICE ERROR MESSAGE
+   SERVICE ERROR MESSAGE
 ========================================= */
 
 function ServicesError({
@@ -712,16 +1003,20 @@ function ServicesError({
   return (
     <div className="sidebar-service-error">
 
-      <span>{error}</span>
+      <span>
+        {error}
+      </span>
 
       <button
         type="button"
         className="sidebar-service-retry"
         onClick={refresh}
       >
+
         <RefreshCw size={14} />
 
         Retry
+
       </button>
 
     </div>
@@ -735,7 +1030,7 @@ function ServicesError({
    IT MANAGER
    HR AGENT
    HR MANAGER
-   SAP AGENT - ASSIGNED MODULE ONLY
+   SAP AGENT
 ========================================= */
 
 function DepartmentServicesMenu({
@@ -746,31 +1041,27 @@ function DepartmentServicesMenu({
   activePath,
   isAgent,
 }) {
-
   return (
-
     <SidebarDropdown
       label="Department Services"
       icon={Folder}
       activePath={activePath}
     >
 
-      {/* LOADING SERVICES */}
-
       {loading && (
+
         <ServicesLoading />
+
       )}
 
-      {/* SERVICE ERROR */}
-
       {!loading && error && (
+
         <ServicesError
           error={error}
           refresh={refresh}
         />
-      )}
 
-      {/* EMPTY SERVICES */}
+      )}
 
       {!loading &&
         !error &&
@@ -780,13 +1071,13 @@ function DepartmentServicesMenu({
 
             <Folder size={15} />
 
-            <span>No services assigned</span>
+            <span>
+              No services assigned
+            </span>
 
           </div>
 
         )}
-
-      {/* DEPARTMENT SERVICES */}
 
       {!loading &&
         !error &&
@@ -809,20 +1100,11 @@ function DepartmentServicesMenu({
         ))}
 
     </SidebarDropdown>
-
   );
-
 }
 
 /* =========================================
    SAP DEPARTMENT MANAGER SERVICES MENU
-
-   SAP PS
-   SAP MM
-   SAP FI
-   SAP PM
-
-   ONLY FOR SAP DEPARTMENT MANAGERS
 ========================================= */
 
 function SAPManagerServicesMenu({
@@ -832,25 +1114,22 @@ function SAPManagerServicesMenu({
   refresh,
   activePath,
 }) {
-
-  const modulePanelId = useId();
-
-  /* =====================================
-     IDENTIFY ACTIVE SAP MODULE
-  ===================================== */
+  const modulePanelId =
+    useId();
 
   const activeModule =
+
     SAP_MODULE_SERVICES.find((module) =>
+
       module.services.some(
         (service) =>
+
           normalize(service) ===
+
           normalize(activePath)
       )
-    )?.code || "";
 
-  /* =====================================
-     EXPANDED MODULE
-  ===================================== */
+    )?.code || "";
 
   const [
     expandedModule,
@@ -860,7 +1139,9 @@ function SAPManagerServicesMenu({
   useEffect(() => {
 
     if (activeModule) {
-      setExpandedModule(activeModule);
+      setExpandedModule(
+        activeModule
+      );
     }
 
   }, [activeModule]);
@@ -870,46 +1151,59 @@ function SAPManagerServicesMenu({
   ===================================== */
 
   const authorizedServices = new Map(
+
     categories.map((service) => [
+
       normalize(service),
+
       service,
+
     ])
+
   );
 
   /* =====================================
-     GROUP SERVICES BY SAP MODULE
+     GROUP AUTHORIZED SAP SERVICES
   ===================================== */
 
-  const modules = SAP_MODULE_SERVICES.map(
-    (module) => ({
+  const modules =
+    SAP_MODULE_SERVICES.map(
+      (module) => ({
 
-      ...module,
+        ...module,
 
-      services: module.services
-        .map((service) =>
-          authorizedServices.get(
-            normalize(service)
+        services: module.services
+
+          .map((service) =>
+
+            authorizedServices.get(
+              normalize(service)
+            )
+
           )
-        )
-        .filter(Boolean),
 
-    })
-  );
+          .filter(Boolean),
+
+      })
+    );
 
   /* =====================================
-     OTHER AUTHORIZED SERVICES
+     OTHER AUTHORIZED CATALOG SERVICES
   ===================================== */
 
   const mappedServices = new Set(
+
     modules.flatMap(
       (module) => module.services
     )
+
   );
 
-  const otherServices = categories.filter(
-    (service) =>
-      !mappedServices.has(service)
-  );
+  const otherServices =
+    categories.filter(
+      (service) =>
+        !mappedServices.has(service)
+    );
 
   /* =====================================
      TOGGLE SAP MODULE
@@ -917,44 +1211,40 @@ function SAPManagerServicesMenu({
 
   function toggleModule(moduleCode) {
 
-    setExpandedModule((current) =>
-      current === moduleCode
-        ? ""
-        : moduleCode
-    );
+    setExpandedModule(
+      (current) =>
 
+        current === moduleCode
+
+          ? ""
+
+          : moduleCode
+    );
   }
 
-  /* =====================================
-     SAP MANAGER MENU UI
-  ===================================== */
-
   return (
-
     <SidebarDropdown
       label="Department Services"
       icon={Folder}
       activePath={activePath}
     >
 
-      {/* LOADING */}
-
       {loading && (
+
         <ServicesLoading
           message="Loading SAP services..."
         />
+
       )}
 
-      {/* ERROR */}
-
       {!loading && error && (
+
         <ServicesError
           error={error}
           refresh={refresh}
         />
-      )}
 
-      {/* EMPTY SERVICES */}
+      )}
 
       {!loading &&
         !error &&
@@ -965,55 +1255,68 @@ function SAPManagerServicesMenu({
             <Folder size={15} />
 
             <span>
+
               No SAP services available
+
             </span>
 
           </div>
 
         )}
 
-      {/* SAP MODULE DROPDOWNS */}
+      {/* =================================
+          SAP MODULES
+      ================================= */}
 
       {!loading &&
         !error &&
         categories.length > 0 &&
         modules.map((module) => {
 
-          const ModuleIcon = module.icon;
+          const ModuleIcon =
+            module.icon;
 
           const isOpen =
-            expandedModule === module.code;
+
+            expandedModule ===
+              module.code;
 
           const isActive =
-            activeModule === module.code;
+
+            activeModule ===
+              module.code;
 
           const panelId =
+
             `${modulePanelId}-${module.code}`;
 
           return (
-
             <div
               key={module.code}
               className="sap-manager-module"
             >
 
-              {/* MODULE BUTTON */}
+              {/* SAP MODULE BUTTON */}
 
               <button
                 type="button"
-                className={`menu-link sap-module-toggle ${isOpen
+                className={`menu-link sap-module-toggle ${
+                  isOpen
                     ? "sap-module-open"
                     : ""
-                  } ${isActive
+                } ${
+                  isActive
                     ? "sap-module-active"
                     : ""
-                  }`}
+                }`}
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 aria-label={`${module.name} - ${module.description}`}
                 title={`${module.name} - ${module.description}`}
                 onClick={() =>
-                  toggleModule(module.code)
+                  toggleModule(
+                    module.code
+                  )
                 }
               >
 
@@ -1023,29 +1326,30 @@ function SAPManagerServicesMenu({
                 />
 
                 <span>
-                  {module.name}
-                </span>
 
-                {/* SERVICE COUNT */}
+                  {module.name}
+
+                </span>
 
                 <span className="sap-module-count">
-                  {module.services.length}
-                </span>
 
-                {/* DROPDOWN ARROW */}
+                  {module.services.length}
+
+                </span>
 
                 <ChevronDown
                   size={14}
-                  className={`sap-module-chevron ${isOpen
+                  className={`sap-module-chevron ${
+                    isOpen
                       ? "rotated"
                       : ""
-                    }`}
+                  }`}
                   aria-hidden="true"
                 />
 
               </button>
 
-              {/* MODULE SERVICES */}
+              {/* SAP MODULE SERVICES */}
 
               <div
                 id={panelId}
@@ -1053,21 +1357,19 @@ function SAPManagerServicesMenu({
                 hidden={!isOpen}
               >
 
-                {/* EMPTY MODULE */}
-
                 {module.services.length === 0 && (
 
                   <div className="sidebar-service-message">
 
                     <span>
+
                       No services available
+
                     </span>
 
                   </div>
 
                 )}
-
-                {/* SERVICE LINKS */}
 
                 {module.services.map(
                   (service) => (
@@ -1092,12 +1394,10 @@ function SAPManagerServicesMenu({
               </div>
 
             </div>
-
           );
-
         })}
 
-      {/* OTHER AUTHORIZED SERVICES */}
+      {/* ADDITIONAL CATALOG SERVICES */}
 
       {!loading &&
         !error &&
@@ -1120,17 +1420,53 @@ function SAPManagerServicesMenu({
         ))}
 
     </SidebarDropdown>
-
   );
+}
 
+/* =========================================
+   TEAM MANAGEMENT MENU
+   DEPARTMENT MANAGER ONLY
+========================================= */
+
+function TeamManagementMenu({
+  activePath,
+}) {
+  return (
+    <SidebarDropdown
+      label="Team Management"
+      icon={Users}
+      activePath={activePath}
+    >
+
+      <SidebarMenuItems
+        items={TEAM_MANAGEMENT_MENU}
+        size={16}
+      />
+
+    </SidebarDropdown>
+  );
+}
+
+/* =========================================
+   LIVE SLA AND ESCALATION MENUS
+   ADMIN / MANAGER ONLY
+========================================= */
+function SLAOperationsMenu({ user }) {
+  if (!canAccessSLAOperations(user)) return null;
+  return (
+    <>
+      <SidebarLink to="/current-sla" icon={Clock}>
+        Current SLA
+      </SidebarLink>
+      <SidebarLink to="/escalation" icon={Siren}>
+        Escalation
+      </SidebarLink>
+    </>
+  );
 }
 
 /* =========================================
    MAIN SIDEBAR
-
-   ADMIN
-   DEPARTMENT MANAGER
-   AGENT
 ========================================= */
 
 export default function Sidebar({
@@ -1139,81 +1475,108 @@ export default function Sidebar({
   hideAccountMenu = false,
 }) {
 
-  const { pathname, search } =
-    useLocation();
+  const {
+    pathname,
+    search,
+  } = useLocation();
 
   /* =====================================
      USER ROLES
   ===================================== */
 
-  const role = String(user?.role || "")
-    .trim()
-    .toLowerCase();
+  const role =
+    getUserRole(user);
 
   const isAdmin =
+
     role === "admin" &&
+
     user?.is_active !== false;
 
   const isAgent =
+
     role === "agent";
 
   const isManager =
+
     role === "manager" ||
+
     role === "ho_admin";
+
+  const canAccessTeamManagement =
+
+    role === "manager" &&
+
+    user?.is_active !== false;
 
   /* =====================================
      ASSIGNED DEPARTMENT
   ===================================== */
 
-  const departmentCode = normalize(
-    user?.department_code
-  );
+  const departmentCode =
+    normalize(
+      user?.department_code
+    );
 
-  const departmentName = normalize(
-    user?.department
-  );
+  const departmentName =
+    normalize(
+      user?.department
+    );
 
   const isSAPDepartment = [
+
     departmentCode,
+
     departmentName,
-    normalize(user?.department_name),
+
+    normalize(
+      user?.department_name
+    ),
+
   ].some((value) =>
+
     [
       "SAP",
       "SAP SUPPORT",
       "SAP SERVICES",
     ].includes(value)
+
   );
 
   /* =====================================
-     SAP DEPARTMENT MANAGER PERMISSION
-
-     NESTED SAP MODULES ONLY FOR MANAGER
+     SAP MANAGER PERMISSION
   ===================================== */
 
   const isSAPManager = Boolean(
+
     isManager &&
+
     isSAPDepartment &&
+
     user?.is_active !== false
+
   );
 
   /* =====================================
      ASSIGNED SAP MODULE
-
-     PROFILE BASED
-     NOT SESSION STORAGE BASED
   ===================================== */
 
   const assignedSAPModule = [
+
     user?.sub_department_code,
+
     user?.sub_department_name,
+
     user?.sub_department,
+
     user?.sap_module,
+
   ]
     .map(
       (value) =>
+
         SAP_MODULE_MAPPING[
-        normalize(value)
+          normalize(value)
         ]
     )
     .find(Boolean) || "";
@@ -1223,99 +1586,209 @@ export default function Sidebar({
   ===================================== */
 
   const shouldHideAccountMenu =
-    hideAccountMenu || isManager;
+
+    hideAccountMenu ||
+
+    isManager;
 
   /* =====================================
      IT ASSETS PERMISSION
   ===================================== */
 
   const showITAssets =
+
     !isSAPDepartment &&
+
     canManageITAssets(user);
 
   /* =====================================
-     DYNAMIC DEPARTMENT SERVICES
+     LOAD DEPARTMENT SERVICES
   ===================================== */
 
   const {
+
     services: categories,
+
     loading: servicesLoading,
+
     error: servicesError,
+
     refresh: refreshServices,
+
   } = useDepartmentServices(user);
 
   /* =====================================
-     ACTIVE MENU
+     CURRENT ACTIVE ROUTE
   ===================================== */
 
   const normalizedPath =
+
     pathname.replace(/\/$/, "");
 
   const isTicketPage =
+
     normalizedPath === "/tickets";
 
   const currentParams =
+
     new URLSearchParams(search);
 
   const category =
+
     currentParams.get("category");
 
   const status =
+
     currentParams.get("status");
 
-  const activeTicketPath =
-    isTicketPage && !category
-      ? status || "/tickets"
-      : null;
+  const assignment =
 
-  const activeDepartmentPath =
-    isTicketPage &&
-      categories.includes(category)
-      ? category
+    currentParams.get("assignment");
+
+  const currentView =
+
+    currentParams.get("view");
+
+  /* =====================================
+     ACTIVE TICKET MENU
+  ===================================== */
+
+  const activeTicketPath =
+
+    isTicketPage && !category
+
+      ? assignment ||
+        status ||
+        "/tickets"
+
       : null;
 
   /* =====================================
-     ACTIVE AGENT PERFORMANCE MENU
+     ACTIVE DEPARTMENT SERVICES MENU
+  ===================================== */
+
+  const activeDepartmentPath =
+
+    isTicketPage &&
+
+    categories.includes(category)
+
+      ? category
+
+      : null;
+
+  /* =====================================
+     ACTIVE TEAM MANAGEMENT MENU
+  ===================================== */
+
+  const activeTeamManagementPath =
+
+    normalizedPath === "/dashboard" &&
+
+    TEAM_MANAGEMENT_MENU.some(
+      (item) =>
+        item.view === currentView
+    )
+
+      ? currentView
+
+      : null;
+
+  /* =====================================
+     ACTIVE ADMIN AGENT PERFORMANCE MENU
   ===================================== */
 
   const activeAgentPerformancePath =
+
     AGENT_PERFORMANCE_MENU.some(
       (item) =>
         item.path === normalizedPath
     )
+
       ? normalizedPath
+
       : null;
 
   /* =====================================
-     ACTIVE ORGANIZATION MANAGEMENT MENU
+     ACTIVE ORGANIZATION MENU
   ===================================== */
 
   const activeOrganizationPath =
+
     ORGANIZATION_MENU.some(
       (item) =>
         item.path === normalizedPath
     )
+
       ? normalizedPath
+
+      : null;
+
+  /* =====================================
+     ACTIVE SERVICE MANAGEMENT MENU
+  ===================================== */
+
+  const activeServiceManagementPath =
+
+    SERVICE_MANAGEMENT_MENU.some(
+      (item) =>
+        item.path === normalizedPath
+    )
+
+      ? normalizedPath
+
       : null;
 
   /* =====================================
      PROFILE PATH
   ===================================== */
 
-  const activeServiceManagementPath = SERVICE_MANAGEMENT_MENU.some(
-    (item) => item.path === normalizedPath
-  ) ? normalizedPath : null;
+  const profilePath =
 
-  const profilePath = isAgent
-    ? "/agent/profile"
-    : "/profile";
+    isAgent
+
+      ? "/agent/profile"
+
+      : "/profile";
+
+  /* =====================================
+     MANAGER TICKET MENU
+
+     Adds Unassigned Tickets only for
+     active department managers.
+  ===================================== */
+
+  const staffTicketMenu =
+    TICKET_MENU.flatMap((item) =>
+
+      item.name === "New Tickets" &&
+
+      role === "manager" &&
+
+      user?.is_active !== false
+
+        ? [
+
+            item,
+
+            {
+              name: "Unassigned Tickets",
+
+              icon: UserX,
+
+              path: "/tickets?assignment=unassigned",
+            },
+
+          ]
+
+        : [item]
+    );
 
   /* =====================================
      SIDEBAR UI
   ===================================== */
 
   return (
-
     <aside
       className="sidebar"
       aria-label="Staff sidebar"
@@ -1349,16 +1822,16 @@ export default function Sidebar({
       <div className="department-label">
 
         {isAdmin
+
           ? "System Administration"
+
           : user?.department ||
-          "Service Desk"}
+            "Service Desk"}
 
       </div>
 
       {/* =================================
           ASSIGNED SAP AGENT MODULE
-
-          NO SWITCH WORKSPACE
       ================================= */}
 
       {isAgent &&
@@ -1406,23 +1879,11 @@ export default function Sidebar({
             activePath={activeTicketPath}
           >
 
-            {TICKET_MENU.map((item) => (
-
-              <SidebarLink
-                key={item.path}
-                to={getTicketPath(
-                  item.path,
-                  true
-                )}
-                icon={item.icon}
-                size={16}
-              >
-
-                {item.name}
-
-              </SidebarLink>
-
-            ))}
+            <SidebarMenuItems
+              items={TICKET_MENU}
+              isAgent={true}
+              size={16}
+            />
 
           </SidebarDropdown>
 
@@ -1437,13 +1898,7 @@ export default function Sidebar({
 
           </SidebarLink>
 
-          {/* =================================
-              AGENT DEPARTMENT SERVICES
-
-              IT AGENT - IT SERVICES
-              SAP AGENT - ASSIGNED MODULE
-              NO SAP MODULE DROPDOWNS
-          ================================= */}
+          {/* AGENT DEPARTMENT SERVICES */}
 
           <DepartmentServicesMenu
             categories={categories}
@@ -1464,24 +1919,11 @@ export default function Sidebar({
 
           </div>
 
-          {REPORT_MENU.map((item) => (
+          <SidebarMenuItems
+            items={REPORT_MENU}
+          />
 
-            <SidebarLink
-              key={item.path}
-              to={item.path}
-              icon={item.icon}
-            >
-
-              {item.name}
-
-            </SidebarLink>
-
-          ))}
-
-          {/* =================================
-              IT ASSETS
-              IT DEPARTMENT ONLY
-          ================================= */}
+          {/* IT ASSETS */}
 
           {showITAssets && (
 
@@ -1525,7 +1967,7 @@ export default function Sidebar({
 
           </SidebarLink>
 
-          {/* TICKETS */}
+          {/* TICKET MANAGEMENT */}
 
           <SidebarDropdown
             label="Tickets"
@@ -1533,22 +1975,31 @@ export default function Sidebar({
             activePath={activeTicketPath}
           >
 
-            {TICKET_MENU.map((item) => (
+            <SidebarMenuItems
+              items={staffTicketMenu}
+              size={16}
+            />
+
+          </SidebarDropdown>
+
+          {/* =================================
+              APPROVALS
+              MANAGER ONLY
+          ================================= */}
+
+          {role === "manager" &&
+            user?.is_active !== false && (
 
               <SidebarLink
-                key={item.path}
-                to={item.path}
-                icon={item.icon}
-                size={16}
+                to="/dashboard?view=approvals"
+                icon={ClipboardCheck}
               >
 
-                {item.name}
+                Approvals
 
               </SidebarLink>
 
-            ))}
-
-          </SidebarDropdown>
+            )}
 
           {/* TICKET CALENDAR */}
 
@@ -1562,19 +2013,22 @@ export default function Sidebar({
           </SidebarLink>
 
           {/* =================================
-              DEPARTMENT MANAGER SERVICES
+              TEAM MANAGEMENT
+              MANAGER ONLY
+          ================================= */}
 
-              SAP MANAGER:
-                SAP PS
-                SAP MM
-                SAP FI
-                SAP PM
+          {canAccessTeamManagement && (
 
-              OTHER MANAGERS:
-                NORMAL DEPARTMENT SERVICES
+            <TeamManagementMenu
+              activePath={
+                activeTeamManagementPath
+              }
+            />
 
-              ADMIN:
-                NO DEPARTMENT SERVICES MENU
+          )}
+
+          {/* =================================
+              DEPARTMENT SERVICES
           ================================= */}
 
           {isManager && !isAdmin && (
@@ -1582,7 +2036,7 @@ export default function Sidebar({
             isSAPManager ? (
 
               <SAPManagerServicesMenu
-                key={`sap-manager-${user?.id}`}
+                key={`sap-manager-${user?.id}-${user?.sub_department_id}`}
                 categories={categories}
                 loading={servicesLoading}
                 error={servicesError}
@@ -1609,19 +2063,11 @@ export default function Sidebar({
               REPORTS AND ANALYTICS
           ================================= */}
 
-          {REPORT_MENU.map((item) => (
+          <SidebarMenuItems
+            items={REPORT_MENU}
+          />
 
-            <SidebarLink
-              key={item.path}
-              to={item.path}
-              icon={item.icon}
-            >
-
-              {item.name}
-
-            </SidebarLink>
-
-          ))}
+          <SLAOperationsMenu user={user} />
 
           {/* =================================
               IT ASSETS REGISTER
@@ -1655,7 +2101,9 @@ export default function Sidebar({
 
               </div>
 
-              {/* AGENT PERFORMANCE */}
+              {/* =================================
+                  ADMIN AGENT PERFORMANCE
+              ================================= */}
 
               <SidebarDropdown
                 label="Agent Performance"
@@ -1665,26 +2113,16 @@ export default function Sidebar({
                 }
               >
 
-                {AGENT_PERFORMANCE_MENU.map(
-                  (item) => (
-
-                    <SidebarLink
-                      key={item.path}
-                      to={item.path}
-                      icon={item.icon}
-                      size={16}
-                    >
-
-                      {item.name}
-
-                    </SidebarLink>
-
-                  )
-                )}
+                <SidebarMenuItems
+                  items={AGENT_PERFORMANCE_MENU}
+                  size={16}
+                />
 
               </SidebarDropdown>
 
-              {/* ORGANIZATION MANAGEMENT */}
+              {/* =================================
+                  ORGANIZATION MANAGEMENT
+              ================================= */}
 
               <SidebarDropdown
                 label="Organization"
@@ -1694,22 +2132,10 @@ export default function Sidebar({
                 }
               >
 
-                {ORGANIZATION_MENU.map(
-                  (item) => (
-
-                    <SidebarLink
-                      key={item.path}
-                      to={item.path}
-                      icon={item.icon}
-                      size={16}
-                    >
-
-                      {item.name}
-
-                    </SidebarLink>
-
-                  )
-                )}
+                <SidebarMenuItems
+                  items={ORGANIZATION_MENU}
+                  size={16}
+                />
 
               </SidebarDropdown>
 
@@ -1724,16 +2150,35 @@ export default function Sidebar({
 
               </SidebarLink>
 
+              {/* =================================
+                  SERVICE MANAGEMENT
+
+                  Service Catalog
+
+                  Ticket Configuration
+
+                  SLA Configuration
+
+                  Escalation Rules
+
+                  Knowledge Base
+
+                  Announcements
+              ================================= */}
+
               <SidebarDropdown
                 label="Service Management"
                 icon={Settings}
-                activePath={activeServiceManagementPath}
+                activePath={
+                  activeServiceManagementPath
+                }
               >
-                {SERVICE_MANAGEMENT_MENU.map((item) => (
-                  <SidebarLink key={item.path} to={item.path} icon={item.icon} size={16}>
-                    {item.name}
-                  </SidebarLink>
-                ))}
+
+                <SidebarMenuItems
+                  items={SERVICE_MANAGEMENT_MENU}
+                  size={16}
+                />
+
               </SidebarDropdown>
 
             </>
@@ -1784,7 +2229,9 @@ export default function Sidebar({
               aria-hidden="true"
             />
 
-            <span>Logout</span>
+            <span>
+              Logout
+            </span>
 
           </button>
 
@@ -1793,7 +2240,5 @@ export default function Sidebar({
       )}
 
     </aside>
-
   );
-
 }

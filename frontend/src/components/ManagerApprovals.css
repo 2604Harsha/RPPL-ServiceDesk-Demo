@@ -1,0 +1,971 @@
+/* =========================================
+   MANAGER APPROVALS - COMMON
+========================================= */
+
+.ma-page,
+.ma-page * {
+  box-sizing: border-box;
+}
+
+.ma-page {
+  --ma-primary: #4f46e5;
+  --ma-heading: #172554;
+  --ma-text: #172443;
+  --ma-muted: #64748b;
+  --ma-border: #e0e5ef;
+
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 4px 0 24px;
+  color: var(--ma-text);
+}
+
+.ma-page h1,
+.ma-page h2,
+.ma-page h3,
+.ma-page p {
+  margin: 0;
+}
+
+/* =========================================
+   PAGE HEADER
+========================================= */
+
+.ma-page .ma-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ma-page .ma-header h1 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: var(--ma-heading);
+  font-size: 30px;
+  font-weight: 750;
+  letter-spacing: -0.7px;
+}
+
+.ma-page .ma-header h1 svg {
+  color: var(--ma-primary);
+}
+
+.ma-page .ma-header h2 {
+  color: var(--ma-heading);
+  font-size: 21px;
+  font-weight: 700;
+}
+
+.ma-page .ma-header p {
+  margin-top: 7px;
+  color: var(--ma-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   STATISTIC CARDS
+========================================= */
+
+.ma-page .ma-stats {
+  display: grid;
+  grid-template-columns: repeat(
+    4,
+    minmax(0, 1fr)
+  );
+  gap: 18px;
+  width: 100%;
+}
+
+.ma-page .ma-stat {
+  --ma-card-color: #4f46e5;
+  --ma-card-bg: #eeedff;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 15px;
+
+  width: 100%;
+  min-height: 142px;
+  padding: 19px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7fc
+  );
+
+  border: 1px solid #e2e7f1;
+  border-radius: 17px;
+
+  box-shadow:
+    0 6px 18px rgba(40, 51, 95, 0.06);
+
+  color: var(--ma-text);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+
+  transition:
+    transform 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.ma-page .ma-stat:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 12px 25px rgba(40, 51, 95, 0.11);
+}
+
+/* CARD COLORS */
+
+.ma-page .ma-stat.ma-blue {
+  --ma-card-color: #4f46e5;
+  --ma-card-bg: #eeedff;
+}
+
+.ma-page .ma-stat.ma-orange {
+  --ma-card-color: #d97706;
+  --ma-card-bg: #fff3df;
+}
+
+.ma-page .ma-stat.ma-green {
+  --ma-card-color: #059669;
+  --ma-card-bg: #e2f8ef;
+}
+
+.ma-page .ma-stat.ma-red {
+  --ma-card-color: #dc2626;
+  --ma-card-bg: #ffe8e8;
+}
+
+/* SELECTED CARD */
+
+.ma-page .ma-stat.ma-selected {
+  border-color: var(--ma-card-color);
+
+  box-shadow:
+    0 0 0 1px var(--ma-card-color),
+    0 6px 18px rgba(40, 51, 95, 0.06);
+}
+
+/* CARD HEADING */
+
+.ma-page .ma-stat > span {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  font-size: 13px;
+  font-weight: 650;
+  color: #475569;
+}
+
+/* CARD ICON */
+
+.ma-page .ma-stat > span svg {
+  flex-shrink: 0;
+
+  width: 39px;
+  height: 39px;
+  padding: 9px;
+
+  background: var(--ma-card-bg);
+  color: var(--ma-card-color);
+
+  border-radius: 11px;
+}
+
+/* CARD NUMBER */
+
+.ma-page .ma-stat > strong {
+  display: block;
+
+  font-size: 31px;
+  line-height: 1;
+  font-weight: 750;
+
+  color: var(--ma-card-color);
+}
+
+/* CARD FOOTER */
+
+.ma-page .ma-stat > small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  color: var(--ma-muted);
+  font-size: 11px;
+}
+
+/* =========================================
+   MAIN PANEL
+========================================= */
+
+.ma-page .ma-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+  padding: 20px;
+
+  background: rgba(255, 255, 255, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: 18px;
+
+  box-shadow:
+    0 8px 25px rgba(42, 54, 102, 0.05);
+
+  backdrop-filter: blur(12px);
+}
+
+/* =========================================
+   APPROVAL STATUS TABS
+========================================= */
+
+.ma-page .ma-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid #e7ebf3;
+}
+
+.ma-page .ma-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: auto;
+  min-width: 76px;
+  padding: 10px 18px;
+
+  background: transparent;
+  color: #64748b;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.ma-page .ma-tabs button:hover {
+  background: #f1f3ff;
+  color: #4338ca;
+}
+
+.ma-page .ma-tabs button[aria-pressed="true"] {
+  color: #ffffff;
+
+  background: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7565ec
+  );
+
+  border-color: transparent;
+
+  box-shadow:
+    0 4px 10px rgba(79, 70, 229, 0.18);
+}
+
+/* =========================================
+   FILTERS
+========================================= */
+
+.ma-page .ma-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  width: 100%;
+}
+
+.ma-page .ma-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 280px;
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 41px;
+  padding: 0 12px;
+
+  background: #ffffff;
+  color: #64748b;
+
+  border: 1px solid #dfe5ef;
+  border-radius: 9px;
+}
+
+.ma-page .ma-search svg {
+  flex-shrink: 0;
+  color: #8491a5;
+}
+
+.ma-page .ma-search input {
+  display: block;
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 39px;
+
+  padding: 8px 0;
+  margin: 0;
+
+  background: transparent;
+  color: #172443;
+
+  border: none;
+  border-radius: 0;
+  outline: none;
+  box-shadow: none;
+
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.ma-page .ma-search input::placeholder {
+  color: #94a3b8;
+}
+
+.ma-page .ma-search:focus-within {
+  border-color: #818cf8;
+}
+
+.ma-page .ma-filters select {
+  width: 210px;
+  min-height: 41px;
+
+  padding: 8px 13px;
+  margin: 0;
+
+  border: 1px solid #dfe5ef;
+  border-radius: 9px;
+
+  background: #ffffff;
+  color: #334155;
+
+  font: inherit;
+  font-size: 13px;
+
+  cursor: pointer;
+}
+
+/* =========================================
+   COMMON BUTTONS
+========================================= */
+
+.ma-page .ma-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  width: auto;
+  min-height: 39px;
+
+  padding: 9px 15px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.ma-page .ma-button svg {
+  flex-shrink: 0;
+}
+
+.ma-page .ma-button.ma-outline {
+  background: #ffffff;
+  color: #4338ca;
+  border-color: #dfe5ef;
+}
+
+.ma-page .ma-button.ma-outline:hover {
+  background: #eeefff;
+  border-color: #c7c8ff;
+}
+
+.ma-page .ma-button.ma-small {
+  min-height: 32px;
+  padding: 6px 11px;
+  font-size: 11px;
+}
+
+.ma-page .ma-button.ma-approve {
+  background: linear-gradient(
+    135deg,
+    #047857,
+    #059669
+  );
+
+  color: #ffffff;
+}
+
+.ma-page .ma-button.ma-approve:hover {
+  background: #065f46;
+}
+
+.ma-page .ma-button.ma-reject {
+  background: linear-gradient(
+    135deg,
+    #b91c1c,
+    #dc2626
+  );
+
+  color: #ffffff;
+}
+
+.ma-page .ma-button.ma-reject:hover {
+  background: #991b1b;
+}
+
+.ma-page button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   ACCESSIBLE FOCUS
+========================================= */
+
+.ma-page button:focus-visible,
+.ma-page a:focus-visible,
+.ma-page select:focus-visible,
+.ma-page textarea:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* =========================================
+   APPROVAL TABLE
+========================================= */
+
+.ma-page .ma-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+
+  background: #ffffff;
+
+  border: 1px solid #e5eaf2;
+  border-radius: 12px;
+}
+
+.ma-page .ma-table {
+  width: 100%;
+  min-width: 850px;
+  border-spacing: 0;
+  border-collapse: collapse;
+
+  color: #334155;
+  font-size: 12px;
+}
+
+.ma-page .ma-table thead {
+  background: linear-gradient(
+    90deg,
+    #eeeffa,
+    #f4f6fd
+  );
+}
+
+.ma-page .ma-table th {
+  padding: 15px 13px;
+
+  color: #475569;
+  text-align: left;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.ma-page .ma-table td {
+  padding: 15px 13px;
+
+  background: transparent;
+  color: #334155;
+
+  border-top: 1px solid #edf0f6;
+
+  font-size: 12px;
+  line-height: 1.6;
+  vertical-align: middle;
+}
+
+.ma-page .ma-table tbody tr:hover {
+  background: #f8f9ff;
+}
+
+.ma-page .ma-table td a {
+  color: #4338ca;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.ma-page .ma-table td div {
+  margin-top: 5px;
+  color: #475569;
+}
+
+.ma-page .ma-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+/* =========================================
+   APPROVAL STATUS BADGES
+========================================= */
+
+.ma-page .ma-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 5px 11px;
+
+  color: #4338ca;
+  background: #eeefff;
+  border-radius: 20px;
+
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.ma-page .ma-status-pending {
+  background: #fff4d6;
+  color: #a16207;
+}
+
+.ma-page .ma-status-approved {
+  background: #dff7eb;
+  color: #047857;
+}
+
+.ma-page .ma-status-rejected {
+  background: #ffe5e5;
+  color: #b91c1c;
+}
+
+/* =========================================
+   PRIORITY BADGES
+========================================= */
+
+.ma-page .ma-priority-critical {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.ma-page .ma-priority-high {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.ma-page .ma-priority-medium {
+  background: #fef3c7;
+  color: #a16207;
+}
+
+.ma-page .ma-priority-low {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+/* =========================================
+   EMPTY STATE
+========================================= */
+
+.ma-page .ma-table td.ma-empty {
+  height: 130px;
+  padding: 30px;
+
+  color: #64748b;
+
+  text-align: center;
+  vertical-align: middle;
+
+  background: #ffffff;
+
+  font-size: 13px;
+}
+
+/* =========================================
+   PAGINATION
+========================================= */
+
+.ma-page .ma-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  padding-top: 5px;
+
+  color: #64748b;
+  font-size: 12px;
+}
+
+.ma-page .ma-pagination span:first-child {
+  margin-right: auto;
+}
+
+.ma-page .ma-pagination .ma-button {
+  min-height: 34px;
+  padding: 6px 13px;
+}
+
+/* =========================================
+   SUCCESS AND ERROR NOTIFICATIONS
+========================================= */
+
+.ma-page .ma-notice {
+  padding: 12px 15px;
+
+  background: #e8faf0;
+  color: #047857;
+  border: 1px solid #bbefd4;
+  border-radius: 10px;
+
+  font-size: 13px;
+}
+
+.ma-page .ma-error {
+  padding: 12px 15px;
+
+  background: #fff0f0;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 10px;
+
+  font-size: 13px;
+}
+
+/* =========================================
+   REVIEW REQUEST SECTION
+========================================= */
+
+.ma-page .ma-review {
+  border: 1px solid #dfe4fc;
+}
+
+.ma-page .ma-detail-grid {
+  display: grid;
+
+  grid-template-columns: repeat(
+    4,
+    minmax(0, 1fr)
+  );
+
+  gap: 13px;
+}
+
+.ma-page .ma-detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  padding: 15px;
+
+  background: #f2f5fc;
+
+  border: 1px solid #e9edf7;
+  border-radius: 11px;
+
+  overflow-wrap: anywhere;
+}
+
+.ma-page .ma-detail-grid small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.ma-page .ma-detail-grid strong {
+  color: #172554;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* =========================================
+   TICKET DESCRIPTION
+========================================= */
+
+.ma-page .ma-description {
+  padding: 15px;
+
+  background: #f8f9fd;
+
+  border: 1px solid #e5e9f2;
+  border-radius: 10px;
+
+  color: #475569;
+
+  font-size: 13px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================
+   APPROVAL REMARKS
+========================================= */
+
+.ma-page .ma-remarks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  color: #334155;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.ma-page .ma-remarks textarea {
+  width: 100%;
+  min-height: 105px;
+
+  padding: 13px;
+  margin: 0;
+
+  background: #ffffff;
+  color: #172443;
+
+  border: 1px solid #dfe5ef;
+  border-radius: 10px;
+
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.6;
+
+  resize: vertical;
+}
+
+.ma-page .ma-remarks textarea:focus {
+  border-color: #818cf8;
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.08);
+}
+
+/* =========================================
+   APPROVE AND REJECT BUTTONS
+========================================= */
+
+.ma-page .ma-review-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.ma-page .ma-review-actions .ma-button {
+  min-width: 120px;
+  min-height: 41px;
+}
+
+/* =========================================
+   APPROVAL HISTORY
+========================================= */
+
+.ma-page .ma-history {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  padding: 16px;
+
+  color: #475569;
+  background: #f1f5fb;
+
+  border: 1px solid #e3e8f2;
+  border-radius: 11px;
+
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ma-page .ma-history strong {
+  color: #172554;
+}
+
+/* =========================================
+   RESPONSIVE - TABLET
+========================================= */
+
+@media (max-width: 1100px) {
+
+  .ma-page .ma-stats {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+  }
+
+  .ma-page .ma-detail-grid {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+  }
+
+  .ma-page .ma-stat {
+    min-height: 130px;
+  }
+
+}
+
+/* =========================================
+   RESPONSIVE - MOBILE
+========================================= */
+
+@media (max-width: 600px) {
+
+  .ma-page {
+    padding: 0 0 15px;
+    gap: 15px;
+  }
+
+  .ma-page .ma-header {
+    align-items: flex-start;
+  }
+
+  .ma-page .ma-header h1 {
+    font-size: 24px;
+  }
+
+  .ma-page .ma-stats {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+    gap: 10px;
+  }
+
+  .ma-page .ma-stat {
+    min-height: 120px;
+    padding: 12px;
+    gap: 12px;
+  }
+
+  .ma-page .ma-stat > span {
+    font-size: 11px;
+  }
+
+  .ma-page .ma-stat > span svg {
+    width: 30px;
+    height: 30px;
+    padding: 7px;
+  }
+
+  .ma-page .ma-stat > strong {
+    font-size: 25px;
+  }
+
+  .ma-page .ma-stat > small {
+    font-size: 10px;
+  }
+
+  .ma-page .ma-panel {
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .ma-page .ma-filters {
+    gap: 9px;
+  }
+
+  .ma-page .ma-search {
+    flex: 1 1 100%;
+  }
+
+  .ma-page .ma-filters select {
+    flex: 1;
+    width: auto;
+    min-width: 135px;
+  }
+
+  .ma-page .ma-tabs {
+    gap: 4px;
+  }
+
+  .ma-page .ma-tabs button {
+    flex: 1;
+    min-width: 60px;
+    padding: 8px 10px;
+    font-size: 11px;
+  }
+
+  .ma-page .ma-detail-grid {
+    grid-template-columns: repeat(
+      2,
+      minmax(0, 1fr)
+    );
+    gap: 8px;
+  }
+
+  .ma-page .ma-pagination {
+    justify-content: center;
+  }
+
+  .ma-page .ma-pagination span:first-child {
+    width: 100%;
+    margin-right: 0;
+    text-align: center;
+  }
+
+  .ma-page .ma-review-actions .ma-button {
+    flex: 1;
+  }
+
+}

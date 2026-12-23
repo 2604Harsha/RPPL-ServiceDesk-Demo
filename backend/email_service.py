@@ -6,7 +6,10 @@ import time
 import threading
 
 from datetime import datetime, timedelta, timezone
+from email import policy
 from email.message import EmailMessage as SMTPMessage
+from email.parser import BytesParser
+from fastapi import HTTPException
 from email.utils import formatdate
 
 import requests
@@ -29,6 +32,7 @@ from models import (
 )
 
 from security import generate_token, hash_token
+from ticket_attachments import add_email_attachments, add_ticket_attachment
 
 from email_templates import (
     ticket_created_template,
@@ -47,6 +51,7 @@ from department_services import (
 )
 
 from service_management_runtime import (
+    resolve_department_code,
     resolve_email_service,
     get_catalog_service,
     calculate_catalog_deadline,
@@ -604,7 +609,7 @@ def identify_department(db, recipients):
         department
         for department in departments
         if (
-            normalize_department(department.code)
+            resolve_department_code(department)
             in department_codes
         )
         or (
@@ -825,6 +830,75 @@ def calculate_deadline(priority, start=None):
 
 
 # ============================================================
+# INCOMING SAP EMAIL ATTACHMENTS
+# ============================================================
+
+def parse_gmail_raw_message(raw):
+    """Convert Gmail format=raw base64url MIME data into a parsed message.
+
+    The email polling worker must fetch the Gmail message with format=raw.
+    This function does not fetch messages and does not change OAuth scopes.
+    """
+    if not isinstance(raw, (str, bytes)) or not raw:
+        raise ValueError("Gmail raw message is missing")
+    encoded = raw.encode("ascii") if isinstance(raw, str) else raw
+    message_bytes = base64.urlsafe_b64decode(
+        encoded + b"=" * (-len(encoded) % 4)
+    )
+    return BytesParser(policy=policy.default).parsebytes(message_bytes)
+
+
+def save_incoming_sap_attachments(
+    db, ticket, department, *, parsed_message=None, attachment_files=None
+):
+    """Called inside the new ticket transaction after db.flush().
+
+    Choose one representation: a complete parsed MIME message OR a sequence
+    of dictionaries containing filename, content (decoded bytes), and
+    optional content_type. The worker is responsible for fetching the bytes.
+    """
+    if not department:
+        return 0
+
+    if resolve_department_code(department) != "SAP":
+        return 0
+
+    if parsed_message is not None:
+        return add_email_attachments(db, ticket.id, parsed_message)
+
+    stored = 0
+    for attachment in attachment_files or ():
+        if not isinstance(attachment, dict):
+            logger.warning("Invalid attachment metadata for ticket %s", ticket.id)
+            continue
+        content = attachment.get("content")
+        if not isinstance(content, (bytes, bytearray)):
+            logger.warning("Missing decoded attachment bytes for ticket %s", ticket.id)
+            continue
+
+        try:
+            add_ticket_attachment(
+                db,
+                ticket.id,
+                attachment.get("filename"),
+                bytes(content),
+                content_type=attachment.get("content_type"),
+                source="Email",
+            )
+            stored += 1
+        except HTTPException as exc:
+            # Skipping an unsupported or oversized file must not discard
+            # the email ticket itself. Database errors still roll back.
+            logger.warning(
+                "Email attachment skipped on ticket %s: %s",
+                ticket.id,
+                exc.detail,
+            )
+
+    return stored
+
+
+# ============================================================
 # CREATE TICKET FROM EMAIL
 # ============================================================
 
@@ -837,6 +911,9 @@ def create_ticket_from_email(
     subject,
     body,
     message_id,
+    *,
+    parsed_message=None,
+    attachment_files=None,
 ):
 
     sender = (sender or "").strip().lower()
@@ -970,7 +1047,7 @@ def create_ticket_from_email(
     # ========================================================
 
     legacy_category = identify_category(
-        code,
+        resolve_department_code(department),
         subject,
         body,
     )
@@ -1068,7 +1145,7 @@ def create_ticket_from_email(
         category=category,
 
         confidential=(
-            normalize_department(code) == "HR"
+            resolve_department_code(department) == "HR"
             or code == "TRIAGE"
         ),
 
@@ -1108,6 +1185,24 @@ def create_ticket_from_email(
                 body=body,
             )
         )
+
+        # ====================================================
+        # SAVE SAP EMAIL ATTACHMENTS BEFORE COMMIT
+        # ====================================================
+
+        attachment_count = save_incoming_sap_attachments(
+            db,
+            ticket,
+            department,
+            parsed_message=parsed_message,
+            attachment_files=attachment_files,
+        )
+        if attachment_count:
+            logger.info(
+                "Stored %s email attachment(s) for ticket %s",
+                attachment_count,
+                ticket.id,
+            )
 
         # ====================================================
         # SAVE TICKET HISTORY

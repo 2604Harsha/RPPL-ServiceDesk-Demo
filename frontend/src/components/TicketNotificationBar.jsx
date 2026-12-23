@@ -1,200 +1,643 @@
 import React, {
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 
-import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 
 import {
   ArrowRight,
   Bell,
-  X,
-  Trash2,
   BellOff,
+  CheckCircle2,
+  CheckCheck,
+  ClipboardCheck,
+  Clock,
+  LoaderCircle,
+  PauseCircle,
+  RefreshCw,
+  Ticket,
+  Trash2,
+  X,
+  XCircle,
 } from "lucide-react";
 
-import api from "../api";
+import api, { errorMessage } from "../api";
+
 import "./TicketNotificationBar.css";
 
-const RECENT_TICKET_LIMIT = 10;
-const REFRESH_INTERVAL_MS = 15_000;
-
-const STORAGE_KEY = "rppl_cleared_ticket_notifications";
+const NOTIFICATION_LIMIT = 50;
 
 /* =========================================
-   CLEARED NOTIFICATIONS STORAGE
+   NOTIFICATION TYPE CONFIGURATION
 ========================================= */
 
-function getClearedTickets() {
-  try {
-    const stored = JSON.parse(
-      localStorage.getItem(STORAGE_KEY) || "[]"
-    );
+const NOTIFICATION_TYPES = {
 
-    return Array.isArray(stored)
-      ? stored.map(String)
-      : [];
-  } catch {
+  APPROVAL_REQUIRED: {
+    icon: ClipboardCheck,
+    color: "blue",
+  },
+
+  TICKET_APPROVED: {
+    icon: CheckCircle2,
+    color: "green",
+  },
+
+  TICKET_REJECTED: {
+    icon: XCircle,
+    color: "red",
+  },
+
+  TICKET_ASSIGNED: {
+    icon: Ticket,
+    color: "purple",
+  },
+
+  TICKET_IN_PROGRESS: {
+    icon: LoaderCircle,
+    color: "blue",
+  },
+
+  TICKET_PENDING_USER: {
+    icon: Clock,
+    color: "orange",
+  },
+
+  TICKET_ON_HOLD: {
+    icon: PauseCircle,
+    color: "orange",
+  },
+
+  TICKET_RESOLVED: {
+    icon: CheckCircle2,
+    color: "green",
+  },
+
+  TICKET_REOPENED: {
+    icon: RefreshCw,
+    color: "red",
+  },
+
+};
+
+/* =========================================
+   ALLOWED NOTIFICATION ROLES
+========================================= */
+
+const ALLOWED_ROLES = [
+  "employee",
+  "manager",
+  "agent",
+];
+
+/* =========================================
+   REMOVE DUPLICATE NOTIFICATIONS
+========================================= */
+
+function removeDuplicateNotifications(items) {
+
+  if (!Array.isArray(items)) {
     return [];
   }
+
+  const uniqueNotifications = new Map();
+
+  items.forEach((item) => {
+
+    if (item?.id == null) return;
+
+    const id = String(item.id);
+
+    if (!uniqueNotifications.has(id)) {
+
+      uniqueNotifications.set(id, item);
+
+    }
+
+  });
+
+  return Array.from(
+    uniqueNotifications.values()
+  );
+
+}
+
+/* =========================================
+   FORMAT NOTIFICATION TIME
+========================================= */
+
+function formatNotificationTime(value) {
+
+  if (!value) return "";
+
+  const timestamp = new Date(value).getTime();
+
+  if (!Number.isFinite(timestamp)) {
+    return "";
+  }
+
+  const difference = Math.max(
+    0,
+    Math.floor(
+      (Date.now() - timestamp) / 1000
+    )
+  );
+
+  if (difference < 60) {
+
+    return "Just now";
+
+  }
+
+  if (difference < 3600) {
+
+    return `${Math.floor(
+      difference / 60
+    )}m ago`;
+
+  }
+
+  if (difference < 86400) {
+
+    return `${Math.floor(
+      difference / 3600
+    )}h ago`;
+
+  }
+
+  if (difference < 604800) {
+
+    return `${Math.floor(
+      difference / 86400
+    )}d ago`;
+
+  }
+
+  return new Date(value).toLocaleString(
+    "en-IN",
+    {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "medium",
+      timeStyle: "short",
+    }
+  );
+
 }
 
 /* =========================================
    TICKET NOTIFICATION BAR
 ========================================= */
 
-export default function TicketNotificationBar() {
-  const [bellHost, setBellHost] = useState(null);
-  const [isOpen, setIsOpen] = useState(false);
-  const [tickets, setTickets] = useState(null);
-  const [loadError, setLoadError] = useState("");
+export default function TicketNotificationBar({
+  user,
+  approvalPath,
+}) {
 
-  const [clearedTickets, setClearedTickets] =
-    useState(getClearedTickets);
+  /* =========================================
+     STATE
+  ========================================= */
+
+  const [notifications, setNotifications] =
+    useState([]);
+
+  const [unreadCount, setUnreadCount] =
+    useState(0);
+
+  const [total, setTotal] =
+    useState(0);
+
+  const [loading, setLoading] =
+    useState(true);
+
+  const [isOpen, setIsOpen] =
+    useState(false);
+
+  const [loadError, setLoadError] =
+    useState("");
+
+  const [processing, setProcessing] =
+    useState(false);
+
+  /* =========================================
+     REFERENCES
+  ========================================= */
 
   const dialogRef = useRef(null);
 
+  const mountedRef = useRef(false);
+
+  const actionRef = useRef(false);
+
+  const sessionRef = useRef(0);
+
   const dialogId = useId();
+
   const titleId = useId();
 
   /* =========================================
-     FILTER CLEARED NOTIFICATIONS
+     CURRENT USER
   ========================================= */
 
-  const visibleTickets =
-    tickets === null
-      ? null
-      : tickets.filter(
-          (ticket) =>
-            !clearedTickets.includes(String(ticket.id))
-        );
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
+
+  const userId = user?.id;
+
+  const canAccessNotifications =
+    Boolean(userId) &&
+    ALLOWED_ROLES.includes(role);
 
   /* =========================================
-     PLACE NOTIFICATION BELL
-  ========================================= */
+     FETCH NOTIFICATIONS ONLY ONCE
 
-  useLayoutEffect(() => {
-    const topbar = document.querySelector(".topbar");
-
-    if (!topbar) return;
-
-    const host = document.createElement("span");
-
-    host.className = "rppl-bell-host";
-
-    const profile = topbar.querySelector(".profile");
-
-    if (profile) {
-      profile.before(host);
-    } else {
-      topbar.appendChild(host);
-    }
-
-    setBellHost(host);
-
-    return () => {
-      host.remove();
-    };
-  }, []);
-
-  /* =========================================
-     FETCH RECENT TICKETS
+     NO SETINTERVAL
+     NO AUTOMATIC POLLING
+     NO FETCH WHEN OPENING DRAWER
   ========================================= */
 
   useEffect(() => {
-    if (!isOpen) return;
+
+    mountedRef.current = true;
+
+    const session = ++sessionRef.current;
 
     const controller = new AbortController();
 
-    let refreshTimer;
+    actionRef.current = false;
 
-    async function loadTickets() {
-      try {
-        const { data } = await api.get("/tickets", {
-          params: {
-            page: 1,
-            limit: RECENT_TICKET_LIMIT,
-          },
-          signal: controller.signal,
-        });
+    setProcessing(false);
 
-        if (!Array.isArray(data?.items)) {
-          throw new Error("Invalid ticket response");
-        }
+    setNotifications([]);
+    setUnreadCount(0);
+    setTotal(0);
+    setLoadError("");
 
-        if (!controller.signal.aborted) {
-          setTickets(data.items);
-          setLoadError("");
-        }
-      } catch {
-        if (!controller.signal.aborted) {
-          setLoadError(
-            "Unable to refresh ticket notifications. Trying again shortly."
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          refreshTimer = window.setTimeout(
-            loadTickets,
-            REFRESH_INTERVAL_MS
-          );
-        }
-      }
+    if (!canAccessNotifications) {
+
+      setLoading(false);
+
+      return () => {
+
+        mountedRef.current = false;
+
+        controller.abort();
+
+      };
+
     }
 
-    void loadTickets();
+    setLoading(true);
+
+    async function loadNotifications() {
+
+      try {
+
+        const { data } = await api.get(
+          "/notifications",
+          {
+            params: {
+              page: 1,
+              limit: NOTIFICATION_LIMIT,
+            },
+
+            signal: controller.signal,
+          }
+        );
+
+        if (
+          controller.signal.aborted ||
+          !mountedRef.current ||
+          session !== sessionRef.current
+        ) {
+
+          return;
+
+        }
+
+        const uniqueNotifications =
+          removeDuplicateNotifications(
+            data?.items
+          );
+
+        const fallbackUnread =
+          uniqueNotifications.filter(
+            (item) => !item.is_read
+          ).length;
+
+        const serverUnread =
+          Number(data?.unread_count);
+
+        const serverTotal =
+          Number(data?.total);
+
+        setNotifications(
+          uniqueNotifications
+        );
+
+        setUnreadCount(
+          data?.unread_count != null &&
+          Number.isFinite(serverUnread)
+            ? Math.max(0, serverUnread)
+            : fallbackUnread
+        );
+
+        setTotal(
+          data?.total != null &&
+          Number.isFinite(serverTotal)
+            ? Math.max(0, serverTotal)
+            : uniqueNotifications.length
+        );
+
+        setLoadError("");
+
+      } catch (error) {
+
+        if (
+          controller.signal.aborted ||
+          !mountedRef.current ||
+          session !== sessionRef.current
+        ) {
+
+          return;
+
+        }
+
+        setLoadError(
+          errorMessage(error)
+        );
+
+      } finally {
+
+        if (
+          !controller.signal.aborted &&
+          mountedRef.current &&
+          session === sessionRef.current
+        ) {
+
+          setLoading(false);
+
+        }
+
+      }
+
+    }
+
+    /*
+      Prevent the extra initial request caused
+      by React Strict Mode's development effect.
+    */
+
+    const timer = window.setTimeout(() => {
+
+      void loadNotifications();
+
+    }, 0);
 
     return () => {
+
+      mountedRef.current = false;
+
       controller.abort();
-      window.clearTimeout(refreshTimer);
+
+      window.clearTimeout(timer);
+
     };
-  }, [isOpen]);
+
+  }, [userId, canAccessNotifications]);
 
   /* =========================================
-     SAVE CLEARED NOTIFICATIONS
-  ========================================= */
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(clearedTickets)
-      );
-    } catch (error) {
-      console.error(
-        "Unable to save cleared notifications:",
-        error
-      );
-    }
-  }, [clearedTickets]);
-
-  /* =========================================
-     OPEN NOTIFICATIONS
+     OPEN NOTIFICATION DRAWER
   ========================================= */
 
   function openNotifications() {
+
     const dialog = dialogRef.current;
 
-    if (!dialog || dialog.open) return;
+    if (!dialog || dialog.open) {
 
-    setTickets(null);
-    setLoadError("");
+      return;
+
+    }
 
     dialog.showModal();
 
     setIsOpen(true);
+
+    // No additional notification API request.
+
   }
 
   /* =========================================
-     CLOSE NOTIFICATIONS
+     CLOSE NOTIFICATION DRAWER
   ========================================= */
 
   function closeNotifications() {
+
     dialogRef.current?.close();
+
+    setIsOpen(false);
+
+  }
+
+  /* =========================================
+     UPDATE UNREAD COUNT
+  ========================================= */
+
+  function updateUnreadCount(data, fallback) {
+
+    const count = Number(
+      data?.unread_count
+    );
+
+    if (
+      data?.unread_count != null &&
+      Number.isFinite(count)
+    ) {
+
+      setUnreadCount(
+        Math.max(0, count)
+      );
+
+    } else {
+
+      setUnreadCount(fallback);
+
+    }
+
+  }
+
+  /* =========================================
+     COMMON NOTIFICATION ACTION
+
+     NO GET REQUEST AFTER ACTION
+  ========================================= */
+
+  async function runAction(
+    action,
+    onSuccess
+  ) {
+
+    if (
+      actionRef.current ||
+      !mountedRef.current
+    ) {
+
+      return;
+
+    }
+
+    const currentSession =
+      sessionRef.current;
+
+    actionRef.current = true;
+
+    setProcessing(true);
+
+    setLoadError("");
+
+    try {
+
+      const response = await action();
+
+      if (
+        !mountedRef.current ||
+        currentSession !== sessionRef.current
+      ) {
+
+        return;
+
+      }
+
+      onSuccess(response?.data);
+
+    } catch (error) {
+
+      if (
+        mountedRef.current &&
+        currentSession === sessionRef.current
+      ) {
+
+        setLoadError(
+          errorMessage(error)
+        );
+
+      }
+
+    } finally {
+
+      if (
+        mountedRef.current &&
+        currentSession === sessionRef.current
+      ) {
+
+        actionRef.current = false;
+
+        setProcessing(false);
+
+      }
+
+    }
+
+  }
+
+  /* =========================================
+     MARK SINGLE NOTIFICATION AS READ
+  ========================================= */
+
+  function markAsRead(item) {
+
+    if (
+      !item ||
+      item.is_read ||
+      actionRef.current
+    ) {
+
+      return;
+
+    }
+
+    void runAction(
+
+      () =>
+        api.patch(
+          `/notifications/${item.id}/read`
+        ),
+
+      (data) => {
+
+        setNotifications((previous) =>
+
+          previous.map((notification) =>
+
+            String(notification.id) ===
+            String(item.id)
+
+              ? {
+                  ...notification,
+                  is_read: true,
+                }
+
+              : notification
+
+          )
+
+        );
+
+        updateUnreadCount(
+          data,
+          (previous) =>
+            Math.max(0, previous - 1)
+        );
+
+      }
+
+    );
+
+  }
+
+  /* =========================================
+     MARK ALL NOTIFICATIONS AS READ
+  ========================================= */
+
+  function markAllAsRead() {
+
+    if (
+      !unreadCount ||
+      actionRef.current
+    ) {
+
+      return;
+
+    }
+
+    void runAction(
+
+      () =>
+        api.patch(
+          "/notifications/read-all"
+        ),
+
+      (data) => {
+
+        setNotifications((previous) =>
+
+          previous.map((notification) => ({
+            ...notification,
+            is_read: true,
+          }))
+
+        );
+
+        updateUnreadCount(data, 0);
+
+      }
+
+    );
+
   }
 
   /* =========================================
@@ -202,44 +645,148 @@ export default function TicketNotificationBar() {
   ========================================= */
 
   function clearAllNotifications() {
-    if (!visibleTickets?.length) return;
 
-    const ticketIds = visibleTickets.map(
-      (ticket) => String(ticket.id)
+    if (
+      !total ||
+      actionRef.current
+    ) {
+
+      return;
+
+    }
+
+    const confirmed = window.confirm(
+
+      "Are you sure you want to clear all notifications? This will not delete any tickets."
+
     );
 
-    setClearedTickets((previous) => [
-      ...new Set([...previous, ...ticketIds]),
-    ]);
+    if (!confirmed) {
+
+      return;
+
+    }
+
+    void runAction(
+
+      () =>
+        api.delete(
+          "/notifications/clear-all"
+        ),
+
+      () => {
+
+        setNotifications([]);
+
+        setUnreadCount(0);
+
+        setTotal(0);
+
+      }
+
+    );
+
   }
 
-  if (!bellHost) return null;
+  /* =========================================
+     ROLE-BASED TICKET REDIRECTION
+  ========================================= */
+
+  function getTicketPath(item) {
+
+    if (role === "employee") {
+
+      return "/employee/tickets";
+
+    }
+
+    if (
+      role === "manager" &&
+      item.notification_type ===
+        "APPROVAL_REQUIRED" &&
+      approvalPath
+    ) {
+
+      return approvalPath;
+
+    }
+
+    return `/tickets/${item.ticket_id}`;
+
+  }
+
+  /* =========================================
+     VIEW ALL TICKETS ROUTE
+  ========================================= */
+
+  const allTicketsPath =
+
+    role === "employee"
+
+      ? "/employee/tickets"
+
+      : "/tickets";
+
+  /* =========================================
+     ROLE PERMISSION
+  ========================================= */
+
+  if (!canAccessNotifications) {
+
+    return null;
+
+  }
 
   return (
-    <>
-      {/* NOTIFICATION BELL */}
 
-      {createPortal(
+    <>
+
+      {/* =====================================
+          NOTIFICATION BELL
+      ===================================== */}
+
+      <span className="rppl-bell-host rppl-notification-host">
+
         <button
           type="button"
           className="rppl-bell-button"
           title="Ticket notifications"
-          aria-label="Open ticket notifications"
+          aria-label={
+            `Notifications, ${unreadCount} unread`
+          }
           aria-haspopup="dialog"
           aria-controls={dialogId}
           aria-expanded={isOpen}
           onClick={openNotifications}
         >
+
           <Bell
             size={21}
             strokeWidth={1.8}
             aria-hidden="true"
           />
-        </button>,
-        bellHost
-      )}
 
-      {/* NOTIFICATION DRAWER */}
+          {unreadCount > 0 && (
+
+            <span className="rppl-bell-count">
+
+              {unreadCount > 99
+
+                ? "99+"
+
+                : unreadCount}
+
+            </span>
+
+          )}
+
+        </button>
+
+      </span>
+
+      {/* =====================================
+          NOTIFICATION DRAWER
+      ===================================== */}
 
       <dialog
         ref={dialogRef}
@@ -248,175 +795,405 @@ export default function TicketNotificationBar() {
         aria-labelledby={titleId}
         onClose={() => setIsOpen(false)}
         onClick={(event) => {
-          if (event.target === event.currentTarget) {
+
+          if (
+            event.target ===
+            event.currentTarget
+          ) {
+
             closeNotifications();
+
           }
+
         }}
       >
+
         <div className="rppl-ticket-drawer-panel">
 
-          {/* HEADER */}
+          {/* =================================
+              DRAWER HEADER
+          ================================= */}
 
           <header className="rppl-ticket-drawer-heading">
+
             <div>
+
               <h2 id={titleId}>
-                Ticket notifications
+                Notifications
               </h2>
 
-              <p>Recently raised tickets</p>
+              <p>
+
+                {unreadCount} unread ticket updates
+
+              </p>
+
             </div>
 
             <button
               type="button"
               className="rppl-drawer-close"
-              aria-label="Close ticket notifications"
+              aria-label="Close notifications"
               onClick={closeNotifications}
             >
-              <X size={19} aria-hidden="true" />
+
+              <X
+                size={19}
+                aria-hidden="true"
+              />
+
             </button>
+
           </header>
 
-          {/* NOTIFICATION ACTIONS */}
+          {/* =================================
+              NOTIFICATION ACTIONS
+          ================================= */}
 
           <div className="rppl-notification-actions">
+
             <span
               className="rppl-notification-count"
               aria-live="polite"
             >
-              {visibleTickets === null
-                ? "Recent notifications"
-                : `${visibleTickets.length} Notifications`}
+
+              {total} Notifications
+
             </span>
 
-            <button
-              type="button"
-              className="rppl-clear-all-button"
-              onClick={clearAllNotifications}
-              disabled={!visibleTickets?.length}
-              title="Clear all notifications"
-            >
-              <Trash2 size={15} />
+            <div className="rppl-action-buttons">
 
-              Clear All
-            </button>
+              {/* MARK ALL AS READ */}
+
+              <button
+                type="button"
+                className="rppl-mark-read-button"
+                onClick={markAllAsRead}
+                disabled={
+                  processing ||
+                  !unreadCount
+                }
+                title="Mark all notifications as read"
+              >
+
+                <CheckCheck size={16} />
+
+                Read All
+
+              </button>
+
+              {/* CLEAR ALL */}
+
+              <button
+                type="button"
+                className="rppl-clear-all-button"
+                onClick={clearAllNotifications}
+                disabled={
+                  processing ||
+                  !total
+                }
+                title="Clear all notifications"
+              >
+
+                <Trash2 size={15} />
+
+                Clear All
+
+              </button>
+
+            </div>
+
           </div>
 
-          {/* NOTIFICATION BODY */}
+          {/* =================================
+              NOTIFICATION BODY
+          ================================= */}
 
           <div className="rppl-ticket-drawer-body">
 
             {/* ERROR MESSAGE */}
 
             {loadError && (
+
               <p
                 className="rppl-drawer-error"
                 role="status"
               >
+
                 {loadError}
+
               </p>
+
             )}
 
-            {/* LOADING */}
+            {/* LOADING STATE */}
 
-            {visibleTickets === null && !loadError && (
-              <p
-                className="rppl-drawer-message"
+            {loading && (
+
+              <div
+                className="rppl-notification-loading"
                 role="status"
               >
-                Loading recent tickets…
-              </p>
+
+                <LoaderCircle
+                  size={28}
+                  className="rppl-notification-spinner"
+                />
+
+                <p>
+                  Loading notifications...
+                </p>
+
+              </div>
+
             )}
 
             {/* EMPTY NOTIFICATIONS */}
 
-            {visibleTickets?.length === 0 && (
-              <div className="rppl-notification-empty">
+            {!loading &&
+              !loadError &&
+              notifications.length === 0 && (
 
-                <div className="rppl-notification-empty-icon">
-                  <BellOff
-                    size={32}
-                    strokeWidth={1.5}
-                  />
+                <div className="rppl-notification-empty">
+
+                  <div className="rppl-notification-empty-icon">
+
+                    <BellOff
+                      size={32}
+                      strokeWidth={1.5}
+                    />
+
+                  </div>
+
+                  <h3>
+                    You're all caught up!
+                  </h3>
+
+                  <p>
+                    No new notifications.
+                  </p>
+
+                  <span>
+                    Ticket updates will appear here.
+                  </span>
+
                 </div>
 
-                <h3>You're all caught up!</h3>
-
-                <p>
-                  No new ticket notifications.
-                </p>
-
-                <span>
-                  New tickets will appear here.
-                </span>
-
-              </div>
             )}
 
-            {/* TICKET NOTIFICATION LIST */}
+            {/* =================================
+                NOTIFICATION LIST
+            ================================= */}
 
-            {visibleTickets?.length > 0 && (
-              <ul className="rppl-drawer-ticket-list">
+            {!loading &&
+              notifications.length > 0 && (
 
-                {visibleTickets.map((ticket) => (
-                  <li key={ticket.id}>
+                <ul className="rppl-drawer-ticket-list">
 
-                    <Link
-                      className="rppl-drawer-ticket-link"
-                      to={`/tickets/${ticket.id}`}
-                      onClick={closeNotifications}
-                    >
-                      <span className="rppl-drawer-ticket-number">
-                        {ticket.ticket_number}
-                      </span>
+                  {notifications.map((item) => {
 
-                      <strong className="rppl-drawer-ticket-subject">
-                        {ticket.subject ||
-                          "Ticket without a subject"}
-                      </strong>
+                    const config =
 
-                      {(ticket.department ||
-                        ticket.status) && (
-                        <span className="rppl-drawer-ticket-meta">
-                          {[
-                            ticket.department,
-                            ticket.status,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")}
-                        </span>
-                      )}
+                      NOTIFICATION_TYPES[
+                        item.notification_type
+                      ] || {
 
-                    </Link>
+                        icon: Bell,
+                        color: "blue",
 
-                  </li>
-                ))}
+                      };
 
-              </ul>
+                    const EventIcon = config.icon;
+
+                    return (
+
+                      <li
+                        key={item.id}
+                        className={
+
+                          `rppl-event-item ${
+
+                            !item.is_read
+
+                              ? "rppl-event-unread"
+
+                              : ""
+
+                          }`
+
+                        }
+                      >
+
+                        <Link
+                          className="rppl-drawer-ticket-link"
+                          to={getTicketPath(item)}
+                          onClick={() => {
+
+                            markAsRead(item);
+
+                            closeNotifications();
+
+                          }}
+                        >
+
+                          <div className="rppl-event-layout">
+
+                            {/* EVENT ICON */}
+
+                            <div
+                              className={
+
+                                `rppl-event-icon rppl-event-${config.color}`
+
+                              }
+                            >
+
+                              <EventIcon
+                                size={21}
+                                aria-hidden="true"
+                              />
+
+                            </div>
+
+                            {/* EVENT CONTENT */}
+
+                            <div className="rppl-event-content">
+
+                              {/* EVENT HEADER */}
+
+                              <div className="rppl-event-top">
+
+                                <span
+                                  className={
+
+                                    `rppl-event-title rppl-text-${config.color}`
+
+                                  }
+                                >
+
+                                  {item.title ||
+                                    "Ticket Notification"}
+
+                                </span>
+
+                                {!item.is_read && (
+
+                                  <span
+                                    className="rppl-unread-dot"
+                                    aria-label="Unread notification"
+                                  />
+
+                                )}
+
+                              </div>
+
+                              {/* TICKET NUMBER */}
+
+                              <span className="rppl-drawer-ticket-number">
+
+                                {item.ticket_number ||
+                                  "Ticket"}
+
+                              </span>
+
+                              {/* TICKET SUBJECT */}
+
+                              <strong className="rppl-drawer-ticket-subject">
+
+                                {item.subject ||
+                                  "Ticket without a subject"}
+
+                              </strong>
+
+                              {/* NOTIFICATION MESSAGE */}
+
+                              <p className="rppl-event-message">
+
+                                {item.message}
+
+                              </p>
+
+                              {/* NOTIFICATION FOOTER */}
+
+                              <div className="rppl-event-bottom">
+
+                                <time
+                                  className="rppl-event-time"
+                                  dateTime={item.created_at}
+                                >
+
+                                  {formatNotificationTime(
+                                    item.created_at
+                                  )}
+
+                                </time>
+
+                                <span className="rppl-event-view">
+
+                                  View Ticket
+
+                                  <ArrowRight
+                                    size={14}
+                                    aria-hidden="true"
+                                  />
+
+                                </span>
+
+                              </div>
+
+                            </div>
+
+                          </div>
+
+                        </Link>
+
+                      </li>
+
+                    );
+
+                  })}
+
+                </ul>
+
             )}
 
           </div>
 
-          {/* FOOTER */}
+          {/* =================================
+              NOTIFICATION DRAWER FOOTER
+          ================================= */}
 
           <footer className="rppl-ticket-drawer-footer">
+
             <Link
-              to="/tickets"
+              to={allTicketsPath}
               onClick={closeNotifications}
             >
+
               View all tickets
 
               <ArrowRight
                 size={17}
                 aria-hidden="true"
               />
+
             </Link>
+
           </footer>
 
         </div>
+
       </dialog>
+
     </>
+
   );
+
 }
+
+/* =========================================
+   COMPATIBILITY EXPORT
+========================================= */
 
 export {
   TicketNotificationBar as AdminTicketNotificationBar,

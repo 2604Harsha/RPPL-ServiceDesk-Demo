@@ -33,6 +33,37 @@ function isSAPDepartment(department) {
 }
 
 /* =========================================
+   SAP ATTACHMENT SETTINGS
+========================================= */
+
+const MAX_ATTACHMENTS = 10;
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const ATTACHMENT_TYPES = [
+  ".pdf", ".png", ".jpg", ".jpeg", ".gif", ".webp",
+  ".txt", ".csv", ".xls", ".xlsx", ".doc", ".docx",
+  ".ppt", ".pptx", ".log",
+];
+
+function validateAttachment(file) {
+  const extension = file.name.toLowerCase().match(/\.[^.]+$/)?.[0];
+
+  if (!extension || !ATTACHMENT_TYPES.includes(extension)) {
+    return "Unsupported file type: " + file.name;
+  }
+  if (file.name.length > 255) {
+    return "Filename is too long: " + file.name;
+  }
+  if (!file.size || file.size > MAX_ATTACHMENT_BYTES) {
+    return file.name + " must be greater than 0 bytes and no larger than 10 MB.";
+  }
+  return "";
+}
+
+function attachmentKey(file) {
+  return JSON.stringify([file.name, file.size, file.lastModified]);
+}
+
+/* =========================================
    CREATE TICKET
 ========================================= */
 
@@ -56,6 +87,11 @@ export default function CreateTicket({ user }) {
   const [saving, setSaving] = useState(false);
 
   const [attempt, setAttempt] = useState(0);
+
+  const [attachmentFiles, setAttachmentFiles] = useState([]);
+  const [createdTicket, setCreatedTicket] = useState(null);
+  const [uploadingFile, setUploadingFile] = useState("");
+  const [uploadCount, setUploadCount] = useState(0);
 
   const busy = useRef(false);
 
@@ -134,6 +170,9 @@ export default function CreateTicket({ user }) {
     setDepartmentId("");
     setSubDepartmentId("");
     setCategory("");
+    setAttachmentFiles([]);
+    setCreatedTicket(null);
+    setUploadCount(0);
 
     async function loadDepartments() {
       try {
@@ -215,6 +254,7 @@ export default function CreateTicket({ user }) {
     setDepartmentId(value);
     setSubDepartmentId("");
     setCategory("");
+    setAttachmentFiles([]);
     setError("");
 
     const department = departments?.find(
@@ -240,7 +280,110 @@ export default function CreateTicket({ user }) {
   function handleSubDepartmentChange(event) {
     setSubDepartmentId(event.target.value);
     setCategory("");
+    setAttachmentFiles([]);
     setError("");
+  }
+
+  /* =======================================
+     SAP ATTACHMENT SELECTION
+  ======================================= */
+
+  function handleAttachmentSelection(event) {
+    const incoming = Array.from(event.target.files || []);
+    event.target.value = "";
+
+    if (saving || createdTicket || !isSAP) return;
+
+    const unique = new Map(
+      attachmentFiles.map(file => [attachmentKey(file), file])
+    );
+    for (const file of incoming) {
+      const validationError = validateAttachment(file);
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+      unique.set(attachmentKey(file), file);
+    }
+    if (unique.size > MAX_ATTACHMENTS) {
+      setError("You can upload a maximum of 10 attachments per ticket.");
+      return;
+    }
+
+    setAttachmentFiles([...unique.values()]);
+    setError("");
+  }
+
+  function removeAttachment(key) {
+    if (saving) return;
+    setAttachmentFiles(previous =>
+      previous.filter(file => attachmentKey(file) !== key)
+    );
+    setError("");
+  }
+
+  function finishTicket(ticket, skipped = false) {
+    navigate(
+      isEmployee ? "/employee/tickets" : "/tickets",
+      {
+        replace: true,
+        state: {
+          ticketCreated: true,
+          ticketId: ticket?.id,
+          ticketNumber: ticket?.ticket_number,
+          attachmentUploadIncomplete: skipped,
+        },
+      }
+    );
+  }
+
+  // Uses the authenticated raw-file API in the updated main.py.
+  // Successfully uploaded files leave the pending list immediately.
+  // Retries never call POST /tickets again.
+  async function uploadPendingAttachments(ticket, files) {
+    if (!ticket?.id) {
+      throw new Error("The ticket was created, but the response did not include a ticket ID.");
+    }
+
+    for (const file of files) {
+      setUploadingFile(file.name);
+      await api.post(
+        `/tickets/${ticket.id}/attachments`,
+        file,
+        {
+          params: { filename: file.name },
+          headers: {
+            "Content-Type": file.type || "application/octet-stream",
+          },
+        }
+      );
+      setAttachmentFiles(previous =>
+        previous.filter(item => attachmentKey(item) !== attachmentKey(file))
+      );
+      setUploadCount(previous => previous + 1);
+    }
+    setUploadingFile("");
+  }
+
+  async function retryAttachments() {
+    if (!createdTicket?.id || busy.current) return;
+
+    busy.current = true;
+    setSaving(true);
+    setError("");
+    try {
+      await uploadPendingAttachments(createdTicket, attachmentFiles);
+      finishTicket(createdTicket);
+    } catch (err) {
+      setError(
+        "Your ticket has already been created. Attachment upload failed: " +
+        (err?.response ? errorMessage(err) : (err?.message || "Please try again."))
+      );
+    } finally {
+      busy.current = false;
+      setSaving(false);
+      setUploadingFile("");
+    }
   }
 
   /* =======================================
@@ -252,6 +395,7 @@ export default function CreateTicket({ user }) {
     (!isSAP || Boolean(selectedSubDepartment)) &&
     Boolean(category) &&
     categories.includes(category) &&
+    !createdTicket &&
     !saving;
 
   /* =======================================
@@ -261,7 +405,7 @@ export default function CreateTicket({ user }) {
   async function submit(event) {
     event.preventDefault();
 
-    if (busy.current) return;
+    if (busy.current || createdTicket) return;
 
     const form = event.currentTarget;
 
@@ -309,10 +453,28 @@ export default function CreateTicket({ user }) {
       return;
     }
 
+    const files = isSAP ? [...attachmentFiles] : [];
+
+    // Check again before creating a ticket, not only at file selection.
+    if (files.length > MAX_ATTACHMENTS) {
+      setError("You can upload a maximum of 10 attachments per ticket.");
+      return;
+    }
+    for (const file of files) {
+      const validationError = validateAttachment(file);
+      if (validationError) {
+        setError(validationError);
+        return;
+      }
+    }
+
     busy.current = true;
 
     setSaving(true);
     setError("");
+    setUploadCount(0);
+
+    let submittedTicket = null;
 
     try {
       const payload = {
@@ -332,30 +494,100 @@ export default function CreateTicket({ user }) {
           : null,
       };
 
-      await api.post("/tickets", payload);
+      const { data } = await api.post("/tickets", payload);
 
-      navigate(
-        isEmployee
-          ? "/employee/tickets"
-          : "/tickets",
-        {
-          replace: true,
-          state: {
-            ticketCreated: true,
-          },
-        }
-      );
+      // Ticket creation succeeded; preserve this state even if files fail.
+      submittedTicket = data || {};
+      setCreatedTicket(submittedTicket);
+
+      if (files.length) {
+        await uploadPendingAttachments(submittedTicket, files);
+      }
+
+      finishTicket(submittedTicket);
     } catch (err) {
-      setError(errorMessage(err));
+      if (submittedTicket) {
+        setError(
+          "Your ticket has already been created. Attachment upload failed: " +
+          (err?.response ? errorMessage(err) : (err?.message || "Please try again."))
+        );
+      } else {
+        setError(errorMessage(err));
+      }
     } finally {
       busy.current = false;
       setSaving(false);
+      setUploadingFile("");
     }
   }
 
   /* =======================================
      RENDER
   ======================================= */
+
+  if (createdTicket) {
+    return (
+      <section className="glass panel create-ticket-panel">
+        <div className="create-ticket-heading">
+          <div>
+            <h1>Ticket Created</h1>
+            <p>
+              Ticket {createdTicket.ticket_number || createdTicket.id || "submitted"}
+            </p>
+          </div>
+        </div>
+
+        {error && <p className="error" role="alert">{error}</p>}
+
+        <div role="status">
+          <p>{uploadCount} attachment(s) uploaded successfully.</p>
+          {uploadingFile && <p>Uploading: {uploadingFile}</p>}
+          {attachmentFiles.length > 0 && (
+            <p>{attachmentFiles.length} attachment(s) remaining.</p>
+          )}
+        </div>
+
+        {attachmentFiles.length > 0 && (
+          <ul>
+            {attachmentFiles.map(file => (
+              <li key={attachmentKey(file)}>
+                <span>{file.name}</span>{" "}
+                <button
+                  type="button"
+                  className="secondary-button"
+                  disabled={saving}
+                  onClick={() => removeAttachment(attachmentKey(file))}
+                >
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+
+        <div className="create-ticket-actions">
+          <button
+            type="button"
+            className="secondary-button"
+            disabled={saving}
+            onClick={() => finishTicket(createdTicket, attachmentFiles.length > 0)}
+          >
+            {attachmentFiles.length ? "Continue without remaining attachments" : "Go to Tickets"}
+          </button>
+          {attachmentFiles.length > 0 && (
+            <button
+              type="button"
+              className="primary-button"
+              disabled={saving || !createdTicket.id}
+              onClick={retryAttachments}
+            >
+              {saving ? "Uploading..." : "Retry remaining attachments"}
+            </button>
+          )}
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="glass panel create-ticket-panel">
@@ -649,6 +881,47 @@ export default function CreateTicket({ user }) {
               />
 
             </label>
+
+            {/* SAP-ONLY ATTACHMENTS */}
+            {isSAP && (
+              <div className="create-ticket-field full-width">
+                <label htmlFor="sap-ticket-attachments">
+                  <span>Attachments (optional)</span>
+                </label>
+                <input
+                  id="sap-ticket-attachments"
+                  type="file"
+                  multiple
+                  accept={ATTACHMENT_TYPES.join(",")}
+                  disabled={saving || !selectedSubDepartment}
+                  onChange={handleAttachmentSelection}
+                />
+                <small>
+                  Add SAP screenshots or supporting documents.
+                  Maximum 10 files, 10 MB per file.
+                </small>
+                {attachmentFiles.length > 0 && (
+                  <>
+                    <p>{attachmentFiles.length} / {MAX_ATTACHMENTS} files selected</p>
+                    <ul>
+                      {attachmentFiles.map(file => (
+                        <li key={attachmentKey(file)}>
+                          <span>{file.name} ({(file.size / 1024).toFixed(1)} KB)</span>{" "}
+                          <button
+                            type="button"
+                            className="secondary-button"
+                            disabled={saving}
+                            onClick={() => removeAttachment(attachmentKey(file))}
+                          >
+                            Remove
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
 
           </div>
 

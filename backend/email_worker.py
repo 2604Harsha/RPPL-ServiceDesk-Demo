@@ -538,6 +538,10 @@ def process_email(mailbox, uid, source):
             subject=subject,
             body=extract_body(message),
             message_id=message_id,
+
+            # Keep the complete MIME message so the email service can
+            # store supported SAP attachment bytes in the same transaction.
+            parsed_message=message,
         )
 
         if ticket is None:

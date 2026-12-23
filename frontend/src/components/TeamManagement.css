@@ -1,0 +1,3875 @@
+/* =========================================================
+   RPPL SERVICE DESK
+   TEAM MANAGEMENT - PREMIUM REDESIGN
+========================================================= */
+
+/* =========================================================
+   01. FOUNDATION AND DESIGN TOKENS
+========================================================= */
+
+.tm-page {
+  --tm-primary: #4f46e5;
+  --tm-primary-dark: #4338ca;
+  --tm-secondary: #8b5cf6;
+  --tm-navy: #0b1426;
+  --tm-text: #17233d;
+  --tm-muted: #64748b;
+  --tm-border: #e2e8f0;
+
+  --tm-green: #059669;
+  --tm-red: #e11d48;
+  --tm-orange: #d97706;
+  --tm-blue: #2563eb;
+  --tm-cyan: #0891b2;
+
+  --tm-gradient: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+  );
+
+  --tm-surface: linear-gradient(
+    145deg,
+    #ffffff,
+    #f7f9ff
+  );
+
+  --tm-shadow:
+    0 6px 22px rgba(30, 41, 80, 0.06);
+
+  --tm-hover-shadow:
+    0 16px 35px -10px rgba(79, 70, 229, 0.2);
+
+  --tm-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  gap: 20px;
+  padding-bottom: 24px;
+
+  color: var(--tm-text);
+  font-family: inherit;
+}
+
+.tm-page,
+.tm-page *,
+.tm-page *::before,
+.tm-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================================
+   02. PREMIUM PAGE HEADER
+========================================================= */
+
+.tm-page-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 20px;
+
+  min-height: 125px;
+  padding: 25px 28px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 20px;
+
+  background: linear-gradient(
+    115deg,
+    #0b1426,
+    #172554 55%,
+    #312e81
+  );
+
+  color: #ffffff;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 10px 28px rgba(15, 23, 42, 0.15);
+
+  animation: tm-fade-up 0.45s var(--tm-ease);
+}
+
+.tm-page-header::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 32px 32px;
+
+  pointer-events: none;
+}
+
+.tm-page-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -160px;
+  right: -60px;
+
+  width: 380px;
+  height: 380px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.35),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  animation: tm-ambient-glow 7s ease-in-out 2;
+}
+
+.tm-page-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 16px;
+  min-width: 0;
+}
+
+.tm-page-heading > div {
+  min-width: 0;
+}
+
+.tm-page-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 58px;
+  height: 58px;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 17px;
+
+  background: linear-gradient(
+    145deg,
+    #6366f1,
+    #7c3aed
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 20px rgba(79, 70, 229, 0.3);
+
+  transition: transform 0.35s var(--tm-ease);
+}
+
+.tm-page-icon svg {
+  width: 27px;
+  height: 27px;
+}
+
+.tm-page-heading h1 {
+  margin: 0 0 7px;
+
+  color: #ffffff;
+
+  font-size: clamp(23px, 2.5vw, 30px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.8px;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-page-heading p {
+  margin: 0;
+
+  color: #c7d2fe;
+
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.tm-header-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+  min-width: 0;
+}
+
+/* =========================================================
+   03. BUTTONS
+========================================================= */
+
+.tm-page .tm-button {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 39px;
+  padding: 9px 15px;
+
+  border: 1px solid transparent;
+  border-radius: 9px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+
+  white-space: nowrap;
+  text-decoration: none;
+
+  cursor: pointer;
+  overflow: hidden;
+
+  transition:
+    transform 0.25s var(--tm-ease),
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.tm-page .tm-button svg {
+  flex-shrink: 0;
+
+  width: 16px;
+  height: 16px;
+}
+
+.tm-page .tm-button-primary {
+  background: var(--tm-gradient);
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 14px rgba(79, 70, 229, 0.2);
+}
+
+.tm-page .tm-button-primary::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -60%;
+  left: -90%;
+
+  width: 45%;
+  height: 220%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition: left 0.6s ease;
+}
+
+.tm-page .tm-button-primary:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    #4338ca,
+    #6d28d9
+  );
+
+  box-shadow:
+    0 8px 20px rgba(79, 70, 229, 0.28);
+}
+
+.tm-page .tm-button-primary:hover:not(:disabled)::before {
+  left: 145%;
+}
+
+.tm-page .tm-button-secondary {
+  background: #ffffff;
+  color: #4338ca;
+
+  border-color: #dce3ef;
+
+  box-shadow:
+    0 2px 6px rgba(15, 23, 42, 0.03);
+}
+
+.tm-page .tm-button-secondary:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+  color: #3730a3;
+}
+
+.tm-page-header .tm-button-secondary {
+  background: rgba(255, 255, 255, 0.09);
+
+  border-color: rgba(255, 255, 255, 0.2);
+
+  color: #ffffff;
+
+  box-shadow: none;
+}
+
+.tm-page-header .tm-button-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+
+  border-color: rgba(255, 255, 255, 0.35);
+
+  color: #ffffff;
+}
+
+.tm-page-header .tm-button-primary {
+  background: linear-gradient(
+    135deg,
+    #6366f1,
+    #8b5cf6
+  );
+}
+
+.tm-page .tm-button-small {
+  min-height: 32px;
+
+  padding: 7px 11px;
+
+  font-size: 11px;
+}
+
+.tm-page .tm-button-small svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tm-page .tm-button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.tm-page .tm-button:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+.tm-page .tm-text-button {
+  padding: 5px 9px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+
+  color: inherit;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.tm-page .tm-text-button:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.08);
+}
+
+/* =========================================================
+   04. DEPARTMENT BANNER
+========================================================= */
+
+.tm-department-banner {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  padding: 18px 21px;
+
+  border: 1px solid #dfe5fa;
+  border-radius: 16px;
+
+  background: linear-gradient(
+    115deg,
+    #ffffff,
+    #eef2ff 65%,
+    #f5f3ff
+  );
+
+  box-shadow: var(--tm-shadow);
+
+  overflow: hidden;
+
+  animation: tm-fade-up 0.45s var(--tm-ease);
+}
+
+.tm-department-banner::before {
+  content: "";
+
+  position: absolute;
+
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+
+  width: 4px;
+
+  border-radius: 0 6px 6px 0;
+
+  background: var(--tm-gradient);
+}
+
+.tm-department-info {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+  min-width: 0;
+}
+
+.tm-department-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 46px;
+  height: 46px;
+
+  border: 1px solid #ddd6fe;
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #ddd6fe
+  );
+
+  color: #4f46e5;
+}
+
+.tm-department-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.tm-department-info span {
+  display: block;
+
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+}
+
+.tm-department-info h3 {
+  margin: 5px 0 0;
+
+  color: #17233d;
+
+  font-size: 18px;
+  font-weight: 750;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-department-badge {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  padding: 7px 11px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* =========================================================
+   05. STATISTICS GRID
+========================================================= */
+
+.tm-stat-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  perspective: 1000px;
+}
+
+.tm-task-stat-grid {
+  grid-template-columns:
+    repeat(5, minmax(0, 1fr));
+}
+
+/* =========================================================
+   06. STATISTICS CARDS
+========================================================= */
+
+.tm-stat-card {
+  --stat-color: #4f46e5;
+  --stat-bg: #eef2ff;
+
+  position: relative;
+  isolation: isolate;
+
+  min-width: 0;
+  min-height: 135px;
+
+  padding: 18px;
+
+  border: 1px solid #e1e6f0;
+  border-radius: 17px;
+
+  background: var(--tm-surface);
+
+  overflow: hidden;
+
+  box-shadow: var(--tm-shadow);
+
+  animation:
+    tm-card-enter 0.5s var(--tm-ease) backwards;
+
+  transition:
+    transform 0.3s var(--tm-ease),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.tm-stat-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 16px;
+  bottom: 16px;
+  left: 0;
+
+  width: 3px;
+
+  border-radius: 0 5px 5px 0;
+
+  background: var(--stat-color);
+}
+
+.tm-stat-card::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -55px;
+  right: -40px;
+
+  width: 145px;
+  height: 145px;
+
+  border-radius: 50%;
+
+  background: var(--stat-bg);
+
+  opacity: 0.7;
+
+  pointer-events: none;
+
+  transition: transform 0.5s var(--tm-ease);
+}
+
+.tm-stat-purple {
+  --stat-color: #7c3aed;
+  --stat-bg: #ede9fe;
+}
+
+.tm-stat-green {
+  --stat-color: #059669;
+  --stat-bg: #d1fae5;
+}
+
+.tm-stat-orange {
+  --stat-color: #d97706;
+  --stat-bg: #fef3c7;
+}
+
+.tm-stat-red {
+  --stat-color: #e11d48;
+  --stat-bg: #ffe4e6;
+}
+
+.tm-stat-blue {
+  --stat-color: #2563eb;
+  --stat-bg: #dbeafe;
+}
+
+.tm-stat-card:nth-child(1) {
+  animation-delay: 0.03s;
+}
+
+.tm-stat-card:nth-child(2) {
+  animation-delay: 0.08s;
+}
+
+.tm-stat-card:nth-child(3) {
+  animation-delay: 0.13s;
+}
+
+.tm-stat-card:nth-child(4) {
+  animation-delay: 0.18s;
+}
+
+.tm-stat-card:nth-child(5) {
+  animation-delay: 0.23s;
+}
+
+.tm-stat-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+  min-width: 0;
+}
+
+.tm-stat-card-top > span {
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.tm-stat-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 40px;
+  height: 40px;
+
+  border-radius: 12px;
+
+  background: var(--stat-bg);
+
+  color: var(--stat-color);
+
+  transition:
+    transform 0.4s var(--tm-ease);
+}
+
+.tm-stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.tm-stat-value {
+  display: block;
+
+  margin-top: 12px;
+
+  color: var(--stat-color);
+
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-stat-description {
+  display: block;
+
+  margin-top: 8px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   07. GENERAL PANELS
+========================================================= */
+
+.tm-panel {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  padding: 21px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 18px;
+
+  background: var(--tm-surface);
+
+  box-shadow: var(--tm-shadow);
+
+  animation:
+    tm-fade-up 0.5s var(--tm-ease);
+}
+
+.tm-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 20px;
+  right: 20px;
+
+  height: 3px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #6366f1,
+    #8b5cf6,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+.tm-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-bottom: 17px;
+  padding-bottom: 15px;
+
+  border-bottom: 1px solid #e7ebf3;
+}
+
+.tm-panel-heading h2 {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  margin: 0;
+
+  color: #17233d;
+
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.3px;
+}
+
+.tm-panel-heading h2 svg {
+  width: 20px;
+  height: 20px;
+
+  color: #4f46e5;
+}
+
+.tm-muted {
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   08. COMPACT FILTER TOOLBAR
+========================================================= */
+
+.tm-filter-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 10px;
+  margin-bottom: 17px;
+
+  border: 1px solid #e1e7f2;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    145deg,
+    #f8fafc,
+    #f1f4ff
+  );
+}
+
+/* =========================================================
+   09. SEARCH BAR
+========================================================= */
+
+.tm-search {
+  display: flex;
+  align-items: center;
+
+  flex: 1 1 210px;
+
+  gap: 8px;
+
+  min-width: 0;
+  min-height: 38px;
+
+  padding: 0 11px;
+
+  border: 1px solid #dce3ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.tm-search > svg {
+  flex-shrink: 0;
+
+  width: 16px;
+  height: 16px;
+
+  color: #64748b;
+}
+
+.tm-page .tm-search input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  height: 36px;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+
+  background: transparent;
+
+  color: #17233d;
+
+  font-family: inherit;
+  font-size: 12px;
+
+  outline: none;
+  box-shadow: none;
+}
+
+.tm-page .tm-search input::placeholder {
+  color: #94a3b8;
+}
+
+.tm-page .tm-search input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.tm-search:hover {
+  border-color: #a5b4fc;
+}
+
+.tm-search:focus-within {
+  border-color: #6366f1;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.tm-search:focus-within > svg {
+  color: #4f46e5;
+}
+
+/* =========================================================
+   10. FILTER DROPDOWNS
+========================================================= */
+
+.tm-page .tm-filter-bar select {
+  flex: 0 1 auto;
+
+  width: auto;
+  min-width: 135px;
+  max-width: 100%;
+  min-height: 38px;
+
+  padding: 8px 30px 8px 11px;
+
+  border: 1px solid #dce3ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+
+  cursor: pointer;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.tm-page select:not([multiple]) {
+  appearance: none;
+  -webkit-appearance: none;
+
+  padding-right: 30px;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 13px;
+}
+
+.tm-page select option {
+  background: #ffffff;
+  color: #17233d;
+}
+
+.tm-page .tm-filter-bar select:hover {
+  border-color: #a5b4fc;
+}
+
+.tm-page .tm-filter-bar select:focus {
+  border-color: #6366f1;
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.tm-filter-bar .tm-button {
+  min-height: 38px;
+}
+
+/* =========================================================
+   11. DATE FILTERS
+========================================================= */
+
+.tm-date-filters {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  padding: 12px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+
+  background: #f8fafc;
+}
+
+.tm-date-filters .tm-form-field {
+  flex: 0 1 170px;
+
+  min-width: 130px;
+}
+
+.tm-date-filters .tm-button {
+  min-height: 40px;
+}
+
+.tm-page .tm-date-filters input {
+  min-height: 40px;
+
+  padding: 9px 11px;
+
+  font-size: 12px;
+}
+
+.tm-page input[type="date"],
+.tm-page input[type="datetime-local"],
+.tm-page input[type="time"] {
+  color-scheme: light;
+
+  color: #17233d;
+}
+
+.tm-page input::-webkit-calendar-picker-indicator {
+  opacity: 0.8;
+
+  cursor: pointer;
+}
+
+/* =========================================================
+   12. TABLE WRAPPER
+========================================================= */
+
+.tm-table-wrapper {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  border: 1px solid #e1e7f0;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  overflow-x: auto;
+
+  overscroll-behavior-x: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+/* =========================================================
+   13. PROFESSIONAL TABLE
+========================================================= */
+
+.tm-page .tm-table {
+  width: 100%;
+  min-width: 850px;
+
+  border-spacing: 0;
+  border-collapse: separate;
+
+  background: #ffffff;
+
+  text-align: left;
+
+  font-size: 12px;
+}
+
+.tm-page .tm-table thead {
+  background: #eef2ff;
+}
+
+.tm-page .tm-table th {
+  padding: 13px 14px;
+
+  border-bottom: 1px solid #dbe3f2;
+
+  background: linear-gradient(
+    180deg,
+    #f1f5ff,
+    #e9edfa
+  );
+
+  color: #475569;
+
+  font-size: 10.5px;
+  font-weight: 750;
+  line-height: 1.5;
+  letter-spacing: 0.4px;
+
+  text-transform: uppercase;
+  text-align: left;
+
+  white-space: nowrap;
+}
+
+.tm-page .tm-table td {
+  padding: 13px 14px;
+
+  border-bottom: 1px solid #edf0f6;
+
+  color: #334155;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  vertical-align: middle;
+}
+
+.tm-page .tm-table tbody tr {
+  transition: background-color 0.2s ease;
+}
+
+.tm-page .tm-table tbody tr:nth-child(even) {
+  background: #fafbff;
+}
+
+.tm-page .tm-table tbody tr:hover,
+.tm-page .tm-table tbody tr:focus-within {
+  background: #eef2ff;
+}
+
+.tm-page .tm-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.tm-page .tm-table td a {
+  color: #4338ca;
+
+  font-weight: 650;
+
+  text-decoration: none;
+}
+
+.tm-page .tm-table td a:hover {
+  text-decoration: underline;
+}
+
+/* =========================================================
+   14. AGENT PROFILE
+========================================================= */
+
+.tm-agent-profile {
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  min-width: 0;
+}
+
+.tm-agent-avatar {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 39px;
+  height: 39px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #ddd6fe
+  );
+
+  color: #4338ca;
+
+  font-size: 13px;
+  font-weight: 750;
+
+  box-shadow:
+    0 3px 9px rgba(79, 70, 229, 0.08);
+
+  transition:
+    transform 0.3s var(--tm-ease);
+}
+
+.tm-agent-avatar img {
+  width: 100%;
+  height: 100%;
+
+  border-radius: inherit;
+
+  object-fit: cover;
+}
+
+.tm-agent-profile-info {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.tm-agent-profile-info strong {
+  color: #17233d;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-agent-profile-info span {
+  color: #64748b;
+
+  font-size: 11px;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   15. STATUS BADGES
+========================================================= */
+
+.tm-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 24px;
+
+  padding: 5px 9px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+
+  background: #f1f5f9;
+
+  color: #475569;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+.tm-status-dot {
+  flex-shrink: 0;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.tm-status-active,
+.tm-status-completed {
+  background: #ecfdf5;
+  color: #047857;
+  border-color: #bbf7d0;
+}
+
+.tm-status-inactive {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+
+.tm-status-to-do {
+  background: #f1f5f9;
+  color: #475569;
+  border-color: #e2e8f0;
+}
+
+.tm-status-in-progress {
+  background: #eef2ff;
+  color: #4338ca;
+  border-color: #c7d2fe;
+}
+
+/* =========================================================
+   16. PRIORITY BADGES
+========================================================= */
+
+.tm-priority {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+.tm-priority svg {
+  flex-shrink: 0;
+
+  width: 12px;
+  height: 12px;
+}
+
+.tm-priority-critical {
+  background: #fff1f2;
+  color: #be123c;
+  border-color: #fecdd3;
+}
+
+.tm-priority-high {
+  background: #fff7ed;
+  color: #c2410c;
+  border-color: #fed7aa;
+}
+
+.tm-priority-medium {
+  background: #fffbeb;
+  color: #a16207;
+  border-color: #fde68a;
+}
+
+.tm-priority-low {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #bfdbfe;
+}
+
+/* =========================================================
+   17. AGENT PERFORMANCE CHART
+========================================================= */
+
+.tm-performance-chart {
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 10px 0;
+}
+
+.tm-chart-row {
+  display: grid;
+
+  grid-template-columns:
+    minmax(100px, 170px)
+    minmax(0, 1fr)
+    48px;
+
+  align-items: center;
+
+  gap: 13px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.tm-chart-agent {
+  min-width: 0;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tm-chart-track {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+  height: 8px;
+
+  border-radius: 999px;
+
+  background: #e8edf5;
+
+  overflow: hidden;
+
+  box-shadow:
+    inset 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.tm-chart-bar {
+  position: relative;
+
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: inherit;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #a78bfa
+  );
+
+  transform-origin: left center;
+
+  animation:
+    tm-bar-enter 0.8s var(--tm-ease) backwards;
+
+  transition: width 0.45s var(--tm-ease);
+}
+
+.tm-chart-row strong {
+  color: #4338ca;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  text-align: right;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-rating {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #a16207;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.tm-rating svg {
+  fill: #fbbf24;
+  color: #f59e0b;
+}
+
+.tm-text-success {
+  color: #059669;
+  font-weight: 700;
+}
+
+.tm-text-danger {
+  color: #e11d48;
+  font-weight: 700;
+}
+
+/* =========================================================
+   18. WORKLOAD GRID
+========================================================= */
+
+.tm-workload-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  perspective: 1000px;
+}
+
+.tm-workload-card {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+
+  min-width: 0;
+
+  padding: 18px;
+
+  border: 1px solid #e1e7f1;
+  border-radius: 16px;
+
+  background: var(--tm-surface);
+
+  box-shadow: var(--tm-shadow);
+
+  overflow: hidden;
+
+  animation:
+    tm-card-enter 0.5s var(--tm-ease) backwards;
+
+  transition:
+    transform 0.3s var(--tm-ease),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.tm-workload-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 15px;
+  right: 15px;
+
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #818cf8,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+.tm-workload-module {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tm-workload-module svg {
+  flex-shrink: 0;
+
+  width: 15px;
+  height: 15px;
+
+  color: #6366f1;
+}
+
+/* =========================================================
+   19. WORKLOAD NUMBERS
+========================================================= */
+
+.tm-workload-numbers {
+  display: grid;
+
+  grid-template-columns:
+    repeat(3, minmax(0, 1fr));
+
+  gap: 8px;
+}
+
+.tm-workload-numbers > div {
+  min-width: 0;
+
+  padding: 12px 7px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  background: #f1f5f9;
+
+  text-align: center;
+}
+
+.tm-workload-numbers > div:nth-child(1) {
+  background: #eef2ff;
+  border-color: #e0e7ff;
+}
+
+.tm-workload-numbers > div:nth-child(2) {
+  background: #fffbeb;
+  border-color: #fef3c7;
+}
+
+.tm-workload-numbers > div:nth-child(3) {
+  background: #ecfdf5;
+  border-color: #d1fae5;
+}
+
+.tm-workload-numbers span {
+  display: block;
+
+  color: #64748b;
+
+  font-size: 10px;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-workload-numbers strong {
+  display: block;
+
+  margin-top: 6px;
+
+  color: #17233d;
+
+  font-size: 22px;
+  font-weight: 800;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-workload-numbers > div:nth-child(1) strong {
+  color: #4338ca;
+}
+
+.tm-workload-numbers > div:nth-child(2) strong {
+  color: #b45309;
+}
+
+.tm-workload-numbers > div:nth-child(3) strong {
+  color: #047857;
+}
+
+/* =========================================================
+   20. COMPACT WORKLOAD PROGRESS
+========================================================= */
+
+.tm-progress-wrapper {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.tm-progress-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  color: #64748b;
+
+  font-size: 11px;
+}
+
+.tm-progress-label strong {
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-progress-track {
+  position: relative;
+
+  width: 100%;
+  height: 7px;
+
+  border-radius: 999px;
+
+  background: #e8edf5;
+
+  overflow: hidden;
+}
+
+.tm-progress-fill {
+  position: relative;
+
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: inherit;
+
+  background: #6366f1;
+
+  transform-origin: left center;
+
+  animation:
+    tm-bar-enter 0.8s var(--tm-ease) backwards;
+
+  transition: width 0.45s var(--tm-ease);
+}
+
+.tm-progress-success {
+  background: linear-gradient(
+    90deg,
+    #059669,
+    #34d399
+  );
+}
+
+.tm-progress-warning {
+  background: linear-gradient(
+    90deg,
+    #d97706,
+    #fbbf24
+  );
+}
+
+.tm-progress-danger {
+  background: linear-gradient(
+    90deg,
+    #be123c,
+    #fb7185
+  );
+}
+
+.tm-workload-details {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 10px;
+
+  padding-top: 14px;
+
+  border-top: 1px solid #e5eaf3;
+
+  color: #64748b;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   21. TICKET INFORMATION
+========================================================= */
+
+.tm-ticket-cell {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 0;
+}
+
+.tm-ticket-cell strong {
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 750;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-ticket-cell span {
+  color: #334155;
+
+  font-size: 12px;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-page .tm-agent-select {
+  width: auto;
+  min-width: 145px;
+  max-width: 250px;
+  min-height: 35px;
+
+  padding: 8px 30px 8px 10px;
+
+  border: 1px solid #dce3ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 11px;
+
+  cursor: pointer;
+}
+
+.tm-page .tm-agent-select:focus {
+  border-color: #6366f1;
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* =========================================================
+   22. KANBAN TASK BOARD
+========================================================= */
+
+.tm-kanban-board {
+  display: grid;
+
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, 260px), 1fr)
+  );
+
+  align-items: start;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================================
+   23. KANBAN COLUMNS
+========================================================= */
+
+.tm-kanban-column {
+  --column-color: #64748b;
+  --column-background: #f1f5f9;
+  --column-border: #dce3ea;
+
+  position: relative;
+
+  min-height: 250px;
+  min-width: 0;
+
+  padding: 14px;
+
+  border: 1px solid var(--column-border);
+  border-top: 3px solid var(--column-color);
+  border-radius: 15px;
+
+  background: linear-gradient(
+    145deg,
+    var(--column-background),
+    #f8fafc
+  );
+
+  animation:
+    tm-card-enter 0.5s var(--tm-ease) backwards;
+}
+
+.tm-column-todo {
+  --column-color: #64748b;
+  --column-background: #f1f5f9;
+  --column-border: #dce3ea;
+}
+
+.tm-column-progress {
+  --column-color: #4f46e5;
+  --column-background: #eef2ff;
+  --column-border: #dbe2ff;
+
+  animation-delay: 0.07s;
+}
+
+.tm-column-completed {
+  --column-color: #059669;
+  --column-background: #ecfdf5;
+  --column-border: #cceedd;
+
+  animation-delay: 0.14s;
+}
+
+.tm-kanban-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  padding: 3px 0 13px;
+
+  border-bottom: 1px solid var(--column-border);
+}
+
+.tm-kanban-title {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.tm-kanban-title h3 {
+  margin: 0;
+
+  color: var(--column-color);
+
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.tm-kanban-dot {
+  flex-shrink: 0;
+
+  width: 8px;
+  height: 8px;
+
+  border-radius: 50%;
+
+  background: var(--column-color);
+}
+
+.tm-kanban-count {
+  display: grid;
+  place-items: center;
+
+  min-width: 26px;
+  min-height: 24px;
+
+  padding: 4px 8px;
+
+  border: 1px solid var(--column-border);
+  border-radius: 7px;
+
+  background: rgba(255, 255, 255, 0.9);
+
+  color: var(--column-color);
+
+  font-size: 11px;
+  font-weight: 750;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.tm-kanban-items {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  padding-top: 14px;
+}
+
+.tm-kanban-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 150px;
+
+  padding: 15px;
+
+  border: 1px dashed var(--column-border);
+  border-radius: 11px;
+
+  color: #64748b;
+
+  font-size: 12px;
+
+  text-align: center;
+}
+
+.tm-kanban-empty svg {
+  width: 30px;
+  height: 30px;
+
+  color: var(--column-color);
+
+  opacity: 0.6;
+}
+
+/* =========================================================
+   24. TASK CARDS
+========================================================= */
+
+.tm-page .tm-task-card {
+  position: relative;
+
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 15px;
+
+  border: 1px solid #e0e6f0;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  color: #17233d;
+
+  text-align: left;
+  font-family: inherit;
+
+  cursor: pointer;
+
+  box-shadow:
+    0 4px 12px rgba(30, 41, 80, 0.05);
+
+  transition:
+    transform 0.25s var(--tm-ease),
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.tm-page .tm-task-card-overdue {
+  border-left: 3px solid #e11d48;
+}
+
+.tm-task-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 7px;
+}
+
+.tm-task-number {
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.3px;
+}
+
+.tm-task-card h3 {
+  margin: 12px 0 7px;
+
+  color: #17233d;
+
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-task-description {
+  display: -webkit-box;
+
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+
+  min-height: 34px;
+
+  margin: 0 0 14px;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.6;
+
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.tm-task-card-agent {
+  display: flex;
+  align-items: center;
+
+  gap: 8px;
+
+  padding-bottom: 12px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.tm-task-avatar {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 30px;
+  height: 30px;
+
+  border: 1px solid #ddd6fe;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #ddd6fe
+  );
+
+  color: #4338ca;
+
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.tm-task-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  padding-top: 11px;
+
+  border-top: 1px solid #edf0f6;
+}
+
+.tm-task-date,
+.tm-due-overdue,
+.tm-view-task {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: #64748b;
+
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+
+.tm-task-date svg,
+.tm-due-overdue svg,
+.tm-view-task svg {
+  flex-shrink: 0;
+
+  width: 13px;
+  height: 13px;
+}
+
+.tm-view-task {
+  color: #4f46e5;
+}
+
+.tm-view-task svg {
+  transition: transform 0.25s ease;
+}
+
+.tm-due-overdue {
+  color: #e11d48;
+}
+
+.tm-overdue {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 4px;
+
+  padding: 4px 7px;
+
+  border: 1px solid #fecdd3;
+  border-radius: 6px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-size: 10px;
+  font-weight: 750;
+}
+
+/* =========================================================
+   25. CREATE TASK AND DETAILS MODAL
+========================================================= */
+
+.tm-page .tm-modal {
+  position: fixed;
+
+  inset: 0;
+
+  margin: auto;
+
+  width: min(700px, calc(100vw - 36px));
+  max-width: calc(100vw - 36px);
+
+  max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
+
+  padding: 0;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+
+  background: #ffffff;
+
+  color: #17233d;
+
+  overflow: auto;
+
+  overscroll-behavior: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+
+  box-shadow:
+    0 30px 100px rgba(15, 23, 42, 0.28),
+    0 8px 30px rgba(79, 70, 229, 0.12);
+}
+
+.tm-page .tm-modal[open] {
+  animation:
+    tm-modal-enter 0.3s var(--tm-ease);
+}
+
+.tm-page .tm-modal-wide {
+  width: min(820px, calc(100vw - 36px));
+}
+
+.tm-page .tm-modal::backdrop {
+  background: rgba(11, 20, 38, 0.58);
+
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* =========================================================
+   26. PREMIUM MODAL HEADER
+========================================================= */
+
+.tm-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding: 21px 25px;
+
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+
+  background: linear-gradient(
+    115deg,
+    #0b1426,
+    #172554,
+    #312e81
+  );
+
+  color: #ffffff;
+}
+
+.tm-modal-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 13px;
+
+  min-width: 0;
+}
+
+.tm-modal-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 49px;
+  height: 49px;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #6366f1,
+    #7c3aed
+  );
+
+  color: #ffffff;
+}
+
+.tm-modal-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.tm-modal-heading h2 {
+  margin: 0 0 5px;
+
+  color: #ffffff;
+
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-modal-heading p {
+  margin: 0;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.tm-page .tm-modal-close {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 35px;
+  height: 35px;
+
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.09);
+
+  color: #ffffff;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    transform 0.25s ease;
+}
+
+.tm-page .tm-modal-close:hover:not(:disabled) {
+  background: #fff1f2;
+  color: #e11d48;
+
+  transform: rotate(5deg);
+}
+
+.tm-page .tm-modal-close:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   27. MODAL BODY
+========================================================= */
+
+.tm-modal-form {
+  margin: 0;
+
+  min-width: 0;
+}
+
+.tm-modal-body {
+  display: flex;
+  flex-direction: column;
+
+  gap: 19px;
+
+  min-width: 0;
+
+  padding: 23px 25px;
+
+  background: #ffffff;
+
+  color: #17233d;
+}
+
+/* =========================================================
+   28. FORM FIELDS
+========================================================= */
+
+.tm-form-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.tm-page .tm-form-field label {
+  margin: 0;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.tm-form-field label span {
+  color: #e11d48;
+}
+
+.tm-page .tm-form-field input,
+.tm-page .tm-form-field textarea,
+.tm-page .tm-form-field select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: 43px;
+
+  padding: 10px 12px;
+
+  border: 1px solid #dce3ef;
+  border-radius: 9px;
+
+  background-color: #f8fafc;
+
+  color: #17233d;
+
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+
+  outline: none;
+
+  transition:
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    background-color 0.25s ease;
+}
+
+.tm-page .tm-form-field select {
+  padding-right: 30px;
+}
+
+.tm-page .tm-form-field input:hover:not(:disabled),
+.tm-page .tm-form-field textarea:hover:not(:disabled),
+.tm-page .tm-form-field select:hover:not(:disabled) {
+  border-color: #a5b4fc;
+}
+
+.tm-page .tm-form-field input:focus,
+.tm-page .tm-form-field textarea:focus,
+.tm-page .tm-form-field select:focus {
+  border-color: #6366f1;
+
+  background-color: #ffffff;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.tm-page .tm-form-field input::placeholder,
+.tm-page .tm-form-field textarea::placeholder {
+  color: #94a3b8;
+}
+
+.tm-page .tm-form-field textarea {
+  min-height: 100px;
+
+  line-height: 1.7;
+
+  resize: vertical;
+}
+
+.tm-page .tm-form-field input[readonly],
+.tm-page .tm-form-field textarea[readonly] {
+  background: #f1f5f9;
+
+  color: #64748b;
+}
+
+.tm-page .tm-form-field input:disabled,
+.tm-page .tm-form-field textarea:disabled,
+.tm-page .tm-form-field select:disabled {
+  background-color: #f1f5f9;
+
+  color: #64748b;
+
+  cursor: not-allowed;
+}
+
+.tm-page .tm-form-field input[aria-invalid="true"],
+.tm-page .tm-form-field textarea[aria-invalid="true"],
+.tm-page .tm-form-field select[aria-invalid="true"] {
+  border-color: #fb7185;
+}
+
+.tm-form-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 16px;
+}
+
+.tm-field-warning {
+  color: #b45309;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+/* =========================================================
+   29. MODAL FOOTER
+========================================================= */
+
+.tm-modal-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 16px 25px;
+
+  border-top: 1px solid #e2e8f0;
+
+  background: #f8fafc;
+
+  box-shadow:
+    0 -4px 12px rgba(15, 23, 42, 0.025);
+}
+
+.tm-modal-footer .tm-button {
+  min-height: 41px;
+
+  padding: 10px 18px;
+}
+
+/* =========================================================
+   30. TASK DETAILS
+========================================================= */
+
+.tm-task-details-header h3 {
+  margin: 0 0 12px;
+
+  color: #17233d;
+
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.4px;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-inline-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.tm-details-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 12px;
+}
+
+.tm-detail-item {
+  display: flex;
+  flex-direction: column;
+
+  gap: 7px;
+
+  min-width: 0;
+
+  padding: 14px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f3f6ff
+  );
+}
+
+.tm-detail-item > span {
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.tm-detail-item > strong {
+  color: #17233d;
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   31. TASK DESCRIPTION CARD
+========================================================= */
+
+.tm-description-card {
+  padding: 17px;
+
+  border: 1px solid #e2e8f0;
+  border-left: 3px solid #818cf8;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    145deg,
+    #f8fafc,
+    #f3f5ff
+  );
+}
+
+.tm-description-card h4 {
+  margin: 0 0 10px;
+
+  color: #334155;
+
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.tm-description-card p {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 13px;
+  line-height: 1.8;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================================================
+   32. TASK UPDATE FORM
+========================================================= */
+
+.tm-task-update-form {
+  display: flex;
+  flex-direction: column;
+
+  gap: 15px;
+
+  min-width: 0;
+
+  padding: 18px;
+
+  border: 1px solid #dfe3fa;
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f3f2ff
+  );
+}
+
+.tm-task-update-form h3 {
+  margin: 0;
+
+  color: #17233d;
+
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.tm-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  gap: 10px;
+}
+
+/* =========================================================
+   33. TASK HISTORY TIMELINE
+========================================================= */
+
+.tm-history-section {
+  padding-top: 5px;
+
+  min-width: 0;
+}
+
+.tm-section-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  margin-bottom: 17px;
+
+  color: #4f46e5;
+}
+
+.tm-section-heading h3 {
+  margin: 0;
+
+  color: #17233d;
+
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.tm-history-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0;
+
+  margin-left: 7px;
+}
+
+.tm-history-item {
+  position: relative;
+
+  min-width: 0;
+
+  padding: 0 0 20px 22px;
+
+  border-left: 2px solid #c7d2fe;
+}
+
+.tm-history-item:last-child {
+  padding-bottom: 0;
+
+  border-left-color: transparent;
+}
+
+.tm-history-dot {
+  position: absolute;
+
+  top: 5px;
+  left: -7px;
+
+  width: 12px;
+  height: 12px;
+
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+
+  background: #6366f1;
+
+  box-shadow:
+    0 0 0 2px #c7d2fe;
+}
+
+.tm-history-content {
+  padding: 13px 15px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8faff
+  );
+}
+
+.tm-history-content strong {
+  color: #334155;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.tm-history-content p {
+  margin: 6px 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.tm-history-content span {
+  color: #64748b;
+
+  font-size: 11px;
+}
+
+/* =========================================================
+   34. PAGINATION
+========================================================= */
+
+.tm-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 17px;
+  padding-top: 15px;
+
+  border-top: 1px solid #e5eaf3;
+}
+
+.tm-pagination-total {
+  color: #64748b;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.tm-pagination-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.tm-pagination-buttons > span {
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.tm-pagination-buttons .tm-button {
+  min-height: 32px;
+
+  padding: 7px 11px;
+
+  font-size: 11px;
+}
+
+.tm-pagination-buttons .tm-button.active,
+.tm-pagination-buttons .tm-button[aria-current="page"] {
+  background: var(--tm-gradient);
+
+  border-color: transparent;
+
+  color: #ffffff;
+}
+
+/* =========================================================
+   35. ALERT MESSAGES
+========================================================= */
+
+.tm-message {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+
+  padding: 12px 15px;
+
+  border: 1px solid transparent;
+  border-left-width: 4px;
+  border-radius: 10px;
+
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+
+  animation:
+    tm-fade-up 0.3s var(--tm-ease);
+}
+
+.tm-message svg {
+  flex-shrink: 0;
+}
+
+.tm-message-error {
+  background: #fff1f2;
+
+  color: #be123c;
+
+  border-color: #fecdd3;
+  border-left-color: #e11d48;
+}
+
+.tm-message-success {
+  background: #ecfdf5;
+
+  color: #047857;
+
+  border-color: #bbf7d0;
+  border-left-color: #059669;
+}
+
+.tm-message-close,
+.tm-message .tm-text-button {
+  margin-left: auto;
+}
+
+.tm-page .tm-message-close {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 27px;
+  height: 27px;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+
+  color: inherit;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.tm-page .tm-message-close:hover {
+  background: rgba(15, 23, 42, 0.06);
+}
+
+/* =========================================================
+   36. EMPTY STATE
+========================================================= */
+
+.tm-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 200px;
+
+  padding: 28px;
+
+  color: #6366f1;
+
+  text-align: center;
+}
+
+.tm-empty-icon {
+  display: grid;
+  place-items: center;
+
+  width: 56px;
+  height: 56px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 16px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #ede9fe
+  );
+
+  color: #6366f1;
+
+  animation:
+    tm-empty-float 3s ease-in-out 2;
+}
+
+.tm-empty-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+.tm-empty-state h3 {
+  margin: 6px 0 0;
+
+  color: #334155;
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tm-empty-state p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* =========================================================
+   37. KEYBOARD ACCESSIBILITY
+========================================================= */
+
+.tm-page button:focus-visible,
+.tm-page select:focus-visible,
+.tm-page a:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+
+.tm-page-header button:focus-visible,
+.tm-modal-header button:focus-visible {
+  outline-color: #c7d2fe;
+}
+
+/* =========================================================
+   38. CUSTOM SCROLLBARS
+========================================================= */
+
+.tm-modal::-webkit-scrollbar,
+.tm-table-wrapper::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.tm-modal::-webkit-scrollbar-thumb,
+.tm-table-wrapper::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+
+  background: #a5b4fc;
+}
+
+.tm-modal::-webkit-scrollbar-thumb:hover,
+.tm-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+.tm-modal::-webkit-scrollbar-track,
+.tm-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+/* =========================================================
+   39. DESKTOP HOVER EFFECTS
+========================================================= */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .tm-page-header:hover .tm-page-icon {
+    transform:
+      perspective(400px)
+      rotateY(-12deg)
+      rotateZ(-4deg);
+  }
+
+  .tm-stat-card:hover {
+    transform:
+      translateY(-5px)
+      rotateX(2deg);
+
+    border-color: #c7d2fe;
+
+    box-shadow: var(--tm-hover-shadow);
+  }
+
+  .tm-stat-card:hover::after {
+    transform: scale(1.4);
+  }
+
+  .tm-stat-card:hover .tm-stat-icon {
+    transform:
+      perspective(350px)
+      rotateY(-12deg)
+      rotateZ(-5deg);
+  }
+
+  .tm-workload-card:hover {
+    transform: translateY(-4px);
+
+    border-color: #c7d2fe;
+
+    box-shadow: var(--tm-hover-shadow);
+  }
+
+  .tm-page .tm-task-card:hover {
+    transform: translateY(-3px);
+
+    border-color: #a5b4fc;
+
+    box-shadow:
+      0 9px 20px rgba(30, 41, 80, 0.09);
+  }
+
+  .tm-page .tm-task-card-overdue:hover {
+    border-left-color: #e11d48;
+  }
+
+  .tm-task-card:hover .tm-view-task svg {
+    transform: translateX(3px);
+  }
+
+  .tm-page .tm-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
+
+  .tm-agent-profile:hover .tm-agent-avatar {
+    transform: scale(1.06);
+  }
+
+}
+
+/* =========================================================
+   40. ANIMATIONS
+========================================================= */
+
+.tm-spin {
+  animation:
+    tm-spin-animation 0.8s linear infinite;
+}
+
+@keyframes tm-spin-animation {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes tm-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes tm-card-enter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(14px)
+      scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+@keyframes tm-bar-enter {
+  from {
+    transform: scaleX(0);
+  }
+
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes tm-modal-enter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(16px)
+      scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+@keyframes tm-ambient-glow {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  50% {
+    transform: translate(-25px, 20px);
+  }
+}
+
+@keyframes tm-empty-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* =========================================================
+   41. LARGE DESKTOP
+========================================================= */
+
+@media (min-width: 1600px) {
+
+  .tm-page {
+    gap: 23px;
+  }
+
+  .tm-page-header {
+    min-height: 140px;
+
+    padding: 28px 32px;
+  }
+
+  .tm-stat-grid {
+    gap: 19px;
+  }
+
+  .tm-stat-card {
+    min-height: 145px;
+
+    padding: 21px;
+  }
+
+  .tm-panel {
+    padding: 25px;
+  }
+
+  .tm-workload-grid,
+  .tm-kanban-board {
+    gap: 20px;
+  }
+
+}
+
+/* =========================================================
+   42. LAPTOP RESPONSIVE
+========================================================= */
+
+@media (max-width: 1400px) {
+
+  .tm-task-stat-grid {
+    grid-template-columns:
+      repeat(3, minmax(0, 1fr));
+  }
+
+  .tm-workload-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+@media (max-width: 1200px) {
+
+  .tm-page {
+    gap: 17px;
+  }
+
+  .tm-page-header {
+    padding: 22px;
+  }
+
+  .tm-stat-grid {
+    gap: 12px;
+  }
+
+  .tm-stat-card {
+    padding: 16px;
+  }
+
+  .tm-panel {
+    padding: 19px;
+  }
+
+  .tm-kanban-board {
+    gap: 12px;
+  }
+
+  .tm-workload-card {
+    padding: 16px;
+  }
+
+}
+
+/* =========================================================
+   43. TABLET RESPONSIVE
+========================================================= */
+
+@media (max-width: 1100px) {
+
+  .tm-stat-grid,
+  .tm-task-stat-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .tm-page-heading h1 {
+    font-size: 25px;
+  }
+
+  .tm-stat-card {
+    min-height: 125px;
+  }
+
+  .tm-kanban-board {
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, 240px), 1fr)
+    );
+  }
+
+  .tm-panel {
+    padding: 18px;
+  }
+
+}
+
+@media (max-width: 900px) {
+
+  .tm-page-header {
+    min-height: 110px;
+  }
+
+  .tm-page-icon {
+    width: 48px;
+    height: 48px;
+  }
+
+  .tm-page-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .tm-header-actions {
+    width: 100%;
+  }
+
+  .tm-date-filters .tm-form-field {
+    flex: 1 1 140px;
+  }
+
+  .tm-filter-bar select {
+    flex: 1 1 130px;
+  }
+
+}
+
+/* =========================================================
+   44. MOBILE RESPONSIVE
+========================================================= */
+
+@media (max-width: 650px) {
+
+  .tm-page {
+    gap: 15px;
+  }
+
+  .tm-page-header {
+    align-items: flex-start;
+
+    min-height: 0;
+
+    padding: 17px;
+
+    border-radius: 16px;
+  }
+
+  .tm-page-heading {
+    gap: 11px;
+  }
+
+  .tm-page-icon {
+    width: 43px;
+    height: 43px;
+
+    border-radius: 12px;
+  }
+
+  .tm-page-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .tm-page-heading h1 {
+    font-size: 22px;
+  }
+
+  .tm-page-heading p {
+    font-size: 12px;
+  }
+
+  .tm-header-actions {
+    width: 100%;
+  }
+
+  .tm-header-actions .tm-button {
+    flex: 1 1 auto;
+  }
+
+  .tm-department-banner {
+    padding: 15px;
+
+    border-radius: 13px;
+  }
+
+  .tm-department-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .tm-department-info h3 {
+    font-size: 16px;
+  }
+
+  .tm-stat-grid,
+  .tm-task-stat-grid {
+    gap: 10px;
+  }
+
+  .tm-stat-card {
+    min-height: 115px;
+
+    padding: 13px;
+
+    border-radius: 14px;
+  }
+
+  .tm-stat-value {
+    font-size: 26px;
+  }
+
+  .tm-stat-icon {
+    width: 32px;
+    height: 32px;
+
+    border-radius: 9px;
+  }
+
+  .tm-stat-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .tm-stat-card-top > span {
+    font-size: 11px;
+  }
+
+  .tm-stat-description {
+    font-size: 10px;
+  }
+
+  .tm-panel {
+    padding: 14px;
+
+    border-radius: 14px;
+  }
+
+  .tm-panel-heading h2 {
+    font-size: 15px;
+  }
+
+  .tm-filter-bar {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 8px;
+  }
+
+  .tm-search {
+    flex: 0 0 auto;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tm-page .tm-filter-bar select,
+  .tm-filter-bar .tm-button {
+    flex: 0 0 auto;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tm-workload-grid,
+  .tm-kanban-board {
+    grid-template-columns: 1fr;
+  }
+
+  .tm-kanban-column {
+    min-height: 180px;
+  }
+
+  .tm-chart-row {
+    grid-template-columns:
+      minmax(70px, 95px)
+      minmax(0, 1fr)
+      40px;
+
+    gap: 9px;
+  }
+
+  .tm-chart-agent {
+    font-size: 10px;
+  }
+
+  .tm-chart-track {
+    height: 7px;
+  }
+
+  .tm-chart-row strong {
+    font-size: 11px;
+  }
+
+  .tm-pagination {
+    justify-content: center;
+  }
+
+  .tm-pagination-buttons {
+    justify-content: center;
+
+    gap: 6px;
+  }
+
+  .tm-page .tm-modal,
+  .tm-page .tm-modal-wide {
+    width: calc(100vw - 24px);
+    max-width: calc(100vw - 24px);
+
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+
+    border-radius: 16px;
+  }
+
+  .tm-modal-header {
+    padding: 17px 15px;
+  }
+
+  .tm-modal-heading {
+    gap: 10px;
+  }
+
+  .tm-modal-icon {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 11px;
+  }
+
+  .tm-modal-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .tm-modal-heading h2 {
+    font-size: 17px;
+  }
+
+  .tm-modal-heading p {
+    font-size: 11px;
+  }
+
+  .tm-modal-body {
+    gap: 16px;
+
+    padding: 18px 15px;
+  }
+
+  .tm-modal-footer {
+    padding: 14px 15px;
+  }
+
+  .tm-modal-footer .tm-button {
+    flex: 1 1 auto;
+  }
+
+  .tm-form-grid,
+  .tm-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tm-task-update-form {
+    padding: 14px;
+  }
+
+}
+
+/* =========================================================
+   45. SMALL MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+
+  .tm-page {
+    gap: 12px;
+  }
+
+  .tm-page-header {
+    padding: 15px;
+  }
+
+  .tm-page-heading h1 {
+    font-size: 20px;
+  }
+
+  .tm-page-heading p {
+    font-size: 11px;
+  }
+
+  .tm-stat-card {
+    min-height: 108px;
+
+    padding: 12px;
+  }
+
+  .tm-stat-card-top {
+    gap: 6px;
+  }
+
+  .tm-stat-value {
+    font-size: 24px;
+  }
+
+  .tm-stat-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tm-panel {
+    padding: 12px;
+  }
+
+  .tm-date-filters .tm-form-field,
+  .tm-date-filters .tm-button {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
+  .tm-form-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tm-form-actions .tm-button {
+    width: 100%;
+  }
+
+  .tm-page .tm-modal input,
+  .tm-page .tm-modal textarea,
+  .tm-page .tm-modal select {
+    font-size: 16px;
+  }
+
+}
+
+@media (max-width: 360px) {
+
+  .tm-stat-grid,
+  .tm-task-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tm-header-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .tm-header-actions .tm-button {
+    width: 100%;
+  }
+
+}
+
+/* =========================================================
+   46. TOUCH SCREEN OPTIMIZATION
+========================================================= */
+
+@media (hover: none), (pointer: coarse) {
+
+  .tm-page .tm-button {
+    min-height: 42px;
+  }
+
+  .tm-page .tm-button-small {
+    min-height: 36px;
+  }
+
+  .tm-stat-card:hover,
+  .tm-workload-card:hover,
+  .tm-task-card:hover {
+    transform: none;
+  }
+
+}
+
+/* =========================================================
+   47. REDUCED MOTION
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .tm-page,
+  .tm-page *,
+  .tm-page *::before,
+  .tm-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .tm-stat-card:hover,
+  .tm-workload-card:hover,
+  .tm-task-card:hover,
+  .tm-page .tm-button:hover {
+    transform: none !important;
+  }
+
+}
+
+/* =========================================================
+   48. PRINT OPTIMIZATION
+========================================================= */
+
+@media print {
+
+  .tm-page-header,
+  .tm-panel,
+  .tm-stat-card,
+  .tm-workload-card,
+  .tm-kanban-column,
+  .tm-task-card,
+  .tm-department-banner {
+    background: #ffffff !important;
+
+    color: #17233d !important;
+
+    box-shadow: none !important;
+
+    animation: none !important;
+  }
+
+  .tm-page-heading h1,
+  .tm-page-heading p {
+    color: #17233d !important;
+  }
+
+  .tm-page-header::before,
+  .tm-page-header::after,
+  .tm-stat-card::after {
+    display: none;
+  }
+
+  .tm-header-actions,
+  .tm-filter-bar,
+  .tm-date-filters,
+  .tm-pagination,
+  .tm-page .tm-modal,
+  .tm-page .tm-button {
+    display: none !important;
+  }
+
+  .tm-table-wrapper {
+    overflow: visible;
+  }
+
+  .tm-page .tm-table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .tm-page .tm-table th,
+  .tm-page .tm-table td {
+    padding: 7px;
+
+    font-size: 9px;
+
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .tm-stat-card,
+  .tm-workload-card,
+  .tm-task-card {
+    break-inside: avoid;
+  }
+
+}
+
+/* =========================================
+   COMPACT SEARCH BAR
+========================================= */
+
+.tm-page .tm-filter-bar .tm-search {
+  flex: 0 1 260px;
+
+  width: 260px;
+  max-width: 260px;
+  min-width: 0;
+
+  min-height: 34px;
+  height: 34px;
+
+  padding: 0 10px;
+  gap: 7px;
+
+  border-radius: 8px;
+}
+
+.tm-page .tm-search input {
+  height: 32px;
+  min-height: 32px;
+
+  padding: 0;
+
+  font-size: 12px;
+}
+
+.tm-page .tm-search > svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 650px) {
+  .tm-page .tm-filter-bar .tm-search {
+    flex: 0 0 auto;
+
+    width: 100%;
+    max-width: 100%;
+  }
+}

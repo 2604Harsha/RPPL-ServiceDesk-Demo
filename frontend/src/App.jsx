@@ -59,7 +59,10 @@ import Tickets from "./pages/Tickets";
 import TicketDetails from "./pages/TicketDetails";
 import TicketCalendar from "./pages/TicketCalendar";
 
-import ServiceDeskInsights from "./pages/ServiceDeskInsights";
+import ServiceDeskInsights, {
+  SLAOperationsPage,
+  canAccessSLAOperations,
+} from "./pages/ServiceDeskInsights";
 import UserManagement from "./pages/UserManagement";
 
 import AllDepartments from "./pages/AllDepartments";
@@ -82,8 +85,6 @@ import ITAssets, {
 
 import "./pages/EmployeeNotification.css";
 import "./pages/ProfileDropdown.css";
-
-const NOTIFICATION_REFRESH_MS = 15000;
 
 /* =========================================
    COMMON PROFILE DROPDOWN
@@ -476,13 +477,15 @@ function EmployeeProfileDropdown({
 ========================================= */
 
 function AppLayout({ user, logout }) {
-  const location = useLocation();
 
   const [sidebarOpen, setSidebarOpen] =
     useState(true);
 
   const [notifications, setNotifications] =
     useState([]);
+
+  const [notificationTotal, setNotificationTotal] =
+    useState(0);
 
   const [
     notificationLoading,
@@ -546,9 +549,16 @@ function AppLayout({ user, logout }) {
      LOAD EMPLOYEE NOTIFICATIONS
   ===================================== */
 
+  function handleNotificationsCleared() {
+    setNotifications([]);
+    setNotificationTotal(0);
+    setNotificationError("");
+  }
+
   useEffect(() => {
-    if (!isEmployee) {
+    if (!isEmployee || !user?.id) {
       setNotifications([]);
+      setNotificationTotal(0);
       setNotificationLoading(false);
       setNotificationError("");
       return;
@@ -556,85 +566,60 @@ function AppLayout({ user, logout }) {
 
     const controller = new AbortController();
 
-    let requestRunning = false;
-
-    async function loadNotifications(
-      showLoading = false
-    ) {
-      if (
-        requestRunning ||
-        controller.signal.aborted
-      ) {
-        return;
-      }
-
-      requestRunning = true;
-
-      if (showLoading) {
-        setNotificationLoading(true);
-      }
+    async function loadNotifications() {
+      setNotificationLoading(true);
+      setNotificationError("");
 
       try {
-        const { data } = await api.get(
-          "/employee/workspace",
-          {
-            signal: controller.signal,
-          }
+        const { data } = await api.get("/notifications", {
+          params: { page: 1, limit: 100 },
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted) return;
+
+        const items = Array.isArray(data?.items) ? data.items : [];
+
+        const uniqueItems = Array.from(
+          new Map(items.map((item) => [item.id, item])).values()
         );
 
-        if (controller.signal.aborted) {
+        setNotifications(uniqueItems);
+        setNotificationTotal(
+          Number.isFinite(data?.total) ? data.total : uniqueItems.length
+        );
+
+      } catch (error) {
+        if (
+          controller.signal.aborted ||
+          error.code === "ERR_CANCELED"
+        ) {
           return;
         }
 
-        const items = Array.isArray(
-          data.notifications
-        )
-          ? data.notifications
-          : [];
-
-        setNotifications(items);
-        setNotificationError("");
-
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          setNotificationError(
-            errorMessage(error)
-          );
-
-          console.error(
-            "Notification loading failed:",
-            error
-          );
-        }
+        setNotificationError(errorMessage(error));
+        console.error("Notification loading failed:", error);
 
       } finally {
-        requestRunning = false;
-
         if (!controller.signal.aborted) {
           setNotificationLoading(false);
         }
       }
     }
 
-    loadNotifications(true);
-
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        loadNotifications();
-      }
-    }, NOTIFICATION_REFRESH_MS);
+    // Defer the request so the initial development StrictMode
+    // effect cleanup can cancel it before it starts.
+    setNotificationLoading(true);
+    const timer = setTimeout(loadNotifications, 0);
 
     return () => {
+      clearTimeout(timer);
       controller.abort();
-      clearInterval(interval);
     };
-
   }, [
-    user.id,
+    user?.id,
     isEmployee,
     notificationRevision,
-    location.pathname,
-    location.search,
   ]);
 
   return (
@@ -729,7 +714,9 @@ function AppLayout({ user, logout }) {
               <EmployeeNotificationBell
                 key={`employee-notifications-${user.id}`}
                 items={notifications}
+                total={notificationTotal}
                 reload={reloadNotifications}
+                onCleared={handleNotificationsCleared}
                 loading={notificationLoading}
                 loadError={notificationError}
               />
@@ -840,6 +827,18 @@ function ITAssetsRoute({ user }) {
    STAFF DASHBOARD
 ========================================= */
 function StaffDashboard({ user }) {
+  const [searchParams] = useSearchParams();
+  const dashboardView = searchParams.get("view");
+
+  // Protect older dashboard URLs as well as the new dedicated pages.
+  if (
+    ["sla-alerts", "escalated"].includes(dashboardView) &&
+    user &&
+    !canAccessSLAOperations(user)
+  ) {
+    return <Navigate to="/dashboard" replace />;
+  }
+
   if (!user) {
     return <Navigate to="/login" replace />;
   }
@@ -1221,6 +1220,7 @@ export default function App() {
                   <ServiceDeskInsights
                     key="agent-sla"
                     view="sla-measurement"
+                    user={user}
                   />
                 }
               />
@@ -1295,6 +1295,7 @@ export default function App() {
                   <ServiceDeskInsights
                     key="sla"
                     view="sla-measurement"
+                    user={user}
                   />
                 }
               />
@@ -1306,6 +1307,28 @@ export default function App() {
 
             </>
           )}
+
+          {/* LIVE SLA AND ESCALATION - ADMIN / DEPARTMENT MANAGER ONLY */}
+          <Route
+            path="/current-sla"
+            element={
+              canAccessSLAOperations(user) ? (
+                <SLAOperationsPage key="current-sla" user={user} mode="current-sla" />
+              ) : (
+                <Navigate to="/dashboard" replace />
+              )
+            }
+          />
+          <Route
+            path="/escalation"
+            element={
+              canAccessSLAOperations(user) ? (
+                <SLAOperationsPage key="escalation" user={user} mode="escalation" />
+              ) : (
+                <Navigate to="/dashboard" replace />
+              )
+            }
+          />
 
           {/* ADMIN ONLY ROUTES */}
           {isAdmin && (

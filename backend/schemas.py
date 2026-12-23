@@ -16,7 +16,7 @@ from pydantic import (
 
 
 # ============================================================
-# LOGIN
+# LOGIN REQUEST
 # ============================================================
 
 class LoginRequest(BaseModel):
@@ -32,7 +32,12 @@ class LoginRequest(BaseModel):
     ]
 
     sap_module: Optional[
-        Literal["PS", "MM", "FI", "PM"]
+        Literal[
+            "PS",
+            "MM",
+            "FI",
+            "PM",
+        ]
     ] = None
 
     @model_validator(mode="after")
@@ -210,7 +215,7 @@ class TicketCreate(BaseModel):
 
 
 # ============================================================
-# FEEDBACK
+# FEEDBACK REQUEST
 # ============================================================
 
 class FeedbackRequest(BaseModel):
@@ -231,7 +236,7 @@ class FeedbackRequest(BaseModel):
 
 
 # ============================================================
-# DEMO EMAIL
+# DEMO EMAIL REQUEST
 # ============================================================
 
 class DemoEmailRequest(BaseModel):
@@ -249,11 +254,6 @@ class DemoEmailRequest(BaseModel):
 # ORGANIZATION MANAGEMENT
 # ============================================================
 
-
-# ============================================================
-# ORGANIZATION BASE SCHEMA
-# ============================================================
-
 class OrganizationBaseSchema(BaseModel):
 
     model_config = ConfigDict(
@@ -262,7 +262,7 @@ class OrganizationBaseSchema(BaseModel):
 
 
 # ============================================================
-# DEPARTMENTS
+# DEPARTMENT CREATE
 # ============================================================
 
 class DepartmentCreate(OrganizationBaseSchema):
@@ -291,16 +291,22 @@ class DepartmentCreate(OrganizationBaseSchema):
     is_active: bool = True
 
 
+# ============================================================
+# DEPARTMENT UPDATE
+# ============================================================
+
 class DepartmentUpdate(DepartmentCreate):
 
     pass
 
 
 # ============================================================
-# SUB-DEPARTMENTS
+# SUB DEPARTMENT CREATE
 # ============================================================
 
-class SubDepartmentCreate(OrganizationBaseSchema):
+class SubDepartmentCreate(
+    OrganizationBaseSchema
+):
 
     sub_department_id: str = Field(
         min_length=1,
@@ -319,13 +325,19 @@ class SubDepartmentCreate(OrganizationBaseSchema):
     is_active: bool = True
 
 
-class SubDepartmentUpdate(SubDepartmentCreate):
+# ============================================================
+# SUB DEPARTMENT UPDATE
+# ============================================================
+
+class SubDepartmentUpdate(
+    SubDepartmentCreate
+):
 
     pass
 
 
 # ============================================================
-# SITE MANAGEMENT
+# SITE CREATE
 # ============================================================
 
 class SiteCreate(OrganizationBaseSchema):
@@ -356,16 +368,22 @@ class SiteCreate(OrganizationBaseSchema):
     is_active: bool = True
 
 
+# ============================================================
+# SITE UPDATE
+# ============================================================
+
 class SiteUpdate(SiteCreate):
 
     pass
 
 
 # ============================================================
-# ROLES AND PERMISSIONS
+# ORGANIZATION ROLE CREATE
 # ============================================================
 
-class OrganizationRoleCreate(OrganizationBaseSchema):
+class OrganizationRoleCreate(
+    OrganizationBaseSchema
+):
 
     role_id: str = Field(
         min_length=1,
@@ -384,18 +402,19 @@ class OrganizationRoleCreate(OrganizationBaseSchema):
     is_active: bool = True
 
 
-class OrganizationRoleUpdate(OrganizationRoleCreate):
+# ============================================================
+# ORGANIZATION ROLE UPDATE
+# ============================================================
+
+class OrganizationRoleUpdate(
+    OrganizationRoleCreate
+):
 
     pass
 
 
 # ============================================================
-# SERVICE MANAGEMENT SCHEMAS
-# ============================================================
-
-
-# ============================================================
-# COMMON PRIORITY TYPE
+# SERVICE MANAGEMENT COMMON TYPES
 # ============================================================
 
 Priority = Literal[
@@ -407,20 +426,23 @@ Priority = Literal[
 
 
 # ============================================================
-# SERVICE MANAGEMENT BASE SCHEMA
+# COMMON SERVICE MANAGEMENT SCHEMA
 # ============================================================
 
 class CommonSchema(BaseModel):
 
     model_config = ConfigDict(
+
         from_attributes=True,
+
         str_strip_whitespace=True,
+
         extra="forbid",
     )
 
 
 # ============================================================
-# 1. SERVICE CATALOG
+# SERVICE CATALOG CREATE
 # ============================================================
 
 class ServiceCatalogCreate(CommonSchema):
@@ -451,12 +473,24 @@ class ServiceCatalogCreate(CommonSchema):
     is_active: bool = True
 
 
-class ServiceCatalogUpdate(ServiceCatalogCreate):
+# ============================================================
+# SERVICE CATALOG UPDATE
+# ============================================================
+
+class ServiceCatalogUpdate(
+    ServiceCatalogCreate
+):
 
     pass
 
 
-class ServiceCatalogResponse(ServiceCatalogCreate):
+# ============================================================
+# SERVICE CATALOG RESPONSE
+# ============================================================
+
+class ServiceCatalogResponse(
+    ServiceCatalogCreate
+):
 
     id: int
 
@@ -468,10 +502,12 @@ class ServiceCatalogResponse(ServiceCatalogCreate):
 
 
 # ============================================================
-# 2. TICKET CONFIGURATION
+# TICKET CONFIGURATION CREATE
 # ============================================================
 
-class TicketConfigurationCreate(CommonSchema):
+class TicketConfigurationCreate(
+    CommonSchema
+):
 
     config_key: str = Field(
         min_length=2,
@@ -491,12 +527,20 @@ class TicketConfigurationCreate(CommonSchema):
     is_active: bool = True
 
 
+# ============================================================
+# TICKET CONFIGURATION UPDATE
+# ============================================================
+
 class TicketConfigurationUpdate(
     TicketConfigurationCreate
 ):
 
     pass
 
+
+# ============================================================
+# TICKET CONFIGURATION RESPONSE
+# ============================================================
 
 class TicketConfigurationResponse(
     TicketConfigurationCreate
@@ -510,7 +554,7 @@ class TicketConfigurationResponse(
 
 
 # ============================================================
-# 3. SLA CONFIGURATION
+# SLA POLICY CREATE
 # ============================================================
 
 class SLAPolicyCreate(CommonSchema):
@@ -519,6 +563,8 @@ class SLAPolicyCreate(CommonSchema):
         min_length=2,
         max_length=150,
     )
+
+    # NULL department means global SLA policy.
 
     department_id: Optional[int] = Field(
         default=None,
@@ -535,7 +581,12 @@ class SLAPolicyCreate(CommonSchema):
         gt=0,
     )
 
+    # Critical / High / Medium / Low
+
     priority: Priority
+
+    # Response and resolution times
+    # must be provided in minutes.
 
     response_minutes: int = Field(
         gt=0,
@@ -557,6 +608,10 @@ class SLAPolicyCreate(CommonSchema):
 
     is_active: bool = True
 
+    # ========================================================
+    # VALIDATE SLA RESPONSE AND RESOLUTION TIMES
+    # ========================================================
+
     @model_validator(mode="after")
     def validate_sla_times(self):
 
@@ -573,10 +628,18 @@ class SLAPolicyCreate(CommonSchema):
         return self
 
 
+# ============================================================
+# SLA POLICY UPDATE
+# ============================================================
+
 class SLAPolicyUpdate(SLAPolicyCreate):
 
     pass
 
+
+# ============================================================
+# SLA POLICY RESPONSE
+# ============================================================
 
 class SLAPolicyResponse(SLAPolicyCreate):
 
@@ -588,7 +651,7 @@ class SLAPolicyResponse(SLAPolicyCreate):
 
 
 # ============================================================
-# 4. ESCALATION RULES
+# ESCALATION RULE CREATE
 # ============================================================
 
 class EscalationRuleCreate(CommonSchema):
@@ -598,27 +661,42 @@ class EscalationRuleCreate(CommonSchema):
         max_length=150,
     )
 
+    # NULL department means all departments.
+
     department_id: Optional[int] = Field(
         default=None,
         gt=0,
     )
+
+    # SAP PS / MM / FI / PM
 
     sub_department_id: Optional[int] = Field(
         default=None,
         gt=0,
     )
 
+    # NULL priority means all priorities.
+
     priority: Optional[Priority] = None
+
+    # Only three escalation levels.
 
     escalation_level: int = Field(
         ge=1,
         le=3,
     )
 
+    # SLA percentage or SLA breach.
+
     trigger_type: Literal[
         "SLA_PERCENTAGE",
         "SLA_BREACH",
     ] = "SLA_PERCENTAGE"
+
+    # Recommended:
+    # Level 1 = 50%
+    # Level 2 = 75%
+    # Level 3 = 100%
 
     trigger_percentage: Optional[int] = Field(
         default=None,
@@ -626,10 +704,15 @@ class EscalationRuleCreate(CommonSchema):
         le=100,
     )
 
+    # ========================================================
+    # ESCALATION RECIPIENTS
+    # ========================================================
+
     escalate_to_role: Literal[
         "agent",
         "manager",
         "admin",
+        "admin_manager",
     ]
 
     email_notification: bool = True
@@ -638,8 +721,15 @@ class EscalationRuleCreate(CommonSchema):
 
     is_active: bool = True
 
+    # ========================================================
+    # VALIDATE ESCALATION RULE
+    # ========================================================
+
     @model_validator(mode="after")
     def validate_trigger(self):
+
+        # Percentage is required for
+        # SLA_PERCENTAGE trigger type.
 
         if (
             self.trigger_type == "SLA_PERCENTAGE"
@@ -650,9 +740,15 @@ class EscalationRuleCreate(CommonSchema):
                 "Trigger percentage is required."
             )
 
+        # SLA breach occurs when the
+        # resolution deadline is reached.
+
         if self.trigger_type == "SLA_BREACH":
 
             self.trigger_percentage = None
+
+        # At least one notification
+        # channel must be selected.
 
         if not (
             self.email_notification
@@ -667,12 +763,20 @@ class EscalationRuleCreate(CommonSchema):
         return self
 
 
+# ============================================================
+# ESCALATION RULE UPDATE
+# ============================================================
+
 class EscalationRuleUpdate(
     EscalationRuleCreate
 ):
 
     pass
 
+
+# ============================================================
+# ESCALATION RULE RESPONSE
+# ============================================================
 
 class EscalationRuleResponse(
     EscalationRuleCreate
@@ -686,10 +790,12 @@ class EscalationRuleResponse(
 
 
 # ============================================================
-# 5. KNOWLEDGE BASE
+# KNOWLEDGE BASE CREATE
 # ============================================================
 
-class KnowledgeArticleCreate(CommonSchema):
+class KnowledgeArticleCreate(
+    CommonSchema
+):
 
     title: str = Field(
         min_length=3,
@@ -729,12 +835,20 @@ class KnowledgeArticleCreate(CommonSchema):
     ] = "Draft"
 
 
+# ============================================================
+# KNOWLEDGE BASE UPDATE
+# ============================================================
+
 class KnowledgeArticleUpdate(
     KnowledgeArticleCreate
 ):
 
     pass
 
+
+# ============================================================
+# KNOWLEDGE BASE RESPONSE
+# ============================================================
 
 class KnowledgeArticleResponse(
     KnowledgeArticleCreate
@@ -756,7 +870,7 @@ class KnowledgeArticleResponse(
 
 
 # ============================================================
-# 6. ANNOUNCEMENTS
+# ANNOUNCEMENT CREATE
 # ============================================================
 
 class AnnouncementCreate(CommonSchema):
@@ -808,11 +922,16 @@ class AnnouncementCreate(CommonSchema):
         "Archived",
     ] = "Draft"
 
+    # ========================================================
+    # VALIDATE ANNOUNCEMENT DATES
+    # ========================================================
+
     @model_validator(mode="after")
     def validate_dates(self):
 
         if (
             self.start_at.utcoffset() is None
+
             or self.end_at.utcoffset() is None
         ):
 
@@ -821,29 +940,46 @@ class AnnouncementCreate(CommonSchema):
                 "include a timezone."
             )
 
-        self.start_at = self.start_at.astimezone(
-            timezone.utc
+        self.start_at = (
+            self.start_at.astimezone(
+                timezone.utc
+            )
         )
 
-        self.end_at = self.end_at.astimezone(
-            timezone.utc
+        self.end_at = (
+            self.end_at.astimezone(
+                timezone.utc
+            )
         )
 
         if self.end_at <= self.start_at:
 
             raise ValueError(
-                "End date must be after start date."
+                "End date must be after "
+                "start date."
             )
 
         return self
 
 
-class AnnouncementUpdate(AnnouncementCreate):
+# ============================================================
+# ANNOUNCEMENT UPDATE
+# ============================================================
+
+class AnnouncementUpdate(
+    AnnouncementCreate
+):
 
     pass
 
 
-class AnnouncementResponse(AnnouncementCreate):
+# ============================================================
+# ANNOUNCEMENT RESPONSE
+# ============================================================
+
+class AnnouncementResponse(
+    AnnouncementCreate
+):
 
     id: int
 
@@ -854,3 +990,86 @@ class AnnouncementResponse(AnnouncementCreate):
     created_at: datetime
 
     updated_at: datetime
+
+
+# ============================================================
+# NOTIFICATION RESPONSE
+# ============================================================
+
+class NotificationResponse(BaseModel):
+
+    model_config = ConfigDict(
+        from_attributes=True,
+    )
+
+    id: int
+
+    ticket_id: int
+
+    ticket_number: str
+
+    subject: str
+
+    notification_type: str
+
+    title: str
+
+    message: str
+
+    is_read: bool
+
+    created_at: datetime
+
+    read_at: Optional[datetime] = None
+
+
+# ============================================================
+# NOTIFICATION LIST RESPONSE
+# ============================================================
+
+class NotificationListResponse(BaseModel):
+
+    items: list[NotificationResponse]
+
+    total: int
+
+    unread_count: int
+
+
+# ============================================================
+# NOTIFICATION UNREAD COUNT
+# ============================================================
+
+class NotificationUnreadCount(BaseModel):
+
+    unread_count: int
+
+
+# ============================================================
+# NOTIFICATION ACTION RESPONSE
+# ============================================================
+
+class NotificationActionResponse(BaseModel):
+
+    message: str
+
+    unread_count: int
+
+
+# ============================================================
+# TICKET ATTACHMENT RESPONSE
+# ============================================================
+
+class TicketAttachmentResponse(BaseModel):
+
+    id: int
+
+    filename: str
+
+    content_type: str
+
+    size_bytes: int
+
+    source: str
+
+    created_at: datetime

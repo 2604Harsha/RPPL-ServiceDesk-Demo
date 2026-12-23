@@ -1,0 +1,2203 @@
+
+/* ==========================================================
+   01. ESCALATION DESIGN TOKENS
+========================================================== */
+
+.department-manager-dashboard {
+  --esc-primary: #e11d48;
+  --esc-dark: #be123c;
+  --esc-heading: #881337;
+
+  --esc-light: #fff1f2;
+  --esc-soft: #ffe4e6;
+  --esc-border: #fecdd3;
+
+  --esc-text: #334155;
+  --esc-muted: #64748b;
+
+  --esc-indigo: #4f46e5;
+  --esc-violet: #8b5cf6;
+
+  --esc-gradient: linear-gradient(
+    135deg,
+    #be123c,
+    #e11d48,
+    #f43f5e
+  );
+
+  --esc-surface: linear-gradient(
+    145deg,
+    #ffffff,
+    #fff1f2
+  );
+
+  --esc-shadow:
+    0 8px 25px rgba(190, 18, 60, 0.07);
+
+  --esc-shadow-hover:
+    0 18px 35px -10px rgba(190, 18, 60, 0.22);
+
+  --esc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --esc-transition:
+    0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+/* ==========================================================
+   02. ESCALATED TICKETS STATISTICS CARD
+========================================================== */
+
+.department-manager-dashboard .manager-escalated-card {
+  --dept-card-accent: #e11d48;
+  --dept-card-glow: rgba(244, 63, 94, 0.16);
+
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  min-width: 0;
+  min-height: 142px;
+
+  padding: 20px;
+  gap: 12px;
+
+  border: 1px solid var(--esc-border);
+  border-radius: 20px;
+
+  background: var(--esc-surface);
+
+  color: var(--esc-text);
+
+  text-decoration: none;
+
+  overflow: hidden;
+
+  box-shadow: var(--esc-shadow);
+
+  animation:
+    rpplEscCardEnter 0.6s var(--esc-ease) backwards;
+
+  transition:
+    transform var(--esc-transition),
+    border-color var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+
+/* ==========================================================
+   03. ESCALATED CARD AMBIENT EFFECT
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalated-card::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -65px;
+  right: -45px;
+
+  width: 175px;
+  height: 175px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(244, 63, 94, 0.17),
+    transparent 72%
+  );
+
+  pointer-events: none;
+
+  transition:
+    transform 0.6s var(--esc-ease);
+}
+
+
+/* ==========================================================
+   04. ESCALATED CARD TOP ACCENT
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalated-card::after {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 16px;
+  right: 16px;
+
+  height: 3px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #e11d48,
+    #fb7185,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   05. ESCALATED CARD LABEL
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalated-card .agent-stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  color: var(--esc-dark);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.5;
+}
+
+
+/* ==========================================================
+   06. ESCALATED CARD ICON
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalated-card .agent-stat-top svg {
+  width: 42px;
+  height: 42px;
+
+  padding: 10px;
+
+  flex-shrink: 0;
+
+  border: 1px solid var(--esc-border);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    #ffe4e6,
+    #fecdd3
+  );
+
+  color: var(--esc-primary);
+
+  box-shadow:
+    0 5px 14px rgba(225, 29, 72, 0.12);
+
+  transition:
+    transform 0.45s var(--esc-ease),
+    box-shadow var(--esc-transition);
+}
+
+
+/* ==========================================================
+   07. ESCALATED TICKET COUNT
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalated-card > strong {
+  display: block;
+
+  color: var(--esc-primary);
+
+  font-size: clamp(29px, 3vw, 38px);
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -1.2px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.department-manager-dashboard
+.manager-escalated-card small {
+  display: flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: var(--esc-dark);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  line-height: 1.5;
+}
+
+.department-manager-dashboard
+.manager-escalated-card small svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   08. ESCALATED CARD HOVER
+========================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard
+  .manager-escalated-card:hover {
+    transform:
+      translateY(-6px)
+      rotateX(2deg);
+
+    border-color: #fda4af;
+
+    box-shadow: var(--esc-shadow-hover);
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card:hover::before {
+    transform: scale(1.5);
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card:hover .agent-stat-top svg {
+    transform:
+      perspective(350px)
+      rotateY(-12deg)
+      rotateZ(-6deg)
+      translateY(-3px);
+
+    box-shadow:
+      0 10px 20px rgba(225, 29, 72, 0.18);
+  }
+
+}
+
+.department-manager-dashboard
+.manager-escalated-card:active {
+  transform: scale(0.985);
+}
+
+
+/* ==========================================================
+   09. PREMIUM ESCALATION ALERT
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-alert {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 20px 22px;
+  margin: 0;
+
+  border: 1px solid var(--esc-border);
+  border-left: 4px solid var(--esc-primary);
+  border-radius: 18px;
+
+  background: linear-gradient(
+    110deg,
+    #fff1f2 0%,
+    #ffffff 65%,
+    #fff7f8 100%
+  );
+
+  overflow: hidden;
+
+  box-shadow: var(--esc-shadow);
+
+  animation:
+    rpplEscFadeUp 0.55s var(--esc-ease);
+
+  transition:
+    border-color var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-alert::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -100px;
+  right: -65px;
+
+  width: 240px;
+  height: 240px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(244, 63, 94, 0.10),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+.department-manager-dashboard
+.manager-escalation-alert:hover {
+  border-color: #fda4af;
+  border-left-color: var(--esc-primary);
+
+  box-shadow:
+    0 12px 28px rgba(190, 18, 60, 0.09);
+}
+
+
+/* ==========================================================
+   10. ESCALATION ALERT ICON
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-alert-icon {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+
+  width: 52px;
+  height: 52px;
+
+  flex-shrink: 0;
+
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 15px;
+
+  background: var(--esc-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 8px 18px rgba(225, 29, 72, 0.23);
+
+  transition:
+    transform var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-alert-icon svg {
+  width: 25px;
+  height: 25px;
+
+  flex-shrink: 0;
+}
+
+.department-manager-dashboard
+.manager-escalation-alert-icon::after {
+  content: "";
+
+  position: absolute;
+
+  inset: -5px;
+
+  border: 1px solid rgba(225, 29, 72, 0.20);
+  border-radius: 19px;
+
+  pointer-events: none;
+
+  animation:
+    rpplEscPulse 2.5s ease-out 3;
+}
+
+
+/* ==========================================================
+   11. ESCALATION ALERT CONTENT
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-alert-content {
+  flex: 1 1 220px;
+
+  min-width: 0;
+}
+
+.department-manager-dashboard
+.manager-escalation-alert-content h3 {
+  margin: 0 0 6px;
+
+  color: var(--esc-heading);
+
+  font-size: 16px;
+  font-weight: 800;
+
+  line-height: 1.4;
+  letter-spacing: -0.25px;
+
+  overflow-wrap: anywhere;
+}
+
+.department-manager-dashboard
+.manager-escalation-alert-content p {
+  margin: 0;
+
+  color: #9f1239;
+
+  font-size: 12.5px;
+  font-weight: 500;
+
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================================
+   12. VIEW ESCALATED TICKETS BUTTON
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-alert-link {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 42px;
+
+  padding: 11px 17px;
+
+  flex-shrink: 0;
+
+  border: 1px solid transparent;
+  border-radius: 11px;
+
+  background: var(--esc-gradient);
+
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  box-shadow:
+    0 6px 16px rgba(225, 29, 72, 0.20);
+
+  transition:
+    transform var(--esc-transition),
+    background var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-alert-link svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  transition:
+    transform var(--esc-transition);
+}
+
+
+/* ==========================================================
+   13. ESCALATION BUTTON SHINE EFFECT
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-alert-link::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 45%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.35),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition:
+    left 0.65s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link:hover {
+    background: linear-gradient(
+      135deg,
+      #9f1239,
+      #be123c,
+      #e11d48
+    );
+
+    color: #ffffff;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 10px 24px rgba(225, 29, 72, 0.27);
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link:hover::before {
+    left: 140%;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link:hover svg {
+    transform: translateX(3px);
+  }
+
+}
+
+.department-manager-dashboard
+.manager-escalation-alert-link:active {
+  transform: scale(0.97);
+}
+
+
+/* ==========================================================
+   14. ESCALATION QUICK ACCESS ICON
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-quick-icon {
+  --dept-quick-color: #e11d48;
+  --dept-quick-bg: #ffe4e6;
+
+  display: grid;
+  place-items: center;
+
+  width: 46px;
+  height: 46px;
+
+  flex-shrink: 0;
+
+  border: 1px solid var(--esc-border);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #fff1f2,
+    #ffe4e6
+  );
+
+  color: var(--esc-primary);
+
+  box-shadow:
+    0 5px 14px rgba(225, 29, 72, 0.09);
+
+  transition:
+    transform 0.45s var(--esc-ease),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-quick-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard
+  .agent-quick-panel > a:hover
+  .manager-escalation-quick-icon {
+    transform:
+      perspective(350px)
+      rotateY(-12deg)
+      rotateZ(-6deg);
+
+    box-shadow:
+      0 8px 18px rgba(225, 29, 72, 0.16);
+  }
+
+}
+
+
+/* ==========================================================
+   15. ESCALATION MAIN PANEL
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-panel {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  margin-top: 0;
+  padding: 24px;
+
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 22px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8faff
+  );
+
+  box-shadow:
+    0 8px 25px rgba(30, 41, 80, 0.07);
+
+  box-sizing: border-box;
+
+  animation:
+    rpplEscFadeUp 0.6s var(--esc-ease);
+
+  transition:
+    border-color var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 20px;
+  right: 20px;
+
+  height: 3px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #e11d48,
+    #fb7185,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==========================================================
+   16. ESCALATION PANEL HEADER
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-panel .agent-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  margin-bottom: 20px;
+  padding-bottom: 18px;
+
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel .agent-panel-heading h3 {
+  margin: 0 0 6px;
+
+  color: #17233d;
+
+  font-size: 19px;
+  font-weight: 800;
+
+  letter-spacing: -0.4px;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel .agent-panel-heading p {
+  margin: 0;
+
+  color: var(--esc-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ==========================================================
+   17. ESCALATION COUNT BADGE
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: 30px;
+
+  padding: 6px 12px;
+
+  border: 1px solid var(--esc-border);
+  border-radius: 999px;
+
+  background: var(--esc-light);
+
+  color: var(--esc-dark);
+
+  font-size: 11px;
+  font-weight: 800;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+.department-manager-dashboard
+.manager-escalation-count::before {
+  content: "";
+
+  width: 7px;
+  height: 7px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: var(--esc-primary);
+
+  box-shadow:
+    0 0 0 3px rgba(225, 29, 72, 0.10);
+}
+
+
+/* ==========================================================
+   18. ESCALATION FILTER TOOLBAR
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 14px;
+  margin: 0 0 18px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #f8fafc,
+    #f5f7ff
+  );
+
+  box-sizing: border-box;
+}
+
+
+/* ==========================================================
+   19. ESCALATION SEARCH BOX
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-search {
+  display: flex;
+  align-items: center;
+
+  flex: 1 1 220px;
+
+  gap: 10px;
+
+  width: auto;
+  min-width: 0;
+  min-height: 44px;
+
+  padding: 0 13px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  transition:
+    border-color var(--esc-transition),
+    box-shadow var(--esc-transition),
+    background var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-search > svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+
+  color: #64748b;
+
+  transition:
+    color var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-search:hover {
+  border-color: #a5b4fc;
+}
+
+.department-manager-dashboard
+.manager-escalation-search:focus-within {
+  border-color: #6366f1;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.10);
+}
+
+.department-manager-dashboard
+.manager-escalation-search:focus-within > svg {
+  color: var(--esc-indigo);
+}
+
+
+/* ==========================================================
+   20. SEARCH INPUT
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-search input {
+  display: block;
+
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+
+  outline: none;
+
+  background: transparent;
+
+  color: #17233d;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+
+  box-shadow: none;
+}
+
+.department-manager-dashboard
+.manager-escalation-search input:focus,
+.department-manager-dashboard
+.manager-escalation-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.department-manager-dashboard
+.manager-escalation-search input::placeholder {
+  color: #94a3b8;
+
+  font-size: 12px;
+  font-weight: 400;
+}
+
+
+/* ==========================================================
+   21. ESCALATION FILTER DROPDOWNS
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-filters select {
+  appearance: none;
+  -webkit-appearance: none;
+
+  min-width: 150px;
+  max-width: 100%;
+  height: 44px;
+
+  padding: 0 35px 0 13px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 10px;
+
+  background-color: #ffffff;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 15px;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-filters select:hover {
+  border-color: #a5b4fc;
+}
+
+.department-manager-dashboard
+.manager-escalation-filters select:focus {
+  border-color: #6366f1;
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 4px rgba(99, 102, 241, 0.10);
+}
+
+.department-manager-dashboard
+.manager-escalation-filters select option {
+  background: #ffffff;
+  color: #17233d;
+}
+
+
+/* ==========================================================
+   22. ESCALATION FILTER BUTTONS
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-filters button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 44px;
+
+  padding: 10px 15px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+
+  transition:
+    background var(--esc-transition),
+    color var(--esc-transition),
+    transform var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-filters button:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+  );
+
+  color: #ffffff;
+
+  border-color: transparent;
+
+  box-shadow:
+    0 6px 15px rgba(79, 70, 229, 0.18);
+}
+
+.department-manager-dashboard
+.manager-escalation-filters button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.department-manager-dashboard
+.manager-escalation-filters button svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   23. DISABLED FILTER STATES
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-filters :is(
+  button,
+  input,
+  select
+):disabled {
+  opacity: 0.55;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* ==========================================================
+   24. ESCALATION TABLE WRAPPER
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-panel .agent-table-wrap {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  overflow-x: auto;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+
+  background: #ffffff;
+
+  overscroll-behavior-x: contain;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel
+.agent-table-wrap::-webkit-scrollbar {
+  height: 7px;
+  width: 7px;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel
+.agent-table-wrap::-webkit-scrollbar-track {
+  background: #f1f5f9;
+
+  border-radius: 999px;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel
+.agent-table-wrap::-webkit-scrollbar-thumb {
+  background: #a5b4fc;
+
+  border-radius: 999px;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel
+.agent-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #818cf8;
+}
+
+
+/* ==========================================================
+   25. ESCALATION TABLE
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-table {
+  width: 100%;
+  min-width: 1050px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: auto;
+
+  background: #ffffff;
+
+  color: var(--esc-text);
+}
+
+
+/* ==========================================================
+   26. ESCALATION TABLE HEADER
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-table thead {
+  background: #eef2ff;
+}
+
+.department-manager-dashboard
+.manager-escalation-table th {
+  padding: 15px 14px;
+
+  border-bottom: 1px solid #dbe4f5;
+
+  background: linear-gradient(
+    180deg,
+    #f1f5ff,
+    #e9edfb
+  );
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  line-height: 1.5;
+  letter-spacing: 0.35px;
+
+  text-align: left;
+  vertical-align: middle;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+}
+
+.department-manager-dashboard
+.manager-escalation-table th:first-child {
+  padding-left: 18px;
+}
+
+.department-manager-dashboard
+.manager-escalation-table th:last-child {
+  padding-right: 18px;
+}
+
+
+/* ==========================================================
+   27. ESCALATION TABLE BODY
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-table td {
+  padding: 15px 14px;
+
+  border-bottom: 1px solid #edf0f5;
+
+  background: transparent;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+
+  text-align: left;
+  vertical-align: middle;
+
+  white-space: nowrap;
+}
+
+.department-manager-dashboard
+.manager-escalation-table td:first-child {
+  padding-left: 18px;
+}
+
+.department-manager-dashboard
+.manager-escalation-table td:last-child {
+  padding-right: 18px;
+}
+
+.department-manager-dashboard
+.manager-escalation-table td strong {
+  color: #17233d;
+
+  font-weight: 700;
+}
+
+.department-manager-dashboard
+.manager-escalation-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* ==========================================================
+   28. TABLE ROW HOVER
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-table tbody tr {
+  transition:
+    background-color var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-table tbody tr:nth-child(even) {
+  background: #fafbff;
+}
+
+.department-manager-dashboard
+.manager-escalation-table tbody tr:hover {
+  background: #fff1f2;
+}
+
+.department-manager-dashboard
+.manager-escalation-table tbody tr:focus-within {
+  background: #fff1f2;
+}
+
+
+/* ==========================================================
+   29. TABLE ACTION COLUMN
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-table th:last-child,
+.department-manager-dashboard
+.manager-escalation-table td:last-child {
+  width: 105px;
+  min-width: 105px;
+
+  text-align: center;
+  vertical-align: middle;
+}
+
+
+/* ==========================================================
+   30. ESCALATION STATUS BADGE
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 27px;
+
+  padding: 5px 10px;
+
+  border: 1px solid var(--esc-border);
+  border-radius: 8px;
+
+  background: linear-gradient(
+    145deg,
+    #fff1f2,
+    #ffe4e6
+  );
+
+  color: var(--esc-dark);
+
+  font-size: 10.5px;
+  font-weight: 750;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+.department-manager-dashboard
+.manager-escalation-badge svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   31. OVERDUE DURATION
+========================================================== */
+
+.department-manager-dashboard
+.manager-overdue-text {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  border: 1px solid rgba(225, 29, 72, 0.12);
+  border-radius: 7px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  line-height: 1.4;
+
+  font-variant-numeric: tabular-nums;
+
+  white-space: nowrap;
+}
+
+.department-manager-dashboard
+.manager-overdue-text svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================
+   32. PREMIUM VIEW TICKET BUTTON
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-table .agent-view-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-width: 72px;
+  min-height: 33px;
+
+  padding: 7px 11px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    145deg,
+    #eef2ff,
+    #e0e7ff
+  );
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    background var(--esc-transition),
+    color var(--esc-transition),
+    transform var(--esc-transition),
+    box-shadow var(--esc-transition);
+}
+
+.department-manager-dashboard
+.manager-escalation-table .agent-view-link svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .department-manager-dashboard
+  .manager-escalation-table .agent-view-link:hover {
+    background: linear-gradient(
+      135deg,
+      #4f46e5,
+      #7c3aed
+    );
+
+    border-color: transparent;
+
+    color: #ffffff;
+
+    transform: translateY(-2px);
+
+    box-shadow:
+      0 6px 15px rgba(79, 70, 229, 0.20);
+  }
+
+}
+
+
+/* ==========================================================
+   33. ESCALATION EMPTY STATE
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-table td[colspan] {
+  height: 160px;
+
+  padding: 35px 20px;
+
+  background: #ffffff;
+
+  color: var(--esc-muted);
+
+  font-size: 13px;
+  font-weight: 500;
+
+  text-align: center;
+  vertical-align: middle;
+
+  white-space: normal;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel :is(
+  .agent-empty-state,
+  .empty-state
+) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 180px;
+
+  padding: 25px;
+
+  color: #64748b;
+
+  text-align: center;
+
+  font-size: 13px;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel :is(
+  .agent-empty-state,
+  .empty-state
+) svg {
+  width: 38px;
+  height: 38px;
+
+  color: #a5b4fc;
+}
+
+
+/* ==========================================================
+   34. ESCALATION LOADING STATE
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-panel .agent-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 14px;
+
+  min-height: 200px;
+
+  padding: 25px;
+
+  color: var(--esc-muted);
+
+  font-size: 13px;
+  font-weight: 600;
+
+  text-align: center;
+}
+
+.department-manager-dashboard
+.manager-escalation-panel .agent-loading::before {
+  content: "";
+
+  width: 34px;
+  height: 34px;
+
+  border: 3px solid #ffe4e6;
+  border-top-color: var(--esc-primary);
+
+  border-radius: 50%;
+
+  animation:
+    rpplEscSpin 0.8s linear infinite;
+}
+
+
+/* ==========================================================
+   35. OPTIONAL ESCALATION PRIORITY COLORS
+========================================================== */
+
+.department-manager-dashboard
+.manager-escalation-badge.critical {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.department-manager-dashboard
+.manager-escalation-badge.high {
+  border-color: #fed7aa;
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.department-manager-dashboard
+.manager-escalation-badge.medium {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #b45309;
+}
+
+.department-manager-dashboard
+.manager-escalation-badge.low {
+  border-color: #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+}
+
+
+/* ==========================================================
+   36. KEYBOARD ACCESSIBILITY
+========================================================== */
+
+.department-manager-dashboard :is(
+  .manager-escalated-card,
+  .manager-escalation-alert-link,
+  .manager-escalation-filters button,
+  .manager-escalation-filters select,
+  .manager-escalation-table .agent-view-link
+):focus-visible {
+  outline: 2px solid #6366f1;
+
+  outline-offset: 3px;
+}
+
+
+/* ==========================================================
+   37. ESCALATION ANIMATION LIBRARY
+========================================================== */
+
+@keyframes rpplEscFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+@keyframes rpplEscCardEnter {
+  from {
+    opacity: 0;
+
+    transform:
+      translateY(20px)
+      scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+
+    transform:
+      translateY(0)
+      scale(1);
+  }
+}
+
+
+@keyframes rpplEscPulse {
+  0% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+
+  70% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+
+
+@keyframes rpplEscSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================================
+   38. LARGE DESKTOP RESPONSIVE
+========================================================== */
+
+@media (min-width: 1500px) {
+
+  .department-manager-dashboard
+  .manager-escalated-card {
+    min-height: 155px;
+
+    padding: 24px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card > strong {
+    font-size: 40px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-panel {
+    padding: 28px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert {
+    padding: 23px 25px;
+  }
+
+}
+
+
+/* ==========================================================
+   39. LAPTOP RESPONSIVE
+========================================================== */
+
+@media (max-width: 1200px) {
+
+  .department-manager-dashboard
+  .manager-escalated-card {
+    min-height: 135px;
+
+    padding: 17px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card .agent-stat-top svg {
+    width: 36px;
+    height: 36px;
+
+    padding: 9px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-panel {
+    padding: 21px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-table th,
+  .department-manager-dashboard
+  .manager-escalation-table td {
+    padding: 13px 12px;
+  }
+
+}
+
+
+/* ==========================================================
+   40. TABLET RESPONSIVE
+========================================================== */
+
+@media (max-width: 900px) {
+
+  .department-manager-dashboard
+  .manager-escalation-alert {
+    gap: 14px;
+
+    padding: 18px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-icon {
+    width: 46px;
+    height: 46px;
+
+    border-radius: 13px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-filters {
+    gap: 10px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-search {
+    flex-basis: 100%;
+  }
+
+}
+
+
+/* ==========================================================
+   41. MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 768px) {
+
+  .department-manager-dashboard
+  .manager-escalated-card {
+    min-height: 120px;
+
+    padding: 15px;
+
+    border-radius: 17px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card > strong {
+    font-size: 29px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert {
+    align-items: flex-start;
+
+    padding: 16px;
+
+    border-radius: 15px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-content {
+    flex-basis: 160px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-content h3 {
+    font-size: 14px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-content p {
+    font-size: 12px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link {
+    width: 100%;
+    min-height: 42px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-panel {
+    padding: 18px;
+
+    border-radius: 18px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-panel .agent-panel-heading {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gap: 12px;
+
+    padding-bottom: 15px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-filters {
+    flex-direction: column;
+    align-items: stretch;
+
+    gap: 10px;
+
+    padding: 12px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-search {
+    flex: 0 0 auto;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-filters select,
+  .department-manager-dashboard
+  .manager-escalation-filters button {
+    width: 100%;
+    min-width: 0;
+  }
+
+}
+
+
+/* ==========================================================
+   42. SMALL MOBILE RESPONSIVE
+========================================================== */
+
+@media (max-width: 480px) {
+
+  .department-manager-dashboard
+  .manager-escalated-card {
+    min-height: 112px;
+
+    padding: 12px;
+
+    border-radius: 15px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card .agent-stat-top {
+    font-size: 10.5px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card .agent-stat-top svg {
+    width: 30px;
+    height: 30px;
+
+    padding: 7px;
+
+    border-radius: 9px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card > strong {
+    font-size: 27px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card small {
+    font-size: 10px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert {
+    gap: 12px;
+
+    padding: 14px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-icon {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 11px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-content {
+    flex-basis: 120px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-panel {
+    padding: 14px;
+
+    border-radius: 16px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-panel
+  .agent-panel-heading h3 {
+    font-size: 16px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-quick-icon {
+    width: 38px;
+    height: 38px;
+
+    border-radius: 11px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-quick-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-count {
+    font-size: 10px;
+  }
+
+}
+
+
+/* ==========================================================
+   43. TOUCH SCREEN OPTIMIZATION
+========================================================== */
+
+@media (hover: none), (pointer: coarse) {
+
+  .department-manager-dashboard
+  .manager-escalated-card:hover,
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link:hover,
+
+  .department-manager-dashboard
+  .manager-escalation-table .agent-view-link:hover,
+
+  .department-manager-dashboard
+  .manager-escalated-card:hover .agent-stat-top svg,
+
+  .department-manager-dashboard
+  .agent-quick-panel > a:hover
+  .manager-escalation-quick-icon {
+    transform: none;
+  }
+
+}
+
+
+/* ==========================================================
+   44. REDUCED MOTION ACCESSIBILITY
+========================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .department-manager-dashboard :is(
+    .manager-escalated-card,
+    .manager-escalation-alert,
+    .manager-escalation-panel,
+    .manager-escalation-quick-icon
+  ),
+
+  .department-manager-dashboard :is(
+    .manager-escalated-card,
+    .manager-escalation-alert,
+    .manager-escalation-panel,
+    .manager-escalation-quick-icon
+  ) *,
+
+  .department-manager-dashboard :is(
+    .manager-escalated-card,
+    .manager-escalation-alert,
+    .manager-escalation-panel
+  )::before,
+
+  .department-manager-dashboard :is(
+    .manager-escalated-card,
+    .manager-escalation-alert,
+    .manager-escalation-panel
+  )::after,
+
+  .department-manager-dashboard
+  .manager-escalation-alert-icon::after,
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link::before,
+
+  .department-manager-dashboard
+  .manager-escalation-panel .agent-loading::before {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .department-manager-dashboard
+  .manager-escalated-card:hover,
+
+  .department-manager-dashboard
+  .manager-escalated-card:hover .agent-stat-top svg,
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link:hover,
+
+  .department-manager-dashboard
+  .manager-escalation-table .agent-view-link:hover,
+
+  .department-manager-dashboard
+  .agent-quick-panel > a:hover
+  .manager-escalation-quick-icon {
+    transform: none !important;
+  }
+
+}
+
+
+/* ==========================================================
+   45. PRINT OPTIMIZATION
+========================================================== */
+
+@media print {
+
+  .department-manager-dashboard :is(
+    .manager-escalated-card,
+    .manager-escalation-alert,
+    .manager-escalation-panel
+  ) {
+    background: #ffffff !important;
+
+    box-shadow: none !important;
+
+    animation: none !important;
+
+    break-inside: avoid;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-alert-link,
+
+  .department-manager-dashboard
+  .manager-escalation-filters,
+
+  .department-manager-dashboard
+  .manager-escalation-table .agent-view-link {
+    display: none !important;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-panel .agent-table-wrap {
+    overflow: visible;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-table {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .department-manager-dashboard
+  .manager-escalation-table th,
+
+  .department-manager-dashboard
+  .manager-escalation-table td {
+    padding: 8px;
+
+    font-size: 9px;
+
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+  }
+
+}
+
+/* ==========================================
+   COMPACT SEARCH AND PRIORITY BARS
+========================================== */
+
+.department-manager-dashboard
+.manager-escalation-panel
+.manager-escalation-filters {
+  display: flex !important;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+/* SEARCH BAR */
+
+.department-manager-dashboard
+.manager-escalation-filters
+.manager-escalation-search {
+  flex: 0 1 320px !important;
+  width: 320px !important;
+  max-width: 100%;
+  min-width: 0 !important;
+  height: 36px !important;
+  padding: 0 12px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+.department-manager-dashboard
+.manager-escalation-search input {
+  height: 100% !important;
+  min-width: 0;
+  font-size: 12px;
+}
+
+/* PRIORITY DROPDOWN */
+
+.department-manager-dashboard
+.manager-escalation-filters > select {
+  flex: 0 1 150px !important;
+  width: 150px !important;
+  min-width: 0 !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  font-size: 12px;
+  border-radius: 8px;
+  box-sizing: border-box;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 768px) {
+
+  .department-manager-dashboard
+  .manager-escalation-filters
+  .manager-escalation-search,
+
+  .department-manager-dashboard
+  .manager-escalation-filters > select {
+    flex: 1 1 100% !important;
+    width: 100% !important;
+  }
+
+}

@@ -13,13 +13,6 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 
 from database import get_db
-
-from models import (
-    User,
-    Department,
-    SubDepartment,
-)
-
 from security import require_admin
 
 from department_services import (
@@ -29,6 +22,9 @@ from department_services import (
 )
 
 from models import (
+    User,
+    Department,
+    SubDepartment,
     ServiceCatalog,
     TicketConfiguration,
     SLAPolicy,
@@ -40,26 +36,21 @@ from models import (
 from schemas import (
     ServiceCatalogCreate,
     ServiceCatalogResponse,
-
     TicketConfigurationCreate,
     TicketConfigurationResponse,
-
     SLAPolicyCreate,
     SLAPolicyResponse,
-
     EscalationRuleCreate,
     EscalationRuleResponse,
-
     KnowledgeArticleCreate,
     KnowledgeArticleResponse,
-
     AnnouncementCreate,
     AnnouncementResponse,
 )
 
 
 # ============================================================
-# ROUTER - ADMIN ONLY
+# SERVICE MANAGEMENT ROUTER
 # ============================================================
 
 router = APIRouter(
@@ -77,17 +68,12 @@ router = APIRouter(
 
 def utc_now():
 
-    return datetime.now(
-        timezone.utc
-    )
+    return datetime.now(timezone.utc)
 
 
 def generate_code(prefix):
 
-    return (
-        f"{prefix}-"
-        f"{uuid4().hex[:12].upper()}"
-    )
+    return f"{prefix}-{uuid4().hex[:12].upper()}"
 
 
 def get_record(
@@ -162,7 +148,7 @@ def update_record(
 
 
 # ============================================================
-# VALIDATE DEPARTMENT AND SUB-DEPARTMENT
+# VALIDATE DEPARTMENT AND SAP MODULE
 # ============================================================
 
 def validate_department(
@@ -180,7 +166,10 @@ def validate_department(
             department_id,
         )
 
-        if not department or not department.is_active:
+        if (
+            not department
+            or not department.is_active
+        ):
 
             raise HTTPException(
                 status_code=400,
@@ -210,8 +199,8 @@ def validate_department(
             raise HTTPException(
                 status_code=400,
                 detail=(
-                    "Invalid sub-department "
-                    "or department mismatch."
+                    "Invalid sub-department or "
+                    "department mismatch."
                 ),
             )
 
@@ -219,7 +208,7 @@ def validate_department(
 
 
 # ============================================================
-# VALIDATE AGENT
+# VALIDATE DEFAULT AGENT
 # ============================================================
 
 def validate_agent(
@@ -256,15 +245,12 @@ def validate_agent(
 
         raise HTTPException(
             status_code=400,
-            detail=(
-                "Agent does not belong "
-                "to selected SAP module."
-            ),
+            detail="Agent does not belong to selected SAP module.",
         )
 
 
 # ============================================================
-# SERVICE CATALOG VALIDATION
+# VALIDATE SERVICE CATALOG
 # ============================================================
 
 def validate_service(
@@ -277,7 +263,6 @@ def validate_service(
         db.query(Department)
         .filter(
             Department.id == data.department_id,
-
             Department.is_active.is_(True),
         )
         .with_for_update()
@@ -301,7 +286,8 @@ def validate_service(
         department.code
     )
 
-    # Reserved internal category.
+    # Prevent Unclassified from being created
+    # as a service catalog entry.
 
     if normalize(data.service_name) == "UNCLASSIFIED":
 
@@ -310,7 +296,9 @@ def validate_service(
             detail="Unclassified is a reserved category.",
         )
 
-    # SAP services must belong to a valid SAP module.
+    # ========================================================
+    # SAP MODULE VALIDATION
+    # ========================================================
 
     if code == "SAP":
 
@@ -319,7 +307,9 @@ def validate_service(
                 SubDepartment,
                 data.sub_department_id,
             )
+
             if data.sub_department_id
+
             else None
         )
 
@@ -339,17 +329,17 @@ def validate_service(
 
         raise HTTPException(
             status_code=400,
-            detail=(
-                "SAP module is not applicable "
-                "to this department."
-            ),
+            detail="SAP module is not applicable to this department.",
         )
 
-    # Preserve historical ticket categories.
+    # Preserve existing ticket category references.
 
     if record is not None and (
+
         record.service_name != data.service_name
+
         or record.department_id != data.department_id
+
         or record.sub_department_id != data.sub_department_id
     ):
 
@@ -357,18 +347,24 @@ def validate_service(
             status_code=409,
             detail=(
                 "Service name, department and module cannot "
-                "be changed. Deactivate the old service "
-                "and create a new service."
+                "be changed. Deactivate the old service and "
+                "create a new service."
             ),
         )
 
-    # Prevent duplicate service names.
+    # ========================================================
+    # PREVENT DUPLICATE SERVICES
+    # ========================================================
 
-    query = db.query(ServiceCatalog).filter(
-        ServiceCatalog.department_id == data.department_id,
+    query = (
+        db.query(ServiceCatalog)
+        .filter(
+            ServiceCatalog.department_id
+            == data.department_id,
 
-        ServiceCatalog.sub_department_id
-        == data.sub_department_id,
+            ServiceCatalog.sub_department_id
+            == data.sub_department_id,
+        )
     )
 
     if record is not None:
@@ -379,15 +375,16 @@ def validate_service(
 
     for service in query.all():
 
-        if normalize(
-            service.service_name
-        ) == normalize(data.service_name):
+        if (
+            normalize(service.service_name)
+            == normalize(data.service_name)
+        ):
 
             raise HTTPException(
                 status_code=409,
                 detail=(
-                    "Service already exists "
-                    "in this department or module."
+                    "Service already exists in "
+                    "this department or module."
                 ),
             )
 
@@ -400,7 +397,7 @@ def validate_service(
 
 
 # ============================================================
-# TICKET CONFIGURATION VALIDATION
+# VALIDATE TICKET CONFIGURATION
 # ============================================================
 
 def validate_ticket_configuration(
@@ -437,6 +434,7 @@ def validate_ticket_configuration(
             or any(
                 not isinstance(item, str)
                 or not item.strip()
+
                 for item in value
             )
         ):
@@ -444,8 +442,8 @@ def validate_ticket_configuration(
             raise HTTPException(
                 status_code=422,
                 detail=(
-                    "Configuration value must be "
-                    "a non-empty list of text values."
+                    "Configuration value must be a "
+                    "non-empty list of text values."
                 ),
             )
 
@@ -454,14 +452,16 @@ def validate_ticket_configuration(
             for item in value
         ]
 
-        if len(normalized_values) != len(
-            set(normalized_values)
-        ):
+        if len(normalized_values) != len(set(normalized_values)):
 
             raise HTTPException(
                 status_code=422,
                 detail="Duplicate configuration values are not allowed.",
             )
+
+    # ========================================================
+    # AUTOMATIC TICKET BEHAVIOUR
+    # ========================================================
 
     if data.config_key in {
         "auto_assignment",
@@ -507,7 +507,7 @@ def validate_ticket_configuration(
 
 
 # ============================================================
-# SLA VALIDATION
+# VALIDATE SLA POLICY
 # ============================================================
 
 def validate_sla_policy(
@@ -522,6 +522,10 @@ def validate_sla_policy(
         data.sub_department_id,
     )
 
+    # ========================================================
+    # VALIDATE SERVICE-SPECIFIC SLA
+    # ========================================================
+
     if data.service_id is not None:
 
         service = get_record(
@@ -530,7 +534,10 @@ def validate_sla_policy(
             data.service_id,
         )
 
-        if data.is_active and not service.is_active:
+        if (
+            data.is_active
+            and not service.is_active
+        ):
 
             raise HTTPException(
                 status_code=400,
@@ -538,8 +545,12 @@ def validate_sla_policy(
             )
 
         if (
-            service.department_id != data.department_id
-            or service.sub_department_id != data.sub_department_id
+
+            service.department_id
+            != data.department_id
+
+            or service.sub_department_id
+            != data.sub_department_id
         ):
 
             raise HTTPException(
@@ -553,19 +564,25 @@ def validate_sla_policy(
     if not data.is_active:
         return
 
-    # Only one active SLA per scope and priority.
+    # ========================================================
+    # PREVENT DUPLICATE ACTIVE SLA POLICIES
+    # ========================================================
 
-    query = db.query(SLAPolicy).filter(
-        SLAPolicy.is_active.is_(True),
+    query = (
+        db.query(SLAPolicy)
+        .filter(
+            SLAPolicy.is_active.is_(True),
 
-        SLAPolicy.priority == data.priority,
+            SLAPolicy.priority == data.priority,
 
-        SLAPolicy.department_id == data.department_id,
+            SLAPolicy.department_id
+            == data.department_id,
 
-        SLAPolicy.sub_department_id
-        == data.sub_department_id,
+            SLAPolicy.sub_department_id
+            == data.sub_department_id,
 
-        SLAPolicy.service_id == data.service_id,
+            SLAPolicy.service_id == data.service_id,
+        )
     )
 
     if record is not None:
@@ -586,7 +603,7 @@ def validate_sla_policy(
 
 
 # ============================================================
-# RESOURCE VALIDATION
+# VALIDATE SERVICE MANAGEMENT RESOURCE
 # ============================================================
 
 def validate_resource(
@@ -619,8 +636,60 @@ def validate_resource(
             record,
         )
 
+    # ========================================================
+    # VALIDATE ESCALATION RULE
+    # ========================================================
+
+    elif model is EscalationRule:
+
+        validate_department(
+            db,
+            data.department_id,
+            data.sub_department_id,
+        )
+
+        if data.is_active:
+
+            query = (
+                db.query(EscalationRule)
+                .filter(
+                    EscalationRule.is_active.is_(True),
+
+                    EscalationRule.department_id
+                    == data.department_id,
+
+                    EscalationRule.sub_department_id
+                    == data.sub_department_id,
+
+                    EscalationRule.priority
+                    == data.priority,
+
+                    EscalationRule.escalation_level
+                    == data.escalation_level,
+                )
+            )
+
+            if record is not None:
+
+                query = query.filter(
+                    EscalationRule.id != record.id
+                )
+
+            if query.first():
+
+                raise HTTPException(
+                    status_code=409,
+                    detail=(
+                        "An active escalation rule already "
+                        "exists for this level and scope."
+                    ),
+                )
+
+    # ========================================================
+    # KNOWLEDGE BASE AND ANNOUNCEMENT VALIDATION
+    # ========================================================
+
     elif model in (
-        EscalationRule,
         KnowledgeArticle,
         Announcement,
     ):
@@ -644,7 +713,7 @@ def validate_resource(
 
 
 # ============================================================
-# DROPDOWN OPTIONS
+# GET SERVICE MANAGEMENT OPTIONS
 # ============================================================
 
 @router.get("/options")
@@ -667,10 +736,13 @@ def get_service_management_options(
         db.query(SubDepartment)
         .join(
             Department,
-            Department.id == SubDepartment.department_id,
+
+            Department.id
+            == SubDepartment.department_id,
         )
         .filter(
             SubDepartment.is_active.is_(True),
+
             Department.is_active.is_(True),
         )
         .order_by(
@@ -683,6 +755,7 @@ def get_service_management_options(
         db.query(User)
         .filter(
             User.role == "agent",
+
             User.is_active.is_(True),
         )
         .order_by(
@@ -704,11 +777,13 @@ def get_service_management_options(
 
     active_department_ids = {
         department.id
+
         for department in departments
     }
 
     active_module_ids = {
         module.id
+
         for module in modules
     }
 
@@ -720,6 +795,7 @@ def get_service_management_options(
                 "name": item.name,
                 "code": item.code,
             }
+
             for item in departments
         ],
 
@@ -729,37 +805,67 @@ def get_service_management_options(
                 "name": item.name,
                 "department_id": item.department_id,
             }
+
             for item in modules
         ],
 
         "agents": [
             {
                 "id": item.id,
+
                 "full_name": item.full_name,
-                "department_id": item.department_id,
-                "sub_department_id": item.sub_department_id,
+
+                "department_id":
+                    item.department_id,
+
+                "sub_department_id":
+                    item.sub_department_id,
             }
+
             for item in agents
-            if item.department_id in active_department_ids
-            and (
-                item.sub_department_id is None
-                or item.sub_department_id in active_module_ids
+
+            if (
+                item.department_id
+                in active_department_ids
+
+                and (
+                    item.sub_department_id is None
+
+                    or item.sub_department_id
+                    in active_module_ids
+                )
             )
         ],
 
         "services": [
             {
                 "id": item.id,
-                "service_name": item.service_name,
-                "service_code": item.service_code,
-                "department_id": item.department_id,
-                "sub_department_id": item.sub_department_id,
+
+                "service_name":
+                    item.service_name,
+
+                "service_code":
+                    item.service_code,
+
+                "department_id":
+                    item.department_id,
+
+                "sub_department_id":
+                    item.sub_department_id,
             }
+
             for item in services
-            if item.department_id in active_department_ids
-            and (
-                item.sub_department_id is None
-                or item.sub_department_id in active_module_ids
+
+            if (
+                item.department_id
+                in active_department_ids
+
+                and (
+                    item.sub_department_id is None
+
+                    or item.sub_department_id
+                    in active_module_ids
+                )
             )
         ],
 
@@ -775,11 +881,20 @@ def get_service_management_options(
             "manager",
             "admin",
         ],
+
+        # Dedicated roles for escalation recipients.
+
+        "escalation_roles": [
+            "agent",
+            "manager",
+            "admin",
+            "admin_manager",
+        ],
     }
 
 
 # ============================================================
-# SERVICE CATALOG - LIST AND FILTER
+# GET SERVICE CATALOG
 # ============================================================
 
 @router.get(
@@ -787,6 +902,7 @@ def get_service_management_options(
     response_model=list[ServiceCatalogResponse],
 )
 def get_services(
+
     department_id: int | None = None,
 
     sub_department_id: int | None = None,
@@ -795,21 +911,28 @@ def get_services(
 
     search: str | None = None,
 
-    skip: int = Query(0, ge=0),
+    skip: int = Query(
+        0,
+        ge=0,
+    ),
 
-    limit: int = Query(100, ge=1, le=500),
+    limit: int = Query(
+        100,
+        ge=1,
+        le=500,
+    ),
 
     db: Session = Depends(get_db),
+
 ):
 
-    query = db.query(
-        ServiceCatalog
-    )
+    query = db.query(ServiceCatalog)
 
     if department_id is not None:
 
         query = query.filter(
-            ServiceCatalog.department_id == department_id
+            ServiceCatalog.department_id
+            == department_id
         )
 
     if sub_department_id is not None:
@@ -838,7 +961,8 @@ def get_services(
         )
 
     return (
-        query.order_by(
+        query
+        .order_by(
             ServiceCatalog.id.desc()
         )
         .offset(skip)
@@ -848,7 +972,7 @@ def get_services(
 
 
 # ============================================================
-# REUSABLE CRUD ROUTES
+# REGISTER COMMON CRUD ENDPOINTS
 # ============================================================
 
 def register_resource(
@@ -862,36 +986,54 @@ def register_resource(
 ):
 
     # ========================================================
-    # GET ALL RECORDS
+    # LIST RECORDS
     # ========================================================
 
     def list_items(
+
         search: str | None = None,
 
-        skip: int = Query(0, ge=0),
+        skip: int = Query(
+            0,
+            ge=0,
+        ),
 
-        limit: int = Query(100, ge=1, le=500),
+        limit: int = Query(
+            100,
+            ge=1,
+            le=500,
+        ),
 
         db: Session = Depends(get_db),
+
     ):
 
         query = db.query(model)
 
-        if search and search.strip() and search_fields:
+        if (
+            search
+            and search.strip()
+            and search_fields
+        ):
 
             pattern = f"%{search.strip()}%"
 
             query = query.filter(
                 or_(
                     *[
-                        getattr(model, field).ilike(pattern)
+                        getattr(
+                            model,
+                            field,
+                        ).ilike(pattern)
+
                         for field in search_fields
                     ]
                 )
             )
 
         return (
-            query.order_by(
+            query
+            .order_by(
                 model.id.desc()
             )
             .offset(skip)
@@ -905,9 +1047,7 @@ def register_resource(
 
     def create_item(
         data: create_schema,
-
         db: Session = Depends(get_db),
-
         admin: User = Depends(require_admin),
     ):
 
@@ -935,7 +1075,9 @@ def register_resource(
 
             values["published_at"] = (
                 utc_now()
+
                 if data.status == "Published"
+
                 else None
             )
 
@@ -947,9 +1089,7 @@ def register_resource(
 
             values["created_by"] = admin.id
 
-        record = model(
-            **values
-        )
+        record = model(**values)
 
         return save_record(
             db,
@@ -962,7 +1102,6 @@ def register_resource(
 
     def get_item(
         record_id: int,
-
         db: Session = Depends(get_db),
     ):
 
@@ -978,9 +1117,7 @@ def register_resource(
 
     def update_item(
         record_id: int,
-
         data: create_schema,
-
         db: Session = Depends(get_db),
     ):
 
@@ -1021,7 +1158,6 @@ def register_resource(
 
     def delete_item(
         record_id: int,
-
         db: Session = Depends(get_db),
     ):
 
@@ -1058,12 +1194,13 @@ def register_resource(
         }
 
     # ========================================================
-    # REGISTER ROUTES
+    # REGISTER GET LIST ENDPOINT
     # ========================================================
 
     if register_list:
 
         router.add_api_route(
+
             path,
 
             list_items,
@@ -1075,7 +1212,12 @@ def register_resource(
             name=f"list_{model.__name__}",
         )
 
+    # ========================================================
+    # REGISTER POST ENDPOINT
+    # ========================================================
+
     router.add_api_route(
+
         path,
 
         create_item,
@@ -1089,7 +1231,12 @@ def register_resource(
         name=f"create_{model.__name__}",
     )
 
+    # ========================================================
+    # REGISTER GET RECORD ENDPOINT
+    # ========================================================
+
     router.add_api_route(
+
         f"{path}/{{record_id}}",
 
         get_item,
@@ -1101,7 +1248,12 @@ def register_resource(
         name=f"get_{model.__name__}",
     )
 
+    # ========================================================
+    # REGISTER PUT ENDPOINT
+    # ========================================================
+
     router.add_api_route(
+
         f"{path}/{{record_id}}",
 
         update_item,
@@ -1113,7 +1265,12 @@ def register_resource(
         name=f"update_{model.__name__}",
     )
 
+    # ========================================================
+    # REGISTER DELETE ENDPOINT
+    # ========================================================
+
     router.add_api_route(
+
         f"{path}/{{record_id}}",
 
         delete_item,
@@ -1125,10 +1282,11 @@ def register_resource(
 
 
 # ============================================================
-# 1. SERVICE CATALOG
+# SERVICE CATALOG ENDPOINTS
 # ============================================================
 
 register_resource(
+
     path="/services",
 
     model=ServiceCatalog,
@@ -1144,10 +1302,11 @@ register_resource(
 
 
 # ============================================================
-# 2. TICKET CONFIGURATION
+# TICKET CONFIGURATION ENDPOINTS
 # ============================================================
 
 register_resource(
+
     path="/ticket-configurations",
 
     model=TicketConfiguration,
@@ -1166,10 +1325,11 @@ register_resource(
 
 
 # ============================================================
-# 3. SLA CONFIGURATION
+# SLA POLICY ENDPOINTS
 # ============================================================
 
 register_resource(
+
     path="/sla-policies",
 
     model=SLAPolicy,
@@ -1188,10 +1348,11 @@ register_resource(
 
 
 # ============================================================
-# 4. ESCALATION RULES
+# ESCALATION RULE ENDPOINTS
 # ============================================================
 
 register_resource(
+
     path="/escalation-rules",
 
     model=EscalationRule,
@@ -1211,10 +1372,11 @@ register_resource(
 
 
 # ============================================================
-# 5. KNOWLEDGE BASE
+# KNOWLEDGE BASE ENDPOINTS
 # ============================================================
 
 register_resource(
+
     path="/knowledge-articles",
 
     model=KnowledgeArticle,
@@ -1234,10 +1396,11 @@ register_resource(
 
 
 # ============================================================
-# 6. ANNOUNCEMENTS
+# ANNOUNCEMENT ENDPOINTS
 # ============================================================
 
 register_resource(
+
     path="/announcements",
 
     model=Announcement,
@@ -1266,7 +1429,6 @@ register_resource(
 )
 def publish_knowledge_article(
     article_id: int,
-
     db: Session = Depends(get_db),
 ):
 
@@ -1304,7 +1466,6 @@ def publish_knowledge_article(
 )
 def publish_announcement(
     announcement_id: int,
-
     db: Session = Depends(get_db),
 ):
 
@@ -1336,7 +1497,7 @@ def publish_announcement(
 
 
 # ============================================================
-# SERVICE MANAGEMENT SUMMARY
+# SERVICE MANAGEMENT DASHBOARD SUMMARY
 # ============================================================
 
 @router.get("/summary")
@@ -1349,6 +1510,7 @@ def get_service_management_summary(
     def active_counts(model):
 
         return {
+
             "total": (
                 db.query(model)
                 .count()
@@ -1385,25 +1547,24 @@ def get_service_management_summary(
 
     return {
 
-        "service_catalog": service_summary,
+        "service_catalog":
+            service_summary,
 
-        "ticket_configuration": active_counts(
-            TicketConfiguration
-        ),
+        "ticket_configuration":
+            active_counts(TicketConfiguration),
 
-        "sla_configuration": active_counts(
-            SLAPolicy
-        ),
+        "sla_configuration":
+            active_counts(SLAPolicy),
 
-        "escalation_rules": active_counts(
-            EscalationRule
-        ),
+        "escalation_rules":
+            active_counts(EscalationRule),
 
         "knowledge_base": {
 
-            "total": db.query(
-                KnowledgeArticle
-            ).count(),
+            "total": (
+                db.query(KnowledgeArticle)
+                .count()
+            ),
 
             "published": (
                 db.query(KnowledgeArticle)
@@ -1426,9 +1587,10 @@ def get_service_management_summary(
 
         "announcements": {
 
-            "total": db.query(
-                Announcement
-            ).count(),
+            "total": (
+                db.query(Announcement)
+                .count()
+            ),
 
             "published": (
                 db.query(Announcement)

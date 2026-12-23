@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import (
     Column,
+    LargeBinary,
     Integer,
     String,
     Text,
@@ -42,7 +43,7 @@ class Department(Base):
 
 
 # ============================================================
-# SUB-DEPARTMENT
+# SUB DEPARTMENT
 # ============================================================
 
 class SubDepartment(Base):
@@ -102,7 +103,10 @@ class User(Base):
         nullable=False,
     )
 
-    full_name = Column(String(150), nullable=False)
+    full_name = Column(
+        String(150),
+        nullable=False,
+    )
 
     email = Column(
         String(255),
@@ -110,7 +114,10 @@ class User(Base):
         nullable=False,
     )
 
-    password_hash = Column(String(255), nullable=True)
+    password_hash = Column(
+        String(255),
+        nullable=True,
+    )
 
     department_id = Column(
         Integer,
@@ -127,7 +134,10 @@ class User(Base):
 
     designation = Column(String(100))
 
-    role = Column(String(50), default="agent")
+    role = Column(
+        String(50),
+        default="agent",
+    )
 
     is_active = Column(Boolean, default=False)
 
@@ -185,9 +195,15 @@ class Ticket(Base):
         index=True,
     )
 
-    subject = Column(String(500), nullable=False)
+    subject = Column(
+        String(500),
+        nullable=False,
+    )
 
-    description = Column(Text, nullable=False)
+    description = Column(
+        Text,
+        nullable=False,
+    )
 
     category = Column(
         String(100),
@@ -201,15 +217,30 @@ class Ticket(Base):
         default="Service Request",
     )
 
-    source = Column(String(30), default="Email")
+    source = Column(
+        String(30),
+        default="Email",
+    )
 
-    impact = Column(String(20), default="Medium")
+    impact = Column(
+        String(20),
+        default="Medium",
+    )
 
-    urgency = Column(String(20), default="Medium")
+    urgency = Column(
+        String(20),
+        default="Medium",
+    )
 
-    priority = Column(String(20), default="Medium")
+    priority = Column(
+        String(20),
+        default="Medium",
+    )
 
-    status = Column(String(50), default="New")
+    status = Column(
+        String(50),
+        default="New",
+    )
 
     assigned_to = Column(
         Integer,
@@ -217,11 +248,13 @@ class Ticket(Base):
         nullable=True,
     )
 
+    # PROJECT DETAILS
+
     project_name = Column(String(150))
 
     site_location = Column(String(150))
 
-    # IT-SPECIFIC FIELDS
+    # IT DETAILS
 
     asset_id = Column(String(100))
 
@@ -229,7 +262,7 @@ class Ticket(Base):
 
     operating_system = Column(String(100))
 
-    # HR-SPECIFIC FIELDS
+    # HR DETAILS
 
     payroll_month = Column(String(20))
 
@@ -239,7 +272,11 @@ class Ticket(Base):
 
     confidential = Column(Boolean, default=False)
 
+    # RESOLUTION DETAILS
+
     resolution_notes = Column(Text)
+
+    # TIMESTAMPS
 
     created_at = Column(
         DateTime(timezone=True),
@@ -252,11 +289,26 @@ class Ticket(Base):
         onupdate=utc_now,
     )
 
-    resolved_at = Column(DateTime(timezone=True))
+    resolved_at = Column(
+        DateTime(timezone=True)
+    )
 
-    closed_at = Column(DateTime(timezone=True))
+    closed_at = Column(
+        DateTime(timezone=True)
+    )
 
-    sla_deadline = Column(DateTime(timezone=True))
+    # ========================================================
+    # SLA CONFIGURATION
+    # ========================================================
+
+    sla_started_at = Column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    sla_deadline = Column(
+        DateTime(timezone=True)
+    )
 
 
 # ============================================================
@@ -312,15 +364,30 @@ class EmailOutbox(Base):
         nullable=True,
     )
 
-    recipient = Column(String(255), nullable=False)
+    recipient = Column(
+        String(255),
+        nullable=False,
+    )
 
-    subject = Column(String(500), nullable=False)
+    subject = Column(
+        String(500),
+        nullable=False,
+    )
 
-    body = Column(Text, nullable=False)
+    body = Column(
+        Text,
+        nullable=False,
+    )
 
-    status = Column(String(30), default="Pending")
+    status = Column(
+        String(30),
+        default="Pending",
+    )
 
-    attempts = Column(Integer, default=0)
+    attempts = Column(
+        Integer,
+        default=0,
+    )
 
     error_message = Column(Text)
 
@@ -329,7 +396,9 @@ class EmailOutbox(Base):
         default=utc_now,
     )
 
-    sent_at = Column(DateTime(timezone=True))
+    sent_at = Column(
+        DateTime(timezone=True)
+    )
 
 
 # ============================================================
@@ -409,9 +478,15 @@ class Feedback(Base):
         ForeignKey("tickets.id"),
     )
 
-    rating = Column(Integer, nullable=False)
+    rating = Column(
+        Integer,
+        nullable=False,
+    )
 
-    issue_resolved = Column(Boolean, nullable=False)
+    issue_resolved = Column(
+        Boolean,
+        nullable=False,
+    )
 
     comments = Column(Text)
 
@@ -442,7 +517,10 @@ class PasswordToken(Base):
         nullable=False,
     )
 
-    purpose = Column(String(30), nullable=False)
+    purpose = Column(
+        String(30),
+        nullable=False,
+    )
 
     expires_at = Column(
         DateTime(timezone=True),
@@ -508,9 +586,15 @@ class OrganizationPermission(Base):
         nullable=False,
     )
 
-    name = Column(String(150), nullable=False)
+    name = Column(
+        String(150),
+        nullable=False,
+    )
 
-    is_active = Column(Boolean, default=True)
+    is_active = Column(
+        Boolean,
+        default=True,
+    )
 
 
 # ============================================================
@@ -577,9 +661,15 @@ class Site(Base):
         nullable=False,
     )
 
-    location = Column(String(255), nullable=False)
+    location = Column(
+        String(255),
+        nullable=False,
+    )
 
-    site_type = Column(String(50), nullable=False)
+    site_type = Column(
+        String(50),
+        nullable=False,
+    )
 
     is_active = Column(
         Boolean,
@@ -594,12 +684,7 @@ class Site(Base):
 
 
 # ============================================================
-# SERVICE MANAGEMENT
-# ============================================================
-
-
-# ============================================================
-# 1. SERVICE CATALOG
+# SERVICE CATALOG
 # ============================================================
 
 class ServiceCatalog(Base):
@@ -667,8 +752,6 @@ class ServiceCatalog(Base):
     )
 
 
-# Prevent duplicate service names within a department/module.
-
 Index(
     "uq_service_catalog_scope_name",
     ServiceCatalog.department_id,
@@ -682,7 +765,7 @@ Index(
 
 
 # ============================================================
-# 2. TICKET CONFIGURATION
+# TICKET CONFIGURATION
 # ============================================================
 
 class TicketConfiguration(Base):
@@ -730,25 +813,12 @@ class TicketConfiguration(Base):
 
 
 # ============================================================
-# 3. SLA CONFIGURATION
+# SLA POLICY CONFIGURATION
 # ============================================================
 
 class SLAPolicy(Base):
 
     __tablename__ = "sla_policies"
-
-    __table_args__ = (
-
-        CheckConstraint(
-            "response_minutes > 0",
-            name="ck_sla_positive_response",
-        ),
-
-        CheckConstraint(
-            "resolution_minutes >= response_minutes",
-            name="ck_sla_resolution_time",
-        ),
-    )
 
     id = Column(Integer, primary_key=True)
 
@@ -777,6 +847,8 @@ class SLAPolicy(Base):
         nullable=True,
         index=True,
     )
+
+    # Critical / High / Medium / Low
 
     priority = Column(
         String(20),
@@ -836,8 +908,21 @@ class SLAPolicy(Base):
         onupdate=utc_now,
     )
 
+    __table_args__ = (
+        CheckConstraint(
+            "response_minutes > 0",
+            name="ck_sla_positive_response",
+        ),
 
-# Prevent duplicate active SLA policies.
+        CheckConstraint(
+            "resolution_minutes >= response_minutes",
+            name="ck_sla_resolution_time",
+        ),
+    )
+
+
+# Prevent duplicate active SLA policies
+# for the same scope and priority.
 
 Index(
     "uq_active_sla_scope_priority",
@@ -868,7 +953,7 @@ Index(
 
 
 # ============================================================
-# 4. ESCALATION RULES
+# ESCALATION RULE
 # ============================================================
 
 class EscalationRule(Base):
@@ -895,15 +980,21 @@ class EscalationRule(Base):
         nullable=True,
     )
 
+    # NULL means all priorities.
+
     priority = Column(
         String(20),
         nullable=True,
     )
 
+    # Level 1 / Level 2 / Level 3
+
     escalation_level = Column(
         Integer,
         nullable=False,
     )
+
+    # SLA_PERCENTAGE / SLA_BREACH
 
     trigger_type = Column(
         String(30),
@@ -911,10 +1002,14 @@ class EscalationRule(Base):
         default="SLA_PERCENTAGE",
     )
 
+    # 50% / 75% / 100%
+
     trigger_percentage = Column(
         Integer,
         nullable=True,
     )
+
+    # agent / manager / admin / admin_manager
 
     escalate_to_role = Column(
         String(30),
@@ -954,7 +1049,7 @@ class EscalationRule(Base):
 
 
 # ============================================================
-# 5. KNOWLEDGE BASE
+# KNOWLEDGE BASE
 # ============================================================
 
 class KnowledgeArticle(Base):
@@ -1041,20 +1136,12 @@ class KnowledgeArticle(Base):
 
 
 # ============================================================
-# 6. ANNOUNCEMENTS
+# ANNOUNCEMENTS
 # ============================================================
 
 class Announcement(Base):
 
     __tablename__ = "announcements"
-
-    __table_args__ = (
-
-        CheckConstraint(
-            "end_at > start_at",
-            name="ck_announcement_date_range",
-        ),
-    )
 
     id = Column(Integer, primary_key=True)
 
@@ -1144,4 +1231,295 @@ class Announcement(Base):
         nullable=False,
         default=utc_now,
         onupdate=utc_now,
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "end_at > start_at",
+            name="ck_announcement_date_range",
+        ),
+    )
+
+
+# ============================================================
+# NOTIFICATIONS
+# ============================================================
+
+class Notification(Base):
+
+    __tablename__ = "notifications"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    ticket_id = Column(
+        Integer,
+        ForeignKey(
+            "tickets.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    actor_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+    )
+
+    event_history_id = Column(
+        Integer,
+        nullable=True,
+        index=True,
+    )
+
+    notification_type = Column(
+        String(50),
+        nullable=False,
+    )
+
+    title = Column(
+        String(255),
+        nullable=False,
+    )
+
+    message = Column(
+        Text,
+        nullable=False,
+    )
+
+    is_read = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    is_cleared = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    read_at = Column(
+        DateTime(timezone=True),
+        nullable=True,
+    )
+
+    __table_args__ = (
+
+        Index(
+            "ix_notifications_user_visibility",
+            "user_id",
+            "is_cleared",
+            "is_read",
+        ),
+
+        UniqueConstraint(
+            "user_id",
+            "ticket_id",
+            "notification_type",
+            "event_history_id",
+            name="uq_notification_event_recipient",
+        ),
+    )
+
+
+# ============================================================
+# TICKET ATTACHMENTS
+# ============================================================
+
+class TicketAttachment(Base):
+
+    __tablename__ = "ticket_attachments"
+
+    id = Column(Integer, primary_key=True)
+
+    ticket_id = Column(
+        Integer,
+        ForeignKey(
+            "tickets.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    filename = Column(
+        String(255),
+        nullable=False,
+    )
+
+    content_type = Column(
+        String(150),
+        nullable=False,
+        default="application/octet-stream",
+    )
+
+    size_bytes = Column(
+        Integer,
+        nullable=False,
+    )
+
+    content = Column(
+        LargeBinary,
+        nullable=False,
+    )
+
+    uploaded_by = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+    )
+
+    source = Column(
+        String(20),
+        nullable=False,
+    )
+
+    created_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    __table_args__ = (
+        CheckConstraint(
+            "size_bytes > 0",
+            name="ck_ticket_attachment_positive_size",
+        ),
+    )
+
+
+# ============================================================
+# ESCALATION DELIVERY HISTORY - NEW MODEL
+# ============================================================
+
+class EscalationDelivery(Base):
+
+    __tablename__ = "escalation_deliveries"
+
+    id = Column(
+        Integer,
+        primary_key=True,
+    )
+
+    ticket_id = Column(
+        Integer,
+        ForeignKey(
+            "tickets.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    # Identifies the current SLA cycle.
+    # Reopened tickets can have a new cycle.
+
+    cycle_started_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+
+    # Level 1 / Level 2 / Level 3
+
+    escalation_level = Column(
+        Integer,
+        nullable=False,
+    )
+
+    rule_id = Column(
+        Integer,
+        ForeignKey(
+            "escalation_rules.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+    )
+
+    # Notification recipient
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "users.id",
+            ondelete="CASCADE",
+        ),
+        nullable=False,
+        index=True,
+    )
+
+    event_history_id = Column(
+        Integer,
+        ForeignKey(
+            "ticket_history.id",
+            ondelete="SET NULL",
+        ),
+        nullable=True,
+    )
+
+    # Notification channel tracking
+
+    in_app_queued = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    email_queued = Column(
+        Boolean,
+        nullable=False,
+        default=False,
+    )
+
+    triggered_at = Column(
+        DateTime(timezone=True),
+        nullable=False,
+        default=utc_now,
+    )
+
+    # ========================================================
+    # PREVENT DUPLICATE ESCALATIONS
+    # ========================================================
+
+    __table_args__ = (
+
+        UniqueConstraint(
+            "ticket_id",
+            "cycle_started_at",
+            "escalation_level",
+            "user_id",
+            name="uq_escalation_cycle_level_recipient",
+        ),
+
+        CheckConstraint(
+            "escalation_level BETWEEN 1 AND 3",
+            name="ck_escalation_delivery_level",
+        ),
     )
