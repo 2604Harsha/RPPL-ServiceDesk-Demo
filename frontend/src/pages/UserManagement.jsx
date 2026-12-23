@@ -9,7 +9,7 @@ import api, { errorMessage } from "../api";
 
 import useAdminData from "./useAdminData";
 import "../styles/index.css";
-import "./userManagement.css";
+import "./usermanagement.css";
 
 /* =========================================
    INITIAL FORM
