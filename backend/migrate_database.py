@@ -1,72 +1,76 @@
-from sqlalchemy import inspect, text
+from sqlalchemy import text
 
-from database import engine, Base
-import models
+from database import engine
+
+
+MIGRATIONS = {
+
+    # Employee profile fields
+    "users": {
+        "mobile_number": "VARCHAR(30)",
+        "project_name": "VARCHAR(150)",
+        "site_location": "VARCHAR(150)",
+        "reporting_manager": "VARCHAR(150)",
+        "employment_type": "VARCHAR(50)",
+    },
+
+    # Ticket SLA fields
+    "tickets": {
+        "sla_started_at": "TIMESTAMP WITH TIME ZONE",
+        "sla_deadline": "TIMESTAMP WITH TIME ZONE",
+        "sla_clock_policy": "JSON",
+        "sla_clock_elapsed_seconds": "DOUBLE PRECISION",
+        "sla_clock_updated_at": "TIMESTAMP WITH TIME ZONE",
+        "sla_clock_running": "BOOLEAN",
+        "sla_first_response_at": "TIMESTAMP WITH TIME ZONE",
+        "sla_response_elapsed_seconds": "DOUBLE PRECISION",
+    },
+
+    # Escalation configuration
+    "escalation_rules": {
+        "trigger_minutes": "INTEGER",
+    },
+}
 
 
 def migrate_database():
 
-    print("Starting database migration...")
+    print("=" * 60)
+    print("RPPL SERVICE DESK - DATABASE MIGRATION")
+    print("=" * 60)
 
-    # Create missing tables
-    Base.metadata.create_all(bind=engine)
+    print(f"Database host: {engine.url.host}")
+    print(f"Database name: {engine.url.database}")
+
+    if engine.dialect.name != "postgresql":
+
+        raise RuntimeError(
+            "PostgreSQL database required."
+        )
 
     with engine.begin() as connection:
 
-        inspector = inspect(connection)
+        for table_name, columns in MIGRATIONS.items():
 
-        # ==========================================
-        # USERS TABLE
-        # ==========================================
+            for column_name, column_type in columns.items():
 
-        user_columns = {
-            column["name"]
-            for column in inspector.get_columns("users")
-        }
+                connection.execute(
+                    text(
+                        f'ALTER TABLE IF EXISTS public."{table_name}" '
+                        f'ADD COLUMN IF NOT EXISTS '
+                        f'"{column_name}" {column_type}'
+                    )
+                )
 
-        if "sub_department_id" not in user_columns:
+                print(
+                    f"Checked: {table_name}.{column_name}"
+                )
 
-            connection.execute(text("""
-                ALTER TABLE users
-                ADD COLUMN sub_department_id INTEGER
-                REFERENCES sub_departments(id)
-            """))
-
-            print("Added users.sub_department_id")
-
-        connection.execute(text("""
-            CREATE INDEX IF NOT EXISTS
-            ix_users_sub_department_id
-            ON users (sub_department_id)
-        """))
-
-        # ==========================================
-        # TICKETS TABLE
-        # ==========================================
-
-        ticket_columns = {
-            column["name"]
-            for column in inspector.get_columns("tickets")
-        }
-
-        if "sub_department_id" not in ticket_columns:
-
-            connection.execute(text("""
-                ALTER TABLE tickets
-                ADD COLUMN sub_department_id INTEGER
-                REFERENCES sub_departments(id)
-            """))
-
-            print("Added tickets.sub_department_id")
-
-        connection.execute(text("""
-            CREATE INDEX IF NOT EXISTS
-            ix_tickets_sub_department_id
-            ON tickets (sub_department_id)
-        """))
-
+    print("=" * 60)
     print("Database migration completed successfully.")
+    print("=" * 60)
 
 
 if __name__ == "__main__":
+
     migrate_database()
