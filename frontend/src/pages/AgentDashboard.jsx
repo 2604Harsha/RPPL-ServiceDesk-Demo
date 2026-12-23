@@ -28,6 +28,12 @@ import {
   Headset,
   Building2,
   BriefcaseBusiness,
+  Siren,
+  Timer,
+  History,
+  BookOpen,
+  ClipboardList,
+  Megaphone,
 } from "lucide-react";
 
 import api, { errorMessage } from "../api";
@@ -509,6 +515,11 @@ export default function AgentDashboard({ user }) {
 
   const [lastUpdated, setLastUpdated] = useState(null);
 
+  // The dedicated agent endpoint uses the same SLA calculation as SLA Alerts.
+  const [slaSummary, setSlaSummary] = useState(null);
+  const [slaLoading, setSlaLoading] = useState(true);
+  const [slaError, setSlaError] = useState(false);
+
   const department = getAgentDepartment(user);
 
   const sapModule = getSAPModule(user);
@@ -559,6 +570,66 @@ export default function AgentDashboard({ user }) {
     department,
     sapModule,
   ]);
+
+  /* =========================================
+     LOAD PERSONAL SLA COUNTS
+
+     Keep this separate so a temporary SLA API failure does not
+     prevent the rest of the agent dashboard from loading.
+  ========================================= */
+
+  useEffect(() => {
+    if (
+      !user ||
+      normalize(user.role) !== "AGENT" ||
+      user.is_active === false
+    ) {
+      setSlaSummary(null);
+      setSlaLoading(false);
+      setSlaError(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    let active = true;
+
+    async function loadSlaSummary() {
+      setSlaLoading(true);
+      setSlaError(false);
+      setSlaSummary(null);
+
+      try {
+        const { data: result } = await api.get("/agent/sla-alerts", {
+          signal: controller.signal,
+        });
+
+        const summary = result?.summary;
+        if (
+          !summary ||
+          !Number.isFinite(summary.breached) ||
+          !Number.isFinite(summary.due_soon)
+        ) {
+          throw new Error("Invalid SLA summary");
+        }
+
+        if (active) setSlaSummary(summary);
+      } catch (err) {
+        if (active && !controller.signal.aborted) {
+          setSlaSummary(null);
+          setSlaError(true);
+        }
+      } finally {
+        if (active) setSlaLoading(false);
+      }
+    }
+
+    loadSlaSummary();
+
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [refreshCount, user?.id, user?.role, user?.is_active, department, sapModule]);
 
   /* =========================================
      REFRESH DASHBOARD
@@ -645,12 +716,6 @@ export default function AgentDashboard({ user }) {
             <span>
               <Building2 size={15} />
               {workspaceName}
-            </span>
-
-            <span>•</span>
-
-            <span>
-              {user?.designation || "Service Desk Agent"}
             </span>
 
           </div>
@@ -787,6 +852,50 @@ export default function AgentDashboard({ user }) {
 
           )
         )}
+
+        {/* ESCALATED TICKETS: only the signed-in agent's assigned tickets */}
+        <Link
+          to="/dashboard?view=escalated"
+          className="agent-stat-card red"
+        >
+          <div className="agent-stat-top">
+            <span>Escalated Tickets</span>
+            <Siren size={21} />
+          </div>
+
+          <strong>{data.escalated ?? "—"}</strong>
+
+          <small>
+            View escalated tickets
+            <ArrowRight size={12} />
+          </small>
+        </Link>
+
+        {/* SLA ALERTS: breached + due-soon tickets, not all SLA tickets */}
+        <Link
+          to="/agent/sla-alerts"
+          className="agent-stat-card orange"
+        >
+          <div className="agent-stat-top">
+            <span>SLA Alerts</span>
+            <Timer size={21} />
+          </div>
+
+          <strong>
+            {slaSummary
+              ? slaSummary.breached + slaSummary.due_soon
+              : "—"}
+          </strong>
+
+          <small>
+            {slaLoading
+              ? "Loading SLA alerts…"
+              : slaError
+              ? "SLA data unavailable"
+              : "Breached and due soon"}
+            <ArrowRight size={12} />
+          </small>
+        </Link>
 
       </section>
 
@@ -952,6 +1061,57 @@ export default function AgentDashboard({ user }) {
 
           </Link>
 
+          <Link to="/dashboard?view=escalated">
+            <span className="quick-icon red">
+              <Siren />
+            </span>
+            <span>
+              <strong>Escalated Tickets</strong>
+              <small>Review your active escalations</small>
+            </span>
+            <ArrowRight size={17} />
+          </Link>
+
+          <Link to="/agent/sla-alerts">
+            <span className="quick-icon orange">
+              <Timer />
+            </span>
+            <span>
+              <strong>SLA Alerts</strong>
+              <small>Monitor your ticket deadlines</small>
+            </span>
+            <ArrowRight size={17} />
+          </Link>
+
+          <Link to="/agent/activity-history">
+            <span className="quick-icon purple">
+              <History />
+            </span>
+            <span>
+              <strong>Activity History</strong>
+              <small>Review your ticket activity</small>
+            </span>
+            <ArrowRight size={17} />
+          </Link>
+
+          <Link to="/agent/knowledge-base">
+            <span className="quick-icon blue"><BookOpen /></span>
+            <span><strong>Knowledge Base</strong><small>Browse support guides</small></span>
+            <ArrowRight size={17} />
+          </Link>
+
+          <Link to="/agent/resolution-templates">
+            <span className="quick-icon purple"><ClipboardList /></span>
+            <span><strong>Resolution Templates</strong><small>Prepare resolution notes</small></span>
+            <ArrowRight size={17} />
+          </Link>
+
+          <Link to="/agent/announcements">
+            <span className="quick-icon orange"><Megaphone /></span>
+            <span><strong>Announcements</strong><small>Read department updates</small></span>
+            <ArrowRight size={17} />
+          </Link>
+
           <Link to="/ticket-calendar">
 
             <span className="quick-icon purple">
@@ -1089,20 +1249,28 @@ export default function AgentDashboard({ user }) {
           <h3>SLA Monitoring</h3>
 
           <p>
-            Tickets currently beyond their SLA deadline
+            Resolution SLA alerts for your assigned tickets
           </p>
 
           <strong>
 
-            {data.sla_breached ?? 0}
+            {slaSummary ? slaSummary.breached : "—"}
 
           </strong>
 
           <span>Breached tickets</span>
 
-          <Link to="/sla-measurement">
+          <p>
+            {slaLoading
+              ? "Loading SLA status…"
+              : slaError
+              ? "SLA data unavailable. Refresh to retry."
+              : `${slaSummary?.due_soon ?? 0} ticket(s) due soon`}
+          </p>
 
-            View SLA Details
+          <Link to="/agent/sla-alerts">
+
+            View SLA Alerts
 
             <ArrowRight size={15} />
 

@@ -45,10 +45,6 @@ import {
   YAxis,
 } from "recharts";
 
-import {
-  AdminTicketNotificationBar,
-} from "../components/TicketNotificationBar";
-
 import api, { errorMessage } from "../api";
 
 import "./AdminDashboard.css";
@@ -1297,12 +1293,6 @@ export default function AdminDashboard() {
 
           </div>
         ))}
-
-      {/* =================================
-          ADMIN NOTIFICATIONS
-      ================================= */}
-
-      <AdminTicketNotificationBar />
 
       {/* =================================
           WORKFORCE OVERVIEW

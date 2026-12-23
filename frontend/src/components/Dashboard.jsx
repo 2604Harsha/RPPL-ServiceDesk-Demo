@@ -87,7 +87,7 @@ function isDepartmentManager(user) {
 function canViewSLAAlerts(user) {
   return (
     user?.is_active !== false &&
-    ["admin", "manager", "agent"].includes(
+    ["admin", "manager"].includes(
       getUserRole(user)
     )
   );
@@ -425,7 +425,7 @@ function SLAProgress({ ticket }) {
 
   const status =
     ticket.sla_status ||
-    (breached ? "Breached" : "At Risk");
+    (breached ? "Breached" : percentage != null && percentage >= 75 ? "At Risk" : "Within SLA");
 
   const color = breached
     ? "#dc2626"
@@ -1187,7 +1187,7 @@ function EscalationTable({
 
                     {ticket.escalated_at && (
                       <small>
-                        Threshold reached:{" "}
+                        Escalation eligible:{" "}
                         {formatDateTime(
                           ticket.escalated_at
                         )}
@@ -1336,7 +1336,7 @@ function EscalatedTicketsView({
 
           <p>
             Monitor department tickets
-            requiring manager attention.
+            requiring escalation attention.
           </p>
 
           {lastUpdated && (
@@ -1397,7 +1397,7 @@ function EscalatedTicketsView({
           value={totalEscalated}
           color="red"
           icon={Siren}
-          description="Requires manager attention"
+          description="Requires escalation attention"
         />
 
         <StatCard
@@ -1484,7 +1484,7 @@ function EscalatedTicketsView({
 
 /* =========================================
    SLA ALERTS VIEW
-   ADMIN / MANAGER / AGENT
+   ADMIN / MANAGER
 ========================================= */
 
 function SLAAlertsView({ user }) {
@@ -1627,7 +1627,7 @@ function SLAAlertsView({ user }) {
           value={atRiskCount}
           color="orange"
           icon={AlertTriangle}
-          description="Active escalation before deadline"
+          description="75% or more of resolution SLA consumed"
         />
 
         <StatCard
@@ -2020,19 +2020,6 @@ function DashboardOverview({
                 "Department"}
             </span>
 
-            <span>•</span>
-
-            <span>
-              {user?.designation ||
-                (
-                  isManager
-                    ? "Department Manager"
-                    : role === "admin"
-                    ? "Administrator"
-                    : "Agent"
-                )}
-            </span>
-
           </div>
 
           {lastUpdated && (
@@ -2152,13 +2139,13 @@ function DashboardOverview({
 
         {/* ESCALATED TICKETS */}
 
-        {isManager && (
+        {showSLAAlerts && (
           <StatCard
             label="Escalated Tickets"
             value={escalatedCount}
             color="red"
             icon={Siren}
-            description="Requires manager attention"
+            description="Requires escalation attention"
             to="/dashboard?view=escalated"
             extraClass="manager-escalated-card"
           />
@@ -2183,7 +2170,7 @@ function DashboardOverview({
           ESCALATION ALERT
       ================================= */}
 
-      {isManager &&
+      {showSLAAlerts &&
         Number(escalatedCount) > 0 && (
           <section
             className="manager-escalation-alert"
@@ -2340,13 +2327,13 @@ function DashboardOverview({
 
           {/* ESCALATED TICKETS */}
 
-          {isManager && (
+          {showSLAAlerts && (
             <QuickAccessLink
               to="/dashboard?view=escalated"
               icon={Siren}
               color="manager-escalation-quick-icon"
               title="Escalated Tickets"
-              description="Monitor tickets requiring manager attention"
+              description="Monitor tickets requiring escalation attention"
             />
           )}
 
@@ -2470,7 +2457,7 @@ function DashboardOverview({
 
         {/* SLA MONITORING */}
 
-        <div className="agent-panel agent-sla-panel">
+        {showSLAAlerts && (<div className="agent-panel agent-sla-panel">
 
           <div className="agent-sla-icon">
             <Clock size={26} />
@@ -2494,6 +2481,7 @@ function DashboardOverview({
           <span>
             Breached tickets
           </span>
+          <p>Response SLA breached: {data.response_sla_breached ?? 0}</p>
 
           {showSLAAlerts && (
             <Link to="/dashboard?view=sla-alerts">
@@ -2507,7 +2495,7 @@ function DashboardOverview({
             <ArrowRight size={15} />
           </Link>
 
-        </div>
+        </div>)}
 
       </section>
 
@@ -2644,14 +2632,14 @@ export default function Dashboard({
 
   /* =====================================
      SLA ALERTS
-     ADMIN / MANAGER / AGENT
+     ADMIN / MANAGER
   ===================================== */
 
   if (currentView === "sla-alerts") {
     if (!canViewSLAAlerts(user)) {
       return (
         <AccessDenied
-          message="Access denied. Only admins, department managers and agents can access SLA alerts."
+          message="Access denied. Only admins and department managers can access SLA alerts."
         />
       );
     }
@@ -2670,11 +2658,11 @@ export default function Dashboard({
 
   if (
     currentView === "escalated" &&
-    !isManager
+    !canViewSLAAlerts(user)
   ) {
     return (
       <AccessDenied
-        message="Access denied. Only department managers can access this escalated tickets view."
+        message="Access denied. Only admins and department managers can access this escalated tickets view."
       />
     );
   }

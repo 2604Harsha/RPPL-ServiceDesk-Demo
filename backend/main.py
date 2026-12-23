@@ -15,8 +15,9 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from urllib.parse import quote
 
-from sqlalchemy import Column, Integer, func, or_
+from sqlalchemy import Column, Integer, func, or_, and_, case, inspect, MetaData, Table, select
 from sqlalchemy.orm import Session
+from sqlalchemy.exc import IntegrityError
 
 from collections import Counter
 from datetime import date, datetime, timedelta
@@ -58,6 +59,12 @@ from models import (
     Ticket,
     TicketHistory,
     User,
+    Site,
+    ServiceCatalog,
+    EscalationDelivery,
+    Notification,
+    KnowledgeArticle,
+    Announcement,
 )
 
 from ticket_options import (
@@ -77,6 +84,7 @@ from schemas import (
     TicketUpdate,
     TicketAttachmentResponse,
     UserCreate,
+    UserUpdate,
 )
 
 from ticket_attachments import (
@@ -117,6 +125,8 @@ from service_management import (
 
 from service_management_runtime import (
     get_manager_escalation_data,
+    get_manager_escalation_rules,
+    get_ticket_escalation,
     get_catalog_services,
     get_department_catalog,
     get_all_catalog_services,
@@ -125,6 +135,8 @@ from service_management_runtime import (
     canonical_category,
     calculate_catalog_deadline,
     restart_ticket_sla,
+    calculate_ticket_sla_progress,
+    TERMINAL_TICKET_STATUSES,
 )
 
 from team_management import (
@@ -134,6 +146,9 @@ from team_management import (
 from employee_services import (
     router as employee_services_router,
 )
+
+# Import before Base.metadata.create_all to register the new template table.
+from agent_resources import make_agent_resources_router
 
 
 # ============================================================
@@ -146,6 +161,7 @@ class TicketStatusUpdate(BaseModel):
         min_length=1,
         max_length=40,
     )
+    resolution_notes: str | None = Field(default=None, max_length=20000)
 
 
 class EmployeeNotificationState(Base):
@@ -811,6 +827,18 @@ def serialize_ticket(
         else "Unassigned"
     )
 
+    for key in list(data):
+        if key.startswith("sla_clock"):
+            data.pop(key)
+    progress = calculate_ticket_sla_progress(ticket)
+    if progress:
+        data.update({k: v for k, v in progress.items() if not k.startswith("sla_clock") and k != "created_at"})
+    else:
+        terminal = str(ticket.status or "").strip().lower() in TERMINAL_TICKET_STATUSES
+        data.update({"sla_breached": False, "sla_percentage": None,
+                     "sla_deadline": ticket.sla_deadline if terminal else None,
+                     "sla_status": "Historical" if terminal else "Not Started"})
+
     return data
 
 
@@ -979,6 +1007,12 @@ def require_staff(
     return user
 
 
+def require_sla_manager(user=Depends(get_current_user)):
+    if not user.is_active or user.role not in {"admin", "manager"}:
+        raise HTTPException(403, "Admin or department manager access required")
+    return user
+
+
 def require_employee(
     user=Depends(get_current_user),
 ):
@@ -1094,6 +1128,8 @@ def forgot_password(
             ),
             User.is_active.is_(True),
         )
+        .with_for_update()
+        .populate_existing()
         .first()
     )
 
@@ -1125,34 +1161,39 @@ def reset_password(
     db: Session = Depends(get_db),
 ):
 
+    token_hash = hash_token(data.token)
+
+    token_owner = (
+        db.query(PasswordToken.user_id)
+        .filter_by(token_hash=token_hash, used=False)
+        .first()
+    )
+
+    if not token_owner:
+        raise HTTPException(400, "Invalid or expired password link")
+
+    # Use the same lock order as employee updates and password changes.
+    user = (
+        db.query(User)
+        .filter(User.id == token_owner[0])
+        .with_for_update()
+        .populate_existing()
+        .first()
+    )
+
+    if not user:
+        raise HTTPException(400, "Invalid account")
+
     record = (
         db.query(PasswordToken)
-        .filter_by(
-            token_hash=hash_token(data.token),
-            used=False,
-        )
+        .filter_by(token_hash=token_hash, user_id=user.id, used=False)
         .with_for_update()
+        .populate_existing()
         .first()
     )
 
     if not record or record.expires_at <= now():
-
-        raise HTTPException(
-            400,
-            "Invalid or expired password link",
-        )
-
-    user = db.get(
-        User,
-        record.user_id,
-    )
-
-    if not user:
-
-        raise HTTPException(
-            400,
-            "Invalid account",
-        )
+        raise HTTPException(400, "Invalid or expired password link")
 
     if (
         record.purpose == "reset"
@@ -1238,6 +1279,67 @@ def list_admin_departments(
 # ADMIN USERS
 # ============================================================
 
+EMPLOYEE_PROFILE_FIELDS = (
+    "mobile_number",
+    "project_name",
+    "site_location",
+    "reporting_manager",
+    "employment_type",
+)
+
+
+def employee_profile_values(data):
+    """Convert blank optional values to NULL before saving."""
+    return {
+        key: (getattr(data, key, "") or "").strip() or None
+        for key in EMPLOYEE_PROFILE_FIELDS
+    }
+
+
+def serialize_admin_employee(db, user):
+    """Include profile information only in administrator account APIs."""
+    return {
+        **serialize_user(db, user),
+        **{key: getattr(user, key, None) for key in EMPLOYEE_PROFILE_FIELDS},
+        "created_at": user.created_at,
+    }
+
+
+@app.get("/api/admin/employee-profile-options")
+def employee_profile_options(
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    # Site Management is the source of active site locations.
+    site_rows = (
+        db.query(Site.location)
+        .filter(Site.is_active.is_(True), Site.location.isnot(None))
+        .distinct()
+        .all()
+    )
+    # Project Name is sourced from the same active Organization Sites master.
+    project_rows = (
+        db.query(Site.name)
+        .filter(Site.is_active.is_(True), Site.name.isnot(None))
+        .distinct()
+        .all()
+    )
+
+    def clean_options(rows):
+        # The existing employee profile columns are limited to 150 characters.
+        # Do not silently truncate a source value into a different name.
+        values = {
+            row[0].strip() for row in rows
+            if isinstance(row[0], str) and 0 < len(row[0].strip()) <= 150
+        }
+        return sorted(values, key=str.casefold)
+
+    return {
+        "project_names": clean_options(project_rows),
+        "site_locations": clean_options(site_rows),
+    }
+
+
 @app.get("/api/admin/users")
 def list_users(
     admin=Depends(require_admin),
@@ -1245,7 +1347,7 @@ def list_users(
 ):
 
     return [
-        serialize_user(db, user)
+        serialize_admin_employee(db, user)
         for user in db.query(User).all()
     ]
 
@@ -1350,6 +1452,7 @@ def create_user(
         designation=data.designation,
         role=data.role,
         is_active=False,
+        **employee_profile_values(data),
     )
 
     db.add(user)
@@ -1367,7 +1470,789 @@ def create_user(
         "message": "Account created. Activation email queued."
     }
 
-    # ============================================================
+# ============================================================
+# ADMIN USER ACTIONS
+# ============================================================
+
+def get_admin_managed_user(
+    db: Session,
+    user_id: int,
+    *,
+    lock: bool = False,
+):
+    query = db.query(User).filter(User.id == user_id)
+    if lock:
+        query = query.with_for_update().populate_existing()
+
+    user = query.first()
+
+    if not user:
+        raise HTTPException(404, "Employee account not found")
+
+    return user
+
+
+def ensure_managed_account(user, admin):
+    if user.id == admin.id or str(user.role or "").strip().lower() == "admin":
+        raise HTTPException(
+            403,
+            "Administrator accounts cannot be modified or deleted",
+        )
+
+
+@app.get("/api/admin/users/{user_id}")
+def view_user(
+    user_id: int,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    user = get_admin_managed_user(db, user_id)
+    return serialize_admin_employee(db, user)
+
+
+@app.put("/api/admin/users/{user_id}")
+def update_user(
+    user_id: int,
+    data: UserUpdate,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    user = get_admin_managed_user(db, user_id, lock=True)
+    ensure_managed_account(user, admin)
+
+    employee_id = data.employee_id.strip()
+    full_name = data.full_name.strip()
+    designation = data.designation.strip()
+    email = str(data.email).strip().lower()
+
+    domain = os.getenv(
+        "ALLOWED_EMAIL_DOMAIN",
+        "rithwikprojects.com",
+    ).strip().lower()
+
+    if not email.endswith("@" + domain):
+        raise HTTPException(400, "Official company email required")
+
+    if len(email) > 255:
+        raise HTTPException(400, "Email must not exceed 255 characters")
+
+    department = db.get(Department, data.department_id)
+
+    if not department or not department.is_active:
+        raise HTTPException(400, "Invalid or inactive department")
+
+    module_id = data.sub_department_id
+    is_sap = ticket_department_code(department) == "SAP"
+
+    if module_id is not None and (
+        not is_sap
+        or data.role == "manager"
+        or not active_module(db, department.id, module_id)
+    ):
+        raise HTTPException(400, "Invalid SAP module for this account")
+
+    if is_sap and data.role in {"agent", "employee"} and module_id is None:
+        raise HTTPException(
+            400,
+            "SAP module is required for employees and agents",
+        )
+
+    # Login accepts either email or employee ID; reject ambiguous identifiers.
+    identifiers = [employee_id.lower(), email]
+    duplicate = (
+        db.query(User.id)
+        .filter(
+            User.id != user_id,
+            or_(
+                func.lower(User.employee_id).in_(identifiers),
+                func.lower(User.email).in_(identifiers),
+            ),
+        )
+        .first()
+    )
+
+    if duplicate:
+        raise HTTPException(409, "Employee ID or email already exists")
+
+    email_changed = str(user.email).lower() != email
+    access_changed = (
+        user.role != data.role
+        or user.department_id != department.id
+        or user.sub_department_id != module_id
+    )
+
+    # Keep active work accessible after a change of role or workspace.
+    if access_changed or email_changed:
+        active_ticket = (
+            db.query(Ticket.id)
+            .filter(
+                Ticket.assigned_to == user.id,
+                func.lower(
+                    func.trim(func.coalesce(Ticket.status, ""))
+                ).notin_(INACTIVE_ASSIGNMENT_STATUSES),
+            )
+            .first()
+        )
+        if active_ticket:
+            raise HTTPException(
+                409,
+                "Reassign active tickets before changing the email, department, module or role.",
+            )
+
+    if access_changed:
+        default_service = (
+            db.query(ServiceCatalog.id)
+            .filter(ServiceCatalog.default_agent_id == user.id)
+            .first()
+        )
+        if default_service:
+            raise HTTPException(
+                409,
+                "Remove this employee as a default service agent before changing access.",
+            )
+
+    try:
+        user.employee_id = employee_id
+        user.full_name = full_name
+        user.email = email
+        user.designation = designation
+        user.department_id = department.id
+        user.sub_department_id = module_id
+        user.role = data.role
+
+        # Preserve existing values when older clients omit optional fields.
+        # Explicit null or blank input clears the corresponding field.
+        for key, value in employee_profile_values(data).items():
+            if key in data.model_fields_set:
+                setattr(user, key, value)
+
+        # Revoke existing JWT sessions when their authorization changes.
+        if access_changed or email_changed:
+            user.token_version = (user.token_version or 0) + 1
+
+        if email_changed:
+            # The new email address must be verified before sign-in.
+            user.is_active = False
+            user.password_hash = None
+
+            db.query(PasswordToken).filter(
+                PasswordToken.user_id == user.id,
+                PasswordToken.used.is_(False),
+            ).update({"used": True}, synchronize_session=False)
+
+            db.flush()
+            queue_password_link(db, user, "activation")
+
+        db.commit()
+
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            409, "Employee ID or email conflicts with an existing account"
+        ) from exc
+    except Exception:
+        db.rollback()
+        raise
+
+    db.refresh(user)
+
+    return {
+        "message": (
+            "Employee updated. New activation email queued."
+            if email_changed
+            else "Employee account updated successfully."
+        ),
+        "user": serialize_admin_employee(db, user),
+    }
+
+
+# ============================================================
+# PERMANENT USER DELETE - PRESERVE SUPPORT RECORDS
+# ============================================================
+
+def detach_additional_user_dependencies(db: Session, user):
+    """Preserve rows in additional modules rather than cascade-delete them.
+
+    The supplied models are handled explicitly below. For other actual
+    database tables, only an optional, single-column account reference can
+    be cleared automatically. Required or composite references are blocked
+    until their business-specific reassignment is handled.
+    """
+    handled = {
+        (Ticket.__tablename__, "requester_id"),
+        (Ticket.__tablename__, "assigned_to"),
+        (TicketHistory.__tablename__, "changed_by"),
+        (TicketAttachment.__tablename__, "uploaded_by"),
+        (ServiceCatalog.__tablename__, "default_agent_id"),
+        (KnowledgeArticle.__tablename__, "created_by"),
+        (Announcement.__tablename__, "created_by"),
+        (Notification.__tablename__, "user_id"),
+        (Notification.__tablename__, "actor_id"),
+        (EscalationDelivery.__tablename__, "user_id"),
+        (PasswordToken.__tablename__, "user_id"),
+        (EmployeeNotificationState.__tablename__, "user_id"),
+    }
+
+    connection = db.connection()
+    inspector = inspect(connection)
+    metadata = MetaData()
+    detached_count = 0
+
+    for table_name in inspector.get_table_names():
+        for fk in inspector.get_foreign_keys(table_name):
+            if fk.get("referred_table") != User.__tablename__:
+                continue
+
+            referred_schema = fk.get("referred_schema")
+            if referred_schema not in (None, inspector.default_schema_name):
+                continue
+
+            referred = fk.get("referred_columns") or []
+            constrained = fk.get("constrained_columns") or []
+
+            if not referred or len(referred) != len(constrained):
+                continue
+
+            if (
+                list(referred) == ["id"]
+                and len(constrained) == 1
+                and (table_name, constrained[0]) in handled
+            ):
+                continue
+
+            table = Table(
+                table_name,
+                metadata,
+                autoload_with=connection,
+                resolve_fks=False,
+            )
+
+            values = [getattr(user, parent_column) for parent_column in referred]
+            if any(value is None for value in values):
+                continue
+
+            conditions = [
+                table.c[child_column] == value
+                for child_column, value in zip(constrained, values)
+            ]
+
+            linked = connection.execute(
+                select(table.c[constrained[0]])
+                .where(*conditions)
+                .limit(1)
+            ).first()
+
+            if linked is None:
+                continue
+
+            if (
+                list(referred) == ["id"]
+                and len(constrained) == 1
+                and table.c[constrained[0]].nullable
+            ):
+                result = connection.execute(
+                    table.update()
+                    .where(*conditions)
+                    .values({table.c[constrained[0]]: None})
+                )
+                detached_count += max(result.rowcount, 0)
+                continue
+
+            column_names = ", ".join(constrained)
+            raise HTTPException(
+                status_code=409,
+                detail=(
+                    f"Additional module records require this employee reference "
+                    f"({table_name}.{column_names}). Reassign those records "
+                    "before permanent deletion."
+                ),
+            )
+
+    return detached_count
+
+
+@app.delete("/api/admin/users/{user_id}")
+def delete_user(
+    user_id: int,
+    admin=Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    user = get_admin_managed_user(db, user_id, lock=True)
+    ensure_managed_account(user, admin)
+
+    former_employee = f"{user.full_name} ({user.employee_id})"
+
+    try:
+        additional_references_detached = detach_additional_user_dependencies(db, user)
+
+        # Historical requester_name, requester_email and employee_id are
+        # snapshots on tickets. Keep them, and clear only the account FK.
+        # Explicitly retain the ticket's updated_at and all SLA timestamps.
+        requester_tickets = db.query(Ticket).filter(
+            Ticket.requester_id == user.id
+        ).update(
+            {
+                Ticket.requester_id: None,
+                Ticket.updated_at: Ticket.updated_at,
+            },
+            synchronize_session=False,
+        )
+
+        # Existing assigned tickets become unassigned; statuses, SLA,
+        # descriptions, attachments, feedback and history remain intact.
+        assigned_rows = (
+            db.query(Ticket.id, Ticket.status)
+            .filter(Ticket.assigned_to == user.id)
+            .with_for_update()
+            .all()
+        )
+
+        assigned_tickets = db.query(Ticket).filter(
+            Ticket.assigned_to == user.id
+        ).update(
+            {
+                Ticket.assigned_to: None,
+                Ticket.updated_at: Ticket.updated_at,
+            },
+            synchronize_session=False,
+        )
+
+        # Preserve former employee attribution in the history remarks
+        # before releasing the deleted user's foreign-key references.
+        history_records = db.query(TicketHistory).filter(
+            TicketHistory.changed_by == user.id
+        ).update(
+            {
+                TicketHistory.changed_by: None,
+                TicketHistory.remarks: (
+                    func.coalesce(TicketHistory.remarks, "")
+                    + f"\nFormer employee: {former_employee}"
+                ),
+            },
+            synchronize_session=False,
+        )
+
+        # Record the assignment removal without changing ticket status.
+        for ticket_id, status in assigned_rows:
+            db.add(TicketHistory(
+                ticket_id=ticket_id,
+                changed_by=admin.id,
+                old_status=status,
+                new_status=status,
+                remarks=(
+                    f"Assignment cleared because employee "
+                    f"{former_employee} was permanently deleted."
+                ),
+            ))
+
+        # Keep attachment binaries and notification history for other
+        # recipients, clearing references to the deleted account.
+        attachment_records = db.query(TicketAttachment).filter(
+            TicketAttachment.uploaded_by == user.id
+        ).update(
+            {TicketAttachment.uploaded_by: None},
+            synchronize_session=False,
+        )
+
+        db.query(Notification).filter(
+            Notification.actor_id == user.id
+        ).update(
+            {Notification.actor_id: None},
+            synchronize_session=False,
+        )
+
+        service_assignments = db.query(ServiceCatalog).filter(
+            ServiceCatalog.default_agent_id == user.id
+        ).update(
+            {ServiceCatalog.default_agent_id: None},
+            synchronize_session=False,
+        )
+
+        # These two existing created_by columns are NOT NULL. Retain
+        # their content by transferring the reference to the acting admin.
+        articles_transferred = db.query(KnowledgeArticle).filter(
+            KnowledgeArticle.created_by == user.id
+        ).update(
+            {KnowledgeArticle.created_by: admin.id},
+            synchronize_session=False,
+        )
+
+        announcements_transferred = db.query(Announcement).filter(
+            Announcement.created_by == user.id
+        ).update(
+            {Announcement.created_by: admin.id},
+            synchronize_session=False,
+        )
+
+        # Remove account-specific credentials and delivery state.
+        # Escalation delivery records are recipient-specific; the ticket,
+        # escalation rules, and other recipients' deliveries are retained.
+        db.query(PasswordToken).filter(
+            PasswordToken.user_id == user.id
+        ).delete(synchronize_session=False)
+
+        db.query(EmployeeNotificationState).filter(
+            EmployeeNotificationState.user_id == user.id
+        ).delete(synchronize_session=False)
+
+        db.query(Notification).filter(
+            Notification.user_id == user.id
+        ).delete(synchronize_session=False)
+
+        escalation_deliveries_removed = db.query(EscalationDelivery).filter(
+            EscalationDelivery.user_id == user.id
+        ).delete(synchronize_session=False)
+
+        # Remove the actual users row, rather than just deactivating it.
+        db.delete(user)
+        db.commit()
+
+    except IntegrityError as exc:
+        db.rollback()
+        raise HTTPException(
+            409,
+            "Permanent deletion was rolled back because additional database "
+            "records still reference this employee. No partial deletion was saved.",
+        ) from exc
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "message": (
+            "Employee account permanently deleted. "
+            "Existing tickets have been retained."
+        ),
+        "deleted_user_id": user_id,
+        "requester_tickets_detached": requester_tickets,
+        "assigned_tickets_unassigned": assigned_tickets,
+        "history_records_detached": history_records,
+        "attachments_detached": attachment_records,
+        "default_service_assignments_cleared": service_assignments,
+        "knowledge_articles_transferred": articles_transferred,
+        "announcements_transferred": announcements_transferred,
+        "escalation_deliveries_removed": escalation_deliveries_removed,
+        "additional_references_detached": additional_references_detached,
+    }
+
+
+# ============================================================
+# AGENT ESCALATED TICKETS (READ ONLY)
+# ============================================================
+
+def require_escalation_agent(user=Depends(get_current_user)):
+    if not user.is_active or user.role != "agent":
+        raise HTTPException(403, "Active agent access required")
+    return user
+
+
+@app.get("/api/agent/escalated-tickets")
+def agent_escalated_tickets(
+    user=Depends(require_escalation_agent),
+    db: Session = Depends(get_db),
+):
+    # Reuse the existing assignment/department/active-SAP-module scope
+    # and the approval gate. Do not accept user IDs from the client.
+    tickets = (
+        approval_ready_query(scoped_tickets(db, user))
+        .filter(Ticket.assigned_to == user.id)
+        .all()
+    )
+
+    current_time = datetime.now(ZoneInfo("UTC"))
+    summary = {"total": 0, "level_1": 0, "level_2": 0, "level_3": 0}
+    rows = []
+
+    if tickets:
+        rules = get_manager_escalation_rules(db, user.department_id)
+        seen = set()
+        for ticket in tickets:
+            if ticket.id in seen:
+                continue
+            # Additional defense in depth. scoped_tickets also checks
+            # department activity and the SAP module.
+            if (
+                ticket.assigned_to != user.id
+                or ticket.department_id != user.department_id
+            ):
+                continue
+
+            # No recipient filter: the agent can see the current highest
+            # escalation level of their own ticket. This does NOT send
+            # notifications or expose escalation policy configuration.
+            escalation = get_ticket_escalation(ticket, rules, current_time)
+            if escalation is None:
+                continue
+
+            level = str(escalation.get("escalation_level", "")).upper()
+            if level not in {"L1", "L2", "L3"}:
+                continue
+
+            seen.add(ticket.id)
+            summary[f"level_{level[-1]}"] += 1
+            rows.append({
+                "id": ticket.id,
+                "ticket_number": ticket.ticket_number,
+                "subject": ticket.subject,
+                "category": ticket.category,
+                "requester_name": ticket.requester_name,
+                "priority": ticket.priority,
+                "status": ticket.status,
+                "escalation_level": level,
+                "escalation_reason": escalation.get("escalation_reason"),
+                "escalated_at": escalation.get("escalated_at"),
+                "escalate_to_role": escalation.get("escalate_to_role"),
+            })
+
+    priority_order = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+    rows.sort(key=lambda row: (
+        -int(row["escalation_level"][-1]),
+        priority_order.get(str(row["priority"] or "").strip().lower(), 4),
+        row["id"],
+    ))
+    summary["total"] = len(rows)
+    return {
+        "generated_at": current_time,
+        "escalated": len(rows),
+        "escalated_tickets": rows,
+        "escalation_summary": summary,
+    }
+
+
+# ============================================================
+# AGENT PERFORMANCE — PERSONAL SLA ALERTS AND TICKET HISTORY
+# ============================================================
+
+@app.get("/api/agent/sla-alerts")
+def agent_sla_alerts(
+    user=Depends(require_escalation_agent),
+    db: Session = Depends(get_db),
+):
+    # Existing agent scope enforces active department, assignment and SAP module.
+    tickets = (
+        approval_ready_query(scoped_tickets(db, user))
+        .filter(Ticket.assigned_to == user.id)
+        .all()
+    )
+    current_time = datetime.now(ZoneInfo("UTC"))
+    rows = []
+    summary = {
+        "total": 0,
+        "within_sla": 0,
+        "due_soon": 0,
+        "breached": 0,
+        "paused": 0,
+        "not_started": 0,
+    }
+    seen = set()
+    for ticket in tickets:
+        if ticket.id in seen or (
+            ticket.assigned_to != user.id
+            or ticket.department_id != user.department_id
+        ):
+            continue
+        seen.add(ticket.id)
+        if str(ticket.status or "").strip().lower() in TERMINAL_TICKET_STATUSES:
+            continue
+
+        progress = calculate_ticket_sla_progress(ticket, current_time)
+        if progress is None:
+            # A ticket without an initialized SLA clock cannot be classified.
+            summary["not_started"] += 1
+            continue
+
+        percentage = progress.get("sla_percentage")
+        policy = progress.get("sla_clock_policy") or {}
+        target = policy.get("resolution_minutes")
+        elapsed = progress.get("sla_elapsed_minutes")
+        remaining = (
+            max(0.0, float(target) - float(elapsed))
+            if target is not None and elapsed is not None
+            else None
+        )
+
+        # Match sla_clock.progress(): a breached ticket stays breached even
+        # when its clock is subsequently paused. At Risk starts at 75%.
+        if progress.get("sla_breached"):
+            sla_status, counter = "Breached", "breached"
+        elif progress.get("sla_paused"):
+            sla_status, counter = "Paused", "paused"
+        elif (
+            progress.get("sla_status") == "At Risk"
+            or (percentage is not None and percentage >= 75)
+        ):
+            sla_status, counter = "Due Soon", "due_soon"
+        else:
+            sla_status, counter = "Within SLA", "within_sla"
+
+        summary[counter] += 1
+        rows.append({
+            "id": ticket.id,
+            "ticket_number": ticket.ticket_number,
+            "subject": ticket.subject,
+            "priority": ticket.priority,
+            "status": ticket.status,
+            "sla_status": sla_status,
+            "sla_percentage": percentage,
+            "sla_deadline": progress.get("sla_deadline"),
+            "sla_paused": bool(progress.get("sla_paused")),
+            "remaining_minutes": remaining,
+            "overdue_minutes": progress.get("overdue_minutes"),
+        })
+
+    rank = {"Breached": 0, "Due Soon": 1, "Paused": 2, "Within SLA": 3}
+    rows.sort(key=lambda row: (
+        rank[row["sla_status"]],
+        -(row["sla_percentage"] or 0),
+        row["id"],
+    ))
+    summary["total"] = len(rows)
+    return {"items": rows, "summary": summary, "generated_at": current_time}
+
+
+AGENT_ACTIVITY_TYPES = (
+    "Ticket Resolved",
+    "Ticket Reopened",
+    "Ticket Assigned",
+    "Status Updated",
+    "Work Note Added",
+    "Attachment Added",
+    "Ticket Updated",
+)
+
+
+def agent_activity_type_expression():
+    # TicketHistory is not a structured event log. Classify status
+    # transitions reliably and explicit note/attachment markers when present.
+    # Generic historical updates remain Ticket Updated.
+    old = func.lower(func.trim(func.coalesce(TicketHistory.old_status, "")))
+    new = func.lower(func.trim(func.coalesce(TicketHistory.new_status, "")))
+    remarks = func.lower(func.trim(func.coalesce(TicketHistory.remarks, "")))
+    changed = and_(new != "", old != new)
+
+    return case(
+        (and_(changed, new == "resolved"), "Ticket Resolved"),
+        (and_(changed, new == "reopened"), "Ticket Reopened"),
+        (and_(changed, new == "assigned"), "Ticket Assigned"),
+        (changed, "Status Updated"),
+        (or_(remarks == "work note added", remarks.like("work note added:%")), "Work Note Added"),
+        (or_(remarks == "attachment added", remarks.like("attachment added:%")), "Attachment Added"),
+        else_="Ticket Updated",
+    )
+
+
+@app.get("/api/agent/activity-history")
+def agent_activity_history(
+    page: int = Query(1, ge=1),
+    limit: int = Query(20, ge=1, le=100),
+    search: str = Query("", max_length=100),
+    activity_type: str = Query("", max_length=50),
+    actor: str = Query("all", max_length=10),
+    from_date: date | None = Query(None),
+    to_date: date | None = Query(None),
+    user=Depends(require_escalation_agent),
+    db: Session = Depends(get_db),
+):
+    if activity_type and activity_type not in AGENT_ACTIVITY_TYPES:
+        raise HTTPException(400, "Invalid activity type")
+    if actor not in {"all", "mine", "others"}:
+        raise HTTPException(400, "Invalid actor filter")
+    if from_date and to_date and from_date > to_date:
+        raise HTTPException(400, "From date must not be later than to date")
+
+    # History is limited to currently visible assigned tickets, including
+    # resolved/closed ones. Do not expose former assignments or global audits.
+    visible_ids = (
+        scoped_tickets(db, user)
+        .filter(Ticket.assigned_to == user.id)
+        .with_entities(Ticket.id)
+        .statement
+    )
+    action = agent_activity_type_expression()
+    query = (
+        db.query(TicketHistory, Ticket.ticket_number, Ticket.subject, action.label("activity_type"))
+        .join(Ticket, Ticket.id == TicketHistory.ticket_id)
+        .filter(TicketHistory.ticket_id.in_(visible_ids))
+    )
+    # Interpret selected dates as whole local days, using an exclusive end.
+    local_zone = ZoneInfo("Asia/Kolkata")
+    if from_date:
+        query = query.filter(
+            TicketHistory.created_at >= datetime.combine(from_date, datetime.min.time(), tzinfo=local_zone)
+        )
+    if to_date and to_date < date.max:
+        query = query.filter(
+            TicketHistory.created_at < datetime.combine(to_date + timedelta(days=1), datetime.min.time(), tzinfo=local_zone)
+        )
+
+    if search.strip():
+        # Escape LIKE wildcard characters so search remains literal.
+        escaped = search.strip().replace("!", "!!").replace("%", "!%").replace("_", "!_")
+        pattern = f"%{escaped}%"
+        query = query.filter(or_(
+            Ticket.ticket_number.ilike(pattern, escape="!"),
+            Ticket.subject.ilike(pattern, escape="!"),
+            TicketHistory.remarks.ilike(pattern, escape="!"),
+        ))
+
+    if actor == "mine":
+        query = query.filter(TicketHistory.changed_by == user.id)
+    elif actor == "others":
+        query = query.filter(or_(
+            TicketHistory.changed_by.is_(None),
+            TicketHistory.changed_by != user.id,
+        ))
+
+    # Counts respect date, text and actor filters; activity-type cards can
+    # filter the timeline without changing their own comparison counts.
+    counts = dict(
+        query.with_entities(action, func.count(TicketHistory.id))
+        .group_by(action).all()
+    )
+    summary = {kind: int(counts.get(kind, 0)) for kind in AGENT_ACTIVITY_TYPES}
+    summary["total"] = sum(summary.values())
+
+    if activity_type:
+        query = query.filter(action == activity_type)
+    total = query.count()
+    page_count = max(1, (total + limit - 1) // limit)
+    page = min(page, page_count)
+    result = (
+        query.order_by(TicketHistory.created_at.desc().nullslast(), TicketHistory.id.desc())
+        .offset((page - 1) * limit)
+        .limit(limit)
+        .all()
+    )
+
+    return {
+        "items": [
+            {
+                "id": history.id,
+                "ticket_id": history.ticket_id,
+                "ticket_number": ticket_number,
+                "subject": subject,
+                "activity_type": kind,
+                "old_status": history.old_status,
+                "new_status": history.new_status,
+                "remarks": history.remarks,
+                "created_at": history.created_at,
+                "actor": (
+                    "You" if history.changed_by == user.id
+                    else "System / unknown" if history.changed_by is None
+                    else "Other user"
+                ),
+            }
+            for history, ticket_number, subject, kind in result
+        ],
+        "summary": summary,
+        "page": page,
+        "limit": limit,
+        "total": total,
+        "generated_at": datetime.now(ZoneInfo("UTC")),
+    }
+
+
+# ============================================================
 # STAFF DASHBOARD
 # ============================================================
 
@@ -1442,34 +2327,22 @@ def dashboard(
     # CALCULATE SLA BREACHED TICKETS
     # ========================================================
 
-    breached_tickets = []
-
-    for ticket in tickets:
-
-        status = str(
-            ticket.status or ""
-        ).strip().lower()
-
-        if status in {
-            "resolved",
-            "closed",
-            "archived",
-        }:
-
+    is_sla_manager = user.is_active and role in {"admin", "manager"}
+    ready_tickets = []
+    if is_sla_manager:
+        sla_query = approval_ready_query(scoped_tickets(db, user))
+        if role == "manager" and user.sub_department_id is not None:
+            sla_query = sla_query.filter(Ticket.sub_department_id == user.sub_department_id)
+        ready_tickets = sla_query.all()
+    breached = 0
+    response_breached = 0
+    for ticket in ready_tickets:
+        if str(ticket.status or "").strip().lower() in TERMINAL_TICKET_STATUSES:
             continue
-
-        deadline = normalize_datetime(
-            ticket.sla_deadline
-        )
-
-        if deadline is None:
-            continue
-
-        if deadline < current_time:
-
-            breached_tickets.append(ticket)
-
-    breached = len(breached_tickets)
+        progress = calculate_ticket_sla_progress(ticket, current_time)
+        if progress:
+            breached += int(progress["sla_breached"] and not progress["sla_paused"])
+            response_breached += int(progress["response_sla_breached"])
 
     feedback = feedback_results(
         db,
@@ -1541,6 +2414,7 @@ def dashboard(
         ),
 
         "sla_breached": breached,
+        "response_sla_breached": response_breached,
 
         "average_rating":
             feedback["average_rating"],
@@ -1611,16 +2485,22 @@ def dashboard(
     # L3 - Admin + Manager
     # ========================================================
 
-    if is_manager:
+    if is_sla_manager:
 
         response.update(
             get_manager_escalation_data(
                 db,
                 user,
-                tickets,
+                ready_tickets,
                 serialize_ticket,
             )
         )
+    elif role == "agent" and user.is_active:
+        # Reuse the agent-scoped escalation view for the dashboard count.
+        # Do not expose manager/admin SLA-operation data to the agent homepage.
+        agent_escalations = agent_escalated_tickets(user=user, db=db)
+        response["escalated"] = agent_escalations["escalated"]
+        response["escalation_summary"] = agent_escalations["escalation_summary"]
 
     return response
 
@@ -1996,15 +2876,6 @@ def create_ticket(
 
     ticket_start = now()
 
-    sla_deadline = calculate_catalog_deadline(
-        db=db,
-        priority=priority,
-        department_id=validated["department_id"],
-        sub_department_id=validated["sub_department_id"],
-        category=validated["category"],
-        start=ticket_start,
-    )
-
     # ========================================================
     # CREATE TICKET
     # ========================================================
@@ -2058,11 +2929,9 @@ def create_ticket(
 
         created_at=ticket_start,
 
-        # New SLA cycle begins.
-
-        sla_started_at=ticket_start,
-
-        sla_deadline=sla_deadline,
+        # SLA starts only once approval_ready_query permits the ticket.
+        sla_started_at=None,
+        sla_deadline=None,
     )
 
     try:
@@ -2920,6 +3789,16 @@ def update_ticket_status(
         target_agent_id=ticket.assigned_to,
         target_status=new_status,
     )
+
+    # Optional resolution notes are accepted only on the existing authorized
+    # resolution transition. Older status-only clients remain compatible.
+    if data.resolution_notes is not None:
+        if new_status != "Resolved":
+            raise HTTPException(400, "Resolution notes require a Resolved transition")
+        notes = data.resolution_notes.strip()
+        if not notes:
+            raise HTTPException(400, "Enter resolution notes")
+        ticket.resolution_notes = notes
 
     ticket.status = new_status
 
@@ -4325,6 +5204,8 @@ app.include_router(
     prefix="/api",
 )
 
+app.include_router(make_agent_resources_router(get_user_workspace, scoped_tickets))
+
 
 # ============================================================
 # UPDATE COMMON USER PROFILE
@@ -4440,21 +5321,22 @@ app.include_router(
 from sla_monitor import install_sla_monitor
 
 from escalation_routes import make_escalation_router
+from sla_alerts_api import make_sla_alerts_router
+
+app.include_router(make_sla_alerts_router(scoped_tickets, serialize_ticket, require_sla_manager))
 
 
 # SLA Alerts and Escalation History APIs
 
-app.include_router(
-
-    make_escalation_router(
-
-        scoped_tickets,
-
-        serialize_ticket,
-
-        require_staff,
-    )
+legacy_escalation_router = make_escalation_router(
+    scoped_tickets, serialize_ticket, require_sla_manager
 )
+legacy_escalation_router.routes = [
+    route for route in legacy_escalation_router.routes
+    if not (getattr(route, "path", "") == "/api/sla/alerts"
+            and "GET" in (getattr(route, "methods", None) or set()))
+]
+app.include_router(legacy_escalation_router)
 
 
 # Start and stop automatic SLA monitoring

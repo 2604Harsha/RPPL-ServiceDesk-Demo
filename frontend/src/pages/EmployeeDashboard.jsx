@@ -32,6 +32,12 @@ import {
   X,
   RefreshCw,
   Plus,
+  Search,
+  UserCheck,
+  Monitor,
+  BookOpen,
+  Headset,
+  Megaphone,
 } from "lucide-react";
 
 import api, { errorMessage } from "../api";
@@ -39,6 +45,7 @@ import api, { errorMessage } from "../api";
 import logo from "../assets/Rithwik_logo.jpg.webp";
 
 import "./EmployeeNotification.css";
+import "./EmployeeDashboardEnhancements.css";
 import EmployeeServices, { SERVICE_PAGES } from "./EmployeeServices";
 
 /* =========================================
@@ -56,11 +63,16 @@ const MENU = [
     path: "/tickets/create",
     icon: Ticket,
   },
+];
+
+const TICKET_MENU = [
   {
     label: "All Tickets",
     path: "/employee/tickets",
     icon: Folder,
   },
+  { label: "New Tickets", path: "/employee/new", icon: Ticket },
+  { label: "Assigned Tickets", path: "/employee/assigned", icon: UserCheck },
   {
     label: "Pending User",
     path: "/employee/pending",
@@ -91,6 +103,9 @@ const MENU = [
     path: "/employee/reopened",
     icon: RotateCcw,
   },
+];
+
+const SECONDARY_MENU = [
   {
     label: "Ticket Calendar",
     path: "/employee/calendar",
@@ -108,6 +123,9 @@ const MENU = [
 ========================================= */
 
 const STATUS_FILTERS = {
+  new: ["New"],
+  assigned: ["Assigned"],
+  open: ["New", "Assigned"],
   pending: ["Pending User"],
   progress: ["In Progress"],
   hold: ["On Hold"],
@@ -123,6 +141,9 @@ const STATUS_FILTERS = {
 const TITLES = {
   dashboard: "Employee Dashboard",
   tickets: "All Tickets",
+  new: "New Tickets",
+  assigned: "Assigned Tickets",
+  open: "Open Tickets",
   pending: "Pending User",
   closed: "Closed Tickets",
   reopened: "Reopened Tickets",
@@ -203,6 +224,15 @@ function getError(error) {
 export function EmployeeSidebar({ user }) {
   const { pathname } = useLocation();
   const panelId = useId();
+  const ticketsPanelId = useId();
+  const currentPath = pathname.replace(/\/$/, "");
+  const activeTicket = TICKET_MENU.some((item) => item.path === currentPath)
+    || currentPath === "/employee/open";
+  const [ticketsOpen, setTicketsOpen] = useState(activeTicket);
+
+  useEffect(() => {
+    if (activeTicket) setTicketsOpen(true);
+  }, [pathname, activeTicket]);
   const activeService = SERVICE_PAGES.some(
     (item) => item.path === pathname.replace(/\/$/, "")
   );
@@ -231,7 +261,7 @@ export function EmployeeSidebar({ user }) {
   }
 
   return (
-    <aside className="sidebar" aria-label="Employee sidebar">
+    <aside className="sidebar employee-sidebar" aria-label="Employee sidebar">
       <div className="brand">
         <div className="sidebar-logo-frame" title="Rithwik Projects">
           <img
@@ -243,7 +273,28 @@ export function EmployeeSidebar({ user }) {
       </div>
       <div className="department-label">Employee</div>
       <nav aria-label="Employee navigation">
-        {MENU.filter((item) => item.path !== "/employee/feedback").map(renderLink)}
+        {MENU.map(renderLink)}
+
+        <div className="employee-sidebar-section">Ticket Management</div>
+        <div className="employee-services-menu">
+          <button
+            type="button"
+            className={`menu-link employee-services-toggle${activeTicket ? " active" : ""}`}
+            aria-expanded={ticketsOpen}
+            aria-controls={ticketsPanelId}
+            title="My Tickets"
+            onClick={() => setTicketsOpen((previous) => !previous)}
+          >
+            <Folder size={18} aria-hidden="true" />
+            <span>My Tickets</span>
+            <ChevronDown size={16} className="employee-services-chevron" aria-hidden="true" />
+          </button>
+          <div id={ticketsPanelId} className="employee-services-submenu" hidden={!ticketsOpen}>
+            {TICKET_MENU.map(renderLink)}
+          </div>
+        </div>
+        {SECONDARY_MENU.filter((item) => item.path === "/employee/calendar").map(renderLink)}
+        <div className="employee-sidebar-section">Self Service</div>
 
         <div className="employee-services-menu">
           <button
@@ -262,7 +313,7 @@ export function EmployeeSidebar({ user }) {
             {SERVICE_PAGES.map(renderLink)}
           </div>
         </div>
-        {MENU.filter((item) => item.path === "/employee/feedback").map(renderLink)}
+        {SECONDARY_MENU.filter((item) => item.path === "/employee/feedback").map(renderLink)}
       </nav>
     </aside>
   );
@@ -719,10 +770,449 @@ function TicketTable({ tickets }) {
 }
 
 /* =========================================
+   EMPLOYEE TICKET LIST - STAFF TABLE DESIGN
+========================================= */
+
+const EMPLOYEE_TICKET_PAGE_SIZE = 20;
+
+const EMPLOYEE_TICKET_STATUSES = [
+  "New",
+  "Assigned",
+  "In Progress",
+  "Pending User",
+  "On Hold",
+  "Resolved",
+  "Closed",
+  "Reopened",
+  "Archived",
+];
+
+const EMPLOYEE_TICKET_PRIORITIES = [
+  "Critical",
+  "High",
+  "Medium",
+  "Low",
+];
+
+const EMPLOYEE_TICKET_COLUMNS = [
+  { key: "ticket_number", label: "Ticket ID" },
+  { key: "subject", label: "Subject" },
+  { key: "requester_email", label: "Requester Email" },
+  { key: "department", label: "Department" },
+  { key: "category", label: "Category" },
+  { key: "priority", label: "Priority" },
+  { key: "status", label: "Status" },
+  { key: "agent_name", label: "Assigned Agent" },
+  { key: "created_at", label: "Created Date (IST)" },
+];
+
+function employeeTicketClass(value) {
+  return String(value || "").trim().toLowerCase().replace(/\s+/g, "-");
+}
+
+function formatEmployeeTicketDate(value) {
+  if (!value) return "—";
+
+  // Match the staff Tickets page: timezone-less backend timestamps are UTC.
+  let timestamp = String(value).trim().replace(" ", "T");
+
+  if (/T.*[+-]\d{2}$/.test(timestamp)) {
+    timestamp += ":00";
+  }
+
+  if (!/(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp)) {
+    timestamp += "Z";
+  }
+
+  const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "—";
+
+  return date.toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: true,
+  });
+}
+
+function employeeTicketText(ticket, key, user) {
+  switch (key) {
+    case "requester_email":
+      return ticket.requester_email || user.email || "—";
+    case "department":
+      return (
+        (typeof ticket.department === "string" ? ticket.department : ticket.department?.name) ||
+        ticket.department_name ||
+        ticket.department_code ||
+        "—"
+      );
+    case "agent_name":
+      return (
+        ticket.agent_name ||
+        ticket.assigned_agent_name ||
+        ticket.assigned_agent?.full_name ||
+        ticket.assigned_agent?.name ||
+        ticket.assigned_to?.full_name ||
+        ticket.assigned_to?.name ||
+        (ticket.agent_name === null ||
+          ticket.assigned_agent_name === null ||
+          ticket.assigned_to === null
+          ? "Unassigned"
+          : "—")
+      );
+    case "created_at":
+      return formatEmployeeTicketDate(ticket.created_at);
+    default:
+      return ticket[key] ?? "—";
+  }
+}
+
+function EmployeeTicketCell({ ticket, column, user }) {
+  const value = employeeTicketText(ticket, column, user);
+
+  if (column === "priority" && ticket.priority) {
+    return <span className={`priority ${employeeTicketClass(value)}`}>{value}</span>;
+  }
+
+  if (column === "status" && ticket.status) {
+    return <span className={`ticket-status ${employeeTicketClass(value)}`}>{value}</span>;
+  }
+
+  return value;
+}
+
+function getEmployeeFilteredTickets(tickets, search, status, priority, user) {
+  const keyword = search.trim().toLowerCase();
+
+  return tickets.filter((ticket) => {
+    const searchableText = [
+      ...EMPLOYEE_TICKET_COLUMNS.map(({ key }) =>
+        employeeTicketText(ticket, key, user)
+      ),
+      ticket.description,
+    ].map((value) => String(value ?? "")).join(" ").toLowerCase();
+
+    return (
+      (!keyword || searchableText.includes(keyword)) &&
+      (!status || ticket.status === status) &&
+      (!priority || ticket.priority === priority)
+    );
+  });
+}
+
+function EmployeeTicketList({
+  tickets,
+  user,
+  fixedStatus,
+  allowedStatuses,
+  priority,
+  ticketId,
+  onPriorityChange,
+  onClearFilters,
+}) {
+  const [search, setSearch] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(1);
+  const [selectedTicketId, setSelectedTicketId] = useState(null);
+
+  const dialogRef = useRef(null);
+  const dialogTitleId = useId();
+
+  const statusOptions = allowedStatuses || Array.from(new Set([
+    ...EMPLOYEE_TICKET_STATUSES,
+    ...tickets.map((ticket) => ticket.status).filter(Boolean),
+  ]));
+
+  const priorityOptions = Array.from(new Set([
+    ...EMPLOYEE_TICKET_PRIORITIES,
+    ...tickets.map((ticket) => ticket.priority).filter(Boolean),
+    ...(priority ? [priority] : []),
+  ]));
+
+  const activeStatus = fixedStatus || status;
+  const filteredTickets = getEmployeeFilteredTickets(
+    tickets, search, activeStatus, priority, user
+  );
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredTickets.length / EMPLOYEE_TICKET_PAGE_SIZE)
+  );
+  const currentPage = Math.min(page, totalPages);
+  const visibleTickets = filteredTickets.slice(
+    (currentPage - 1) * EMPLOYEE_TICKET_PAGE_SIZE,
+    currentPage * EMPLOYEE_TICKET_PAGE_SIZE
+  );
+
+  // A priority-card link or browser navigation can change the URL filter.
+  useEffect(() => {
+    setPage(1);
+  }, [priority]);
+
+  // Clamp the page when refreshing or when a ticket disappears.
+  useEffect(() => {
+    setPage((previous) => Math.min(previous, totalPages));
+  }, [totalPages]);
+
+  // Read the selected ticket from the current employee data, not a stale copy.
+  const selectedTicket = tickets.find((ticket) => ticket.id === selectedTicketId);
+  const hasSelectedTicket = Boolean(selectedTicket);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    if (hasSelectedTicket && !dialog.open) {
+      dialog.showModal();
+    } else if (!hasSelectedTicket && dialog.open) {
+      dialog.close();
+    }
+  }, [hasSelectedTicket]);
+
+  function closeDetails() {
+    dialogRef.current?.close();
+    setSelectedTicketId(null);
+  }
+
+  function clearFilters() {
+    setSearch("");
+    setStatus("");
+    setPage(1);
+    onClearFilters();
+  }
+
+  const filtersActive = Boolean(search || status || priority || ticketId);
+
+  return (
+    <div className="tickets-page employee-tickets-page">
+
+      <section
+        className="glass panel tickets-filter-panel"
+        aria-label="Employee ticket filters"
+      >
+        <div className="filter-bar tickets-filter-bar">
+          <div className="search-box">
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              value={search}
+              placeholder="Search tickets..."
+              aria-label="Search tickets"
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+            />
+          </div>
+
+          <div className="tickets-status-filter">
+            {fixedStatus ? (
+              <input
+                className="status-readonly"
+                value={fixedStatus}
+                aria-label="Current ticket status"
+                readOnly
+              />
+            ) : (
+              <select
+                value={status}
+                aria-label="Filter by status"
+                onChange={(event) => {
+                  setStatus(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All Statuses</option>
+                {statusOptions.map((value) => (
+                  <option key={value} value={value}>{value}</option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          <div className="tickets-dropdown-filter">
+            <select
+              value={priority}
+              aria-label="Filter by priority"
+              onChange={(event) => {
+                setPage(1);
+                onPriorityChange(event.target.value);
+              }}
+            >
+              <option value="">All Priorities</option>
+              {priorityOptions.map((value) => (
+                <option key={value} value={value}>{value}</option>
+              ))}
+            </select>
+          </div>
+
+          {filtersActive && (
+            <div className="tickets-filter-actions">
+              <button
+                type="button"
+                className="tickets-clear-filter"
+                onClick={clearFilters}
+              >
+                <X size={15} aria-hidden="true" />
+                Clear Filters
+              </button>
+            </div>
+          )}
+        </div>
+
+        <div className="tickets-filter-info" role="status">
+          <span>Status: <strong>{activeStatus || "All Statuses"}</strong></span>
+          <span>Priority: <strong>{priority || "All Priorities"}</strong></span>
+          {ticketId && <span><strong>Linked ticket only</strong></span>}
+          <span>Total Tickets: <strong>{filteredTickets.length}</strong></span>
+        </div>
+      </section>
+
+      <section
+        className="glass panel employee-ticket-results"
+        aria-label="Ticket results"
+      >
+        <div className="table-wrapper">
+          <table className="employee-ticket-table">
+            <thead>
+              <tr>
+                {EMPLOYEE_TICKET_COLUMNS.map((column) => (
+                  <th key={column.key} scope="col">{column.label}</th>
+                ))}
+                <th scope="col">Action</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {visibleTickets.length === 0 ? (
+                <tr>
+                  <td colSpan={EMPLOYEE_TICKET_COLUMNS.length + 1}
+                    className="tickets-empty-state">
+                    {filtersActive ? "No tickets match your filters." : "No tickets found."}
+                  </td>
+                </tr>
+              ) : (
+                visibleTickets.map((ticket) => (
+                  <tr key={ticket.id}>
+                    {EMPLOYEE_TICKET_COLUMNS.map((column) => (
+                      <td key={column.key}>
+                        <EmployeeTicketCell ticket={ticket} column={column.key} user={user} />
+                      </td>
+                    ))}
+
+                    <td>
+                      <div className="pagination tickets-row-action">
+                        <button
+                          type="button"
+                          aria-haspopup="dialog"
+                          aria-label={`View details for ticket ${ticket.ticket_number}`}
+                          onClick={() => setSelectedTicketId(ticket.id)}
+                        >
+                          View Details
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="pagination" aria-label="Ticket pagination">
+          <button
+            type="button"
+            disabled={currentPage <= 1}
+            onClick={() => setPage(currentPage - 1)}
+          >
+            Previous
+          </button>
+          <span>Page {currentPage} of {totalPages}</span>
+          <button
+            type="button"
+            disabled={currentPage >= totalPages}
+            onClick={() => setPage(currentPage + 1)}
+          >
+            Next
+          </button>
+        </div>
+      </section>
+
+      <dialog
+        ref={dialogRef}
+        className="glass panel ticket-details-dialog employee-ticket-details-dialog"
+        aria-labelledby={dialogTitleId}
+        onClose={() => setSelectedTicketId(null)}
+      >
+        {selectedTicket && (
+          <>
+            <div className="page-heading">
+              <div>
+                <h2 id={dialogTitleId}>Ticket {selectedTicket.ticket_number}</h2>
+                <p>{selectedTicket.subject}</p>
+              </div>
+              <button
+                type="button"
+                className="tickets-dialog-close"
+                aria-label="Close ticket details"
+                onClick={closeDetails}
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Field</th>
+                    <th scope="col">Details</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {EMPLOYEE_TICKET_COLUMNS.map((column) => (
+                    <tr key={column.key}>
+                      <td>{column.label}</td>
+                      <td>
+                        <EmployeeTicketCell ticket={selectedTicket} column={column.key} user={user} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="employee-ticket-description">
+              <h3>Description</h3>
+              <p>{selectedTicket.description || "No description available."}</p>
+            </div>
+
+            {selectedTicket.resolution_notes && (
+              <div className="employee-ticket-description">
+                <h3>Resolution Notes</h3>
+                <p>{selectedTicket.resolution_notes}</p>
+              </div>
+            )}
+
+            <div className="pagination">
+              <button type="button" onClick={closeDetails}>Close</button>
+            </div>
+          </>
+        )}
+      </dialog>
+    </div>
+  );
+}
+
+/* =========================================
    EMPLOYEE DASHBOARD OVERVIEW
 ========================================= */
 
-function DashboardOverview({ data }) {
+function DashboardOverview({ data, revision }) {
   const { counts, tickets } = data;
 
   const countByView = (view) => tickets.filter(
@@ -735,6 +1225,12 @@ function DashboardOverview({ data }) {
       value: counts.total,
       tone: "total",
       path: "/employee/tickets",
+    },
+    {
+      label: "Open Tickets",
+      value: countByView("open"),
+      tone: "total",
+      path: "/employee/open",
     },
     {
       label: "Pending User",
@@ -797,6 +1293,19 @@ function DashboardOverview({ data }) {
     },
   ];
 
+  const servicePath = (view) => SERVICE_PAGES.find((page) => page.view === view)?.path;
+  const announcementPage = SERVICE_PAGES.find((page) => page.view === "announcements");
+  const quickActions = [
+    { label: "Create Ticket", description: "Raise a support request", icon: Ticket,
+      path: "/tickets/create", tone: "purple" },
+    { label: "My IT Assets", description: "View assigned assets", icon: Monitor,
+      path: servicePath("my-it-assets"), tone: "blue" },
+    { label: "Knowledge Base", description: "Find helpful articles", icon: BookOpen,
+      path: servicePath("knowledge-base"), tone: "green" },
+    { label: "Help & Support", description: "Get assistance", icon: Headset,
+      path: servicePath("help-support"), tone: "orange" },
+  ].filter((action) => action.path);
+
   const formatCount =
     new Intl.NumberFormat("en-IN");
 
@@ -852,6 +1361,28 @@ function DashboardOverview({ data }) {
         </section>
       ))}
 
+      <section className="employee-quick-section" aria-label="Quick actions">
+        <h2 className="employee-count-heading">Quick Actions</h2>
+        <div className="employee-quick-grid">
+          {quickActions.map(({ label, description, icon: Icon, path, tone }) => (
+            <Link key={path} to={path} className="employee-quick-card">
+              <span className={`employee-quick-icon employee-quick-icon--${tone}`}>
+                <Icon size={23} aria-hidden="true" />
+              </span>
+              <span className="employee-quick-content">
+                <strong>{label}</strong>
+                <small>{description}</small>
+              </span>
+              <span className="employee-quick-arrow" aria-hidden="true">↗</span>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {announcementPage && (
+        <LatestEmployeeAnnouncements page={announcementPage} revision={revision} />
+      )}
+
       {/* RECENT TICKETS */}
 
       <section className="glass panel employee-recent-tickets">
@@ -869,12 +1400,91 @@ function DashboardOverview({ data }) {
         </div>
 
         <TicketTable
-          tickets={tickets.slice(0, 5)}
+          tickets={[...tickets].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 5)}
         />
 
       </section>
 
     </div>
+  );
+}
+
+/* Employee-facing announcements use the same authorized endpoint as EmployeeServices. */
+function LatestEmployeeAnnouncements({ page, revision }) {
+  const [items, setItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const endpoint = page.endpoint || "/employee/services/announcements";
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError(false);
+
+    async function load() {
+      try {
+        const { data } = await api.get(endpoint, { signal: controller.signal });
+        const records = Array.isArray(data) ? data : data?.items;
+        if (!Array.isArray(records)) throw new Error("Unexpected announcement data.");
+        const unique = new Map();
+        for (const item of records) {
+          if (!item || typeof item !== "object" || Array.isArray(item)) continue;
+          const key = String(item.id ?? item.announcement_code ??
+            JSON.stringify([item.title, item.description, item.start_at]));
+          if (!unique.has(key)) unique.set(key, item);
+        }
+        const time = (item) => Date.parse(item.start_at || item.created_at || "") || 0;
+        const latest = [...unique.values()].sort((a, b) => time(b) - time(a)).slice(0, 3);
+        if (!controller.signal.aborted) setItems(latest);
+      } catch (err) {
+        if (!controller.signal.aborted) {
+          setItems([]);
+          setError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }
+
+    load();
+    return () => controller.abort();
+  }, [endpoint, revision]);
+
+  return (
+    <section className="glass panel employee-announcement-panel" aria-label="Latest announcements">
+      <header className="employee-announcement-heading">
+        <div className="employee-announcement-title">
+          <span className="employee-announcement-icon"><Megaphone size={23} aria-hidden="true" /></span>
+          <h2>Latest Announcements</h2>
+        </div>
+        <Link to={page.path}>View All</Link>
+      </header>
+      {loading ? (
+        <p className="employee-announcement-message" role="status">Loading announcements…</p>
+      ) : error ? (
+        <p className="employee-announcement-message" role="alert">Announcements could not be loaded. Please refresh or open View All.</p>
+      ) : items.length === 0 ? (
+        <p className="employee-announcement-message">No active announcements.</p>
+      ) : (
+        <ul className="employee-announcement-list">
+          {items.map((item) => {
+            const date = new Date(item.start_at || item.created_at || "");
+            return (
+              <li key={item.id ?? item.announcement_code ?? JSON.stringify([item.title, item.description, item.start_at])}>
+                <Link to={page.path} className="employee-announcement-row">
+                  <div className="employee-announcement-copy">
+                    <strong>{item.title || item.name || "Announcement"}</strong>
+                    {item.description && <p>{item.description}</p>}
+                    {!Number.isNaN(date.getTime()) && <small>{dateFormatter.format(date)} (IST)</small>}
+                  </div>
+                  <span className="employee-announcement-tag">{item.announcement_type || "Information"}</span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
   );
 }
 
@@ -1484,7 +2094,7 @@ function EmployeeTicketWorkspace({
 }) {
   const { view = "dashboard" } = useParams();
 
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
 
   const [data, setData] = useState(null);
 
@@ -1498,7 +2108,7 @@ function EmployeeTicketWorkspace({
     view === "profile" ||
     view === "password";
 
-  const priority = params.get("priority");
+  const priority = params.get("priority") || "";
 
   const ticketId = params.get("id");
 
@@ -1617,13 +2227,6 @@ function EmployeeTicketWorkspace({
       }
 
       if (
-        priority &&
-        ticket.priority !== priority
-      ) {
-        return false;
-      }
-
-      if (
         ticketId &&
         String(ticket.id) !== ticketId
       ) {
@@ -1633,6 +2236,20 @@ function EmployeeTicketWorkspace({
       return true;
     }
   );
+
+  function changeTicketPriority(value) {
+    const nextParams = new URLSearchParams(params);
+    if (value) nextParams.set("priority", value);
+    else nextParams.delete("priority");
+    setParams(nextParams, { replace: true });
+  }
+
+  function clearTicketListFilters() {
+    const nextParams = new URLSearchParams(params);
+    nextParams.delete("priority");
+    nextParams.delete("id");
+    setParams(nextParams, { replace: true });
+  }
 
   /* =====================================
      DASHBOARD CONTENT
@@ -1735,6 +2352,7 @@ function EmployeeTicketWorkspace({
           {data && view === "dashboard" && (
             <DashboardOverview
               data={data}
+              revision={revision}
             />
           )}
 
@@ -1747,25 +2365,17 @@ function EmployeeTicketWorkspace({
               view === "tickets" ||
               STATUS_FILTERS[view]
             ) && (
-              <section className="glass panel">
-
-                {priority && (
-                  <p>
-                    Priority: {priority}
-                  </p>
-                )}
-
-                {(priority || ticketId) && (
-                  <Link to="/employee/tickets">
-                    Show all my tickets
-                  </Link>
-                )}
-
-                <TicketTable
-                  tickets={filteredTickets}
-                />
-
-              </section>
+              <EmployeeTicketList
+                key={`${user.id}-${view}-${ticketId || ""}`}
+                tickets={filteredTickets}
+                user={user}
+                fixedStatus={STATUS_FILTERS[view]?.length === 1 ? STATUS_FILTERS[view][0] : ""}
+                allowedStatuses={STATUS_FILTERS[view]}
+                priority={priority}
+                ticketId={ticketId}
+                onPriorityChange={changeTicketPriority}
+                onClearFilters={clearTicketListFilters}
+              />
             )}
 
           {/* =================================
@@ -1805,5 +2415,5 @@ export default function EmployeeDashboard(props) {
     return <EmployeeServices key={`${props.user.id}-${view}`} page={service} />;
   }
 
-  return <EmployeeTicketWorkspace {...props} />;
+  return <EmployeeTicketWorkspace key={props.user.id} {...props} />;
 }

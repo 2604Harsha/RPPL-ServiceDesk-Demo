@@ -9,6 +9,11 @@ from sqlalchemy.orm import Session
 
 from database import engine
 
+from sla_lifecycle import (
+    sync_clock,
+    install_sla_lifecycle,
+)
+
 from models import (
     Department,
     SubDepartment,
@@ -31,6 +36,7 @@ from service_management_runtime import (
     effective_escalation_rules,
     evaluate_escalation_rule,
     escalation_datetime,
+    escalation_recipient_role,
     escalation_text,
     resolve_department_code,
     resolve_module_code,
@@ -45,6 +51,7 @@ logger = logging.getLogger(__name__)
 # ============================================================
 
 def active_tickets(db):
+
     return (
         db.query(Ticket)
         .filter(
@@ -66,7 +73,7 @@ def active_tickets(db):
 
 
 # ============================================================
-# GET ESCALATION RECIPIENTS
+# STRICT ESCALATION RECIPIENT SELECTION
 # ============================================================
 
 def escalation_recipients(
@@ -74,6 +81,7 @@ def escalation_recipients(
     ticket,
     role,
 ):
+
     recipients = {}
 
     users = (
@@ -83,9 +91,7 @@ def escalation_recipients(
         )
     )
 
-    # ========================================================
-    # ADMIN RECIPIENTS
-    # ========================================================
+    # Level 3 - All active administrators
 
     if role in {
         "admin",
@@ -102,9 +108,7 @@ def escalation_recipients(
         for user in admins:
             recipients[user.id] = user
 
-    # ========================================================
-    # VALIDATE DEPARTMENT
-    # ========================================================
+    # Validate department
 
     department = (
         db.get(
@@ -121,9 +125,7 @@ def escalation_recipients(
     ):
         return list(recipients.values())
 
-    # ========================================================
-    # VALIDATE SAP MODULE
-    # ========================================================
+    # Validate SAP module
 
     sap = (
         resolve_department_code(department)
@@ -156,7 +158,7 @@ def escalation_recipients(
     )
 
     # ========================================================
-    # LEVEL 1 - ASSIGNED AGENT
+    # LEVEL 1 - ASSIGNED AGENT ONLY
     # ========================================================
 
     if (
@@ -180,11 +182,12 @@ def escalation_recipients(
         agent = agent_query.first()
 
         if agent:
+
             recipients[agent.id] = agent
 
     # ========================================================
-    # LEVEL 2 - DEPARTMENT MANAGER
-    # LEVEL 3 - ADMIN AND DEPARTMENT MANAGER
+    # LEVEL 2 - MANAGER ONLY
+    # LEVEL 3 - ADMIN AND MANAGER
     # ========================================================
 
     if role in {
@@ -210,7 +213,11 @@ def escalation_recipients(
         managers = manager_query.all()
 
         for manager in managers:
+
             recipients[manager.id] = manager
+
+    # No fallback to managers for Level 1.
+    # If unassigned, wait for an eligible agent.
 
     return list(recipients.values())
 
@@ -225,11 +232,8 @@ def process_ticket(
     rules,
     now,
 ):
-    # The caller must hold a PostgreSQL row lock.
 
-    # ========================================================
-    # STOP ESCALATION FOR COMPLETED TICKETS
-    # ========================================================
+    # Stop escalation for completed tickets
 
     if escalation_text(ticket.status) in (
         TERMINAL_TICKET_STATUSES
@@ -241,49 +245,33 @@ def process_ticket(
     ):
         return 0
 
-    # ========================================================
-    # GET SLA CYCLE START
-    # ========================================================
+    # Update approval, pause and SLA clock
+
+    if not sync_clock(
+        db,
+        ticket,
+        now,
+    ):
+        return 0
 
     cycle = escalation_datetime(
         ticket.sla_started_at
-        or ticket.created_at
     )
-
-    if cycle is None:
-        return 0
-
-    # ========================================================
-    # INITIALIZE MISSING SLA DEADLINE
-    # ========================================================
-
-    if ticket.sla_deadline is None:
-
-        ticket.sla_deadline = (
-            calculate_catalog_deadline(
-                db,
-                ticket.priority,
-                ticket.department_id,
-                ticket.sub_department_id,
-                ticket.category,
-                cycle,
-            )
-        )
-
-    # ========================================================
-    # CALCULATE SLA CONSUMPTION
-    # ========================================================
 
     progress = calculate_ticket_sla_progress(
         ticket,
         now,
     )
 
-    if progress is None:
+    if (
+        cycle is None
+        or progress is None
+        or progress.get("sla_paused")
+    ):
         return 0
 
     # ========================================================
-    # GET PREVIOUS ESCALATION DELIVERIES
+    # PREVIOUS ESCALATION DELIVERIES
     # ========================================================
 
     existing = (
@@ -315,7 +303,7 @@ def process_ticket(
     count = 0
 
     # ========================================================
-    # EXECUTE ACTIVE ESCALATION RULES
+    # EXECUTE EFFECTIVE ESCALATION RULES
     # ========================================================
 
     for rule in effective_escalation_rules(
@@ -339,17 +327,27 @@ def process_ticket(
 
         level = rule.escalation_level
 
+        # Strict role selection by escalation level
+
+        recipient_role = escalation_recipient_role(
+            level
+        )
+
+        if recipient_role is None:
+            continue
+
         # ====================================================
-        # FIND ELIGIBLE RECIPIENTS
+        # GET ELIGIBLE RECIPIENTS
         # ====================================================
 
         recipients = [
+
             user
 
             for user in escalation_recipients(
                 db,
                 ticket,
-                rule.escalate_to_role,
+                recipient_role,
             )
 
             if (
@@ -359,6 +357,7 @@ def process_ticket(
 
             and (
                 rule.in_app_notification
+
                 or (
                     rule.email_notification
                     and user.email
@@ -370,7 +369,7 @@ def process_ticket(
             continue
 
         # ====================================================
-        # GENERATE ESCALATION MESSAGE
+        # GENERATE NOTIFICATION MESSAGE
         # ====================================================
 
         title = (
@@ -385,7 +384,7 @@ def process_ticket(
         )
 
         # ====================================================
-        # CREATE UNIQUE TICKET HISTORY EVENT
+        # CREATE HISTORY EVENT
         # ====================================================
 
         history_id = history_by_level.get(
@@ -397,7 +396,6 @@ def process_ticket(
             history = TicketHistory(
                 ticket_id=ticket.id,
                 changed_by=None,
-
                 old_status=ticket.status,
                 new_status=ticket.status,
 
@@ -416,7 +414,7 @@ def process_ticket(
             history_by_level[level] = history_id
 
         # ====================================================
-        # NOTIFY ALL ELIGIBLE RECIPIENTS
+        # DELIVER NOTIFICATIONS
         # ====================================================
 
         for user in recipients:
@@ -430,40 +428,24 @@ def process_ticket(
                 and user.email
             )
 
-            # ================================================
-            # SAVE ESCALATION DELIVERY LOG
-            # ================================================
+            # Unique delivery record prevents duplicates
 
             delivery = EscalationDelivery(
                 ticket_id=ticket.id,
-
                 cycle_started_at=cycle,
-
                 escalation_level=level,
-
                 rule_id=rule.id,
-
                 user_id=user.id,
-
                 event_history_id=history_id,
-
                 in_app_queued=app_queued,
-
                 email_queued=email_queued,
-
                 triggered_at=now,
             )
 
             db.add(delivery)
-
-            # Validate the unique delivery key before
-            # creating any notification or outbox entry.
-
             db.flush()
 
-            # ================================================
-            # IN-APP NOTIFICATION
-            # ================================================
+            # In-app notification
 
             if app_queued:
 
@@ -477,15 +459,12 @@ def process_ticket(
                     message,
                 )
 
-            # ================================================
-            # EMAIL NOTIFICATION
-            # ================================================
+            # Email notification
 
             if email_queued:
 
                 email = EmailOutbox(
                     ticket_id=ticket.id,
-
                     recipient=user.email,
 
                     subject=(
@@ -494,9 +473,7 @@ def process_ticket(
                     ),
 
                     body=message,
-
                     status="Pending",
-
                     attempts=0,
                 )
 
@@ -515,7 +492,7 @@ def process_ticket(
 
 
 # ============================================================
-# RUN ONE SLA MONITORING CYCLE
+# SINGLE SLA MONITORING CYCLE
 # ============================================================
 
 def run_once(stop=None):
@@ -527,43 +504,26 @@ def run_once(stop=None):
             "for row-level locking."
         )
 
-    # ========================================================
-    # CHECK ACTIVE ESCALATION RULES
-    # ========================================================
-
-    with Session(bind=engine) as db:
-
-        active_rule = (
-            db.query(EscalationRule.id)
-            .filter(
-                EscalationRule.is_active.is_(True)
-            )
-            .first()
-        )
-
-        if not active_rule:
-            return 0
-
     last_id = 0
-
     total = 0
-
-    # ========================================================
-    # PROCESS TICKETS IN BATCHES
-    # ========================================================
 
     while not (
         stop and stop.is_set()
     ):
 
+        # Process tickets in batches
+
         with Session(bind=engine) as db:
 
             ids = [
+
                 row.id
 
                 for row in active_tickets(db)
                 .with_entities(Ticket.id)
-                .filter(Ticket.id > last_id)
+                .filter(
+                    Ticket.id > last_id
+                )
                 .order_by(Ticket.id)
                 .limit(200)
                 .all()
@@ -583,9 +543,7 @@ def run_once(stop=None):
 
                 with Session(bind=engine) as db:
 
-                    # ========================================
-                    # LOCK TICKET TO PREVENT DUPLICATE WORK
-                    # ========================================
+                    # Prevent concurrent duplicate processing
 
                     ticket = (
                         active_tickets(db)
@@ -601,10 +559,6 @@ def run_once(stop=None):
                     if ticket is None:
                         continue
 
-                    # ========================================
-                    # GET APPLICABLE ESCALATION RULES
-                    # ========================================
-
                     rules = (
                         db.query(EscalationRule)
                         .filter(
@@ -619,10 +573,6 @@ def run_once(stop=None):
                         )
                         .all()
                     )
-
-                    # ========================================
-                    # PROCESS SLA ESCALATION
-                    # ========================================
 
                     count = process_ticket(
                         db,
@@ -685,10 +635,12 @@ def run_forever(stop):
 
 
 # ============================================================
-# INSTALL FASTAPI BACKGROUND MONITOR
+# INSTALL FASTAPI BACKGROUND WORKER
 # ============================================================
 
 def install_sla_monitor(app):
+
+    install_sla_lifecycle()
 
     @app.on_event("startup")
     def start_sla_monitor():
@@ -726,10 +678,6 @@ def install_sla_monitor(app):
             "SLA monitoring started"
         )
 
-    # ========================================================
-    # STOP MONITOR DURING APPLICATION SHUTDOWN
-    # ========================================================
-
     @app.on_event("shutdown")
     def stop_sla_monitor():
 
@@ -762,10 +710,14 @@ if __name__ == "__main__":
         level=logging.INFO
     )
 
+    install_sla_lifecycle()
+
     stop = Event()
 
     try:
+
         run_forever(stop)
 
     except KeyboardInterrupt:
+
         stop.set()

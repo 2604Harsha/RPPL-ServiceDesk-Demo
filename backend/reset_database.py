@@ -1,12 +1,21 @@
+
 from sqlalchemy import inspect, text
 
-from database import engine
+from database import engine, Base
+
+# Import all models to register table definitions
+import models
+
+
+# ============================================================
+# RPPL SERVICE DESK - COMPLETE DATABASE RESET
+# ============================================================
 
 def reset_database():
 
-    print("=" * 60)
-    print("RPPL SERVICE DESK - DATABASE RESET")
-    print("=" * 60)
+    print("=" * 65)
+    print("RPPL SERVICE DESK - COMPLETE DATABASE RESET")
+    print("=" * 65)
 
     database_name = engine.url.database
     database_host = engine.url.host
@@ -14,7 +23,12 @@ def reset_database():
     print(f"Database Name : {database_name}")
     print(f"Database Host : {database_host}")
 
+    # ========================================================
+    # DATABASE SAFETY CHECK
+    # ========================================================
+
     if engine.dialect.name != "postgresql":
+
         print("ERROR: PostgreSQL database required.")
         return
 
@@ -23,6 +37,7 @@ def reset_database():
         "127.0.0.1",
         "::1",
     ):
+
         print("ERROR: Remote database reset is blocked.")
         return
 
@@ -30,26 +45,60 @@ def reset_database():
 
         inspector = inspect(engine)
 
-        tables = inspector.get_table_names(
+        existing_tables = inspector.get_table_names(
             schema="public"
         )
 
-        # Preserve migration history
-        tables = [
-            table for table in tables
-            if table != "alembic_version"
-        ]
+        model_tables = list(Base.metadata.tables.keys())
 
-        if not tables:
-            print("No tables found.")
+        if not model_tables:
+
+            print("ERROR: No SQLAlchemy models registered.")
+            print("Check models.py and Base imports.")
             return
 
-        print("\nTables to be cleared:\n")
+        # ====================================================
+        # DISPLAY EXISTING TABLES
+        # ====================================================
 
-        for index, table in enumerate(tables, 1):
+        print("\nEXISTING DATABASE TABLES")
+        print("-" * 65)
+
+        if existing_tables:
+
+            for index, table in enumerate(existing_tables, 1):
+
+                print(f"{index}. {table}")
+
+        else:
+
+            print("No existing tables found.")
+
+        # ====================================================
+        # DISPLAY LATEST MODEL TABLES
+        # ====================================================
+
+        print("\nLATEST MODEL TABLES")
+        print("-" * 65)
+
+        for index, table in enumerate(model_tables, 1):
+
             print(f"{index}. {table}")
 
-        print("\nWARNING: All listed table data will be deleted.")
+        # ====================================================
+        # CONFIRMATION
+        # ====================================================
+
+        print("\n" + "=" * 65)
+        print("WARNING: COMPLETE DATABASE RESET")
+        print("=" * 65)
+
+        print("All existing records will be permanently deleted.")
+        print("All existing public tables will be dropped.")
+        print("Tables will be recreated from the latest models.py.")
+        print("New columns will be automatically created.")
+        print("Old columns and obsolete tables will be removed.")
+        print("Alembic migration history will also be removed.")
         print("This operation cannot be undone.")
 
         confirmation = input(
@@ -57,44 +106,137 @@ def reset_database():
         ).strip()
 
         if confirmation != "RESET":
+
             print("\nDatabase reset cancelled.")
             return
 
-        preparer = engine.dialect.identifier_preparer
+        # ====================================================
+        # DROP AND RECREATE DATABASE TABLES
+        # ====================================================
 
-        table_names = ", ".join(
-            f'{preparer.quote_schema("public")}.'
-            f'{preparer.quote_identifier(table)}'
-            for table in tables
-        )
+        preparer = engine.dialect.identifier_preparer
 
         with engine.begin() as connection:
 
-            connection.execute(
-                text(
-                    f"TRUNCATE TABLE {table_names} "
-                    "RESTART IDENTITY RESTRICT"
+            print("\n[1/3] Dropping existing tables...")
+
+            if existing_tables:
+
+                table_names = ", ".join(
+                    f'{preparer.quote_schema("public")}.'
+                    f'{preparer.quote_identifier(table)}'
+                    for table in existing_tables
                 )
+
+                connection.execute(
+                    text(
+                        f"DROP TABLE IF EXISTS "
+                        f"{table_names} RESTRICT"
+                    )
+                )
+
+                for table in existing_tables:
+
+                    print(f"  Dropped: {table}")
+
+            else:
+
+                print("  No tables to drop.")
+
+            # ================================================
+            # CREATE LATEST DATABASE STRUCTURE
+            # ================================================
+
+            print("\n[2/3] Creating latest database tables...")
+
+            Base.metadata.create_all(
+                bind=connection,
+                checkfirst=True,
             )
 
-        print("\n" + "=" * 60)
-        print("DATABASE RESET SUCCESSFUL")
-        print("=" * 60)
+            # ================================================
+            # VERIFY DATABASE STRUCTURE
+            # ================================================
 
-        print(f"Total tables cleared: {len(tables)}")
-        print("All records deleted.")
+            print("\n[3/3] Verifying database structure...")
+
+            new_inspector = inspect(connection)
+
+            new_tables = new_inspector.get_table_names(
+                schema="public"
+            )
+
+            for table in Base.metadata.sorted_tables:
+
+                columns = new_inspector.get_columns(
+                    table.name,
+                    schema=table.schema or "public",
+                )
+
+                actual_columns = {
+                    column["name"]
+                    for column in columns
+                }
+
+                expected_columns = {
+                    column.name
+                    for column in table.columns
+                }
+
+                missing_columns = (
+                    expected_columns - actual_columns
+                )
+
+                if missing_columns:
+
+                    raise RuntimeError(
+                        f"Missing columns in {table.name}: "
+                        f"{missing_columns}"
+                    )
+
+                print(
+                    f"  Verified: {table.name} "
+                    f"({len(columns)} columns)"
+                )
+
+        # ====================================================
+        # SUCCESS MESSAGE
+        # ====================================================
+
+        print("\n" + "=" * 65)
+        print("DATABASE RESET SUCCESSFUL")
+        print("=" * 65)
+
+        print(f"Database Name        : {database_name}")
+        print(f"Old Tables Removed   : {len(existing_tables)}")
+        print(f"New Tables Created   : {len(new_tables)}")
+
+        print("\nAll records deleted successfully.")
+        print("Latest database structure created.")
+        print("New model columns added successfully.")
         print("Auto-increment IDs reset.")
-        print("Table structures preserved.")
+        print("Database structure verified.")
+
+        print("\nDatabase is ready for initialization.")
 
     except Exception as error:
 
-        print("\nDATABASE RESET FAILED")
-        print(str(error))
+        print("\n" + "=" * 65)
+        print("DATABASE RESET FAILED")
+        print("=" * 65)
+
+        print(f"Error: {error}")
+        print("Database transaction rolled back.")
 
     finally:
 
         engine.dispose()
 
 
+# ============================================================
+# EXECUTE SCRIPT
+# ============================================================
+
 if __name__ == "__main__":
+
     reset_database()

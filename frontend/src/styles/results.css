@@ -1,0 +1,2502 @@
+/* ============================================================
+   RPPL SERVICE DESK
+   PREMIUM TICKET FEEDBACK DESIGN
+   FeedbackResults.css
+============================================================ */
+
+/* ============================================================
+   01. DESIGN TOKENS
+============================================================ */
+
+.fr-page {
+  --fr-primary: #4f46e5;
+  --fr-primary-dark: #3730a3;
+  --fr-secondary: #8b5cf6;
+
+  --fr-navy: #0b1426;
+  --fr-heading: #17233d;
+  --fr-text: #334155;
+  --fr-muted: #64748b;
+
+  --fr-green: #059669;
+  --fr-yellow: #d97706;
+  --fr-red: #e11d48;
+  --fr-cyan: #0891b2;
+
+  --fr-border: rgba(148, 163, 184, 0.24);
+
+  --fr-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --fr-dark-gradient: linear-gradient(
+    120deg,
+    #0b1426,
+    #172554,
+    #312e81
+  );
+
+  --fr-surface: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  --fr-shadow:
+    0 6px 22px rgba(30, 41, 80, 0.07);
+
+  --fr-shadow-hover:
+    0 14px 30px rgba(30, 41, 80, 0.12);
+
+  --fr-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --fr-transition: 0.25s var(--fr-ease);
+
+  --fr-control-height: 36px;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--fr-text);
+  font-family: inherit;
+
+  animation: fr-fade-in 0.4s var(--fr-ease);
+}
+
+.fr-page,
+.fr-page *,
+.fr-page *::before,
+.fr-page *::after {
+  box-sizing: border-box;
+}
+
+
+/* ============================================================
+   02. PREMIUM PAGE HEADER
+============================================================ */
+
+.fr-page .fr-page-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  min-height: 120px;
+
+  margin-bottom: 22px;
+  padding: 24px 28px;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 19px;
+
+  background: var(--fr-dark-gradient);
+
+  box-shadow:
+    0 10px 28px rgba(30, 41, 80, 0.15);
+
+  overflow: hidden;
+
+  animation:
+    fr-header-enter 0.5s var(--fr-ease);
+}
+
+.fr-page .fr-page-header::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+
+  pointer-events: none;
+}
+
+.fr-page .fr-page-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -100px;
+  right: -35px;
+
+  width: 280px;
+  height: 280px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.35),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  animation:
+    fr-ambient-glow 7s ease-in-out 2;
+}
+
+.fr-page .fr-page-header > div {
+  min-width: 0;
+}
+
+.fr-page .fr-page-header h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(23px, 2.5vw, 30px);
+  font-weight: 800;
+
+  letter-spacing: -0.7px;
+  line-height: 1.3;
+}
+
+.fr-page .fr-page-header p {
+  margin: 8px 0 0;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 400;
+
+  line-height: 1.7;
+}
+
+
+/* ============================================================
+   03. REFRESH BUTTON
+============================================================ */
+
+.fr-page .fr-refresh-btn {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 7px;
+
+  min-height: 36px;
+
+  padding: 8px 14px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 9px;
+
+  background: #eef2ff;
+
+  color: var(--fr-primary);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition:
+    background var(--fr-transition),
+    color var(--fr-transition),
+    border-color var(--fr-transition),
+    box-shadow var(--fr-transition),
+    transform var(--fr-transition);
+}
+
+.fr-page .fr-page-header .fr-refresh-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+
+  background: rgba(255, 255, 255, 0.1);
+
+  color: #ffffff;
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.fr-page .fr-refresh-btn svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+}
+
+.fr-page .fr-refresh-btn:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #e0e7ff;
+
+  color: #3730a3;
+
+  transform: translateY(-2px);
+}
+
+.fr-page .fr-page-header
+.fr-refresh-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.4);
+
+  background: rgba(255, 255, 255, 0.2);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.12);
+}
+
+.fr-page .fr-refresh-btn:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* ============================================================
+   04. REFRESH BUTTON SHINE
+============================================================ */
+
+.fr-page .fr-refresh-btn::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition: left 0.6s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fr-page
+  .fr-refresh-btn:hover:not(:disabled)::after {
+    left: 140%;
+  }
+}
+
+
+/* ============================================================
+   05. SUMMARY GRID
+============================================================ */
+
+.fr-page .fr-summary-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  gap: 18px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-bottom: 22px;
+
+  perspective: 1200px;
+}
+
+
+/* ============================================================
+   06. PREMIUM SUMMARY CARDS
+============================================================ */
+
+.fr-page .fr-summary-card {
+  --fr-card-accent: #4f46e5;
+  --fr-card-light: #eef2ff;
+
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 16px;
+
+  min-width: 0;
+  min-height: 135px;
+
+  padding: 20px 22px;
+
+  border: 1px solid var(--fr-border);
+  border-radius: 17px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    var(--fr-card-light)
+  );
+
+  box-shadow: var(--fr-shadow);
+
+  overflow: hidden;
+
+  animation:
+    fr-card-enter 0.5s var(--fr-ease) backwards;
+
+  transition:
+    transform var(--fr-transition),
+    box-shadow var(--fr-transition),
+    border-color var(--fr-transition);
+}
+
+.fr-page .fr-summary-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 16px;
+  bottom: 16px;
+  left: 0;
+
+  width: 4px;
+
+  border-radius: 0 5px 5px 0;
+
+  background: var(--fr-card-accent);
+}
+
+.fr-page .fr-summary-card::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -40px;
+  right: -35px;
+
+  width: 150px;
+  height: 150px;
+
+  border-radius: 50%;
+
+  background: var(--fr-card-accent);
+
+  opacity: 0.05;
+
+  pointer-events: none;
+
+  transition: transform var(--fr-transition);
+}
+
+
+/* ============================================================
+   07. SUMMARY CARD COLORS
+============================================================ */
+
+.fr-page .fr-summary-card:nth-child(1) {
+  --fr-card-accent: #4f46e5;
+  --fr-card-light: #eef2ff;
+
+  animation-delay: 0.05s;
+}
+
+.fr-page .fr-summary-card:nth-child(2) {
+  --fr-card-accent: #b45309;
+  --fr-card-light: #fffbeb;
+
+  animation-delay: 0.12s;
+}
+
+/* Match the accent to the existing icon class. */
+
+.fr-page .fr-summary-card:has(.fr-purple-icon) {
+  --fr-card-accent: #4f46e5;
+  --fr-card-light: #eef2ff;
+}
+
+.fr-page .fr-summary-card:has(.fr-yellow-icon) {
+  --fr-card-accent: #b45309;
+  --fr-card-light: #fffbeb;
+}
+
+
+/* ============================================================
+   08. SUMMARY CONTENT
+============================================================ */
+
+.fr-page .fr-summary-content {
+  flex: 1;
+
+  min-width: 0;
+}
+
+.fr-page .fr-summary-content > span {
+  display: block;
+
+  color: var(--fr-muted);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.5;
+}
+
+.fr-page .fr-summary-content h2 {
+  margin: 10px 0 7px;
+
+  color: var(--fr-card-accent);
+
+  font-size: clamp(28px, 3vw, 35px);
+  font-weight: 800;
+
+  line-height: 1.2;
+  letter-spacing: -0.8px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+
+  animation:
+    fr-value-enter 0.5s var(--fr-ease);
+}
+
+.fr-page .fr-summary-content small {
+  display: block;
+
+  color: var(--fr-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   09. SUMMARY ICONS
+============================================================ */
+
+.fr-page .fr-summary-icon {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 50px;
+  height: 50px;
+
+  border: 1px solid transparent;
+  border-radius: 14px;
+
+  overflow: hidden;
+
+  transition:
+    transform var(--fr-transition),
+    box-shadow var(--fr-transition);
+}
+
+.fr-page .fr-summary-icon svg {
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+}
+
+.fr-page .fr-summary-icon::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -18px;
+  right: -18px;
+
+  width: 50px;
+  height: 50px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  pointer-events: none;
+}
+
+.fr-page .fr-purple-icon {
+  border-color: rgba(255, 255, 255, 0.25);
+
+  background: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 18px rgba(79, 70, 229, 0.22);
+}
+
+.fr-page .fr-yellow-icon {
+  border-color: rgba(255, 255, 255, 0.25);
+
+  background: linear-gradient(
+    135deg,
+    #b45309,
+    #d97706,
+    #f59e0b
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 7px 18px rgba(217, 119, 6, 0.22);
+}
+
+
+/* ============================================================
+   10. SUMMARY CARD HOVER EFFECT
+============================================================ */
+
+@media (hover: hover) and (pointer: fine) {
+  .fr-page .fr-summary-card:hover {
+    transform:
+      translateY(-4px)
+      rotateX(2deg);
+
+    border-color: #c7d2fe;
+
+    box-shadow: var(--fr-shadow-hover);
+  }
+
+  .fr-page .fr-summary-card:hover::after {
+    transform: scale(1.2);
+  }
+
+  .fr-page .fr-summary-card:hover
+  .fr-summary-icon {
+    transform:
+      translateY(-2px)
+      rotate(-5deg)
+      scale(1.05);
+  }
+}
+
+
+/* ============================================================
+   11. MAIN FEEDBACK PANEL
+============================================================ */
+
+.fr-page .fr-panel {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 20px;
+
+  border: 1px solid var(--fr-border);
+  border-radius: 18px;
+
+  background: var(--fr-surface);
+
+  box-shadow: var(--fr-shadow);
+
+  animation:
+    fr-card-enter 0.5s var(--fr-ease) 0.15s backwards;
+}
+
+.fr-page .fr-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 22px;
+  right: 22px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #818cf8,
+    #a78bfa,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   12. COMPACT SEARCH AND FILTER TOOLBAR
+============================================================ */
+
+.fr-page .fr-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  margin-bottom: 16px;
+  padding: 12px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f5f3ff
+  );
+}
+
+.fr-page .fr-filter-group {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+
+/* ============================================================
+   13. REDUCED SEARCH BAR SIZE
+============================================================ */
+
+.fr-page .fr-search-box {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 220px;
+
+  gap: 8px;
+
+  width: 220px;
+  max-width: 100%;
+  min-width: 0;
+
+  height: var(--fr-control-height);
+  min-height: var(--fr-control-height);
+
+  padding: 0 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  box-shadow:
+    0 2px 5px rgba(30, 41, 80, 0.025);
+
+  transition:
+    border-color var(--fr-transition),
+    box-shadow var(--fr-transition);
+}
+
+.fr-page .fr-search-box > svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  color: var(--fr-muted);
+
+  transition: color var(--fr-transition);
+}
+
+.fr-page .fr-search-box:hover {
+  border-color: #a5b4fc;
+}
+
+.fr-page .fr-search-box:focus-within {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.11);
+}
+
+.fr-page .fr-search-box:focus-within > svg {
+  color: var(--fr-primary);
+}
+
+.fr-page .fr-search-box input {
+  display: block;
+
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  height: calc(var(--fr-control-height) - 2px);
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+
+  background: transparent;
+
+  color: var(--fr-heading);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  outline: none;
+  box-shadow: none;
+}
+
+.fr-page .fr-search-box input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+.fr-page .fr-search-box input::placeholder {
+  color: #94a3b8;
+
+  font-size: 11.5px;
+}
+
+
+/* ============================================================
+   14. COMPACT FILTER DROPDOWNS
+============================================================ */
+
+.fr-page .fr-select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  width: auto;
+  min-width: 125px;
+  max-width: 100%;
+
+  height: var(--fr-control-height);
+  min-height: var(--fr-control-height);
+
+  padding: 7px 28px 7px 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 13px;
+
+  color: var(--fr-text);
+
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+
+  outline: none;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--fr-transition),
+    box-shadow var(--fr-transition);
+}
+
+.fr-page .fr-select:hover {
+  border-color: #a5b4fc;
+}
+
+.fr-page .fr-select:focus {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.11);
+}
+
+.fr-page .fr-select option {
+  background: #ffffff;
+
+  color: var(--fr-heading);
+
+  font-size: 12px;
+}
+
+.fr-page .fr-select:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   15. CLEAR FILTER BUTTON
+============================================================ */
+
+.fr-page .fr-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 5px;
+
+  height: var(--fr-control-height);
+  min-height: var(--fr-control-height);
+
+  padding: 7px 12px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--fr-transition),
+    color var(--fr-transition),
+    border-color var(--fr-transition),
+    transform var(--fr-transition);
+}
+
+.fr-page .fr-clear-btn svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+.fr-page .fr-clear-btn:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #e0e7ff;
+
+  color: #3730a3;
+}
+
+.fr-page .fr-clear-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.fr-page .fr-clear-btn:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   16. RESPONSE COUNT
+============================================================ */
+
+.fr-page .fr-response-count {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-height: 28px;
+
+  padding: 6px 10px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 7px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   17. FEEDBACK TABLE WRAPPER
+============================================================ */
+
+.fr-page .fr-table-wrapper {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  max-height: 560px;
+
+  overflow: auto;
+
+  border: 1px solid #e0e5ef;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+}
+
+
+/* ============================================================
+   18. PREMIUM FEEDBACK TABLE
+============================================================ */
+
+.fr-page .fr-table {
+  width: 100%;
+  min-width: 850px;
+
+  margin: 0;
+
+  border: none;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  background: #ffffff;
+
+  text-align: left;
+}
+
+
+/* ============================================================
+   19. STICKY TABLE HEADER
+============================================================ */
+
+.fr-page .fr-table thead {
+  background: #e9edfa;
+}
+
+.fr-page .fr-table thead th {
+  position: sticky;
+
+  top: 0;
+  z-index: 2;
+
+  padding: 13px 14px;
+
+  border-bottom: 1px solid #d5dced;
+
+  background: #e9edfa;
+
+  color: #334155;
+
+  font-size: 10.5px;
+  font-weight: 800;
+
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+
+  white-space: nowrap;
+
+  text-align: left;
+  vertical-align: middle;
+}
+
+.fr-page .fr-table thead th:first-child {
+  border-top-left-radius: 11px;
+}
+
+.fr-page .fr-table thead th:last-child {
+  border-top-right-radius: 11px;
+}
+
+
+/* ============================================================
+   20. COMPACT TABLE ROWS
+============================================================ */
+
+.fr-page .fr-table tbody td {
+  padding: 12px 14px;
+
+  border-bottom: 1px solid #edf0f5;
+
+  background: transparent;
+
+  color: var(--fr-text);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+
+  vertical-align: middle;
+
+  overflow-wrap: anywhere;
+}
+
+.fr-page .fr-table tbody tr {
+  transition:
+    background-color var(--fr-transition);
+}
+
+.fr-page .fr-table tbody tr:nth-child(even) {
+  background: #f8faff;
+}
+
+.fr-page .fr-table tbody tr:hover,
+.fr-page .fr-table tbody tr:focus-within {
+  background: #eef2ff;
+}
+
+.fr-page .fr-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* ============================================================
+   21. TICKET ID LINK
+============================================================ */
+
+.fr-page .fr-ticket-link {
+  display: inline-block;
+
+  color: #4338ca;
+
+  font-size: 11.5px;
+  font-weight: 750;
+
+  line-height: 1.6;
+
+  text-decoration: none;
+
+  white-space: nowrap;
+
+  transition:
+    color var(--fr-transition);
+}
+
+.fr-page .fr-ticket-link:hover {
+  color: #7c3aed;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* ============================================================
+   22. TICKET SUBJECT
+============================================================ */
+
+.fr-page .fr-subject {
+  display: block;
+
+  min-width: 120px;
+  max-width: 260px;
+
+  color: var(--fr-heading);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.6;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   23. EMPLOYEE RATING CELL
+============================================================ */
+
+.fr-page .fr-rating-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 5px;
+
+  min-width: 100px;
+}
+
+
+/* ============================================================
+   24. PREMIUM STAR RATINGS
+============================================================ */
+
+.fr-page .fr-stars {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 3px;
+
+  white-space: nowrap;
+}
+
+.fr-page .fr-stars svg {
+  width: 16px;
+  height: 16px;
+
+  flex-shrink: 0;
+
+  transition:
+    transform var(--fr-transition),
+    filter var(--fr-transition);
+}
+
+.fr-page .fr-star-filled {
+  color: #d97706;
+
+  fill: #facc15;
+
+  stroke-width: 1.6px;
+
+  filter:
+    drop-shadow(
+      0 2px 2px rgba(217, 119, 6, 0.1)
+    );
+}
+
+.fr-page .fr-star-empty {
+  color: #cbd5e1;
+
+  fill: #f1f5f9;
+
+  stroke-width: 1.6px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fr-page .fr-stars:hover .fr-star-filled {
+    transform: translateY(-2px);
+
+    filter:
+      drop-shadow(
+        0 3px 3px rgba(217, 119, 6, 0.2)
+      );
+  }
+}
+
+
+/* ============================================================
+   25. RATING VALUE
+============================================================ */
+
+.fr-page .fr-rating-text {
+  color: var(--fr-muted);
+
+  font-size: 10.5px;
+  font-weight: 650;
+
+  line-height: 1.5;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   26. RESOLUTION STATUS BADGES
+============================================================ */
+
+.fr-page .fr-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 25px;
+
+  padding: 5px 10px;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: #f1f5f9;
+
+  color: #475569;
+
+  font-size: 10.5px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+.fr-page .fr-badge::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+/* Avoid duplicate status icons when JSX already has one. */
+
+.fr-page .fr-badge:has(svg)::before {
+  display: none;
+}
+
+.fr-page .fr-badge svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+}
+
+
+/* ============================================================
+   27. RESOLVED STATUS
+============================================================ */
+
+.fr-page .fr-resolved {
+  border-color: #a7f3d0;
+
+  background: linear-gradient(
+    135deg,
+    #ecfdf5,
+    #d1fae5
+  );
+
+  color: #047857;
+}
+
+.fr-page .fr-resolved::before {
+  box-shadow:
+    0 0 0 3px rgba(5, 150, 105, 0.08);
+}
+
+
+/* ============================================================
+   28. NOT RESOLVED STATUS
+============================================================ */
+
+.fr-page .fr-not-resolved {
+  border-color: #fecdd3;
+
+  background: linear-gradient(
+    135deg,
+    #fff1f2,
+    #ffe4e6
+  );
+
+  color: #be123c;
+}
+
+.fr-page .fr-not-resolved::before {
+  box-shadow:
+    0 0 0 3px rgba(225, 29, 72, 0.08);
+}
+
+
+/* ============================================================
+   29. UNKNOWN STATUS
+============================================================ */
+
+.fr-page .fr-unknown {
+  border-color: #e2e8f0;
+
+  background: #f1f5f9;
+
+  color: #64748b;
+}
+
+
+/* ============================================================
+   30. EMPLOYEE COMMENTS
+============================================================ */
+
+.fr-page .fr-comments {
+  min-width: 150px;
+  max-width: 320px;
+
+  color: var(--fr-text);
+
+  font-size: 12px;
+  font-weight: 400;
+
+  line-height: 1.75;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: normal;
+}
+
+.fr-page .fr-no-comments {
+  color: #94a3b8;
+
+  font-size: 11px;
+  font-weight: 400;
+
+  font-style: italic;
+}
+
+
+/* ============================================================
+   31. PAGINATION CONTAINER
+============================================================ */
+
+.fr-page .fr-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  margin-top: 16px;
+  padding: 13px 14px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f5f7ff
+  );
+}
+
+
+/* ============================================================
+   32. PAGINATION INFORMATION
+============================================================ */
+
+.fr-page .fr-pagination-info {
+  color: var(--fr-muted);
+
+  font-size: 11.5px;
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.fr-page .fr-pagination-controls {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 6px;
+}
+
+
+/* ============================================================
+   33. PAGINATION BUTTONS
+============================================================ */
+
+.fr-page .fr-pagination-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 32px;
+  height: 32px;
+
+  padding: 0;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #475569;
+
+  cursor: pointer;
+
+  transition:
+    background var(--fr-transition),
+    color var(--fr-transition),
+    border-color var(--fr-transition),
+    transform var(--fr-transition),
+    box-shadow var(--fr-transition);
+}
+
+.fr-page .fr-pagination-controls button svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+}
+
+.fr-page
+.fr-pagination-controls button:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+
+  color: var(--fr-primary);
+
+  box-shadow:
+    0 4px 10px rgba(79, 70, 229, 0.08);
+}
+
+.fr-page
+.fr-pagination-controls button:active:not(:disabled) {
+  transform: scale(0.95);
+}
+
+.fr-page .fr-pagination-controls button:disabled {
+  opacity: 0.4;
+
+  cursor: not-allowed;
+
+  box-shadow: none;
+}
+
+
+/* ============================================================
+   34. ACTIVE PAGE NUMBER
+============================================================ */
+
+.fr-page .fr-active-page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 32px;
+  height: 32px;
+
+  padding: 0 9px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: var(--fr-gradient);
+
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  font-variant-numeric: tabular-nums;
+
+  box-shadow:
+    0 5px 12px rgba(79, 70, 229, 0.2);
+}
+
+.fr-page .fr-page-total {
+  color: var(--fr-muted);
+
+  font-size: 11px;
+  font-weight: 600;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   35. EMPTY FEEDBACK STATE
+============================================================ */
+
+.fr-page .fr-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-height: 220px;
+
+  padding: 30px 20px;
+
+  border-radius: 12px;
+
+  background: radial-gradient(
+    ellipse at center,
+    #f5f3ff,
+    #ffffff 75%
+  );
+
+  text-align: center;
+}
+
+.fr-page .fr-empty-state > svg {
+  width: 42px;
+  height: 42px;
+
+  padding: 8px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 13px;
+
+  background: #eef2ff;
+
+  color: #6366f1;
+
+  animation:
+    fr-empty-float 3s ease-in-out 2;
+}
+
+.fr-page .fr-empty-state h3 {
+  margin: 3px 0 0;
+
+  color: var(--fr-heading);
+
+  font-size: 16px;
+  font-weight: 750;
+
+  line-height: 1.4;
+}
+
+.fr-page .fr-empty-state p {
+  max-width: 420px;
+
+  margin: 0;
+
+  color: var(--fr-muted);
+
+  font-size: 12px;
+  font-weight: 400;
+
+  line-height: 1.7;
+}
+
+
+/* ============================================================
+   36. OPTIONAL LOADING STATE
+============================================================ */
+
+.fr-page .fr-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 180px;
+
+  padding: 24px;
+
+  color: var(--fr-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.fr-page .fr-spinner {
+  display: inline-block;
+
+  width: 24px;
+  height: 24px;
+
+  flex-shrink: 0;
+
+  border: 3px solid #e0e7ff;
+  border-top-color: var(--fr-primary);
+
+  border-radius: 50%;
+
+  animation: fr-spin 0.8s linear infinite;
+}
+
+.fr-page .fr-spinning {
+  animation: fr-spin 0.8s linear infinite;
+}
+
+.fr-page .fr-empty-state > svg.fr-spinning {
+  animation: fr-spin 0.8s linear infinite;
+}
+
+
+/* ============================================================
+   37. OPTIONAL ERROR MESSAGE
+============================================================ */
+
+.fr-page .fr-error {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 9px;
+
+  margin-bottom: 16px;
+  padding: 12px 14px;
+
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+
+  border-radius: 10px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+
+  animation:
+    fr-card-enter 0.3s var(--fr-ease);
+}
+
+.fr-page .fr-error svg {
+  width: 17px;
+  height: 17px;
+
+  flex-shrink: 0;
+}
+
+
+/* ============================================================
+   38. OPTIONAL SUCCESS MESSAGE
+============================================================ */
+
+.fr-page .fr-success {
+  display: flex;
+  align-items: center;
+
+  gap: 9px;
+
+  margin-bottom: 16px;
+  padding: 12px 14px;
+
+  border: 1px solid #a7f3d0;
+  border-left: 4px solid #059669;
+
+  border-radius: 10px;
+
+  background: #ecfdf5;
+
+  color: #047857;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  line-height: 1.7;
+}
+
+
+/* ============================================================
+   39. OPTIONAL SKELETON LOADING
+============================================================ */
+
+.fr-page .fr-skeleton {
+  min-height: 14px;
+
+  border-radius: 6px;
+
+  background: linear-gradient(
+    90deg,
+    #e2e8f0 25%,
+    #f8fafc 50%,
+    #e2e8f0 75%
+  );
+
+  background-size: 200% 100%;
+
+  animation:
+    fr-skeleton-shimmer 1.5s ease infinite;
+}
+
+
+/* ============================================================
+   40. CUSTOM TABLE SCROLLBAR
+============================================================ */
+
+.fr-page .fr-table-wrapper::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.fr-page .fr-table-wrapper::-webkit-scrollbar-track {
+  background: #f1f5f9;
+
+  border-radius: 999px;
+}
+
+.fr-page .fr-table-wrapper::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #a5b4fc,
+    #818cf8
+  );
+
+  border-radius: 999px;
+}
+
+.fr-page .fr-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #6366f1;
+}
+
+.fr-page .fr-table-wrapper::-webkit-scrollbar-corner {
+  background: #f1f5f9;
+}
+
+
+/* ============================================================
+   41. KEYBOARD ACCESSIBILITY
+============================================================ */
+
+.fr-page button:focus-visible,
+.fr-page a:focus-visible,
+.fr-page select:focus-visible,
+.fr-page .fr-table-wrapper:focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+
+.fr-page .fr-search-box input:focus-visible {
+  outline: none;
+}
+
+.fr-page .fr-search-box:has(input:focus-visible) {
+  border-color: #6366f1;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+.fr-page button:disabled {
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   42. PAGE ANIMATIONS
+============================================================ */
+
+@keyframes fr-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fr-header-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes fr-card-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes fr-value-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes fr-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes fr-ambient-glow {
+  0%,
+  100% {
+    transform: scale(1);
+
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: scale(1.2);
+
+    opacity: 1;
+  }
+}
+
+@keyframes fr-empty-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes fr-skeleton-shimmer {
+  from {
+    background-position: 200% 0;
+  }
+
+  to {
+    background-position: -200% 0;
+  }
+}
+
+
+/* ============================================================
+   43. LARGE DESKTOP
+============================================================ */
+
+@media (min-width: 1600px) {
+
+  .fr-page .fr-page-header {
+    min-height: 130px;
+
+    padding: 26px 30px;
+  }
+
+  .fr-page .fr-summary-grid {
+    gap: 20px;
+  }
+
+  .fr-page .fr-summary-card {
+    min-height: 145px;
+
+    padding: 22px 24px;
+  }
+
+  .fr-page .fr-summary-content h2 {
+    font-size: 36px;
+  }
+
+  .fr-page .fr-panel {
+    padding: 22px;
+  }
+
+  .fr-page .fr-table-wrapper {
+    max-height: 620px;
+  }
+
+}
+
+
+/* ============================================================
+   44. LAPTOP RESPONSIVE
+============================================================ */
+
+@media (max-width: 1200px) {
+
+  .fr-page .fr-page-header {
+    min-height: 110px;
+
+    padding: 22px;
+  }
+
+  .fr-page .fr-summary-card {
+    min-height: 125px;
+
+    padding: 18px;
+  }
+
+  .fr-page .fr-summary-grid {
+    gap: 15px;
+  }
+
+  .fr-page .fr-panel {
+    padding: 18px;
+  }
+
+}
+
+
+/* ============================================================
+   45. SMALL LAPTOP
+============================================================ */
+
+@media (max-width: 1100px) {
+
+  .fr-page .fr-search-box {
+    flex-basis: 190px;
+
+    width: 190px;
+  }
+
+  .fr-page .fr-select {
+    min-width: 115px;
+  }
+
+  .fr-page .fr-panel {
+    padding: 16px;
+  }
+
+  .fr-page .fr-toolbar {
+    padding: 10px;
+  }
+
+  .fr-page .fr-table-wrapper {
+    max-height: 500px;
+  }
+
+}
+
+
+/* ============================================================
+   46. TABLET RESPONSIVE
+============================================================ */
+
+@media (max-width: 768px) {
+
+  .fr-page .fr-page-header {
+    align-items: flex-start;
+
+    min-height: 100px;
+
+    margin-bottom: 18px;
+    padding: 20px;
+
+    border-radius: 15px;
+  }
+
+  .fr-page .fr-page-header h1 {
+    font-size: 23px;
+  }
+
+  .fr-page .fr-page-header p {
+    font-size: 11px;
+  }
+
+  .fr-page .fr-summary-grid {
+    gap: 12px;
+
+    margin-bottom: 18px;
+  }
+
+  .fr-page .fr-summary-card {
+    min-height: 115px;
+
+    gap: 10px;
+
+    padding: 15px;
+
+    border-radius: 13px;
+  }
+
+  .fr-page .fr-summary-content h2 {
+    font-size: 26px;
+  }
+
+  .fr-page .fr-summary-content > span {
+    font-size: 11px;
+  }
+
+  .fr-page .fr-summary-content small {
+    font-size: 10px;
+  }
+
+  .fr-page .fr-summary-icon {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 11px;
+  }
+
+  .fr-page .fr-summary-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .fr-page .fr-filter-group {
+    width: 100%;
+  }
+
+  .fr-page .fr-search-box {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
+  .fr-page .fr-select {
+    flex: 1 1 120px;
+
+    min-width: 120px;
+  }
+
+  .fr-page .fr-clear-btn {
+    flex: 0 0 auto;
+  }
+
+  .fr-page .fr-response-count {
+    margin-left: auto;
+  }
+
+  .fr-page .fr-panel {
+    padding: 14px;
+
+    border-radius: 14px;
+  }
+
+  .fr-page .fr-table-wrapper {
+    max-height: 450px;
+  }
+
+}
+
+
+/* ============================================================
+   47. MOBILE RESPONSIVE
+============================================================ */
+
+@media (max-width: 480px) {
+
+  .fr-page {
+    --fr-control-height: 38px;
+  }
+
+  .fr-page .fr-page-header {
+    flex-wrap: wrap;
+
+    min-height: auto;
+
+    gap: 14px;
+
+    padding: 17px;
+
+    border-radius: 13px;
+  }
+
+  .fr-page .fr-page-header h1 {
+    font-size: 21px;
+  }
+
+  .fr-page .fr-page-header p {
+    font-size: 11px;
+
+    line-height: 1.6;
+  }
+
+  .fr-page .fr-refresh-btn {
+    min-height: 34px;
+
+    padding: 7px 11px;
+
+    font-size: 11px;
+  }
+
+  .fr-page .fr-summary-grid {
+    grid-template-columns:
+      minmax(0, 1fr);
+
+    gap: 11px;
+  }
+
+  .fr-page .fr-summary-card {
+    min-height: 110px;
+
+    padding: 16px;
+  }
+
+  .fr-page .fr-summary-content h2 {
+    font-size: 28px;
+  }
+
+  .fr-page .fr-summary-icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .fr-page .fr-panel {
+    padding: 12px;
+
+    border-radius: 13px;
+  }
+
+  .fr-page .fr-toolbar {
+    gap: 9px;
+
+    padding: 10px;
+
+    margin-bottom: 12px;
+  }
+
+  .fr-page .fr-filter-group {
+    gap: 7px;
+  }
+
+  .fr-page .fr-select {
+    flex: 1 1 110px;
+
+    min-width: 0;
+  }
+
+  .fr-page .fr-clear-btn {
+    padding: 7px 10px;
+  }
+
+  .fr-page .fr-search-box input {
+    font-size: 16px;
+  }
+
+  .fr-page .fr-response-count {
+    margin-left: 0;
+
+    font-size: 10.5px;
+  }
+
+  .fr-page .fr-table-wrapper {
+    max-height: 400px;
+
+    border-radius: 9px;
+  }
+
+  .fr-page .fr-pagination {
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 11px;
+  }
+
+  .fr-page .fr-pagination-info {
+    width: 100%;
+
+    text-align: center;
+  }
+
+  .fr-page .fr-pagination-controls {
+    justify-content: center;
+  }
+
+  .fr-page .fr-empty-state {
+    min-height: 190px;
+
+    padding: 24px 15px;
+  }
+
+}
+
+
+/* ============================================================
+   48. EXTRA SMALL MOBILE
+============================================================ */
+
+@media (max-width: 360px) {
+
+  .fr-page .fr-page-header {
+    padding: 14px;
+  }
+
+  .fr-page .fr-page-header h1 {
+    font-size: 19px;
+  }
+
+  .fr-page .fr-summary-card {
+    padding: 14px;
+  }
+
+  .fr-page .fr-summary-content h2 {
+    font-size: 25px;
+  }
+
+  .fr-page .fr-panel {
+    padding: 10px;
+  }
+
+  .fr-page .fr-select {
+    flex-basis: 100%;
+
+    width: 100%;
+  }
+
+  .fr-page .fr-clear-btn {
+    width: 100%;
+  }
+
+  .fr-page .fr-pagination-info {
+    font-size: 10.5px;
+  }
+
+}
+
+
+/* ============================================================
+   49. TOUCH DEVICE OPTIMIZATION
+============================================================ */
+
+@media (hover: none), (pointer: coarse) {
+
+  .fr-page .fr-summary-card:hover,
+  .fr-page .fr-summary-card:hover .fr-summary-icon,
+  .fr-page .fr-refresh-btn:hover,
+  .fr-page .fr-stars:hover .fr-star-filled {
+    transform: none;
+  }
+
+  .fr-page .fr-refresh-btn::after {
+    display: none;
+  }
+
+}
+
+
+/* ============================================================
+   50. BACKDROP FILTER FALLBACK
+============================================================ */
+
+@supports not (backdrop-filter: blur(8px)) {
+
+  .fr-page .fr-page-header .fr-refresh-btn {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+}
+
+
+/* ============================================================
+   51. REDUCED MOTION ACCESSIBILITY
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .fr-page,
+  .fr-page *,
+  .fr-page *::before,
+  .fr-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .fr-page .fr-summary-card:hover,
+  .fr-page .fr-summary-card:hover .fr-summary-icon,
+  .fr-page .fr-refresh-btn:hover,
+  .fr-page .fr-clear-btn:active,
+  .fr-page .fr-stars:hover .fr-star-filled,
+  .fr-page .fr-pagination-controls button:active {
+    transform: none !important;
+  }
+
+}
+
+
+/* ============================================================
+   52. HIGH CONTRAST ACCESSIBILITY
+============================================================ */
+
+@media (forced-colors: active) {
+
+  .fr-page .fr-summary-card,
+  .fr-page .fr-panel,
+  .fr-page .fr-search-box,
+  .fr-page .fr-select,
+  .fr-page .fr-badge,
+  .fr-page button {
+    border: 1px solid CanvasText;
+  }
+
+  .fr-page .fr-select {
+    appearance: auto;
+
+    background-image: none;
+  }
+
+}
+
+
+/* ============================================================
+   53. PRINT OPTIMIZATION
+============================================================ */
+
+@media print {
+
+  .fr-page,
+  .fr-page *,
+  .fr-page *::before,
+  .fr-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .fr-page .fr-refresh-btn,
+  .fr-page .fr-toolbar,
+  .fr-page .fr-pagination {
+    display: none !important;
+  }
+
+  .fr-page .fr-page-header {
+    min-height: auto;
+
+    padding: 15px;
+
+    border: 1px solid #d1d5db;
+
+    background: #ffffff;
+
+    box-shadow: none;
+  }
+
+  .fr-page .fr-page-header h1 {
+    color: #17233d;
+  }
+
+  .fr-page .fr-page-header p {
+    color: #64748b;
+  }
+
+  .fr-page .fr-page-header::before,
+  .fr-page .fr-page-header::after {
+    display: none;
+  }
+
+  .fr-page .fr-summary-card,
+  .fr-page .fr-panel {
+    border: 1px solid #d1d5db;
+
+    background: #ffffff;
+
+    box-shadow: none;
+  }
+
+  .fr-page .fr-summary-card {
+    break-inside: avoid;
+  }
+
+  .fr-page .fr-table-wrapper {
+    max-height: none;
+
+    overflow: visible;
+  }
+
+  .fr-page .fr-table {
+    min-width: 0;
+  }
+
+  .fr-page .fr-table thead th {
+    position: static;
+
+    padding: 8px;
+
+    font-size: 9px;
+
+    white-space: normal;
+  }
+
+  .fr-page .fr-table tbody td {
+    padding: 8px;
+
+    font-size: 10px;
+  }
+
+  .fr-page .fr-ticket-link {
+    white-space: normal;
+
+    overflow-wrap: anywhere;
+  }
+
+  .fr-page .fr-comments,
+  .fr-page .fr-subject {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .fr-page .fr-table tbody tr {
+    break-inside: avoid;
+  }
+
+  .fr-page .fr-badge,
+  .fr-page .fr-summary-icon,
+  .fr-page .fr-stars {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+}
+
+/* ============================================================
+   END OF FEEDBACK RESULTS CSS
+============================================================ */

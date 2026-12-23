@@ -1,0 +1,2748 @@
+/* ============================================================
+   RPPL SERVICE DESK
+   AGENT ESCALATED TICKETS
+   PREMIUM UI DESIGN
+============================================================ */
+
+
+/* ============================================================
+   01. DESIGN TOKENS
+============================================================ */
+
+.aet-page {
+  --aet-primary: #4f46e5;
+  --aet-primary-dark: #3730a3;
+  --aet-secondary: #8b5cf6;
+
+  --aet-navy: #0b1426;
+  --aet-text: #17233d;
+  --aet-muted: #64748b;
+  --aet-blue: #4338ca;
+
+  --aet-green: #059669;
+  --aet-yellow: #d97706;
+  --aet-orange: #ea580c;
+  --aet-red: #e11d48;
+  --aet-cyan: #0891b2;
+
+  --aet-line: rgba(148, 163, 184, 0.24);
+
+  --aet-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --aet-dark-gradient: linear-gradient(
+    120deg,
+    #0b1426,
+    #172554,
+    #312e81
+  );
+
+  --aet-surface: linear-gradient(
+    145deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  --aet-shadow:
+    0 6px 22px rgba(30, 41, 80, 0.07);
+
+  --aet-hover-shadow:
+    0 14px 30px rgba(30, 41, 80, 0.12);
+
+  --aet-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --aet-transition: 0.25s var(--aet-ease);
+
+  --aet-control-height: 36px;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 22px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 24px;
+
+  color: var(--aet-text);
+
+  font-family: inherit;
+
+  box-sizing: border-box;
+
+  animation:
+    aet-page-enter 0.4s var(--aet-ease);
+}
+
+
+/* ============================================================
+   02. SCOPED RESET
+============================================================ */
+
+.aet-page *,
+.aet-page *::before,
+.aet-page *::after {
+  box-sizing: border-box;
+}
+
+.aet-page h1,
+.aet-page h2,
+.aet-page p {
+  margin: 0;
+}
+
+.aet-page h1,
+.aet-page h2 {
+  color: var(--aet-text);
+}
+
+.aet-page button,
+.aet-page input,
+.aet-page select {
+  font-family: inherit;
+}
+
+.aet-page button,
+.aet-page select {
+  cursor: pointer;
+}
+
+.aet-page button:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  transform: none;
+}
+
+
+/* ============================================================
+   03. PREMIUM PAGE HEADER
+============================================================ */
+
+.aet-page .aet-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 18px;
+
+  min-height: 140px;
+
+  padding: 24px 28px;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 20px;
+
+  background: var(--aet-dark-gradient);
+
+  box-shadow:
+    0 10px 28px rgba(30, 41, 80, 0.16);
+
+  overflow: hidden;
+
+  animation:
+    aet-header-enter 0.5s var(--aet-ease);
+}
+
+.aet-page .aet-header::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+
+  pointer-events: none;
+}
+
+.aet-page .aet-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -110px;
+  right: -40px;
+
+  width: 300px;
+  height: 300px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.35),
+    transparent 70%
+  );
+
+  pointer-events: none;
+
+  animation:
+    aet-ambient-glow 7s ease-in-out 2;
+}
+
+.aet-page .aet-header > div {
+  min-width: 0;
+}
+
+
+/* ============================================================
+   04. BACK TO DASHBOARD
+============================================================ */
+
+.aet-page .aet-back {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  width: fit-content;
+
+  margin: 0 0 14px;
+  padding: 6px 10px;
+
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 7px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #c7d2fe;
+
+  font-size: 11px;
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition:
+    background var(--aet-transition),
+    color var(--aet-transition),
+    transform var(--aet-transition);
+}
+
+.aet-page .aet-back svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+.aet-page .aet-back:hover {
+  background: rgba(255, 255, 255, 0.16);
+
+  color: #ffffff;
+
+  transform: translateX(-2px);
+}
+
+
+/* ============================================================
+   05. HEADER TITLE
+============================================================ */
+
+.aet-page .aet-title-row {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  min-width: 0;
+}
+
+.aet-page .aet-title-row > div {
+  min-width: 0;
+}
+
+.aet-page .aet-title-row h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(23px, 2.5vw, 30px);
+  font-weight: 800;
+
+  line-height: 1.3;
+  letter-spacing: -0.7px;
+}
+
+.aet-page .aet-title-row p {
+  margin-top: 6px;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 400;
+
+  line-height: 1.65;
+}
+
+
+/* ============================================================
+   06. HEADING ICON
+============================================================ */
+
+.aet-page .aet-heading-icon {
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 58px;
+
+  width: 58px;
+  height: 58px;
+
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 16px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.08)
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.12);
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+
+  overflow: hidden;
+}
+
+.aet-page .aet-heading-icon svg {
+  width: 28px;
+  height: 28px;
+}
+
+
+/* ============================================================
+   07. REFRESH SECTION
+============================================================ */
+
+.aet-page .aet-refresh {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  flex-shrink: 0;
+
+  gap: 8px;
+}
+
+.aet-page .aet-refresh small {
+  color: #c7d2fe;
+
+  font-size: 10.5px;
+  font-weight: 500;
+
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   08. COMMON BUTTON
+============================================================ */
+
+.aet-page .aet-btn {
+  position: relative;
+  isolation: isolate;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 7px;
+
+  min-height: var(--aet-control-height);
+
+  padding: 8px 13px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #4338ca;
+
+  font-family: inherit;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  overflow: hidden;
+
+  transition:
+    background var(--aet-transition),
+    border-color var(--aet-transition),
+    color var(--aet-transition),
+    transform var(--aet-transition),
+    box-shadow var(--aet-transition);
+}
+
+.aet-page .aet-btn svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+}
+
+.aet-page .aet-btn:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+
+  color: #3730a3;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, 0.1);
+
+  transform: translateY(-1px);
+}
+
+.aet-page .aet-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+
+/* ============================================================
+   09. HEADER REFRESH BUTTON
+============================================================ */
+
+.aet-page .aet-header .aet-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+
+  background: rgba(255, 255, 255, 0.1);
+
+  color: #ffffff;
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.aet-page .aet-header .aet-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.4);
+
+  background: rgba(255, 255, 255, 0.2);
+
+  color: #ffffff;
+}
+
+.aet-page .aet-header .aet-btn::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -50%;
+  left: -80%;
+
+  width: 40%;
+  height: 200%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+
+  transform: rotate(25deg);
+
+  pointer-events: none;
+
+  transition: left 0.6s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .aet-page .aet-header
+  .aet-btn:hover:not(:disabled)::after {
+    left: 140%;
+  }
+
+}
+
+
+/* ============================================================
+   10. ESCALATION STATISTICS GRID
+============================================================ */
+
+.aet-page .aet-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  align-items: stretch;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  perspective: 1200px;
+}
+
+
+/* ============================================================
+   11. ESCALATION STAT CARDS
+============================================================ */
+
+.aet-page .aet-stat {
+  --tone: #4f46e5;
+  --tint: #eef2ff;
+  --tone-dark: #3730a3;
+
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr) auto;
+
+  align-items: center;
+
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 130px;
+
+  padding: 18px 20px;
+
+  border: 1px solid var(--aet-line);
+  border-radius: 17px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    var(--tint)
+  );
+
+  color: var(--aet-text);
+
+  text-align: left;
+
+  box-shadow: var(--aet-shadow);
+
+  overflow: hidden;
+
+  animation:
+    aet-card-enter 0.5s var(--aet-ease) backwards;
+
+  transition:
+    border-color var(--aet-transition),
+    box-shadow var(--aet-transition),
+    transform var(--aet-transition);
+}
+
+.aet-page .aet-stat::before {
+  content: "";
+
+  position: absolute;
+
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+
+  width: 4px;
+
+  border-radius: 0 5px 5px 0;
+
+  background: var(--tone);
+
+  pointer-events: none;
+}
+
+.aet-page .aet-stat::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -45px;
+  right: -35px;
+
+  width: 145px;
+  height: 145px;
+
+  border-radius: 50%;
+
+  background: var(--tone);
+
+  opacity: 0.06;
+
+  pointer-events: none;
+
+  transition: transform var(--aet-transition);
+}
+
+
+/* ============================================================
+   12. LEVEL 1 - AMBER
+============================================================ */
+
+.aet-page .aet-stat--l1 {
+  --tone: #b45309;
+  --tint: #fffbeb;
+  --tone-dark: #92400e;
+}
+
+
+/* ============================================================
+   13. LEVEL 2 - ORANGE
+============================================================ */
+
+.aet-page .aet-stat--l2 {
+  --tone: #ea580c;
+  --tint: #fff7ed;
+  --tone-dark: #c2410c;
+}
+
+
+/* ============================================================
+   14. LEVEL 3 - ROSE
+============================================================ */
+
+.aet-page .aet-stat--l3 {
+  --tone: #e11d48;
+  --tint: #fff1f2;
+  --tone-dark: #be123c;
+}
+
+
+/* ============================================================
+   15. SELECTED STAT CARD
+============================================================ */
+
+.aet-page .aet-stat--selected,
+.aet-page .aet-stat[aria-pressed="true"] {
+  border-color: var(--tone);
+
+  box-shadow:
+    0 0 0 2px var(--tint),
+    0 8px 22px rgba(30, 41, 80, 0.1);
+}
+
+.aet-page .aet-stat--selected::before,
+.aet-page .aet-stat[aria-pressed="true"]::before {
+  top: 0;
+  bottom: 0;
+
+  width: 4px;
+}
+
+
+/* ============================================================
+   16. STAT CARD LABEL
+============================================================ */
+
+.aet-page .aet-stat-label {
+  align-self: center;
+
+  min-width: 0;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   17. STAT CARD VALUE
+============================================================ */
+
+.aet-page .aet-stat strong {
+  display: block;
+
+  grid-column: 1 / -1;
+
+  color: var(--tone-dark);
+
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 800;
+
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+
+  animation:
+    aet-value-enter 0.5s var(--aet-ease);
+}
+
+
+/* ============================================================
+   18. STAT CARD ICON
+============================================================ */
+
+.aet-page .aet-stat-icon {
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    var(--tone-dark),
+    var(--tone)
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 14px rgba(30, 41, 80, 0.12);
+
+  overflow: hidden;
+
+  transition:
+    transform var(--aet-transition),
+    box-shadow var(--aet-transition);
+}
+
+.aet-page .aet-stat-icon svg {
+  width: 21px;
+  height: 21px;
+
+  flex-shrink: 0;
+}
+
+.aet-page .aet-stat-icon::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -16px;
+  right: -16px;
+
+  width: 44px;
+  height: 44px;
+
+  border-radius: 50%;
+
+  background: rgba(255, 255, 255, 0.15);
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   19. STAT CARD ANIMATIONS
+============================================================ */
+
+.aet-page .aet-stat:nth-child(1) {
+  animation-delay: 0.04s;
+}
+
+.aet-page .aet-stat:nth-child(2) {
+  animation-delay: 0.09s;
+}
+
+.aet-page .aet-stat:nth-child(3) {
+  animation-delay: 0.14s;
+}
+
+.aet-page .aet-stat:nth-child(4) {
+  animation-delay: 0.19s;
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .aet-page .aet-stat:hover:not(:disabled) {
+    border-color: var(--tone);
+
+    transform:
+      translateY(-4px)
+      rotateX(2deg);
+
+    box-shadow: var(--aet-hover-shadow);
+  }
+
+  .aet-page .aet-stat:hover:not(:disabled)::after {
+    transform: scale(1.2);
+  }
+
+  .aet-page .aet-stat:hover:not(:disabled)
+  .aet-stat-icon {
+    transform:
+      translateY(-2px)
+      rotate(-6deg)
+      scale(1.05);
+  }
+
+}
+
+.aet-page .aet-stat:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+
+/* ============================================================
+   20. MAIN ESCALATION PANEL
+============================================================ */
+
+.aet-page .aet-panel {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  border: 1px solid var(--aet-line);
+  border-radius: 18px;
+
+  background: var(--aet-surface);
+
+  box-shadow: var(--aet-shadow);
+
+  overflow: hidden;
+
+  animation:
+    aet-card-enter 0.5s var(--aet-ease) 0.15s backwards;
+}
+
+.aet-page .aet-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 22px;
+  right: 22px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #818cf8,
+    #a78bfa,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   21. PANEL HEADER
+============================================================ */
+
+.aet-page .aet-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  padding: 21px 22px;
+}
+
+.aet-page .aet-panel-header > div {
+  min-width: 0;
+}
+
+.aet-page .aet-panel-header h2 {
+  color: var(--aet-text);
+
+  font-size: 18px;
+  font-weight: 750;
+
+  letter-spacing: -0.3px;
+
+  line-height: 1.4;
+}
+
+.aet-page .aet-panel-header p {
+  margin-top: 5px;
+
+  color: var(--aet-muted);
+
+  font-size: 12px;
+
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   22. TICKET COUNT BADGE
+============================================================ */
+
+.aet-page .aet-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  flex-shrink: 0;
+
+  padding: 6px 11px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   23. COMPACT FILTER TOOLBAR
+============================================================ */
+
+.aet-page .aet-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  min-width: 0;
+
+  margin: 0 20px 16px;
+  padding: 11px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f5f3ff
+  );
+}
+
+
+/* ============================================================
+   24. COMPACT SEARCH BAR
+============================================================ */
+
+.aet-page .aet-search {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 220px;
+
+  gap: 8px;
+
+  width: 220px;
+  max-width: 100%;
+  min-width: 0;
+
+  height: var(--aet-control-height);
+  min-height: var(--aet-control-height);
+
+  padding: 0 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: var(--aet-muted);
+
+  box-shadow:
+    0 2px 5px rgba(30, 41, 80, 0.025);
+
+  transition:
+    border-color var(--aet-transition),
+    box-shadow var(--aet-transition);
+}
+
+.aet-page .aet-search:hover {
+  border-color: #a5b4fc;
+}
+
+.aet-page .aet-search:focus-within {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.11);
+}
+
+.aet-page .aet-search svg {
+  flex: none;
+
+  width: 15px;
+  height: 15px;
+
+  color: var(--aet-muted);
+
+  transition: color var(--aet-transition);
+}
+
+.aet-page .aet-search:focus-within svg {
+  color: var(--aet-primary);
+}
+
+.aet-page .aet-search input {
+  display: block;
+
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  height: calc(var(--aet-control-height) - 2px);
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+
+  background: transparent;
+
+  color: var(--aet-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  outline: none;
+  box-shadow: none;
+}
+
+.aet-page .aet-search input:focus,
+.aet-page .aet-search input:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.aet-page .aet-search input::placeholder {
+  color: #94a3b8;
+
+  font-size: 11.5px;
+}
+
+
+/* ============================================================
+   25. COMPACT FILTER DROPDOWNS
+============================================================ */
+
+.aet-page .aet-filters select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  flex: 0 1 auto;
+
+  width: auto;
+  min-width: 120px;
+  max-width: 100%;
+
+  height: var(--aet-control-height);
+  min-height: var(--aet-control-height);
+
+  padding: 7px 28px 7px 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 13px;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+
+  outline: none;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--aet-transition),
+    box-shadow var(--aet-transition);
+}
+
+.aet-page .aet-filters select:hover {
+  border-color: #a5b4fc;
+}
+
+.aet-page .aet-filters select:focus {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.11);
+}
+
+.aet-page .aet-filters select option {
+  background: #ffffff;
+
+  color: var(--aet-text);
+
+  font-size: 12px;
+}
+
+.aet-page .aet-filters select:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   26. TABLE SCROLL WRAPPER
+============================================================ */
+
+.aet-page .aet-table-wrap {
+  position: relative;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  max-height: 560px;
+
+  border-top: 1px solid var(--aet-line);
+
+  background: #ffffff;
+
+  overflow: auto;
+
+  overscroll-behavior: contain;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+}
+
+
+/* ============================================================
+   27. ESCALATED TICKETS TABLE
+============================================================ */
+
+.aet-page .aet-table {
+  width: 100%;
+  min-width: 930px;
+
+  margin: 0;
+
+  border: none;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: auto;
+
+  background: #ffffff;
+
+  color: var(--aet-text);
+
+  font-size: 12px;
+
+  text-align: left;
+}
+
+
+/* ============================================================
+   28. STICKY TABLE HEADER
+============================================================ */
+
+.aet-page .aet-table th {
+  position: sticky;
+
+  top: 0;
+  z-index: 2;
+
+  padding: 13px 14px;
+
+  border-bottom: 1px solid #d5dced;
+
+  background: #e9edfa;
+
+  color: #334155;
+
+  font-size: 10.5px;
+  font-weight: 800;
+
+  letter-spacing: 0.4px;
+
+  text-transform: uppercase;
+
+  white-space: nowrap;
+
+  text-align: left;
+  vertical-align: middle;
+}
+
+
+/* ============================================================
+   29. TABLE ROWS
+============================================================ */
+
+.aet-page .aet-table td {
+  padding: 12px 14px;
+
+  border-bottom: 1px solid #edf0f5;
+
+  background: transparent;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+
+  vertical-align: middle;
+
+  transition:
+    background-color var(--aet-transition);
+}
+
+.aet-page .aet-table tbody tr:nth-child(even) {
+  background: #f8faff;
+}
+
+.aet-page .aet-table tbody tr:hover td,
+.aet-page .aet-table tbody tr:focus-within td {
+  background: #eef2ff;
+}
+
+.aet-page .aet-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.aet-page .aet-table th:first-child,
+.aet-page .aet-table td:first-child {
+  padding-left: 22px;
+}
+
+.aet-page .aet-table th:last-child,
+.aet-page .aet-table td:last-child {
+  padding-right: 22px;
+}
+
+
+/* ============================================================
+   30. TICKET DETAILS CELL
+============================================================ */
+
+.aet-page .aet-ticket-cell {
+  min-width: 220px;
+  max-width: 280px;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   31. TICKET ID
+============================================================ */
+
+.aet-page .aet-ticket-id {
+  display: block;
+
+  width: fit-content;
+
+  margin-bottom: 5px;
+
+  color: #4338ca;
+
+  font-size: 11.5px;
+  font-weight: 750;
+
+  line-height: 1.5;
+
+  text-decoration: none;
+
+  overflow-wrap: anywhere;
+
+  transition: color var(--aet-transition);
+}
+
+.aet-page .aet-ticket-id:hover {
+  color: #7c3aed;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+
+/* ============================================================
+   32. TICKET SUBJECT
+============================================================ */
+
+.aet-page .aet-subject {
+  display: block;
+
+  color: var(--aet-text);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   33. TICKET SECONDARY INFORMATION
+============================================================ */
+
+.aet-page .aet-ticket-cell small,
+.aet-page .aet-recipient,
+.aet-page .aet-date {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--aet-muted);
+
+  font-size: 10.5px;
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   34. COMMON BADGE
+============================================================ */
+
+.aet-page .aet-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  min-height: 25px;
+
+  padding: 5px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 999px;
+
+  background: #f1f5f9;
+
+  color: #475569;
+
+  font-size: 10.5px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+}
+
+.aet-page .aet-badge::before {
+  content: "";
+
+  flex-shrink: 0;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.aet-page .aet-badge:has(svg)::before {
+  display: none;
+}
+
+.aet-page .aet-badge svg {
+  width: 12px;
+  height: 12px;
+
+  flex-shrink: 0;
+}
+
+
+/* ============================================================
+   35. CRITICAL PRIORITY
+============================================================ */
+
+.aet-page .aet-priority--critical {
+  border-color: #fecdd3;
+
+  background: linear-gradient(
+    135deg,
+    #fff1f2,
+    #ffe4e6
+  );
+
+  color: #be123c;
+}
+
+
+/* ============================================================
+   36. HIGH PRIORITY
+============================================================ */
+
+.aet-page .aet-priority--high {
+  border-color: #fed7aa;
+
+  background: linear-gradient(
+    135deg,
+    #fff7ed,
+    #ffedd5
+  );
+
+  color: #c2410c;
+}
+
+
+/* ============================================================
+   37. MEDIUM PRIORITY
+============================================================ */
+
+.aet-page .aet-priority--medium {
+  border-color: #fde68a;
+
+  background: linear-gradient(
+    135deg,
+    #fffbeb,
+    #fef3c7
+  );
+
+  color: #92400e;
+}
+
+
+/* ============================================================
+   38. LOW PRIORITY
+============================================================ */
+
+.aet-page .aet-priority--low {
+  border-color: #a7f3d0;
+
+  background: linear-gradient(
+    135deg,
+    #ecfdf5,
+    #d1fae5
+  );
+
+  color: #047857;
+}
+
+
+/* ============================================================
+   39. LEVEL 1 BADGE
+============================================================ */
+
+.aet-page .aet-level--1 {
+  border-color: #fde68a;
+
+  background: #fef3c7;
+
+  color: #92400e;
+}
+
+
+/* ============================================================
+   40. LEVEL 2 BADGE
+============================================================ */
+
+.aet-page .aet-level--2 {
+  border-color: #fed7aa;
+
+  background: #ffedd5;
+
+  color: #c2410c;
+}
+
+
+/* ============================================================
+   41. LEVEL 3 BADGE
+============================================================ */
+
+.aet-page .aet-level--3 {
+  border-color: #fecdd3;
+
+  background: #ffe4e6;
+
+  color: #be123c;
+}
+
+.aet-page .aet-level--3::before {
+  box-shadow:
+    0 0 0 3px rgba(225, 29, 72, 0.1);
+}
+
+
+/* ============================================================
+   42. TICKET STATUS BADGE
+============================================================ */
+
+.aet-page .aet-status {
+  border-color: #c7d2fe;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #e0e7ff
+  );
+
+  color: #4338ca;
+}
+
+
+/* ============================================================
+   43. ESCALATION REASON
+============================================================ */
+
+.aet-page .aet-reason {
+  min-width: 132px;
+  max-width: 230px;
+
+  color: #475569;
+
+  font-size: 11.5px;
+  font-weight: 400;
+
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   44. OVERDUE DURATION
+============================================================ */
+
+.aet-page .aet-duration {
+  display: block;
+
+  width: fit-content;
+
+  padding: 5px 8px;
+
+  border: 1px solid #fecdd3;
+  border-radius: 7px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-size: 11.5px;
+  font-weight: 750;
+
+  line-height: 1.4;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   45. ESCALATION DATE
+============================================================ */
+
+.aet-page .aet-date {
+  min-width: 105px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   46. VIEW TICKET BUTTON
+============================================================ */
+
+.aet-page .aet-view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 31px;
+
+  padding: 6px 10px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  white-space: nowrap;
+
+  transition:
+    background var(--aet-transition),
+    color var(--aet-transition),
+    border-color var(--aet-transition),
+    box-shadow var(--aet-transition),
+    transform var(--aet-transition);
+}
+
+.aet-page .aet-view svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+.aet-page .aet-view:hover {
+  border-color: transparent;
+
+  background: var(--aet-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, 0.2);
+
+  transform: translateY(-1px);
+}
+
+.aet-page .aet-view:active {
+  transform: scale(0.96);
+}
+
+
+/* ============================================================
+   47. PAGINATION
+============================================================ */
+
+.aet-page .aet-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  padding: 15px 22px;
+
+  border-top: 1px solid var(--aet-line);
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  color: var(--aet-muted);
+
+  font-size: 11.5px;
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.aet-page .aet-pagination > div {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 7px;
+}
+
+.aet-page .aet-pagination .aet-btn {
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 6px 9px;
+
+  border-radius: 8px;
+}
+
+.aet-page .aet-pagination .aet-btn:disabled {
+  opacity: 0.4;
+
+  box-shadow: none;
+}
+
+
+/* ============================================================
+   48. OPTIONAL ACTIVE PAGE
+============================================================ */
+
+.aet-page .aet-active-page,
+.aet-page .aet-pagination [aria-current="page"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 6px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: var(--aet-gradient);
+
+  color: #ffffff;
+
+  font-size: 12px;
+  font-weight: 700;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, 0.2);
+}
+
+
+/* ============================================================
+   49. EMPTY AND LOADING STATE
+============================================================ */
+
+.aet-page .aet-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 11px;
+
+  min-height: 230px;
+
+  padding: 30px 20px;
+
+  border-top: 1px solid var(--aet-line);
+
+  background: radial-gradient(
+    ellipse at center,
+    #f5f3ff,
+    #ffffff 75%
+  );
+
+  color: var(--aet-muted);
+
+  text-align: center;
+}
+
+.aet-page .aet-state > svg {
+  width: 44px;
+  height: 44px;
+
+  padding: 9px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 13px;
+
+  background: #eef2ff;
+
+  color: #6366f1;
+
+  animation:
+    aet-empty-float 3s ease-in-out 2;
+}
+
+.aet-page .aet-state strong {
+  color: var(--aet-text);
+
+  font-size: 16px;
+  font-weight: 750;
+
+  line-height: 1.4;
+}
+
+.aet-page .aet-state span {
+  max-width: 420px;
+
+  color: var(--aet-muted);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+
+/* ============================================================
+   50. ERROR STATE
+============================================================ */
+
+.aet-page .aet-error {
+  color: #be123c;
+}
+
+.aet-page .aet-error > svg {
+  border-color: #fecdd3;
+
+  background: #fff1f2;
+
+  color: #be123c;
+}
+
+.aet-page .aet-state.aet-error {
+  background: radial-gradient(
+    ellipse at center,
+    #fff1f2,
+    #ffffff 75%
+  );
+}
+
+
+/* ============================================================
+   51. ESCALATION GUIDANCE
+============================================================ */
+
+.aet-page .aet-guidance {
+  position: relative;
+
+  display: flex;
+  align-items: flex-start;
+
+  gap: 11px;
+
+  padding: 15px 17px;
+
+  border: 1px solid #c7d2fe;
+  border-left: 4px solid #6366f1;
+
+  border-radius: 11px;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f5f3ff
+  );
+
+  color: #3730a3;
+
+  box-shadow:
+    0 3px 12px rgba(79, 70, 229, 0.045);
+
+  animation:
+    aet-card-enter 0.5s var(--aet-ease) 0.2s backwards;
+}
+
+.aet-page .aet-guidance svg {
+  flex: none;
+
+  width: 19px;
+  height: 19px;
+
+  margin-top: 1px;
+
+  color: #4f46e5;
+}
+
+.aet-page .aet-guidance p {
+  color: #3730a3;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.75;
+}
+
+.aet-page .aet-guidance strong {
+  color: #312e81;
+
+  font-weight: 750;
+}
+
+
+/* ============================================================
+   52. CUSTOM TABLE SCROLLBAR
+============================================================ */
+
+.aet-page .aet-table-wrap::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.aet-page .aet-table-wrap::-webkit-scrollbar-track {
+  background: #f1f5f9;
+
+  border-radius: 999px;
+}
+
+.aet-page .aet-table-wrap::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #a5b4fc,
+    #818cf8
+  );
+
+  border-radius: 999px;
+}
+
+.aet-page
+.aet-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #6366f1;
+}
+
+.aet-page .aet-table-wrap::-webkit-scrollbar-corner {
+  background: #f1f5f9;
+}
+
+
+/* ============================================================
+   53. KEYBOARD ACCESSIBILITY
+============================================================ */
+
+.aet-page :is(
+  button,
+  a,
+  input,
+  select
+):focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+
+.aet-page .aet-header :is(
+  button,
+  a
+):focus-visible {
+  outline-color: #c7d2fe;
+}
+
+.aet-page .aet-search input:focus-visible {
+  outline: none;
+}
+
+.aet-page .aet-search:has(input:focus-visible) {
+  border-color: #6366f1;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.15);
+}
+
+
+/* ============================================================
+   54. LOADING SPINNER
+============================================================ */
+
+.aet-page .aet-spin,
+.aet-page .aet-state > svg.aet-spin {
+  animation: aet-spin 0.8s linear infinite;
+}
+
+
+/* ============================================================
+   55. ANIMATIONS
+============================================================ */
+
+@keyframes aet-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes aet-page-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes aet-header-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes aet-card-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes aet-value-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes aet-ambient-glow {
+  0%,
+  100% {
+    transform: scale(1);
+
+    opacity: 0.8;
+  }
+
+  50% {
+    transform: scale(1.2);
+
+    opacity: 1;
+  }
+}
+
+@keyframes aet-empty-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+
+/* ============================================================
+   56. LARGE DESKTOP RESPONSIVE
+============================================================ */
+
+@media (min-width: 1600px) {
+
+  .aet-page {
+    padding: 28px;
+
+    gap: 24px;
+  }
+
+  .aet-page .aet-header {
+    min-height: 150px;
+
+    padding: 26px 30px;
+  }
+
+  .aet-page .aet-stats {
+    gap: 20px;
+  }
+
+  .aet-page .aet-stat {
+    min-height: 145px;
+
+    padding: 20px 22px;
+  }
+
+  .aet-page .aet-stat strong {
+    font-size: 38px;
+  }
+
+  .aet-page .aet-table-wrap {
+    max-height: 620px;
+  }
+
+}
+
+
+/* ============================================================
+   57. LAPTOP RESPONSIVE
+============================================================ */
+
+@media (max-width: 1200px) {
+
+  .aet-page {
+    padding: 20px;
+
+    gap: 18px;
+  }
+
+  .aet-page .aet-header {
+    padding: 22px;
+  }
+
+  .aet-page .aet-stats {
+    gap: 12px;
+  }
+
+  .aet-page .aet-stat {
+    min-height: 120px;
+
+    padding: 16px;
+  }
+
+  .aet-page .aet-stat strong {
+    font-size: 30px;
+  }
+
+  .aet-page .aet-stat-icon {
+    width: 40px;
+    height: 40px;
+  }
+
+  .aet-page .aet-search {
+    flex-basis: 200px;
+
+    width: 200px;
+  }
+
+  .aet-page .aet-filters select {
+    min-width: 110px;
+  }
+
+}
+
+
+/* ============================================================
+   58. SMALL LAPTOP RESPONSIVE
+============================================================ */
+
+@media (max-width: 1000px) {
+
+  .aet-page {
+    padding: 18px;
+
+    gap: 17px;
+  }
+
+  .aet-page .aet-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 13px;
+  }
+
+  .aet-page .aet-stat {
+    min-height: 115px;
+  }
+
+  .aet-page .aet-search {
+    flex-basis: 190px;
+
+    width: 190px;
+  }
+
+  .aet-page .aet-table-wrap {
+    max-height: 500px;
+  }
+
+}
+
+
+/* ============================================================
+   59. TABLET RESPONSIVE
+============================================================ */
+
+@media (max-width: 768px) {
+
+  .aet-page {
+    padding: 15px;
+
+    gap: 15px;
+  }
+
+  .aet-page .aet-header {
+    align-items: flex-start;
+
+    min-height: auto;
+
+    padding: 20px;
+
+    border-radius: 16px;
+  }
+
+  .aet-page .aet-title-row {
+    gap: 11px;
+  }
+
+  .aet-page .aet-title-row h1 {
+    font-size: 23px;
+  }
+
+  .aet-page .aet-title-row p {
+    font-size: 11px;
+  }
+
+  .aet-page .aet-heading-icon {
+    flex-basis: 48px;
+
+    width: 48px;
+    height: 48px;
+
+    border-radius: 12px;
+  }
+
+  .aet-page .aet-heading-icon svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .aet-page .aet-stat {
+    min-height: 110px;
+
+    padding: 15px;
+
+    border-radius: 14px;
+  }
+
+  .aet-page .aet-stat strong {
+    font-size: 28px;
+  }
+
+  .aet-page .aet-panel {
+    border-radius: 15px;
+  }
+
+  .aet-page .aet-panel-header {
+    padding: 17px;
+  }
+
+  .aet-page .aet-panel-header h2 {
+    font-size: 16px;
+  }
+
+  .aet-page .aet-filters {
+    margin: 0 15px 14px;
+    padding: 10px;
+  }
+
+  .aet-page .aet-search {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
+  .aet-page .aet-filters select {
+    flex: 1 1 120px;
+
+    min-width: 120px;
+  }
+
+  .aet-page .aet-table-wrap {
+    max-height: 450px;
+  }
+
+  .aet-page .aet-pagination {
+    padding: 13px 16px;
+  }
+
+}
+
+
+/* ============================================================
+   60. MOBILE RESPONSIVE
+============================================================ */
+
+@media (max-width: 600px) {
+
+  .aet-page {
+    --aet-control-height: 38px;
+
+    padding: 12px;
+
+    gap: 14px;
+  }
+
+  .aet-page .aet-header {
+    align-items: flex-start;
+
+    gap: 14px;
+
+    padding: 17px;
+
+    border-radius: 14px;
+  }
+
+  .aet-page .aet-title-row {
+    align-items: flex-start;
+  }
+
+  .aet-page .aet-title-row h1 {
+    font-size: 21px;
+  }
+
+  .aet-page .aet-title-row p {
+    font-size: 11px;
+  }
+
+  .aet-page .aet-heading-icon {
+    flex-basis: 43px;
+
+    width: 43px;
+    height: 43px;
+
+    border-radius: 11px;
+  }
+
+  .aet-page .aet-heading-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .aet-page .aet-back {
+    margin-bottom: 12px;
+
+    font-size: 10.5px;
+  }
+
+  .aet-page .aet-refresh {
+    align-items: flex-start;
+  }
+
+  .aet-page .aet-refresh small {
+    font-size: 10px;
+  }
+
+  .aet-page .aet-stats {
+    gap: 9px;
+  }
+
+  .aet-page .aet-stat {
+    min-height: 105px;
+
+    gap: 7px;
+
+    padding: 12px;
+
+    border-radius: 12px;
+  }
+
+  .aet-page .aet-stat-label {
+    font-size: 11px;
+  }
+
+  .aet-page .aet-stat strong {
+    font-size: 27px;
+  }
+
+  .aet-page .aet-stat-icon {
+    width: 34px;
+    height: 34px;
+
+    border-radius: 9px;
+  }
+
+  .aet-page .aet-stat-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .aet-page .aet-panel-header {
+    gap: 10px;
+
+    padding: 15px;
+  }
+
+  .aet-page .aet-panel-header h2 {
+    font-size: 15px;
+  }
+
+  .aet-page .aet-panel-header p {
+    font-size: 11px;
+  }
+
+  .aet-page .aet-count {
+    font-size: 10px;
+
+    padding: 5px 9px;
+  }
+
+  .aet-page .aet-filters {
+    gap: 7px;
+
+    margin: 0 12px 12px;
+    padding: 9px;
+  }
+
+  .aet-page .aet-search {
+    flex-basis: 100%;
+
+    width: 100%;
+  }
+
+  .aet-page .aet-search input {
+    font-size: 16px;
+  }
+
+  .aet-page .aet-filters select {
+    flex: 1 1 110px;
+
+    min-width: 0;
+  }
+
+  .aet-page .aet-table-wrap {
+    max-height: 400px;
+  }
+
+  .aet-page .aet-pagination {
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 12px 15px;
+
+    font-size: 11px;
+
+    text-align: center;
+  }
+
+  .aet-page .aet-pagination > div {
+    justify-content: center;
+  }
+
+  .aet-page .aet-guidance {
+    padding: 12px;
+  }
+
+  .aet-page .aet-guidance p {
+    font-size: 11px;
+  }
+
+  .aet-page .aet-state {
+    min-height: 190px;
+
+    padding: 24px 15px;
+  }
+
+}
+
+
+/* ============================================================
+   61. EXTRA SMALL MOBILE
+============================================================ */
+
+@media (max-width: 360px) {
+
+  .aet-page {
+    padding: 10px;
+  }
+
+  .aet-page .aet-header {
+    padding: 14px;
+  }
+
+  .aet-page .aet-title-row h1 {
+    font-size: 19px;
+  }
+
+  .aet-page .aet-stats {
+    grid-template-columns:
+      minmax(0, 1fr);
+  }
+
+  .aet-page .aet-stat {
+    min-height: 100px;
+
+    padding: 14px;
+  }
+
+  .aet-page .aet-filters select {
+    flex-basis: 100%;
+
+    width: 100%;
+  }
+
+  .aet-page .aet-panel-header {
+    padding: 13px;
+  }
+
+}
+
+
+/* ============================================================
+   62. TOUCH DEVICE OPTIMIZATION
+============================================================ */
+
+@media (hover: none), (pointer: coarse) {
+
+  .aet-page .aet-stat:hover,
+  .aet-page .aet-stat:hover .aet-stat-icon,
+  .aet-page .aet-btn:hover,
+  .aet-page .aet-view:hover,
+  .aet-page .aet-back:hover {
+    transform: none;
+  }
+
+  .aet-page .aet-header .aet-btn::after {
+    display: none;
+  }
+
+}
+
+
+/* ============================================================
+   63. BACKDROP FILTER FALLBACK
+============================================================ */
+
+@supports not (backdrop-filter: blur(8px)) {
+
+  .aet-page .aet-heading-icon,
+  .aet-page .aet-header .aet-btn {
+    background: rgba(255, 255, 255, 0.16);
+  }
+
+}
+
+
+/* ============================================================
+   64. REDUCED MOTION ACCESSIBILITY
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .aet-page,
+  .aet-page *,
+  .aet-page *::before,
+  .aet-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .aet-page .aet-stat:hover,
+  .aet-page .aet-stat:hover .aet-stat-icon,
+  .aet-page .aet-stat:active,
+  .aet-page .aet-btn:hover,
+  .aet-page .aet-btn:active,
+  .aet-page .aet-view:hover,
+  .aet-page .aet-view:active,
+  .aet-page .aet-back:hover {
+    transform: none !important;
+  }
+
+}
+
+
+/* ============================================================
+   65. HIGH CONTRAST ACCESSIBILITY
+============================================================ */
+
+@media (forced-colors: active) {
+
+  .aet-page .aet-stat,
+  .aet-page .aet-panel,
+  .aet-page .aet-badge,
+  .aet-page .aet-btn,
+  .aet-page .aet-search,
+  .aet-page .aet-filters select,
+  .aet-page .aet-view {
+    border: 1px solid CanvasText;
+  }
+
+  .aet-page .aet-filters select {
+    appearance: auto;
+
+    background-image: none;
+  }
+
+  .aet-page .aet-stat--selected {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+}
+
+
+/* ============================================================
+   66. PRINT OPTIMIZATION
+============================================================ */
+
+@media print {
+
+  .aet-page {
+    padding: 0;
+
+    gap: 14px;
+  }
+
+  .aet-page,
+  .aet-page *,
+  .aet-page *::before,
+  .aet-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .aet-page .aet-back,
+  .aet-page .aet-refresh,
+  .aet-page .aet-filters,
+  .aet-page .aet-pagination,
+  .aet-page .aet-view {
+    display: none !important;
+  }
+
+  .aet-page .aet-header {
+    min-height: auto;
+
+    padding: 15px;
+
+    border: 1px solid #d1d5db;
+
+    background: #ffffff;
+
+    box-shadow: none;
+  }
+
+  .aet-page .aet-header::before,
+  .aet-page .aet-header::after {
+    display: none;
+  }
+
+  .aet-page .aet-title-row h1 {
+    color: #17233d;
+  }
+
+  .aet-page .aet-title-row p {
+    color: #64748b;
+  }
+
+  .aet-page .aet-heading-icon {
+    background: #eef2ff;
+
+    color: #4338ca;
+
+    box-shadow: none;
+  }
+
+  .aet-page .aet-stat,
+  .aet-page .aet-panel {
+    border: 1px solid #d1d5db;
+
+    background: #ffffff;
+
+    box-shadow: none;
+  }
+
+  .aet-page .aet-stat {
+    break-inside: avoid;
+  }
+
+  .aet-page .aet-table-wrap {
+    max-height: none;
+
+    overflow: visible;
+  }
+
+  .aet-page .aet-table {
+    min-width: 0;
+  }
+
+  .aet-page .aet-table th {
+    position: static;
+
+    padding: 8px;
+
+    font-size: 9px;
+
+    white-space: normal;
+  }
+
+  .aet-page .aet-table td {
+    padding: 8px;
+
+    font-size: 10px;
+  }
+
+  .aet-page .aet-ticket-cell,
+  .aet-page .aet-reason,
+  .aet-page .aet-date {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .aet-page .aet-table tbody tr {
+    break-inside: avoid;
+  }
+
+  .aet-page .aet-badge,
+  .aet-page .aet-stat-icon,
+  .aet-page .aet-duration {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+}
+
+
+/* ============================================================
+   END OF AGENT ESCALATED TICKETS CSS
+============================================================ */

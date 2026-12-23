@@ -1,0 +1,1110 @@
+/* ============================================================
+   RPPL SERVICE DESK
+   AGENT ANNOUNCEMENTS
+   CLEAN PROFESSIONAL DESIGN
+============================================================ */
+
+/* ============================================================
+   01. DESIGN VARIABLES
+============================================================ */
+
+.rsv-announcements {
+  --ann-primary: #4f46e5;
+  --ann-primary-dark: #3730a3;
+  --ann-heading: #17233d;
+  --ann-text: #334155;
+  --ann-muted: #64748b;
+  --ann-border: #e2e8f0;
+
+  --ann-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --ann-shadow: 0 3px 12px rgba(30, 41, 80, 0.05);
+
+  --ann-hover-shadow: 0 8px 22px rgba(30, 41, 80, 0.09);
+
+  --ann-transition: 0.25s ease;
+
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--ann-text);
+}
+
+.rsv-announcements *,
+.rsv-announcements *::before,
+.rsv-announcements *::after {
+  box-sizing: border-box;
+}
+
+
+/* ============================================================
+   02. PAGE HEADER
+============================================================ */
+
+.rsv-announcements .rsv-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  min-height: 100px;
+  padding: 20px 24px;
+
+  border: 1px solid rgba(129, 140, 248, 0.2);
+  border-radius: 16px;
+
+  background: linear-gradient(
+    120deg,
+    #0b1426 0%,
+    #172554 55%,
+    #312e81 100%
+  );
+
+  box-shadow: 0 8px 24px rgba(30, 41, 80, 0.13);
+
+  overflow: hidden;
+}
+
+.rsv-announcements .rsv-header::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+
+  pointer-events: none;
+}
+
+.rsv-announcements .rsv-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -100px;
+  right: -60px;
+
+  width: 280px;
+  height: 280px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.32),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+.rsv-announcements .rsv-header h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 750;
+  letter-spacing: -0.5px;
+  line-height: 1.3;
+}
+
+.rsv-announcements .rsv-header p {
+  margin: 5px 0 0;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rsv-announcements .rsv-header small {
+  color: #c7d2fe;
+}
+
+.rsv-announcements .rsv-header .rsv-back {
+  color: #c7d2fe !important;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-decoration: none;
+}
+
+.rsv-announcements .rsv-header .rsv-back:hover {
+  color: #ffffff !important;
+}
+
+
+/* ============================================================
+   03. HEADER ICON
+============================================================ */
+
+.rsv-announcements .rsv-heading-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  color: #ffffff;
+}
+
+.rsv-announcements .rsv-heading-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+
+/* ============================================================
+   04. ANNOUNCEMENT CATEGORY COLORS
+============================================================ */
+
+.rsv-announcements .rsv-ann-critical {
+  --ann-tone: #be123c;
+  --ann-tint: #fff1f2;
+  --ann-tone-border: #fecdd3;
+  --ann-soft: #fffafb;
+}
+
+.rsv-announcements .rsv-ann-warning {
+  --ann-tone: #b45309;
+  --ann-tint: #fffbeb;
+  --ann-tone-border: #fde68a;
+  --ann-soft: #fffdf7;
+}
+
+.rsv-announcements .rsv-ann-maintenance {
+  --ann-tone: #6d28d9;
+  --ann-tint: #f5f3ff;
+  --ann-tone-border: #ddd6fe;
+  --ann-soft: #fcfaff;
+}
+
+.rsv-announcements .rsv-ann-info {
+  --ann-tone: #2563eb;
+  --ann-tint: #eff6ff;
+  --ann-tone-border: #bfdbfe;
+  --ann-soft: #f8fbff;
+}
+
+
+/* ============================================================
+   05. FILTER TOOLBAR
+============================================================ */
+
+.rsv-announcements .rsv-toolbar.rsv-filters {
+  display: flex !important;
+  flex-direction: row !important;
+
+  align-items: center !important;
+  justify-content: flex-start !important;
+  flex-wrap: wrap;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+
+  gap: 10px;
+
+  padding: 12px 16px;
+
+  border: 1px solid var(--ann-border);
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  box-shadow: var(--ann-shadow);
+}
+
+
+/* ============================================================
+   06. SEARCH BAR
+============================================================ */
+
+.rsv-announcements .rsv-search {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 240px;
+
+  gap: 8px;
+
+  width: 240px;
+  max-width: 100%;
+  min-width: 0;
+
+  height: 36px;
+  min-height: 36px;
+
+  margin: 0;
+  padding: 0 11px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #f8fafc;
+
+  color: var(--ann-muted);
+
+  transition:
+    border-color var(--ann-transition),
+    box-shadow var(--ann-transition);
+}
+
+.rsv-announcements .rsv-search svg {
+  flex-shrink: 0;
+
+  width: 15px;
+  height: 15px;
+}
+
+.rsv-announcements .rsv-search input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+
+  color: var(--ann-heading);
+
+  font-family: inherit;
+  font-size: 12px;
+
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.rsv-announcements .rsv-search input::placeholder {
+  color: #94a3b8;
+}
+
+.rsv-announcements .rsv-search:hover {
+  border-color: #a5b4fc;
+}
+
+.rsv-announcements .rsv-search:focus-within {
+  border-color: #818cf8;
+
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+
+/* ============================================================
+   07. ANNOUNCEMENT TYPE FILTER
+============================================================ */
+
+.rsv-announcements .rsv-filters select {
+  flex: 0 0 150px;
+
+  width: 150px;
+  min-width: 120px;
+  max-width: 100%;
+
+  height: 36px;
+
+  margin: 0;
+  padding: 0 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: var(--ann-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--ann-transition),
+    box-shadow var(--ann-transition);
+}
+
+.rsv-announcements .rsv-filters select:hover {
+  border-color: #a5b4fc;
+}
+
+.rsv-announcements .rsv-filters select:focus {
+  border-color: #818cf8;
+
+  outline: none;
+
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.rsv-announcements .rsv-filters select option {
+  background: #ffffff;
+  color: #334155;
+}
+
+
+/* ============================================================
+   08. COMMON BUTTONS
+============================================================ */
+
+.rsv-announcements .rsv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  width: auto;
+
+  min-height: 34px;
+
+  margin: 0;
+  padding: 7px 12px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: var(--ann-primary-dark);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.4;
+  white-space: nowrap;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background var(--ann-transition),
+    border-color var(--ann-transition),
+    color var(--ann-transition),
+    box-shadow var(--ann-transition),
+    transform var(--ann-transition);
+}
+
+.rsv-announcements .rsv-btn svg {
+  flex-shrink: 0;
+}
+
+.rsv-announcements .rsv-btn:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+}
+
+.rsv-announcements .rsv-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rsv-announcements .rsv-reset-btn {
+  flex: 0 0 auto;
+
+  height: 36px;
+  min-height: 36px;
+}
+
+.rsv-announcements .rsv-header .rsv-btn {
+  min-height: 35px;
+
+  border-color: rgba(255, 255, 255, 0.22);
+
+  background: rgba(255, 255, 255, 0.1);
+
+  color: #ffffff;
+}
+
+.rsv-announcements .rsv-header .rsv-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.4);
+
+  background: rgba(255, 255, 255, 0.2);
+
+  color: #ffffff;
+}
+
+
+/* ============================================================
+   09. ANNOUNCEMENT COUNT
+============================================================ */
+
+.rsv-announcements .rsv-count {
+  display: inline-flex;
+  align-items: center;
+
+  margin-left: auto;
+  padding: 6px 11px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 20px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   10. ANNOUNCEMENT LIST
+============================================================ */
+
+.rsv-announcements .rsv-ann-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ============================================================
+   11. ANNOUNCEMENT CARD
+============================================================ */
+
+.rsv-announcements .rsv-ann-list .rsv-ann-item {
+  position: relative;
+
+  display: grid;
+
+  grid-template-columns:
+    42px minmax(0, 1fr) auto;
+
+  align-items: start;
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 16px 18px;
+
+  border: 1px solid var(--ann-border);
+  border-left: 4px solid var(--ann-tone, #4f46e5);
+  border-radius: 12px;
+
+  background: linear-gradient(
+    110deg,
+    var(--ann-soft, #f8faff),
+    #ffffff 45%
+  );
+
+  box-shadow: var(--ann-shadow);
+
+  transition:
+    border-color var(--ann-transition),
+    box-shadow var(--ann-transition),
+    transform var(--ann-transition);
+
+  animation: rsv-ann-enter 0.3s ease backwards;
+}
+
+.rsv-announcements .rsv-ann-list .rsv-ann-item:hover {
+  border-color: var(--ann-tone-border, #c7d2fe);
+
+  border-left-color: var(--ann-tone, #4f46e5);
+
+  box-shadow: var(--ann-hover-shadow);
+}
+
+
+/* ============================================================
+   12. ANNOUNCEMENT ICON
+============================================================ */
+
+.rsv-announcements .rsv-ann-item .rsv-card-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid var(--ann-tone-border, #c7d2fe);
+  border-radius: 11px;
+
+  background: var(--ann-tint, #eef2ff);
+
+  color: var(--ann-tone, #4338ca);
+}
+
+.rsv-announcements .rsv-ann-item .rsv-card-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+
+/* ============================================================
+   13. ANNOUNCEMENT CONTENT
+============================================================ */
+
+.rsv-announcements .rsv-ann-main {
+  display: flex;
+  flex-direction: column;
+
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.rsv-announcements .rsv-ann-main h2 {
+  margin: 0;
+
+  color: var(--ann-heading);
+
+  font-size: 14px;
+  font-weight: 750;
+
+  letter-spacing: -0.15px;
+  line-height: 1.5;
+}
+
+.rsv-announcements .rsv-preview {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 12.5px;
+  font-weight: 400;
+
+  line-height: 1.75;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rsv-announcements .rsv-ann-main small {
+  color: var(--ann-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+
+/* ============================================================
+   14. ANNOUNCEMENT TOP ROW
+============================================================ */
+
+.rsv-announcements .rsv-ann-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.rsv-announcements .rsv-ann-top small,
+.rsv-announcements .rsv-ann-expiry {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  color: var(--ann-muted);
+
+  font-size: 11px;
+  font-weight: 500;
+
+  line-height: 1.5;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.rsv-announcements .rsv-ann-top small svg,
+.rsv-announcements .rsv-ann-expiry svg {
+  flex-shrink: 0;
+
+  width: 13px;
+  height: 13px;
+}
+
+
+/* ============================================================
+   15. ANNOUNCEMENT CATEGORY BADGE
+============================================================ */
+
+.rsv-announcements .rsv-ann-item .rsv-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  width: fit-content;
+  min-height: 23px;
+
+  padding: 3px 8px;
+
+  border: 1px solid var(--ann-tone-border, #c7d2fe);
+  border-radius: 6px;
+
+  background: var(--ann-tint, #eef2ff);
+
+  color: var(--ann-tone, #4338ca);
+
+  font-size: 10.5px;
+  font-weight: 700;
+
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.rsv-announcements .rsv-ann-item .rsv-tag::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* ============================================================
+   16. VIEW ANNOUNCEMENT BUTTON
+============================================================ */
+
+.rsv-announcements .rsv-ann-view-btn {
+  align-self: start;
+
+  min-height: 32px;
+
+  padding: 6px 11px;
+
+  border-color: #c7d2fe;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.rsv-announcements .rsv-ann-view-btn:hover:not(:disabled) {
+  border-color: #4f46e5;
+
+  background: var(--ann-gradient);
+
+  color: #ffffff;
+
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.18);
+
+  transform: translateY(-1px);
+}
+
+.rsv-announcements .rsv-ann-view-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+
+/* ============================================================
+   17. EXPANDED ANNOUNCEMENT
+============================================================ */
+
+.rsv-announcements .rsv-ann-list .rsv-ann-expanded {
+  border-color: var(--ann-tone-border, #c7d2fe);
+
+  border-left-color: var(--ann-tone, #4f46e5);
+
+  box-shadow: var(--ann-hover-shadow);
+
+  scroll-margin-top: 20px;
+}
+
+.rsv-announcements .rsv-ann-expanded .rsv-content-text {
+  display: block;
+
+  width: 100%;
+
+  margin: 5px 0;
+  padding: 14px 16px;
+
+  border: 1px solid var(--ann-border);
+  border-radius: 9px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-size: 13px;
+  line-height: 1.85;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+
+  animation: rsv-ann-enter 0.2s ease;
+}
+
+.rsv-announcements .rsv-ann-expanded .rsv-ann-view-btn {
+  border-color: #fecdd3;
+
+  background: #fff1f2;
+
+  color: #be123c;
+}
+
+.rsv-announcements .rsv-ann-expanded .rsv-ann-view-btn:hover {
+  border-color: #fda4af;
+
+  background: #ffe4e6;
+
+  color: #9f1239;
+}
+
+
+/* ============================================================
+   18. EMPTY AND LOADING STATES
+============================================================ */
+
+.rsv-announcements .rsv-state {
+  display: flex;
+  flex-direction: column;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 210px;
+
+  padding: 24px;
+
+  border: 1px dashed #c7d2fe;
+  border-radius: 12px;
+
+  background: #ffffff;
+
+  color: var(--ann-muted);
+
+  text-align: center;
+
+  box-shadow: var(--ann-shadow);
+}
+
+.rsv-announcements .rsv-state > svg {
+  width: 44px;
+  height: 44px;
+
+  padding: 10px;
+
+  border-radius: 12px;
+
+  background: #eef2ff;
+
+  color: #6366f1;
+}
+
+.rsv-announcements .rsv-state strong {
+  color: var(--ann-heading);
+
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.rsv-announcements .rsv-state p,
+.rsv-announcements .rsv-state span {
+  max-width: 420px;
+
+  margin: 0;
+
+  color: var(--ann-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* ============================================================
+   19. ERROR STATE
+============================================================ */
+
+.rsv-announcements .rsv-state.rsv-error {
+  border-color: #fecdd3;
+
+  background: #fffafb;
+}
+
+.rsv-announcements .rsv-error > svg {
+  background: #fff1f2;
+
+  color: #be123c;
+}
+
+
+/* ============================================================
+   20. KEYBOARD ACCESSIBILITY
+============================================================ */
+
+.rsv-announcements :is(
+  button,
+  a,
+  input,
+  select
+):focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+
+.rsv-announcements .rsv-header :is(
+  button,
+  a
+):focus-visible {
+  outline-color: #c7d2fe;
+}
+
+.rsv-announcements .rsv-search input:focus-visible {
+  outline: none !important;
+}
+
+
+/* ============================================================
+   21. ANIMATIONS
+============================================================ */
+
+@keyframes rsv-ann-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rsv-ann-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.rsv-announcements .rsv-spin {
+  animation: rsv-ann-spin 0.8s linear infinite;
+}
+
+
+/* ============================================================
+   22. TABLET RESPONSIVE
+============================================================ */
+
+@media (max-width: 768px) {
+
+  .rsv-announcements .rsv-header {
+    min-height: auto;
+
+    padding: 18px;
+
+    border-radius: 14px;
+  }
+
+  .rsv-announcements .rsv-header h1 {
+    font-size: 23px;
+  }
+
+  .rsv-announcements .rsv-search {
+    flex: 1 1 200px;
+
+    width: 200px;
+  }
+
+  .rsv-announcements .rsv-count {
+    margin-left: 0;
+  }
+
+  .rsv-announcements .rsv-ann-list .rsv-ann-item {
+    padding: 14px 15px;
+
+    gap: 12px;
+  }
+}
+
+
+/* ============================================================
+   23. MOBILE RESPONSIVE
+============================================================ */
+
+@media (max-width: 600px) {
+
+  .rsv-announcements {
+    gap: 12px;
+  }
+
+  .rsv-announcements .rsv-header {
+    align-items: flex-start;
+
+    gap: 12px;
+
+    padding: 15px;
+
+    border-radius: 12px;
+  }
+
+  .rsv-announcements .rsv-header h1 {
+    font-size: 21px;
+  }
+
+  .rsv-announcements .rsv-header p {
+    font-size: 11px;
+  }
+
+  .rsv-announcements .rsv-heading-icon {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 10px;
+  }
+
+  .rsv-announcements .rsv-toolbar.rsv-filters {
+    gap: 8px;
+
+    padding: 12px;
+  }
+
+  .rsv-announcements .rsv-search {
+    flex: 1 1 100%;
+
+    width: 100%;
+    height: 38px;
+  }
+
+  .rsv-announcements .rsv-search input {
+    font-size: 16px;
+  }
+
+  .rsv-announcements .rsv-filters select {
+    flex: 1 1 120px;
+
+    width: auto;
+    min-width: 0;
+
+    height: 38px;
+  }
+
+  .rsv-announcements .rsv-reset-btn {
+    height: 38px;
+  }
+
+  .rsv-announcements .rsv-ann-list {
+    gap: 10px;
+  }
+
+  .rsv-announcements .rsv-ann-list .rsv-ann-item {
+    grid-template-columns:
+      36px minmax(0, 1fr);
+
+    gap: 10px;
+
+    padding: 12px;
+
+    border-radius: 10px;
+  }
+
+  .rsv-announcements .rsv-ann-item .rsv-card-icon {
+    width: 36px;
+    height: 36px;
+
+    border-radius: 9px;
+  }
+
+  .rsv-announcements .rsv-ann-item .rsv-card-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .rsv-announcements .rsv-ann-main h2 {
+    font-size: 13px;
+  }
+
+  .rsv-announcements .rsv-preview {
+    font-size: 12px;
+  }
+
+  .rsv-announcements .rsv-ann-view-btn {
+    grid-column: 2;
+
+    justify-self: start;
+  }
+
+  .rsv-announcements .rsv-ann-expanded .rsv-content-text {
+    padding: 10px;
+
+    font-size: 12px;
+  }
+}
+
+
+/* ============================================================
+   24. REDUCED MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .rsv-announcements *,
+  .rsv-announcements *::before,
+  .rsv-announcements *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

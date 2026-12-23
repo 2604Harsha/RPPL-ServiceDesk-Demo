@@ -1,0 +1,1266 @@
+/* ============================================================
+   RPPL SERVICE DESK
+   SHARED RESOURCES STYLES
+   Knowledge Base | Resolution Templates | Announcements
+============================================================ */
+
+/* ==================== DESIGN VARIABLES ==================== */
+
+.rsv-page {
+  --rsv-ink: #17233d;
+  --rsv-text: #334155;
+  --rsv-muted: #64748b;
+  --rsv-border: #e2e8f0;
+
+  --rsv-primary: #4f46e5;
+  --rsv-primary-dark: #3730a3;
+  --rsv-secondary: #8b5cf6;
+  --rsv-navy: #0b1426;
+
+  --rsv-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --rsv-shadow: 0 4px 16px rgba(30, 41, 80, 0.06);
+  --rsv-shadow-hover: 0 8px 24px rgba(30, 41, 80, 0.11);
+
+  --rsv-transition: 0.25s ease;
+  --rsv-control-height: 36px;
+
+  width: 100%;
+  min-width: 0;
+  padding: 24px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  color: var(--rsv-ink);
+  font-family: inherit;
+
+  box-sizing: border-box;
+
+  animation: rsv-page-enter 0.35s ease;
+}
+
+/* ==================== RESET ==================== */
+
+.rsv-page *,
+.rsv-page *::before,
+.rsv-page *::after {
+  box-sizing: border-box;
+}
+
+.rsv-page h1,
+.rsv-page h2,
+.rsv-page p {
+  margin: 0;
+}
+
+.rsv-page h1,
+.rsv-page h2 {
+  color: var(--rsv-ink);
+}
+
+.rsv-page :is(button, input, select, textarea) {
+  font: inherit;
+}
+
+.rsv-page :is(button, select) {
+  cursor: pointer;
+}
+
+.rsv-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.rsv-page :is(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+/* ==================== PAGE HEADER ==================== */
+
+.rsv-page .rsv-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 16px;
+
+  min-height: 120px;
+  padding: 22px 25px;
+
+  background: linear-gradient(
+    120deg,
+    #0b1426 0%,
+    #172554 55%,
+    #312e81 100%
+  );
+
+  border: 1px solid rgba(129, 140, 248, 0.22);
+  border-radius: 17px;
+
+  box-shadow: 0 8px 24px rgba(30, 41, 80, 0.13);
+
+  overflow: hidden;
+}
+
+.rsv-page .rsv-header::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+
+  pointer-events: none;
+}
+
+.rsv-page .rsv-header::after {
+  content: "";
+
+  position: absolute;
+  top: -110px;
+  right: -70px;
+  z-index: -1;
+
+  width: 300px;
+  height: 300px;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.32),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+/* ==================== BACK LINK ==================== */
+
+.rsv-page .rsv-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  margin-bottom: 12px;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  text-decoration: none;
+
+  transition: color var(--rsv-transition);
+}
+
+.rsv-page .rsv-back:hover {
+  color: #ffffff;
+}
+
+.rsv-page .rsv-back svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* ==================== PAGE TITLE ==================== */
+
+.rsv-page .rsv-title {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+
+  min-width: 0;
+}
+
+.rsv-page .rsv-title h1 {
+  color: #ffffff;
+
+  font-size: clamp(23px, 2.5vw, 29px);
+  font-weight: 750;
+
+  line-height: 1.25;
+  letter-spacing: -0.5px;
+}
+
+.rsv-page .rsv-title p {
+  margin-top: 5px;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ==================== HEADER ICON ==================== */
+
+.rsv-page .rsv-heading-icon {
+  display: grid;
+  place-items: center;
+
+  flex: none;
+
+  width: 48px;
+  height: 48px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.rsv-page .rsv-heading-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* ==================== HEADER ACTIONS ==================== */
+
+.rsv-page .rsv-header-actions,
+.rsv-page .rsv-card-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.rsv-page .rsv-header-actions {
+  margin-left: auto;
+}
+
+/* ==================== COMMON BUTTONS ==================== */
+
+.rsv-page .rsv-btn,
+.rsv-template-picker .rsv-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 36px;
+  padding: 7px 12px;
+
+  background: #ffffff;
+  color: #4338ca;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background 0.25s ease,
+    color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease,
+    transform 0.25s ease;
+}
+
+.rsv-page .rsv-btn svg,
+.rsv-template-picker .rsv-btn svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.rsv-page .rsv-btn:hover:not(:disabled),
+.rsv-template-picker .rsv-btn:hover:not(:disabled) {
+  background: #eef2ff;
+  color: #3730a3;
+
+  border-color: #a5b4fc;
+
+  box-shadow: 0 3px 8px rgba(79, 70, 229, 0.1);
+
+  transform: translateY(-1px);
+}
+
+.rsv-page .rsv-btn:active:not(:disabled),
+.rsv-template-picker .rsv-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* ==================== PRIMARY BUTTON ==================== */
+
+.rsv-page .rsv-primary {
+  background: var(--rsv-gradient);
+  color: #ffffff;
+
+  border-color: transparent;
+
+  box-shadow: 0 3px 10px rgba(79, 70, 229, 0.18);
+}
+
+.rsv-page .rsv-primary:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    #3730a3,
+    #4f46e5
+  );
+
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* ==================== HEADER BUTTON ==================== */
+
+.rsv-page .rsv-header .rsv-btn {
+  min-height: 36px;
+
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+
+  border-color: rgba(255, 255, 255, 0.22);
+
+  box-shadow: none;
+}
+
+.rsv-page .rsv-header .rsv-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+
+  border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* ============================================================
+   FILTER TOOLBAR
+   Correct selector: .rsv-toolbar
+============================================================ */
+
+.rsv-page .rsv-toolbar {
+  display: flex !important;
+  flex-direction: row !important;
+
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  flex-wrap: wrap;
+
+  width: 100%;
+  min-width: 0;
+
+  height: auto;
+  min-height: 0;
+
+  gap: 10px;
+
+  padding: 14px 16px;
+
+  background: #ffffff;
+
+  border: 1px solid var(--rsv-border);
+  border-radius: 12px;
+
+  box-shadow: var(--rsv-shadow);
+}
+
+.rsv-page .rsv-toolbar > * {
+  min-width: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+/* ==================== COMPACT SEARCH ==================== */
+
+.rsv-page .rsv-toolbar .rsv-search {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 220px !important;
+
+  gap: 8px;
+
+  width: 220px !important;
+  max-width: 100%;
+  min-width: 0;
+
+  height: var(--rsv-control-height);
+  min-height: var(--rsv-control-height);
+
+  padding: 0 11px;
+  margin: 0;
+
+  background: #f8fafc;
+  color: #64748b;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  transition:
+    border-color var(--rsv-transition),
+    box-shadow var(--rsv-transition),
+    background var(--rsv-transition);
+}
+
+.rsv-page .rsv-search svg {
+  flex: none;
+
+  width: 15px;
+  height: 15px;
+
+  color: #64748b;
+}
+
+.rsv-page .rsv-search input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 34px;
+
+  margin: 0;
+  padding: 0;
+
+  background: transparent;
+  color: var(--rsv-ink);
+
+  border: none;
+  border-radius: 0;
+
+  font-size: 12px;
+
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.rsv-page .rsv-search input::placeholder {
+  color: #64748b;
+  font-size: 11.5px;
+}
+
+.rsv-page .rsv-search:hover {
+  border-color: #a5b4fc;
+}
+
+.rsv-page .rsv-search:focus-within {
+  background: #ffffff;
+
+  border-color: #818cf8;
+
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+/* ==================== COMPACT DROPDOWNS ==================== */
+
+.rsv-page .rsv-toolbar select {
+  flex: 0 0 145px !important;
+
+  width: 145px !important;
+  min-width: 120px !important;
+  max-width: 145px !important;
+
+  height: var(--rsv-control-height) !important;
+  min-height: var(--rsv-control-height) !important;
+
+  padding: 0 10px;
+  margin: 0 !important;
+
+  background-color: #ffffff;
+  color: #334155;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--rsv-transition),
+    box-shadow var(--rsv-transition);
+}
+
+.rsv-page .rsv-toolbar select:hover {
+  border-color: #a5b4fc;
+}
+
+.rsv-page .rsv-toolbar select:focus {
+  border-color: #818cf8;
+
+  outline: none;
+
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.rsv-page .rsv-toolbar select option {
+  background: #ffffff;
+  color: #334155;
+}
+
+/* ==================== RESET BUTTON ==================== */
+
+.rsv-page .rsv-toolbar .rsv-btn,
+.rsv-page .rsv-toolbar > button {
+  flex: 0 0 auto !important;
+
+  width: auto !important;
+  min-width: 65px;
+
+  height: var(--rsv-control-height);
+  min-height: var(--rsv-control-height);
+
+  margin: 0 !important;
+  padding: 0 12px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #4338ca;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  white-space: nowrap;
+}
+
+.rsv-page .rsv-toolbar > button:hover:not(:disabled),
+.rsv-page .rsv-toolbar .rsv-btn:hover:not(:disabled) {
+  background: #eef2ff;
+  border-color: #a5b4fc;
+}
+
+/* ==================== RESOURCE COUNT ==================== */
+
+.rsv-page .rsv-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 auto;
+
+  min-height: 27px;
+
+  padding: 5px 11px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 20px;
+
+  background: #eef2ff;
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.rsv-page .rsv-toolbar .rsv-count {
+  margin-left: auto;
+}
+
+/* ==================== RESOURCE GRID ==================== */
+
+.rsv-page .rsv-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+/* ==================== RESOURCE CARDS ==================== */
+
+.rsv-page .rsv-card {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  padding: 18px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f9faff
+  );
+
+  border: 1px solid var(--rsv-border);
+  border-radius: 14px;
+
+  box-shadow: var(--rsv-shadow);
+
+  transition:
+    border-color var(--rsv-transition),
+    box-shadow var(--rsv-transition),
+    transform var(--rsv-transition);
+
+  animation: rsv-card-enter 0.35s ease backwards;
+}
+
+.rsv-page .rsv-card:hover {
+  border-color: #c7d2fe;
+
+  box-shadow: var(--rsv-shadow-hover);
+
+  transform: translateY(-3px);
+}
+
+.rsv-page .rsv-card:nth-child(2) {
+  animation-delay: 0.04s;
+}
+
+.rsv-page .rsv-card:nth-child(3) {
+  animation-delay: 0.08s;
+}
+
+.rsv-page .rsv-card:nth-child(4) {
+  animation-delay: 0.12s;
+}
+
+.rsv-page .rsv-card:nth-child(5) {
+  animation-delay: 0.16s;
+}
+
+/* ==================== CARD TOP ROW ==================== */
+
+.rsv-page .rsv-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+/* ==================== CARD ICON ==================== */
+
+.rsv-page .rsv-card-icon {
+  display: grid;
+  place-items: center;
+
+  flex: none;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid #ddd6fe;
+  border-radius: 11px;
+
+  background: #eef2ff;
+  color: #4f46e5;
+
+  transition: transform var(--rsv-transition);
+}
+
+.rsv-page .rsv-card-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.rsv-page .rsv-card:hover .rsv-card-icon {
+  transform: scale(1.05);
+}
+
+/* ==================== RESOURCE TAGS ==================== */
+
+.rsv-page .rsv-tag {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  min-height: 24px;
+
+  padding: 4px 8px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 6px;
+
+  background: #eef2ff;
+  color: #4338ca;
+
+  font-size: 10.5px;
+  font-weight: 700;
+
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.rsv-page .rsv-tag svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ==================== CARD TITLE ==================== */
+
+.rsv-page .rsv-card h2 {
+  margin: 0;
+
+  color: var(--rsv-ink);
+
+  font-size: 15px;
+  font-weight: 750;
+
+  line-height: 1.5;
+  letter-spacing: -0.15px;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==================== CARD DESCRIPTION ==================== */
+
+.rsv-page .rsv-preview {
+  flex: 1;
+
+  color: #475569;
+
+  font-size: 12.5px;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.rsv-page .rsv-card small,
+.rsv-page .rsv-reader small {
+  color: var(--rsv-muted);
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* ==================== KNOWLEDGE BASE ==================== */
+
+.rsv-page.rsv-knowledge .rsv-card .rsv-btn,
+.rsv-page .rsv-knowledge .rsv-card .rsv-btn {
+  align-self: flex-start;
+  margin-top: auto;
+}
+
+/* ==================== RESOURCE READER ==================== */
+
+.rsv-page .rsv-reader {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 16px;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 22px;
+
+  background: #ffffff;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 15px;
+
+  box-shadow: var(--rsv-shadow);
+
+  animation: rsv-card-enter 0.3s ease;
+}
+
+.rsv-page .rsv-reader::before {
+  content: "";
+
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+
+  height: 3px;
+
+  border-radius: 0 0 5px 5px;
+
+  background: var(--rsv-gradient);
+}
+
+.rsv-page .rsv-reader-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+}
+
+.rsv-page .rsv-reader-heading h2 {
+  margin-top: 5px;
+
+  color: var(--rsv-ink);
+
+  font-size: 19px;
+  font-weight: 750;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+/* ==================== ARTICLE CONTENT ==================== */
+
+.rsv-page .rsv-content-text {
+  padding: 17px;
+
+  background: linear-gradient(
+    135deg,
+    #f8fafc,
+    #f8f7ff
+  );
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  color: #334155;
+
+  font-size: 13px;
+  line-height: 1.8;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ==================== EMPTY / LOADING STATE ==================== */
+
+.rsv-page .rsv-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 10px;
+
+  min-height: 210px;
+
+  padding: 24px;
+
+  background: #ffffff;
+
+  border: 1px dashed #c7d2fe;
+  border-radius: 13px;
+
+  color: var(--rsv-muted);
+
+  font-size: 12px;
+  text-align: center;
+
+  box-shadow: var(--rsv-shadow);
+}
+
+.rsv-page .rsv-state > svg {
+  width: 44px;
+  height: 44px;
+
+  padding: 10px;
+
+  background: #eef2ff;
+  color: #6366f1;
+
+  border-radius: 12px;
+}
+
+.rsv-page .rsv-state strong {
+  color: var(--rsv-ink);
+
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.rsv-page .rsv-state p,
+.rsv-page .rsv-state span {
+  max-width: 450px;
+
+  color: var(--rsv-muted);
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+/* ==================== ERROR STATE ==================== */
+
+.rsv-page .rsv-state.rsv-error {
+  background: #fffafb;
+
+  border-color: #fecdd3;
+
+  color: #be123c;
+}
+
+.rsv-page .rsv-error > svg {
+  background: #fff1f2;
+  color: #be123c;
+}
+
+/* ==================== INFORMATION NOTICE ==================== */
+
+.rsv-page .rsv-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 12px 15px;
+
+  border: 1px solid #ddd6fe;
+  border-left: 4px solid #6366f1;
+  border-radius: 9px;
+
+  background: #f5f3ff;
+  color: #4338ca;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.rsv-page .rsv-notice svg {
+  flex-shrink: 0;
+}
+
+/* ==================== PAGINATION ==================== */
+
+.rsv-page .rsv-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 12px 15px;
+
+  background: #ffffff;
+
+  border: 1px solid var(--rsv-border);
+  border-radius: 10px;
+
+  color: var(--rsv-muted);
+
+  font-size: 12px;
+}
+
+.rsv-page .rsv-pagination > div {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 7px;
+}
+
+.rsv-page .rsv-pagination .rsv-btn {
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 5px 8px;
+
+  font-size: 11px;
+}
+
+.rsv-page .rsv-pagination [aria-current="page"] {
+  background: var(--rsv-gradient);
+  color: #ffffff;
+
+  border-color: transparent;
+}
+
+/* ==================== LOADING SPINNER ==================== */
+
+.rsv-page .rsv-spin,
+.rsv-template-picker .rsv-spin {
+  animation: rsv-spin 0.8s linear infinite;
+}
+
+@keyframes rsv-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ==================== ANIMATIONS ==================== */
+
+@keyframes rsv-page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rsv-card-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ==================== SCROLLBAR ==================== */
+
+.rsv-page * {
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe transparent;
+}
+
+.rsv-page ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.rsv-page ::-webkit-scrollbar-thumb {
+  background: #c7d2fe;
+  border-radius: 10px;
+}
+
+.rsv-page ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ==================== LARGE DESKTOP ==================== */
+
+@media (min-width: 1600px) {
+  .rsv-page {
+    padding: 26px;
+  }
+
+  .rsv-page .rsv-grid {
+    gap: 18px;
+  }
+}
+
+/* ==================== SMALL DESKTOP ==================== */
+
+@media (max-width: 1100px) {
+  .rsv-page {
+    padding: 18px;
+    gap: 18px;
+  }
+
+  .rsv-page .rsv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rsv-page .rsv-header {
+    padding: 20px;
+  }
+}
+
+/* ==================== TABLET ==================== */
+
+@media (max-width: 768px) {
+  .rsv-page {
+    padding: 15px;
+    gap: 15px;
+  }
+
+  .rsv-page .rsv-header {
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .rsv-page .rsv-title h1 {
+    font-size: 23px;
+  }
+
+  .rsv-page .rsv-toolbar {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .rsv-page .rsv-toolbar .rsv-search {
+    flex: 1 1 180px !important;
+    width: 180px !important;
+  }
+
+  .rsv-page .rsv-toolbar .rsv-count {
+    margin-left: 0;
+  }
+}
+
+/* ==================== MOBILE ==================== */
+
+@media (max-width: 650px) {
+  .rsv-page {
+    --rsv-control-height: 38px;
+
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .rsv-page .rsv-header {
+    align-items: flex-start;
+
+    padding: 16px;
+
+    border-radius: 13px;
+  }
+
+  .rsv-page .rsv-title {
+    gap: 10px;
+  }
+
+  .rsv-page .rsv-title h1 {
+    font-size: 21px;
+  }
+
+  .rsv-page .rsv-title p {
+    font-size: 11px;
+  }
+
+  .rsv-page .rsv-heading-icon {
+    width: 40px;
+    height: 40px;
+
+    border-radius: 10px;
+  }
+
+  .rsv-page .rsv-heading-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .rsv-page .rsv-header-actions {
+    margin-left: 0;
+  }
+
+  .rsv-page .rsv-toolbar {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .rsv-page .rsv-toolbar .rsv-search {
+    flex: 1 1 100% !important;
+
+    width: 100% !important;
+    max-width: 100%;
+  }
+
+  .rsv-page .rsv-search input {
+    font-size: 16px;
+  }
+
+  .rsv-page .rsv-toolbar select {
+    flex: 1 1 120px !important;
+
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  .rsv-page .rsv-toolbar .rsv-count {
+    margin-left: 0;
+  }
+
+  .rsv-page .rsv-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .rsv-page .rsv-card {
+    padding: 14px;
+  }
+
+  .rsv-page .rsv-reader {
+    padding: 15px;
+  }
+
+  .rsv-page .rsv-reader-heading h2 {
+    font-size: 17px;
+  }
+
+  .rsv-page .rsv-content-text {
+    padding: 12px;
+  }
+
+  .rsv-page .rsv-state {
+    min-height: 180px;
+    padding: 18px;
+  }
+
+  .rsv-page .rsv-pagination {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* ==================== TOUCH DEVICES ==================== */
+
+@media (hover: none) {
+  .rsv-page .rsv-card:hover,
+  .rsv-page .rsv-btn:hover,
+  .rsv-page .rsv-card:hover .rsv-card-icon {
+    transform: none;
+  }
+}
+
+/* ==================== REDUCED MOTION ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .rsv-page,
+  .rsv-page *,
+  .rsv-page *::before,
+  .rsv-page *::after,
+  .rsv-template-picker * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .rsv-page .rsv-card:hover,
+  .rsv-page .rsv-btn:hover,
+  .rsv-page .rsv-card:hover .rsv-card-icon {
+    transform: none !important;
+  }
+}
+
+/* ============================================================
+   END OF SHARED RESOURCES CSS
+============================================================ */

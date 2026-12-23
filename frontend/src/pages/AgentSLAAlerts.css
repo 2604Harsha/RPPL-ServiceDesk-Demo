@@ -1,0 +1,2274 @@
+/* ============================================================
+   RPPL SERVICE DESK
+   AGENT PERFORMANCE - SHARED STYLES
+   PREMIUM DASHBOARD DESIGN
+============================================================ */
+
+
+/* ============================================================
+   01. DESIGN TOKENS
+============================================================ */
+
+.apv-page {
+  --apv-primary: #4f46e5;
+  --apv-primary-dark: #3730a3;
+  --apv-secondary: #8b5cf6;
+  --apv-accent: #0891b2;
+
+  --apv-navy: #0b1426;
+  --apv-heading: #17233d;
+  --apv-text: #334155;
+  --apv-muted: #64748b;
+
+  --apv-blue: #2563eb;
+  --apv-green: #059669;
+  --apv-amber: #d97706;
+  --apv-red: #e11d48;
+  --apv-purple: #7c3aed;
+  --apv-orange: #ea580c;
+
+  --apv-border: rgba(148, 163, 184, 0.25);
+
+  --apv-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --apv-dark-gradient: linear-gradient(
+    120deg,
+    #0b1426,
+    #172554,
+    #312e81
+  );
+
+  --apv-shadow:
+    0 4px 18px rgba(30, 41, 80, 0.06);
+
+  --apv-hover-shadow:
+    0 10px 25px rgba(30, 41, 80, 0.12);
+
+  --apv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --apv-transition: 0.25s var(--apv-ease);
+
+  --apv-control-height: 35px;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 20px;
+  padding: 24px;
+
+  box-sizing: border-box;
+
+  color: var(--apv-text);
+  font-family: inherit;
+
+  animation: apv-page-enter 0.4s var(--apv-ease);
+}
+
+
+/* ============================================================
+   02. SCOPED RESET
+============================================================ */
+
+.apv-page *,
+.apv-page *::before,
+.apv-page *::after {
+  box-sizing: border-box;
+}
+
+.apv-page h1,
+.apv-page h2,
+.apv-page h3,
+.apv-page p {
+  margin: 0;
+}
+
+.apv-page h1,
+.apv-page h2,
+.apv-page h3 {
+  color: var(--apv-heading);
+}
+
+.apv-page input,
+.apv-page button,
+.apv-page select {
+  font: inherit;
+}
+
+.apv-page select,
+.apv-page button {
+  cursor: pointer;
+}
+
+.apv-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   03. PREMIUM PAGE HEADER
+============================================================ */
+
+.apv-page .apv-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 18px;
+
+  min-height: 120px;
+
+  padding: 23px 27px;
+
+  border: 1px solid rgba(129, 140, 248, 0.25);
+  border-radius: 18px;
+
+  background: var(--apv-dark-gradient);
+
+  box-shadow:
+    0 10px 28px rgba(30, 41, 80, 0.15);
+
+  overflow: hidden;
+}
+
+.apv-page .apv-header::before {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  inset: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+
+  pointer-events: none;
+}
+
+.apv-page .apv-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -100px;
+  right: -50px;
+
+  width: 290px;
+  height: 290px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.38),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   04. BACK BUTTON
+============================================================ */
+
+.apv-page .apv-back {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  margin-bottom: 12px;
+  padding: 6px 10px;
+
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 7px;
+
+  background: rgba(255, 255, 255, 0.08);
+
+  color: #c7d2fe;
+
+  font-size: 11px;
+  font-weight: 650;
+
+  text-decoration: none;
+
+  transition:
+    background var(--apv-transition),
+    color var(--apv-transition),
+    transform var(--apv-transition);
+}
+
+.apv-page .apv-back:hover {
+  background: rgba(255, 255, 255, 0.18);
+
+  color: #ffffff;
+
+  transform: translateX(-2px);
+}
+
+.apv-page .apv-back svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+
+/* ============================================================
+   05. PAGE TITLE
+============================================================ */
+
+.apv-page .apv-title {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  min-width: 0;
+}
+
+.apv-page .apv-title h1 {
+  color: #ffffff;
+
+  font-size: clamp(22px, 2.5vw, 29px);
+  font-weight: 800;
+
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+}
+
+.apv-page .apv-title p {
+  margin-top: 6px;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 400;
+
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   06. HEADING ICON
+============================================================ */
+
+.apv-page .apv-heading-icon {
+  display: grid;
+  place-items: center;
+
+  flex: 0 0 54px;
+
+  width: 54px;
+  height: 54px;
+
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 15px;
+
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.22),
+    rgba(255, 255, 255, 0.08)
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 5px 15px rgba(0, 0, 0, 0.12);
+
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.apv-page .apv-heading-icon svg {
+  width: 26px;
+  height: 26px;
+}
+
+
+/* ============================================================
+   07. REFRESH SECTION
+============================================================ */
+
+.apv-page .apv-refresh {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  gap: 7px;
+}
+
+.apv-page .apv-refresh small {
+  color: var(--apv-muted);
+
+  font-size: 10.5px;
+  font-weight: 500;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.apv-page .apv-header .apv-refresh small {
+  color: #c7d2fe;
+}
+
+
+/* ============================================================
+   08. COMMON BUTTONS
+============================================================ */
+
+.apv-page .apv-btn {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 7px;
+
+  min-height: var(--apv-control-height);
+
+  padding: 7px 12px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #4338ca;
+
+  font-size: 12px !important;
+  font-weight: 650 !important;
+
+  line-height: 1.4;
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  transition:
+    background var(--apv-transition),
+    color var(--apv-transition),
+    border-color var(--apv-transition),
+    box-shadow var(--apv-transition),
+    transform var(--apv-transition);
+}
+
+.apv-page .apv-btn svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+}
+
+.apv-page .apv-btn:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+
+  color: #3730a3;
+
+  box-shadow:
+    0 3px 10px rgba(79, 70, 229, 0.09);
+
+  transform: translateY(-1px);
+}
+
+.apv-page .apv-btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.apv-page .apv-header .apv-btn {
+  border-color: rgba(255, 255, 255, 0.22);
+
+  background: rgba(255, 255, 255, 0.1);
+
+  color: #ffffff;
+}
+
+.apv-page .apv-header .apv-btn:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.35);
+
+  background: rgba(255, 255, 255, 0.2);
+
+  color: #ffffff;
+}
+
+
+/* ============================================================
+   09. PERFORMANCE COLOR THEMES
+============================================================ */
+
+.apv-page .apv-tone-blue {
+  --tone: #2563eb;
+  --tint: #eff6ff;
+  --tone-border: #bfdbfe;
+}
+
+.apv-page .apv-tone-green {
+  --tone: #047857;
+  --tint: #ecfdf5;
+  --tone-border: #a7f3d0;
+}
+
+.apv-page .apv-tone-amber {
+  --tone: #b45309;
+  --tint: #fffbeb;
+  --tone-border: #fde68a;
+}
+
+.apv-page .apv-tone-red {
+  --tone: #be123c;
+  --tint: #fff1f2;
+  --tone-border: #fecdd3;
+}
+
+.apv-page .apv-tone-gray {
+  --tone: #475569;
+  --tint: #f1f5f9;
+  --tone-border: #cbd5e1;
+}
+
+.apv-page .apv-tone-purple {
+  --tone: #6d28d9;
+  --tint: #f5f3ff;
+  --tone-border: #ddd6fe;
+}
+
+.apv-page .apv-tone-orange {
+  --tone: #c2410c;
+  --tint: #fff7ed;
+  --tone-border: #fed7aa;
+}
+
+/* Optional additional tones */
+
+.apv-page .apv-tone-indigo {
+  --tone: #4338ca;
+  --tint: #eef2ff;
+  --tone-border: #c7d2fe;
+}
+
+.apv-page .apv-tone-cyan {
+  --tone: #0e7490;
+  --tint: #ecfeff;
+  --tone-border: #a5f3fc;
+}
+
+.apv-page .apv-tone-teal {
+  --tone: #0f766e;
+  --tint: #f0fdfa;
+  --tone-border: #99f6e4;
+}
+
+
+/* ============================================================
+   10. STATISTICS GRID
+============================================================ */
+
+.apv-page .apv-stats {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ============================================================
+   11. PREMIUM KPI CARDS
+============================================================ */
+
+.apv-page .apv-stat {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 112px;
+
+  padding: 17px;
+
+  border: 1px solid var(--tone-border, #e0e7ff);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    var(--tint, #eef2ff)
+  );
+
+  color: var(--apv-text);
+
+  text-align: left;
+
+  box-shadow: var(--apv-shadow);
+
+  overflow: hidden;
+
+  transition:
+    border-color var(--apv-transition),
+    box-shadow var(--apv-transition),
+    transform var(--apv-transition);
+
+  animation:
+    apv-card-enter 0.4s var(--apv-ease) backwards;
+}
+
+.apv-page .apv-stat::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: 0;
+
+  width: 3px;
+
+  background: var(--tone, #4f46e5);
+
+  pointer-events: none;
+}
+
+.apv-page .apv-stat::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  right: -35px;
+  bottom: -50px;
+
+  width: 120px;
+  height: 120px;
+
+  border-radius: 50%;
+
+  background: var(--tone, #4f46e5);
+
+  opacity: 0.045;
+
+  pointer-events: none;
+}
+
+.apv-page .apv-stat > div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 11px;
+
+  min-width: 0;
+}
+
+.apv-page .apv-stat > div > span {
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.5;
+
+  overflow-wrap: anywhere;
+}
+
+.apv-page .apv-stat strong {
+  color: var(--tone, #4338ca);
+
+  font-size: clamp(25px, 2.5vw, 32px);
+  font-weight: 800;
+
+  letter-spacing: -0.8px;
+  line-height: 1.15;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   12. KPI CARD ICON
+============================================================ */
+
+.apv-page .apv-stat-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  border: 1px solid var(--tone-border, #c7d2fe);
+  border-radius: 11px;
+
+  background: var(--tint, #eef2ff);
+
+  color: var(--tone, #4f46e5);
+
+  box-shadow:
+    0 3px 8px rgba(30, 41, 80, 0.04);
+
+  transition:
+    transform var(--apv-transition);
+}
+
+.apv-page .apv-stat-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+
+/* ============================================================
+   13. SELECTED KPI CARD
+============================================================ */
+
+.apv-page .apv-stat:hover,
+.apv-page .apv-stat-selected {
+  border-color: var(--tone, #4f46e5);
+}
+
+.apv-page .apv-stat-selected {
+  box-shadow:
+    0 0 0 2px var(--tone, #4f46e5),
+    var(--apv-shadow);
+}
+
+@media (hover: hover) and (pointer: fine) {
+
+  .apv-page .apv-stat:hover:not(:disabled) {
+    transform: translateY(-3px);
+
+    box-shadow: var(--apv-hover-shadow);
+  }
+
+  .apv-page .apv-stat:hover .apv-stat-icon {
+    transform: scale(1.07);
+  }
+
+  .apv-page .apv-stat-selected:hover {
+    box-shadow:
+      0 0 0 2px var(--tone, #4f46e5),
+      var(--apv-hover-shadow);
+  }
+
+}
+
+
+/* ============================================================
+   14. KPI ENTRANCE DELAYS
+============================================================ */
+
+.apv-page .apv-stat:nth-child(2) {
+  animation-delay: 0.05s;
+}
+
+.apv-page .apv-stat:nth-child(3) {
+  animation-delay: 0.10s;
+}
+
+.apv-page .apv-stat:nth-child(4) {
+  animation-delay: 0.15s;
+}
+
+.apv-page .apv-stat:nth-child(5) {
+  animation-delay: 0.20s;
+}
+
+.apv-page .apv-stat:nth-child(6) {
+  animation-delay: 0.25s;
+}
+
+
+/* ============================================================
+   15. INFORMATION NOTICE
+============================================================ */
+
+.apv-page .apv-notice {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 11px;
+
+  min-width: 0;
+
+  padding: 13px 15px;
+
+  border: 1px solid #c7d2fe;
+  border-left: 3px solid #6366f1;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #eef2ff,
+    #f5f3ff
+  );
+
+  color: #3730a3;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+}
+
+.apv-page .apv-notice svg {
+  flex-shrink: 0;
+
+  width: 18px;
+  height: 18px;
+
+  margin-top: 1px;
+}
+
+.apv-page .apv-notice p {
+  color: inherit;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.apv-page .apv-notice > div {
+  flex: 1;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   16. WARNING NOTICE
+============================================================ */
+
+.apv-page .apv-notice-warning {
+  align-items: center;
+
+  border-color: #fed7aa;
+  border-left-color: #ea580c;
+
+  background: linear-gradient(
+    135deg,
+    #fff7ed,
+    #fffbeb
+  );
+
+  color: #9a3412;
+}
+
+
+/* ============================================================
+   17. MAIN PANEL
+============================================================ */
+
+.apv-page .apv-panel {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  border: 1px solid var(--apv-border);
+  border-radius: 17px;
+
+  background: #ffffff;
+
+  box-shadow: var(--apv-shadow);
+
+  overflow: hidden;
+}
+
+.apv-page .apv-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 20px;
+  right: 20px;
+
+  height: 2px;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    #818cf8,
+    #a78bfa,
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   18. PANEL HEADING
+============================================================ */
+
+.apv-page .apv-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  padding: 20px 22px;
+}
+
+.apv-page .apv-panel-heading h2 {
+  color: var(--apv-heading);
+
+  font-size: 18px;
+  font-weight: 750;
+
+  letter-spacing: -0.3px;
+  line-height: 1.4;
+}
+
+.apv-page .apv-panel-heading p {
+  margin-top: 5px;
+
+  color: var(--apv-muted);
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   19. TICKET COUNT
+============================================================ */
+
+.apv-page .apv-count {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  padding: 5px 11px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 7px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   20. COMPACT FILTER TOOLBAR
+============================================================ */
+
+.apv-page .apv-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  margin: 0 20px 17px;
+  padding: 10px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f5f3ff
+  );
+}
+
+
+/* ============================================================
+   21. COMPACT SEARCH BAR
+============================================================ */
+
+.apv-page .apv-search {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 220px;
+
+  gap: 8px;
+
+  width: 220px;
+  max-width: 100%;
+  min-width: 0;
+
+  height: var(--apv-control-height);
+  min-height: var(--apv-control-height);
+
+  padding: 0 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  transition:
+    border-color var(--apv-transition),
+    box-shadow var(--apv-transition);
+}
+
+.apv-page .apv-search svg {
+  flex-shrink: 0;
+
+  width: 15px;
+  height: 15px;
+
+  color: #64748b;
+}
+
+.apv-page .apv-search:hover {
+  border-color: #a5b4fc;
+}
+
+.apv-page .apv-search:focus-within {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.apv-page .apv-search input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  height: calc(var(--apv-control-height) - 2px);
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+
+  color: var(--apv-heading);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.apv-page .apv-search input::placeholder {
+  color: #64748b;
+
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+
+/* ============================================================
+   22. COMPACT FILTER DROPDOWNS
+============================================================ */
+
+.apv-page .apv-filters select {
+  appearance: none;
+  -webkit-appearance: none;
+
+  flex: 0 1 auto;
+
+  width: auto;
+  min-width: 125px;
+  max-width: 100%;
+
+  height: var(--apv-control-height);
+
+  padding: 6px 29px 6px 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 13px;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--apv-transition),
+    box-shadow var(--apv-transition);
+}
+
+.apv-page .apv-filters select:hover {
+  border-color: #a5b4fc;
+}
+
+.apv-page .apv-filters select:focus {
+  border-color: #818cf8;
+
+  outline: none;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.apv-page .apv-filters select option {
+  background: #ffffff;
+
+  color: #334155;
+}
+
+
+/* ============================================================
+   23. TABLE WRAPPER
+============================================================ */
+
+.apv-page .apv-table-wrap {
+  width: auto;
+  min-width: 0;
+
+  max-height: 570px;
+
+  margin: 0 20px 18px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+
+  background: #ffffff;
+
+  overflow: auto;
+
+  -webkit-overflow-scrolling: touch;
+
+  scrollbar-width: thin;
+  scrollbar-color: #a5b4fc #f1f5f9;
+}
+
+
+/* ============================================================
+   24. PERFORMANCE TABLE
+============================================================ */
+
+.apv-page .apv-table {
+  width: 100%;
+  min-width: 920px;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: auto;
+
+  color: var(--apv-text);
+
+  font-size: 12px;
+
+  text-align: left;
+}
+
+
+/* ============================================================
+   25. STICKY TABLE HEADER
+============================================================ */
+
+.apv-page .apv-table th {
+  position: sticky;
+  z-index: 2;
+
+  top: 0;
+
+  padding: 14px 15px;
+
+  border-bottom: 1px solid #dbe2f3;
+
+  background: #eef2ff;
+
+  color: #3730a3;
+
+  font-size: 10.5px;
+  font-weight: 750;
+
+  letter-spacing: 0.35px;
+
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  vertical-align: middle;
+}
+
+.apv-page .apv-table th svg {
+  width: 13px;
+  height: 13px;
+
+  vertical-align: middle;
+}
+
+
+/* ============================================================
+   26. TABLE BODY
+============================================================ */
+
+.apv-page .apv-table td {
+  padding: 14px 15px;
+
+  border-bottom: 1px solid #edf1f6;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.6;
+
+  vertical-align: middle;
+
+  transition:
+    background var(--apv-transition);
+}
+
+.apv-page .apv-table tbody tr:nth-child(even) td {
+  background: #f8faff;
+}
+
+.apv-page .apv-table tbody tr:hover td {
+  background: #eef2ff;
+}
+
+.apv-page .apv-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.apv-page .apv-table :is(th, td):first-child {
+  padding-left: 17px;
+}
+
+.apv-page .apv-table :is(th, td):last-child {
+  padding-right: 17px;
+}
+
+
+/* ============================================================
+   27. TICKET INFORMATION
+============================================================ */
+
+.apv-page .apv-ticket {
+  min-width: 205px;
+  max-width: 280px;
+
+  overflow-wrap: anywhere;
+}
+
+.apv-page .apv-ticket a {
+  display: block;
+
+  color: #4338ca;
+
+  font-size: 11.5px;
+  font-weight: 750;
+
+  line-height: 1.5;
+
+  text-decoration: none;
+
+  overflow-wrap: anywhere;
+
+  transition:
+    color var(--apv-transition);
+}
+
+.apv-page .apv-ticket a:hover {
+  color: #3730a3;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.apv-page .apv-ticket strong {
+  display: block;
+
+  margin-top: 4px;
+
+  color: var(--apv-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   28. PRIORITY AND STATUS BADGES
+============================================================ */
+
+.apv-page .apv-badge {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  min-height: 25px;
+
+  padding: 4px 9px;
+
+  border: 1px solid var(--tone-border, transparent);
+  border-radius: 7px;
+
+  background: var(--tint, #f1f5f9);
+
+  color: var(--tone, #475569);
+
+  font-size: 10.5px;
+  font-weight: 700;
+
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.apv-page .apv-badge::before {
+  content: "";
+
+  flex-shrink: 0;
+
+  width: 6px;
+  height: 6px;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* ============================================================
+   29. SLA PROGRESS CONTAINER
+============================================================ */
+
+.apv-page .asa-progress {
+  min-width: 120px;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.apv-page .asa-progress strong {
+  color: var(--tone, #4338ca);
+
+  font-size: 12px;
+  font-weight: 750;
+}
+
+
+/* ============================================================
+   30. SLA PROGRESS TRACK
+============================================================ */
+
+.apv-page .asa-track {
+  position: relative;
+
+  width: 105px;
+  max-width: 100%;
+
+  height: 7px;
+
+  margin-top: 7px;
+
+  border-radius: 999px;
+
+  background: #e2e8f0;
+
+  box-shadow:
+    inset 0 1px 2px rgba(30, 41, 59, 0.06);
+
+  overflow: hidden;
+}
+
+
+/* ============================================================
+   31. SLA PROGRESS FILL
+============================================================ */
+
+.apv-page .asa-track i {
+  position: relative;
+
+  display: block;
+
+  height: 100%;
+  max-width: 100%;
+
+  border-radius: 999px;
+
+  background: var(--tone, #4f46e5);
+
+  transition:
+    width 0.5s var(--apv-ease);
+
+  overflow: hidden;
+}
+
+.apv-page .asa-track i::after {
+  content: "";
+
+  position: absolute;
+
+  inset: 0;
+
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   32. SLA TIME AND MUTED TEXT
+============================================================ */
+
+.apv-page .asa-progress small,
+.apv-page .apv-muted {
+  display: block;
+
+  margin-top: 5px;
+
+  color: var(--apv-muted);
+
+  font-size: 10.5px;
+  font-weight: 500;
+
+  line-height: 1.5;
+}
+
+.apv-page .asa-time strong {
+  color: var(--tone, #334155);
+
+  font-size: 12px;
+  font-weight: 750;
+
+  line-height: 1.5;
+
+  white-space: nowrap;
+
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* ============================================================
+   33. VIEW TICKET BUTTON
+============================================================ */
+
+.apv-page .apv-view {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  min-height: 29px;
+
+  padding: 5px 10px;
+
+  border: 1px solid #c7d2fe;
+  border-radius: 7px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition:
+    background var(--apv-transition),
+    color var(--apv-transition),
+    border-color var(--apv-transition),
+    box-shadow var(--apv-transition),
+    transform var(--apv-transition);
+}
+
+.apv-page .apv-view svg {
+  flex-shrink: 0;
+
+  width: 14px;
+  height: 14px;
+}
+
+.apv-page .apv-view:hover {
+  border-color: transparent;
+
+  background: var(--apv-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, 0.2);
+
+  transform: translateY(-1px);
+}
+
+.apv-page .apv-view:active {
+  transform: scale(0.97);
+}
+
+
+/* ============================================================
+   34. EMPTY AND LOADING STATES
+============================================================ */
+
+.apv-page .apv-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 11px;
+
+  min-height: 230px;
+
+  padding: 28px 20px;
+
+  border-top: 1px solid var(--apv-border);
+
+  background: radial-gradient(
+    ellipse at center,
+    #f5f3ff,
+    #ffffff 75%
+  );
+
+  color: var(--apv-muted);
+
+  font-size: 12px;
+
+  text-align: center;
+}
+
+.apv-page .apv-state > svg {
+  width: 46px;
+  height: 46px;
+
+  padding: 10px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 13px;
+
+  background: #eef2ff;
+
+  color: #6366f1;
+}
+
+.apv-page .apv-state strong {
+  color: var(--apv-heading);
+
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.apv-page .apv-state span,
+.apv-page .apv-state p {
+  max-width: 420px;
+
+  color: var(--apv-muted);
+
+  font-size: 12px;
+
+  line-height: 1.7;
+}
+
+
+/* ============================================================
+   35. OPTIONAL ERROR STATE
+============================================================ */
+
+.apv-page .apv-state.apv-error {
+  background: radial-gradient(
+    ellipse at center,
+    #fff1f2,
+    #ffffff 75%
+  );
+}
+
+.apv-page .apv-error > svg {
+  border-color: #fecdd3;
+
+  background: #fff1f2;
+
+  color: #be123c;
+}
+
+
+/* ============================================================
+   36. PAGINATION
+============================================================ */
+
+.apv-page .apv-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 14px 20px;
+
+  border-top: 1px solid var(--apv-border);
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f5f7ff
+  );
+
+  color: var(--apv-muted);
+
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.apv-page .apv-pagination > div {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 7px;
+}
+
+.apv-page .apv-pagination .apv-btn {
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 5px 8px;
+
+  border-radius: 7px;
+
+  font-size: 11px !important;
+}
+
+.apv-page .apv-pagination [aria-current="page"] {
+  border-color: transparent;
+
+  background: var(--apv-gradient);
+
+  color: #ffffff;
+}
+
+
+/* ============================================================
+   37. CUSTOM SCROLLBAR
+============================================================ */
+
+.apv-page .apv-table-wrap::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.apv-page .apv-table-wrap::-webkit-scrollbar-track {
+  background: #f1f5f9;
+
+  border-radius: 999px;
+}
+
+.apv-page .apv-table-wrap::-webkit-scrollbar-thumb {
+  background: linear-gradient(
+    180deg,
+    #a5b4fc,
+    #818cf8
+  );
+
+  border-radius: 999px;
+}
+
+.apv-page .apv-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #6366f1;
+}
+
+.apv-page .apv-table-wrap::-webkit-scrollbar-corner {
+  background: #f1f5f9;
+}
+
+
+/* ============================================================
+   38. KEYBOARD ACCESSIBILITY
+============================================================ */
+
+.apv-page :is(
+  input,
+  select,
+  a,
+  button
+):focus-visible {
+  outline: 2px solid #6366f1;
+  outline-offset: 3px;
+}
+
+.apv-page .apv-header :is(
+  a,
+  button
+):focus-visible {
+  outline-color: #c7d2fe;
+}
+
+.apv-page .apv-search input:focus-visible {
+  outline: none !important;
+}
+
+.apv-page .apv-search:focus-within {
+  border-color: #6366f1;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+
+/* ============================================================
+   39. LOADING SPINNER
+============================================================ */
+
+.apv-page .apv-spin {
+  animation: apv-spin 0.8s linear infinite;
+}
+
+@keyframes apv-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ============================================================
+   40. PAGE AND CARD ANIMATIONS
+============================================================ */
+
+@keyframes apv-page-enter {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes apv-card-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+
+/* ============================================================
+   41. LARGE DESKTOP
+============================================================ */
+
+@media (min-width: 1600px) {
+
+  .apv-page {
+    padding: 28px;
+    gap: 23px;
+  }
+
+  .apv-page .apv-header {
+    padding: 26px 30px;
+  }
+
+  .apv-page .apv-stat {
+    min-height: 125px;
+
+    padding: 20px;
+  }
+
+  .apv-page .apv-stat strong {
+    font-size: 34px;
+  }
+
+  .apv-page .apv-table-wrap {
+    max-height: 650px;
+  }
+
+}
+
+
+/* ============================================================
+   42. LAPTOP RESPONSIVE
+============================================================ */
+
+@media (max-width: 1200px) {
+
+  .apv-page {
+    padding: 20px;
+    gap: 18px;
+  }
+
+  .apv-page .apv-header {
+    padding: 22px;
+  }
+
+  .apv-page .apv-stats {
+    gap: 11px;
+  }
+
+  .apv-page .apv-stat {
+    padding: 15px;
+  }
+
+  .apv-page .apv-stat-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .apv-page .apv-stat-icon svg {
+    width: 19px;
+    height: 19px;
+  }
+
+  .apv-page .apv-search {
+    flex-basis: 200px;
+
+    width: 200px;
+  }
+
+}
+
+
+/* ============================================================
+   43. SMALL LAPTOP RESPONSIVE
+============================================================ */
+
+@media (max-width: 1000px) {
+
+  .apv-page {
+    padding: 18px;
+    gap: 17px;
+  }
+
+  .apv-page .apv-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .apv-page .apv-stat {
+    min-height: 105px;
+  }
+
+  .apv-page .apv-table-wrap {
+    margin: 0 16px 16px;
+  }
+
+}
+
+
+/* ============================================================
+   44. TABLET RESPONSIVE
+============================================================ */
+
+@media (max-width: 768px) {
+
+  .apv-page {
+    padding: 15px;
+    gap: 15px;
+  }
+
+  .apv-page .apv-header {
+    min-height: auto;
+
+    padding: 19px;
+
+    border-radius: 15px;
+  }
+
+  .apv-page .apv-title {
+    gap: 11px;
+  }
+
+  .apv-page .apv-title h1 {
+    font-size: 23px;
+  }
+
+  .apv-page .apv-heading-icon {
+    flex-basis: 46px;
+
+    width: 46px;
+    height: 46px;
+  }
+
+  .apv-page .apv-heading-icon svg {
+    width: 23px;
+    height: 23px;
+  }
+
+  .apv-page .apv-panel-heading {
+    padding: 17px;
+  }
+
+  .apv-page .apv-filters {
+    margin: 0 15px 14px;
+  }
+
+  .apv-page .apv-search {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
+  .apv-page .apv-filters select {
+    flex: 1 1 125px;
+  }
+
+  .apv-page .apv-table-wrap {
+    margin: 0 15px 15px;
+  }
+
+  .apv-page .apv-table th,
+  .apv-page .apv-table td {
+    padding: 12px;
+  }
+
+}
+
+
+/* ============================================================
+   45. MOBILE RESPONSIVE
+============================================================ */
+
+@media (max-width: 600px) {
+
+  .apv-page {
+    --apv-control-height: 38px;
+
+    padding: 12px;
+    gap: 14px;
+  }
+
+  .apv-page .apv-header {
+    align-items: flex-start;
+
+    padding: 16px;
+
+    border-radius: 13px;
+  }
+
+  .apv-page .apv-title {
+    align-items: flex-start;
+
+    gap: 10px;
+  }
+
+  .apv-page .apv-title h1 {
+    font-size: 21px;
+  }
+
+  .apv-page .apv-title p {
+    font-size: 11px;
+  }
+
+  .apv-page .apv-heading-icon {
+    flex-basis: 42px;
+
+    width: 42px;
+    height: 42px;
+
+    border-radius: 11px;
+  }
+
+  .apv-page .apv-heading-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .apv-page .apv-refresh {
+    align-items: flex-start;
+  }
+
+  .apv-page .apv-stats {
+    gap: 9px;
+  }
+
+  .apv-page .apv-stat {
+    min-height: 98px;
+
+    padding: 12px;
+
+    gap: 6px;
+
+    border-radius: 11px;
+  }
+
+  .apv-page .apv-stat > div {
+    gap: 8px;
+  }
+
+  .apv-page .apv-stat > div > span {
+    font-size: 11px;
+  }
+
+  .apv-page .apv-stat strong {
+    font-size: 25px;
+  }
+
+  .apv-page .apv-stat-icon {
+    width: 31px;
+    height: 31px;
+
+    border-radius: 8px;
+  }
+
+  .apv-page .apv-stat-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .apv-page .apv-notice {
+    padding: 11px 12px;
+
+    gap: 8px;
+  }
+
+  .apv-page .apv-notice-warning {
+    flex-wrap: wrap;
+  }
+
+  .apv-page .apv-panel {
+    border-radius: 13px;
+  }
+
+  .apv-page .apv-panel-heading {
+    padding: 14px;
+  }
+
+  .apv-page .apv-panel-heading h2 {
+    font-size: 16px;
+  }
+
+  .apv-page .apv-filters {
+    gap: 8px;
+
+    margin: 0 12px 12px;
+    padding: 9px;
+  }
+
+  .apv-page .apv-search {
+    flex-basis: 100%;
+
+    width: 100%;
+  }
+
+  .apv-page .apv-search input {
+    font-size: 16px;
+  }
+
+  .apv-page .apv-filters select {
+    flex: 1 1 110px;
+
+    min-width: 0;
+  }
+
+  .apv-page .apv-table-wrap {
+    max-height: 480px;
+
+    margin: 0 12px 12px;
+
+    border-radius: 9px;
+  }
+
+  .apv-page .apv-pagination {
+    justify-content: center;
+
+    padding: 12px 14px;
+
+    text-align: center;
+  }
+
+}
+
+
+/* ============================================================
+   46. EXTRA SMALL MOBILE
+============================================================ */
+
+@media (max-width: 360px) {
+
+  .apv-page {
+    padding: 10px;
+  }
+
+  .apv-page .apv-header {
+    padding: 13px;
+  }
+
+  .apv-page .apv-title h1 {
+    font-size: 19px;
+  }
+
+  .apv-page .apv-stat {
+    padding: 10px;
+  }
+
+  .apv-page .apv-stat strong {
+    font-size: 23px;
+  }
+
+  .apv-page .apv-stat-icon {
+    width: 27px;
+    height: 27px;
+  }
+
+  .apv-page .apv-filters select {
+    flex-basis: 100%;
+
+    width: 100%;
+  }
+
+}
+
+
+/* ============================================================
+   47. TOUCH DEVICE OPTIMIZATION
+============================================================ */
+
+@media (hover: none), (pointer: coarse) {
+
+  .apv-page .apv-btn:hover,
+  .apv-page .apv-view:hover,
+  .apv-page .apv-back:hover,
+  .apv-page .apv-stat:hover,
+  .apv-page .apv-stat:hover .apv-stat-icon {
+    transform: none;
+  }
+
+}
+
+
+/* ============================================================
+   48. REDUCED MOTION ACCESSIBILITY
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .apv-page,
+  .apv-page *,
+  .apv-page *::before,
+  .apv-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .apv-page .apv-btn:hover,
+  .apv-page .apv-view:hover,
+  .apv-page .apv-back:hover,
+  .apv-page .apv-stat:hover,
+  .apv-page .apv-stat:hover .apv-stat-icon {
+    transform: none !important;
+  }
+
+}
+
+
+/* ============================================================
+   49. HIGH CONTRAST ACCESSIBILITY
+============================================================ */
+
+@media (forced-colors: active) {
+
+  .apv-page .apv-stat,
+  .apv-page .apv-stat-icon,
+  .apv-page .apv-badge,
+  .apv-page .apv-search,
+  .apv-page .apv-btn,
+  .apv-page .apv-view,
+  .apv-page .asa-track {
+    border: 1px solid CanvasText;
+  }
+
+  .apv-page .apv-filters select {
+    appearance: auto;
+
+    background-image: none;
+  }
+
+  .apv-page .asa-track i {
+    background: Highlight;
+  }
+
+}
+
+
+/* ============================================================
+   50. PRINT OPTIMIZATION
+============================================================ */
+
+@media print {
+
+  .apv-page,
+  .apv-page *,
+  .apv-page *::before,
+  .apv-page *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .apv-page .apv-back,
+  .apv-page .apv-refresh,
+  .apv-page .apv-filters,
+  .apv-page .apv-pagination,
+  .apv-page .apv-view {
+    display: none !important;
+  }
+
+  .apv-page {
+    padding: 0;
+  }
+
+  .apv-page .apv-header {
+    min-height: auto;
+
+    padding: 15px;
+
+    border: 1px solid #d1d5db;
+
+    background: #ffffff;
+
+    box-shadow: none;
+  }
+
+  .apv-page .apv-header::before,
+  .apv-page .apv-header::after {
+    display: none;
+  }
+
+  .apv-page .apv-title h1 {
+    color: #17233d;
+  }
+
+  .apv-page .apv-title p {
+    color: #64748b;
+  }
+
+  .apv-page .apv-heading-icon {
+    background: #eef2ff;
+
+    color: #4338ca;
+
+    box-shadow: none;
+  }
+
+  .apv-page .apv-stat,
+  .apv-page .apv-panel {
+    box-shadow: none;
+
+    break-inside: avoid;
+  }
+
+  .apv-page .apv-table-wrap {
+    max-height: none;
+
+    margin: 0;
+
+    overflow: visible;
+  }
+
+  .apv-page .apv-table {
+    min-width: 0;
+
+    font-size: 10px;
+  }
+
+  .apv-page .apv-table th {
+    position: static;
+  }
+
+  .apv-page .apv-table th,
+  .apv-page .apv-table td {
+    padding: 6px;
+
+    font-size: 10px;
+
+    white-space: normal;
+  }
+
+  .apv-page .apv-ticket {
+    min-width: 0;
+  }
+
+  .apv-page .apv-table tr {
+    break-inside: avoid;
+  }
+
+  .apv-page .apv-stat,
+  .apv-page .apv-badge,
+  .apv-page .asa-track,
+  .apv-page .asa-track i {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+}
+
+
+/* ============================================================
+   END OF AGENT PERFORMANCE SHARED CSS
+============================================================ */

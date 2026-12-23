@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 
 import api, { errorMessage } from "../api";
+import { ResolutionTemplatePicker } from "./ResolutionTemplates";
 
 /* ==========================================
    TICKET STATUS TRANSITIONS
@@ -1497,7 +1498,6 @@ async function hasExpectedSignature(
       );
 
     default:
-
       return false;
   }
 }
@@ -1811,6 +1811,8 @@ function TicketDetailsContent({
 
   const [form, setForm] =
     useState({});
+  const [pendingResolution, setPendingResolution] = useState(false);
+  const [resolutionDraft, setResolutionDraft] = useState("");
 
   const [message, setMessage] =
     useState("");
@@ -2150,7 +2152,7 @@ function TicketDetailsContent({
   ====================================== */
 
   async function updateAgentStatus(
-    nextStatus
+    nextStatus, resolutionNotes
   ) {
     if (
       !ticket ||
@@ -2168,6 +2170,8 @@ function TicketDetailsContent({
         `/tickets/${id}/status`,
         {
           status: nextStatus,
+          ...(nextStatus === "Resolved" && resolutionNotes !== undefined
+            ? { resolution_notes: resolutionNotes.trim() } : {}),
         }
       );
 
@@ -2175,6 +2179,8 @@ function TicketDetailsContent({
         return;
       }
 
+      setPendingResolution(false);
+      setResolutionDraft("");
       setMessage(
         nextStatus === "Reopened"
           ? "Ticket reopened. A new SLA cycle has started."
@@ -2255,6 +2261,13 @@ function TicketDetailsContent({
       event.target.files?.[0];
 
     event.target.value = "";
+
+    if (!canUpload) {
+      setMessage(
+        "Only administrators can upload files to active tickets."
+      );
+      return;
+    }
 
     if (!file || uploading) {
       return;
@@ -2684,7 +2697,7 @@ function TicketDetailsContent({
   ====================================== */
 
   const canUpload =
-    canProcessTicket &&
+    role === "admin" &&
     ![
       "resolved",
       "closed",
@@ -2937,8 +2950,8 @@ function TicketDetailsContent({
 
           <p>
             Ticket information is read-only.
-            You can update only the status of
-            tickets assigned to you.
+            You can update the status of tickets assigned to you
+            and enter resolution notes when resolving them.
           </p>
 
           <div className="form-grid">
@@ -2951,17 +2964,22 @@ function TicketDetailsContent({
 
               <select
                 id="agent-ticket-status"
-                value={ticket.status}
+                value={pendingResolution ? "Resolved" : ticket.status}
                 disabled={
                   saving ||
                   loading ||
                   ticket.status === "Closed"
                 }
-                onChange={(event) =>
-                  updateAgentStatus(
-                    event.target.value
-                  )
-                }
+                onChange={(event) => {
+                  const next = event.target.value;
+                  if (next === "Resolved" && next !== ticket.status) {
+                    setResolutionDraft(ticket.resolution_notes || "");
+                    setPendingResolution(true);
+                    return;
+                  }
+                  setPendingResolution(false);
+                  if (next !== ticket.status) void updateAgentStatus(next);
+                }}
               >
 
                 <option value={ticket.status}>
@@ -2986,6 +3004,34 @@ function TicketDetailsContent({
             </div>
 
           </div>
+
+          {pendingResolution && (TRANSITIONS[ticket.status] || []).includes("Resolved") && (
+            <div className="rsv-ticket-resolution">
+              <ResolutionTemplatePicker
+                ticketId={ticket.id || id}
+                onApply={(body) => setResolutionDraft((previous) =>
+                  previous.trim() ? previous + "\n\n" + body : body
+                )}
+              />
+              <label htmlFor="agent-resolution-notes">Resolution notes</label>
+              <textarea
+                id="agent-resolution-notes"
+                rows={7}
+                maxLength={20000}
+                value={resolutionDraft}
+                disabled={saving || loading}
+                onChange={(event) => setResolutionDraft(event.target.value)}
+                placeholder="Describe the actual diagnosis, solution and verification…"
+              />
+              <div className="rsv-ticket-actions">
+                <button type="button" className="secondary-button" disabled={saving} onClick={() => setPendingResolution(false)}>Cancel</button>
+                <button type="button" className="primary-button" disabled={saving || loading || !resolutionDraft.trim() || resolutionDraft.length > 20000}
+                  onClick={() => updateAgentStatus("Resolved", resolutionDraft)}>
+                  {saving ? "Resolving…" : "Resolve ticket"}
+                </button>
+              </div>
+            </div>
+          )}
 
           {ticket.status === "Closed" && (
             <p>
@@ -3557,12 +3603,14 @@ function TicketDetailsContent({
         <div className="glass panel">
 
           <h3>
-            Attachments
+            {role === "manager" ? "Files" : "Attachments"}
           </h3>
 
           {!(ticket.attachments || []).length && (
             <p>
-              No attachments available.
+              {role === "manager"
+                ? "No files available."
+                : "No attachments available."}
             </p>
           )}
 

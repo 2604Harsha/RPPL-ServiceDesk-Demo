@@ -1,0 +1,1325 @@
+/* ==========================================================
+   RPPL SERVICE DESK
+   EMPLOYEE SIDEBAR & DASHBOARD ENHANCEMENTS
+
+   - Compact sidebar
+   - Existing company logo unchanged
+   - Premium quick service cards
+   - Modern announcements panel
+   - Responsive design
+   - EmployeeNotification.css unchanged
+========================================================== */
+
+
+/* ==================== 01. DESIGN TOKENS ==================== */
+
+.employee-sidebar,
+.employee-overview {
+  --emp-primary: #4f46e5;
+  --emp-secondary: #8b5cf6;
+  --emp-navy: #0b1426;
+
+  --emp-heading: #17233d;
+  --emp-text: #334155;
+  --emp-muted: #64748b;
+  --emp-border: #e2e8f0;
+
+  --emp-gradient: linear-gradient(
+    135deg,
+    #4f46e5,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --emp-shadow:
+    0 4px 15px rgba(30, 41, 80, .05);
+
+  --emp-shadow-hover:
+    0 10px 25px rgba(79, 70, 229, .12);
+
+  --emp-transition:
+    .25s cubic-bezier(.22, 1, .36, 1);
+}
+
+
+/* ==================== 02. EMPLOYEE SIDEBAR ==================== */
+
+.employee-sidebar {
+  min-width: 0;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(165, 180, 252, .2)
+    transparent;
+}
+
+.employee-sidebar *,
+.employee-sidebar *::before,
+.employee-sidebar *::after {
+  box-sizing: border-box;
+}
+
+.employee-sidebar nav {
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ==================== 03. SECTION HEADINGS ==================== */
+
+.employee-sidebar .employee-sidebar-section {
+  margin: 13px 0 4px;
+  padding: 3px 11px;
+
+  color: #94a3b8;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+
+
+/* ==================== 04. COMPACT MENU LINKS ==================== */
+
+.employee-sidebar .menu-link,
+.employee-sidebar .sidebar-dropdown-toggle,
+.employee-sidebar .employee-services-toggle {
+  position: relative;
+
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 35px;
+
+  margin: 0;
+  padding: 8px 11px;
+
+  gap: 10px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: transparent;
+
+  color: #b8c5db;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  text-align: left;
+  text-decoration: none;
+
+  cursor: pointer;
+
+  transition:
+    background var(--emp-transition),
+    color var(--emp-transition),
+    border-color var(--emp-transition),
+    box-shadow var(--emp-transition);
+}
+
+.employee-sidebar .menu-link > span,
+.employee-sidebar .sidebar-dropdown-toggle > span,
+.employee-sidebar .employee-services-toggle > span {
+  min-width: 0;
+
+  font-size: 12px;
+  font-weight: inherit;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==================== 05. MENU ICONS ==================== */
+
+.employee-sidebar .menu-link > svg,
+.employee-sidebar .sidebar-dropdown-toggle > svg,
+.employee-sidebar .employee-services-toggle > svg {
+  width: 16px;
+  height: 16px;
+
+  margin: 0;
+
+  flex-shrink: 0;
+
+  stroke-width: 1.8;
+}
+
+
+/* ==================== 06. MENU HOVER ==================== */
+
+.employee-sidebar .menu-link:hover:not(.active),
+.employee-sidebar .sidebar-dropdown-toggle:hover:not(.active),
+.employee-sidebar .employee-services-toggle:hover:not(.active) {
+  background: rgba(129, 140, 248, .11);
+
+  border-color: rgba(165, 180, 252, .08);
+
+  color: #ffffff;
+
+  transform: none;
+  box-shadow: none;
+}
+
+
+/* ==================== 07. ACTIVE MENU ==================== */
+
+.employee-sidebar .menu-link.active,
+.employee-sidebar .sidebar-dropdown-toggle.active,
+.employee-sidebar .employee-services-toggle.active {
+  background: var(--emp-gradient);
+
+  border-color: rgba(199, 210, 254, .18);
+
+  color: #ffffff;
+
+  font-weight: 600;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, .18);
+}
+
+.employee-sidebar .menu-link.active::before,
+.employee-sidebar .sidebar-dropdown-toggle.active::before,
+.employee-sidebar .employee-services-toggle.active::before {
+  content: "";
+
+  position: absolute;
+
+  top: 8px;
+  bottom: 8px;
+  left: 0;
+
+  width: 3px;
+
+  background: #e0e7ff;
+
+  border-radius: 0 4px 4px 0;
+
+  pointer-events: none;
+}
+
+
+/* ==================== 08. EMPLOYEE SERVICES MENU ==================== */
+
+.employee-sidebar .employee-services-menu {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 2px 0;
+
+  border-radius: 8px;
+}
+
+.employee-sidebar .employee-services-toggle {
+  justify-content: flex-start;
+
+  text-align: left;
+}
+
+
+/* ==================== 09. DROPDOWN CHEVRONS ==================== */
+
+.employee-sidebar .employee-services-chevron,
+.employee-sidebar .sidebar-dropdown-chevron {
+  width: 13px;
+  height: 13px;
+
+  margin-left: auto !important;
+
+  flex-shrink: 0;
+
+  color: #94a3b8;
+
+  transition:
+    transform var(--emp-transition),
+    color var(--emp-transition);
+}
+
+.employee-sidebar
+.employee-services-toggle[aria-expanded="true"]
+.employee-services-chevron,
+
+.employee-sidebar
+.sidebar-dropdown-toggle[aria-expanded="true"]
+.sidebar-dropdown-chevron {
+  transform: rotate(180deg);
+
+  color: #c7d2fe;
+}
+
+.employee-sidebar
+.employee-services-toggle:hover
+.employee-services-chevron {
+  color: #ffffff;
+}
+
+
+/* ==================== 10. EMPLOYEE SUBMENUS ==================== */
+
+.employee-sidebar .employee-services-submenu:not([hidden]),
+.employee-sidebar .sidebar-submenu:not([hidden]) {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  gap: 3px;
+
+  min-width: 0;
+
+  margin: 4px 0 6px;
+  padding: 3px 0 3px 14px;
+
+  border: 0;
+
+  animation: empSubmenuEnter .25s ease;
+}
+
+.employee-sidebar .employee-services-submenu[hidden],
+.employee-sidebar .sidebar-submenu[hidden] {
+  display: none !important;
+}
+
+.employee-sidebar .employee-services-submenu::before,
+.employee-sidebar .sidebar-submenu::before {
+  content: "";
+
+  position: absolute;
+
+  top: 6px;
+  bottom: 6px;
+  left: 5px;
+
+  width: 1px;
+
+  background: linear-gradient(
+    180deg,
+    rgba(129, 140, 248, .4),
+    rgba(129, 140, 248, .08)
+  );
+
+  border-radius: 999px;
+
+  pointer-events: none;
+}
+
+
+/* ==================== 11. SUBMENU LINKS ==================== */
+
+.employee-sidebar .employee-services-submenu .menu-link,
+.employee-sidebar .sidebar-submenu .menu-link {
+  min-height: 31px;
+
+  padding: 6px 9px;
+
+  gap: 8px;
+
+  border-radius: 7px;
+
+  color: #a5b4ce;
+
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.employee-sidebar .employee-services-submenu .menu-link > span,
+.employee-sidebar .sidebar-submenu .menu-link > span {
+  font-size: 11.5px;
+}
+
+.employee-sidebar .employee-services-submenu .menu-link svg,
+.employee-sidebar .sidebar-submenu .menu-link svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+.employee-sidebar .employee-services-submenu .menu-link:hover,
+.employee-sidebar .sidebar-submenu .menu-link:hover {
+  background: rgba(129, 140, 248, .12);
+
+  color: #ffffff;
+
+  transform: none;
+}
+
+.employee-sidebar .employee-services-submenu .menu-link.active,
+.employee-sidebar .sidebar-submenu .menu-link.active {
+  background: rgba(99, 102, 241, .25);
+
+  color: #ffffff;
+
+  box-shadow: none;
+}
+
+
+/* ==================== 12. COLLAPSED SIDEBAR ==================== */
+
+/* Company logo and existing sidebar width are not changed. */
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-sidebar-section,
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-services-toggle > span,
+
+.app-layout.sidebar-closed
+.employee-sidebar .sidebar-dropdown-toggle > span,
+
+.app-layout.sidebar-closed
+.employee-sidebar .menu-link > span:not(.notification-count-badge),
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-services-chevron,
+
+.app-layout.sidebar-closed
+.employee-sidebar .sidebar-dropdown-chevron {
+  display: none;
+}
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-services-toggle,
+
+.app-layout.sidebar-closed
+.employee-sidebar .sidebar-dropdown-toggle,
+
+.app-layout.sidebar-closed
+.employee-sidebar .menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 36px;
+
+  padding: 8px 0;
+  margin: 2px 0;
+
+  gap: 0;
+
+  border-radius: 8px;
+}
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-services-toggle > svg,
+
+.app-layout.sidebar-closed
+.employee-sidebar .sidebar-dropdown-toggle > svg,
+
+.app-layout.sidebar-closed
+.employee-sidebar .menu-link > svg {
+  width: 18px;
+  height: 18px;
+
+  margin: 0;
+}
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-services-submenu:not([hidden]),
+
+.app-layout.sidebar-closed
+.employee-sidebar .sidebar-submenu:not([hidden]) {
+  margin: 0;
+  padding: 0;
+
+  gap: 2px;
+}
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-services-submenu::before,
+
+.app-layout.sidebar-closed
+.employee-sidebar .sidebar-submenu::before {
+  display: none;
+}
+
+.app-layout.sidebar-closed
+.employee-sidebar .employee-services-submenu .menu-link,
+
+.app-layout.sidebar-closed
+.employee-sidebar .sidebar-submenu .menu-link {
+  min-height: 32px;
+
+  padding: 6px 0;
+}
+
+
+/* ==================== 13. QUICK SERVICES SECTION ==================== */
+
+.employee-overview .employee-quick-section {
+  min-width: 0;
+
+  margin: 0;
+}
+
+.employee-overview .employee-quick-section h2,
+.employee-overview .employee-quick-section h3 {
+  margin: 0;
+
+  color: var(--emp-heading);
+
+  font-size: 16px;
+  font-weight: 750;
+
+  letter-spacing: -.25px;
+}
+
+
+/* ==================== 14. QUICK SERVICES GRID ==================== */
+
+.employee-overview .employee-quick-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 13px;
+
+  margin-top: 13px;
+}
+
+
+/* ==================== 15. QUICK SERVICE CARDS ==================== */
+
+.employee-overview .employee-quick-card {
+  --quick-tone: #4f46e5;
+  --quick-tint: #eef2ff;
+
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  min-width: 0;
+  min-height: 82px;
+
+  padding: 15px 13px;
+
+  border: 1px solid var(--emp-border);
+  border-radius: 12px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff,
+    #f8faff
+  );
+
+  color: var(--emp-heading);
+
+  box-shadow: var(--emp-shadow);
+
+  text-decoration: none;
+
+  overflow: hidden;
+
+  animation: empCardEnter .4s ease backwards;
+
+  transition:
+    transform var(--emp-transition),
+    box-shadow var(--emp-transition),
+    border-color var(--emp-transition);
+}
+
+.employee-overview .employee-quick-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+
+  width: 3px;
+
+  border-radius: 0 4px 4px 0;
+
+  background: var(--quick-tone);
+
+  pointer-events: none;
+}
+
+.employee-overview .employee-quick-card:hover {
+  transform: translateY(-3px);
+
+  border-color: #a5b4fc;
+
+  box-shadow: var(--emp-shadow-hover);
+}
+
+.employee-overview .employee-quick-card:active {
+  transform: scale(.99);
+}
+
+
+/* ==================== 16. QUICK CARD COLORS ==================== */
+
+.employee-overview
+.employee-quick-card:has(.employee-quick-icon--purple) {
+  --quick-tone: #7c3aed;
+  --quick-tint: #ede9fe;
+}
+
+.employee-overview
+.employee-quick-card:has(.employee-quick-icon--blue) {
+  --quick-tone: #2563eb;
+  --quick-tint: #dbeafe;
+}
+
+.employee-overview
+.employee-quick-card:has(.employee-quick-icon--green) {
+  --quick-tone: #059669;
+  --quick-tint: #d1fae5;
+}
+
+.employee-overview
+.employee-quick-card:has(.employee-quick-icon--orange) {
+  --quick-tone: #d97706;
+  --quick-tint: #fef3c7;
+}
+
+
+/* ==================== 17. QUICK SERVICE ICONS ==================== */
+
+.employee-overview .employee-quick-icon,
+.employee-overview .employee-announcement-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 38px;
+
+  width: 38px;
+  height: 38px;
+
+  border-radius: 10px;
+
+  transition:
+    transform var(--emp-transition);
+}
+
+.employee-overview .employee-quick-icon svg,
+.employee-overview .employee-announcement-icon svg {
+  width: 19px;
+  height: 19px;
+
+  stroke-width: 1.8;
+}
+
+.employee-overview .employee-quick-icon--purple {
+  background: #ede9fe;
+
+  color: #6d28d9;
+}
+
+.employee-overview .employee-quick-icon--blue {
+  background: #dbeafe;
+
+  color: #2563eb;
+}
+
+.employee-overview .employee-quick-icon--green {
+  background: #d1fae5;
+
+  color: #047857;
+}
+
+.employee-overview .employee-quick-icon--orange,
+.employee-overview .employee-announcement-icon {
+  background: #fef3c7;
+
+  color: #b45309;
+}
+
+.employee-overview .employee-quick-card:hover
+.employee-quick-icon {
+  transform: scale(1.06);
+}
+
+
+/* ==================== 18. QUICK CARD CONTENT ==================== */
+
+.employee-overview .employee-quick-content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+
+  gap: 4px;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.employee-overview .employee-quick-content strong {
+  color: var(--emp-heading);
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.employee-overview .employee-quick-content small {
+  color: var(--emp-muted);
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+
+/* ==================== 19. QUICK CARD ARROW ==================== */
+
+.employee-overview .employee-quick-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  align-self: flex-start;
+  flex-shrink: 0;
+
+  width: 19px;
+  height: 19px;
+
+  color: var(--quick-tone);
+
+  font-size: 14px;
+
+  transition:
+    transform var(--emp-transition);
+}
+
+.employee-overview .employee-quick-arrow svg {
+  width: 14px;
+  height: 14px;
+}
+
+.employee-overview .employee-quick-card:hover
+.employee-quick-arrow {
+  transform: translateX(3px);
+}
+
+
+/* ==================== 20. ANNOUNCEMENTS PANEL ==================== */
+
+.employee-overview .employee-announcement-panel {
+  position: relative;
+
+  min-width: 0;
+
+  margin: 0;
+  padding: 19px;
+
+  border: 1px solid var(--emp-border);
+  border-radius: 15px;
+
+  background: #ffffff;
+
+  color: var(--emp-heading);
+
+  box-shadow: var(--emp-shadow);
+
+  animation: empCardEnter .45s ease;
+}
+
+.employee-overview .employee-announcement-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 18px;
+  right: 18px;
+
+  height: 2px;
+
+  border-radius: 999px;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #8b5cf6,
+    #0891b2
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==================== 21. ANNOUNCEMENTS HEADER ==================== */
+
+.employee-overview .employee-announcement-heading,
+.employee-overview .employee-announcement-title {
+  display: flex;
+  align-items: center;
+
+  gap: 11px;
+
+  min-width: 0;
+}
+
+.employee-overview .employee-announcement-heading {
+  justify-content: space-between;
+
+  padding-bottom: 14px;
+
+  border-bottom: 1px solid var(--emp-border);
+}
+
+.employee-overview .employee-announcement-title h2 {
+  margin: 0;
+
+  color: var(--emp-heading);
+
+  font-size: 15px;
+  font-weight: 750;
+
+  line-height: 1.5;
+}
+
+
+/* ==================== 22. VIEW ALL ANNOUNCEMENTS ==================== */
+
+.employee-overview .employee-announcement-heading > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 6px;
+
+  flex-shrink: 0;
+
+  min-height: 30px;
+
+  padding: 6px 11px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 7px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  text-decoration: none;
+
+  transition:
+    background var(--emp-transition),
+    color var(--emp-transition),
+    border-color var(--emp-transition);
+}
+
+.employee-overview .employee-announcement-heading > a:hover {
+  background: var(--emp-gradient);
+
+  border-color: transparent;
+
+  color: #ffffff;
+}
+
+
+/* ==================== 23. EMPTY ANNOUNCEMENTS ==================== */
+
+.employee-overview .employee-announcement-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 95px;
+
+  margin: 14px 0 0;
+  padding: 18px;
+
+  border: 1px dashed #dbe2ef;
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  color: var(--emp-muted);
+
+  text-align: center;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ==================== 24. ANNOUNCEMENTS LIST ==================== */
+
+.employee-overview .employee-announcement-list {
+  display: flex;
+  flex-direction: column;
+
+  gap: 0;
+
+  list-style: none;
+
+  margin: 0;
+  padding: 0;
+}
+
+.employee-overview .employee-announcement-list li {
+  min-width: 0;
+}
+
+.employee-overview .employee-announcement-list li + li {
+  border-top: 1px solid var(--emp-border);
+}
+
+
+/* ==================== 25. ANNOUNCEMENT ROW ==================== */
+
+.employee-overview .employee-announcement-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+
+  gap: 12px;
+
+  padding: 14px 8px;
+
+  border-radius: 8px;
+
+  color: var(--emp-heading);
+
+  text-decoration: none;
+
+  transition:
+    background var(--emp-transition),
+    color var(--emp-transition);
+}
+
+.employee-overview .employee-announcement-row:hover {
+  background: #f5f7ff;
+}
+
+.employee-overview .employee-announcement-row:hover strong {
+  color: var(--emp-primary);
+
+  text-decoration: none;
+}
+
+
+/* ==================== 26. ANNOUNCEMENT CONTENT ==================== */
+
+.employee-overview .employee-announcement-copy {
+  flex: 1;
+
+  min-width: 0;
+
+  overflow-wrap: anywhere;
+}
+
+.employee-overview .employee-announcement-copy strong {
+  color: var(--emp-heading);
+
+  font-size: 13px;
+  font-weight: 700;
+
+  line-height: 1.5;
+
+  transition:
+    color var(--emp-transition);
+}
+
+.employee-overview .employee-announcement-copy p {
+  display: -webkit-box;
+
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+
+  overflow: hidden;
+
+  margin: 5px 0;
+
+  color: #475569;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.employee-overview .employee-announcement-copy small {
+  color: var(--emp-muted);
+
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+
+/* ==================== 27. ANNOUNCEMENT BADGES ==================== */
+
+.employee-overview .employee-announcement-tag {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  flex-shrink: 0;
+
+  max-width: 40%;
+
+  padding: 5px 8px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 6px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.employee-overview .employee-announcement-tag::before {
+  content: "";
+
+  width: 5px;
+  height: 5px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* Optional announcement category colors */
+
+.employee-overview .employee-announcement-tag.critical,
+.employee-overview .employee-announcement-tag--critical {
+  background: #fff1f2;
+
+  border-color: #fecdd3;
+
+  color: #be123c;
+}
+
+.employee-overview .employee-announcement-tag.warning,
+.employee-overview .employee-announcement-tag--warning {
+  background: #fffbeb;
+
+  border-color: #fde68a;
+
+  color: #b45309;
+}
+
+.employee-overview .employee-announcement-tag.maintenance,
+.employee-overview .employee-announcement-tag--maintenance {
+  background: #f5f3ff;
+
+  border-color: #ddd6fe;
+
+  color: #6d28d9;
+}
+
+.employee-overview .employee-announcement-tag.information,
+.employee-overview .employee-announcement-tag--information {
+  background: #eff6ff;
+
+  border-color: #bfdbfe;
+
+  color: #1d4ed8;
+}
+
+
+/* ==================== 28. KEYBOARD ACCESSIBILITY ==================== */
+
+.employee-overview .employee-quick-card:focus-visible,
+.employee-overview .employee-announcement-panel a:focus-visible,
+.employee-sidebar .employee-services-toggle:focus-visible,
+.employee-sidebar .sidebar-dropdown-toggle:focus-visible,
+.employee-sidebar .menu-link:focus-visible {
+  outline: 2px solid #818cf8;
+
+  outline-offset: 2px;
+}
+
+
+/* ==================== 29. SIDEBAR SCROLLBAR ==================== */
+
+.employee-sidebar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.employee-sidebar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.employee-sidebar::-webkit-scrollbar-thumb {
+  background: rgba(165, 180, 252, .2);
+
+  border-radius: 999px;
+}
+
+.employee-sidebar::-webkit-scrollbar-thumb:hover {
+  background: rgba(165, 180, 252, .4);
+}
+
+
+/* ==================== 30. ANIMATIONS ==================== */
+
+@keyframes empSubmenuEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes empCardEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+.employee-overview .employee-quick-card:nth-child(1) {
+  animation-delay: .04s;
+}
+
+.employee-overview .employee-quick-card:nth-child(2) {
+  animation-delay: .08s;
+}
+
+.employee-overview .employee-quick-card:nth-child(3) {
+  animation-delay: .12s;
+}
+
+.employee-overview .employee-quick-card:nth-child(4) {
+  animation-delay: .16s;
+}
+
+
+/* ==================== 31. LARGE DESKTOP ==================== */
+
+@media (min-width: 1500px) {
+
+  .employee-overview .employee-quick-grid {
+    gap: 16px;
+  }
+
+  .employee-overview .employee-quick-card {
+    min-height: 88px;
+
+    padding: 16px;
+  }
+
+}
+
+
+/* ==================== 32. LAPTOP RESPONSIVE ==================== */
+
+@media (max-width: 1200px) {
+
+  .employee-overview .employee-quick-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 12px;
+  }
+
+  .employee-overview .employee-quick-card {
+    min-height: 78px;
+  }
+
+}
+
+
+/* ==================== 33. TABLET RESPONSIVE ==================== */
+
+@media (max-width: 768px) {
+
+  .employee-sidebar .menu-link,
+  .employee-sidebar .sidebar-dropdown-toggle,
+  .employee-sidebar .employee-services-toggle {
+    min-height: 34px;
+
+    padding: 7px 9px;
+
+    gap: 8px;
+  }
+
+  .employee-sidebar .employee-sidebar-section {
+    margin-top: 10px;
+
+    padding: 3px 9px;
+  }
+
+  .employee-overview .employee-quick-grid {
+    gap: 10px;
+  }
+
+  .employee-overview .employee-quick-card {
+    padding: 12px;
+  }
+
+  .employee-overview .employee-announcement-panel {
+    padding: 16px;
+  }
+
+}
+
+
+/* ==================== 34. MOBILE RESPONSIVE ==================== */
+
+@media (max-width: 600px) {
+
+  .employee-overview .employee-quick-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .employee-overview .employee-quick-card {
+    min-height: 70px;
+
+    padding: 12px;
+  }
+
+  .employee-overview .employee-quick-icon,
+  .employee-overview .employee-announcement-icon {
+    width: 34px;
+    height: 34px;
+
+    flex-basis: 34px;
+
+    border-radius: 8px;
+  }
+
+  .employee-overview .employee-quick-icon svg,
+  .employee-overview .employee-announcement-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .employee-overview .employee-announcement-heading {
+    flex-wrap: wrap;
+
+    gap: 10px;
+  }
+
+  .employee-overview .employee-announcement-panel {
+    padding: 14px;
+
+    border-radius: 12px;
+  }
+
+  .employee-overview .employee-announcement-title h2 {
+    font-size: 14px;
+  }
+
+  .employee-overview .employee-announcement-row {
+    gap: 8px;
+
+    padding: 12px 3px;
+  }
+
+}
+
+
+/* ==================== 35. EXTRA SMALL DEVICES ==================== */
+
+@media (max-width: 380px) {
+
+  .employee-overview .employee-announcement-row {
+    flex-wrap: wrap;
+  }
+
+  .employee-overview .employee-announcement-copy {
+    flex-basis: 100%;
+  }
+
+  .employee-overview .employee-announcement-tag {
+    max-width: 100%;
+  }
+
+}
+
+
+/* ==================== 36. TOUCH OPTIMIZATION ==================== */
+
+@media (hover: none) {
+
+  .employee-overview .employee-quick-card:hover,
+  .employee-overview .employee-quick-card:hover
+  .employee-quick-icon,
+
+  .employee-overview .employee-quick-card:hover
+  .employee-quick-arrow {
+    transform: none;
+  }
+
+}
+
+
+/* ==================== 37. REDUCED MOTION ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .employee-sidebar *,
+  .employee-sidebar *::before,
+  .employee-sidebar *::after,
+  .employee-overview .employee-quick-card,
+  .employee-overview .employee-quick-icon,
+  .employee-overview .employee-quick-arrow,
+  .employee-overview .employee-announcement-panel,
+  .employee-overview .employee-announcement-row,
+  .employee-overview .employee-announcement-heading > a {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .employee-overview .employee-quick-card:hover,
+  .employee-overview .employee-quick-card:hover
+  .employee-quick-icon,
+
+  .employee-overview .employee-quick-card:hover
+  .employee-quick-arrow {
+    transform: none;
+  }
+
+}
+
+
+/* ==========================================================
+   END OF EMPLOYEE SIDEBAR & DASHBOARD ENHANCEMENTS
+========================================================== */

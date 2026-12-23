@@ -1,5 +1,6 @@
 import React, {
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -416,7 +417,7 @@ function formatOverdue(minutes) {
 }
 
 /* ==========================================
-   FETCH ALL REPORT TICKETS FOR EXPORT
+   FETCH ALL REPORT TICKETS FOR FILTERING AND EXPORT
 ========================================== */
 
 async function fetchReportTickets(
@@ -443,9 +444,15 @@ async function fetchReportTickets(
 
   const first = await fetchPage(1);
 
+  const total = Number(first?.total);
+  const pageSize = Number(first?.page_size);
+
   if (
-    !Array.isArray(first.items) ||
-    Number(first.page_size) <= 0
+    !Array.isArray(first?.items) ||
+    !Number.isInteger(total) ||
+    total < 0 ||
+    !Number.isInteger(pageSize) ||
+    pageSize <= 0
   ) {
     throw new Error(
       "Invalid report response."
@@ -453,7 +460,7 @@ async function fetchReportTickets(
   }
 
   const totalPages = Math.ceil(
-    first.total / first.page_size
+    total / pageSize
   );
 
   const tickets = [...first.items];
@@ -466,11 +473,12 @@ async function fetchReportTickets(
     const next = await fetchPage(page);
 
     if (
-      next.total !== first.total ||
-      !Array.isArray(next.items)
+      Number(next?.total) !== total ||
+      Number(next?.page_size) !== pageSize ||
+      !Array.isArray(next?.items)
     ) {
       throw new Error(
-        "The ticket list changed. Refresh and export again."
+        "The ticket list changed. Please refresh and try again."
       );
     }
 
@@ -482,15 +490,89 @@ async function fetchReportTickets(
   );
 
   if (
-    tickets.length !== first.total ||
-    uniqueIds.size !== first.total
+    tickets.length !== total ||
+    uniqueIds.size !== total ||
+    tickets.some((ticket) => ticket.id == null)
   ) {
     throw new Error(
-      "The ticket list changed. Refresh and export again."
+      "The ticket list changed. Please refresh and try again."
     );
   }
 
-  return tickets;
+  return {
+    items: tickets,
+    total,
+    page_size: pageSize,
+  };
+}
+
+/* ==========================================
+   REPORT SEARCH, STATUS AND PRIORITY
+========================================== */
+
+const REPORT_STATUSES = [
+  ...Object.keys(STATUS_COLORS),
+  "Archived",
+];
+
+function normalizeReportFilter(value) {
+  return String(value ?? "").trim().toLowerCase();
+}
+
+function buildReportFilterOptions(defaults, tickets, field) {
+  const options = new Map(
+    defaults.map((value) => [normalizeReportFilter(value), value])
+  );
+
+  for (const ticket of tickets) {
+    const value = String(ticket[field] ?? "").trim();
+    const key = normalizeReportFilter(value);
+
+    if (key && !options.has(key)) {
+      options.set(key, value);
+    }
+  }
+
+  return [...options.values()];
+}
+
+function filterReportTickets(tickets, search, status, priority) {
+  const keyword = normalizeReportFilter(search);
+  const selectedStatus = normalizeReportFilter(status);
+  const selectedPriority = normalizeReportFilter(priority);
+
+  return tickets.filter((ticket) => {
+    const searchableText = [
+      ticket.ticket_number,
+      ticket.subject,
+      ticket.category,
+      ticket.priority,
+      ticket.status,
+    ].map(normalizeReportFilter).join(" ");
+
+    return (
+      (!keyword || searchableText.includes(keyword)) &&
+      (!selectedStatus ||
+        normalizeReportFilter(ticket.status) === selectedStatus) &&
+      (!selectedPriority ||
+        normalizeReportFilter(ticket.priority) === selectedPriority)
+    );
+  });
+}
+
+function paginateReportTickets(tickets, page, pageSize) {
+  const lastPage = Math.max(1, Math.ceil(tickets.length / pageSize));
+  const currentPage = Math.min(Math.max(1, page), lastPage);
+
+  return {
+    items: tickets.slice(
+      (currentPage - 1) * pageSize,
+      currentPage * pageSize
+    ),
+    total: tickets.length,
+    page_size: pageSize,
+    currentPage,
+  };
 }
 
 /* ==========================================
@@ -500,8 +582,10 @@ async function fetchReportTickets(
 function ReportExport({
   start,
   end,
-  total,
+  tickets,
 }) {
+  const total = tickets.length;
+
   const [exporting, setExporting] =
     useState(false);
 
@@ -533,20 +617,9 @@ function ReportExport({
     setMessage("");
 
     try {
-      const [
-        XLSX,
-        tickets,
-      ] = await Promise.all([
-
-        import("xlsx"),
-
-        fetchReportTickets(
-          start,
-          end,
-          controller.signal
-        ),
-
-      ]);
+      // Export all matching rows from the same loaded report snapshot,
+      // not just the current page or a fresh unfiltered API response.
+      const XLSX = await import("xlsx");
 
       if (controller.signal.aborted) {
         return;
@@ -554,7 +627,7 @@ function ReportExport({
 
       if (!tickets.length) {
         setMessage(
-          "There are no tickets to export for these dates."
+          "There are no matching tickets to export."
         );
 
         return;
@@ -1578,6 +1651,8 @@ function TicketTable({
   page,
   onPage,
   action,
+  toolbar,
+  emptyMessage = "No tickets found for the selected dates.",
 }) {
   const headings = isSla
     ? SLA_HEADINGS
@@ -1593,16 +1668,53 @@ function TicketTable({
   return (
     <section className="ins-card">
 
-      <div className="sd-chart-heading">
+      <div
+        className="sd-chart-heading"
+        style={toolbar ? {
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          flexWrap: "wrap",
+          gap: "14px",
+        } : undefined}
+      >
 
-        <h2>
+        <h2 style={toolbar ? {
+          margin: 0,
+          flex: "0 0 auto",
+        } : undefined}>
           {data.total}{" "}
           {data.total === 1
             ? "ticket"
             : "tickets"}
         </h2>
 
-        {action}
+        {toolbar ? (
+          <div
+            aria-label="Report tools"
+            role="group"
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "flex-start",
+              flexWrap: "wrap",
+              flex: "1 1 620px",
+              minWidth: 0,
+              maxWidth: "100%",
+              gap: "10px",
+            }}
+          >
+            {toolbar}
+            {action && (
+              <div style={{
+                marginLeft: "auto",
+                flex: "0 0 auto",
+              }}>
+                {action}
+              </div>
+            )}
+          </div>
+        ) : action}
 
       </div>
 
@@ -1720,8 +1832,7 @@ function TicketTable({
 
                 <td colSpan={headings.length}>
 
-                  No tickets found for the
-                  selected dates.
+                  {emptyMessage}
 
                 </td>
 
@@ -3175,6 +3286,15 @@ export default function ServiceDeskInsights({ view }) {
   const [page, setPage] =
     useState(1);
 
+  const [reportSearch, setReportSearch] =
+    useState("");
+
+  const [reportStatus, setReportStatus] =
+    useState("");
+
+  const [reportPriority, setReportPriority] =
+    useState("");
+
   const [refreshCount, setRefreshCount] =
     useState(0);
 
@@ -3189,6 +3309,16 @@ export default function ServiceDeskInsights({ view }) {
   const validationError =
     validateRange(start, end);
 
+  const isReports =
+    view === "reports";
+
+  const isSla =
+    view === "sla-measurement";
+
+  // Reports are filtered and paginated locally across the full date range.
+  // Analytics and SLA continue using their existing API behavior.
+  const requestPage = isReports ? 1 : page;
+
   const requestKey = [
 
     view,
@@ -3197,17 +3327,11 @@ export default function ServiceDeskInsights({ view }) {
 
     end,
 
-    page,
+    requestPage,
 
     refreshCount,
 
   ].join("|");
-
-  const isReports =
-    view === "reports";
-
-  const isSla =
-    view === "sla-measurement";
 
   /* ======================================
      LOAD REPORT, ANALYTICS OR SLA DATA
@@ -3229,23 +3353,34 @@ export default function ServiceDeskInsights({ view }) {
     async function loadData() {
       try {
 
-        const params = {
-          start,
-          end,
-        };
+        let data;
 
-        if (view !== "analytics") {
-          params.page = page;
-        }
+        if (isReports) {
+          data = await fetchReportTickets(
+            start,
+            end,
+            controller.signal
+          );
+        } else {
+          const params = {
+            start,
+            end,
+          };
 
-        const { data } = await api.get(
-          `/${view}`,
-          {
-            params,
-
-            signal: controller.signal,
+          if (view !== "analytics") {
+            params.page = requestPage;
           }
-        );
+
+          const response = await api.get(
+            `/${view}`,
+            {
+              params,
+              signal: controller.signal,
+            }
+          );
+
+          data = response.data;
+        }
 
         if (controller.signal.aborted) {
           return;
@@ -3315,7 +3450,7 @@ export default function ServiceDeskInsights({ view }) {
             )
           );
 
-          if (page > lastPage) {
+          if (!isReports && requestPage > lastPage) {
 
             setPage(lastPage);
 
@@ -3364,9 +3499,10 @@ export default function ServiceDeskInsights({ view }) {
     view,
     start,
     end,
-    page,
+    requestPage,
     requestKey,
     validationError,
+    isReports,
   ]);
 
   /* ======================================
@@ -3462,6 +3598,83 @@ export default function ServiceDeskInsights({ view }) {
       : null;
 
   const data = current?.data;
+
+  const reportStatusOptions = useMemo(
+    () => buildReportFilterOptions(
+      REPORT_STATUSES,
+      isReports ? data?.items || [] : [],
+      "status"
+    ),
+    [isReports, data]
+  );
+
+  const reportPriorityOptions = useMemo(
+    () => buildReportFilterOptions(
+      PRIORITIES,
+      isReports ? data?.items || [] : [],
+      "priority"
+    ),
+    [isReports, data]
+  );
+
+  const reportFilteredTickets = useMemo(
+    () => isReports && data
+      ? filterReportTickets(
+          data.items,
+          reportSearch,
+          reportStatus,
+          reportPriority
+        )
+      : [],
+    [isReports, data, reportSearch, reportStatus, reportPriority]
+  );
+
+  const reportPageData = paginateReportTickets(
+    reportFilteredTickets,
+    page,
+    isReports && data ? data.page_size : 20
+  );
+
+  const hasReportFilters = Boolean(
+    reportSearch.trim() || reportStatus || reportPriority
+  );
+
+  useEffect(() => {
+    if (isReports && data && page !== reportPageData.currentPage) {
+      setPage(reportPageData.currentPage);
+    }
+  }, [isReports, data, page, reportPageData.currentPage]);
+
+  function clearReportFilters() {
+    setReportSearch("");
+    setReportStatus("");
+    setReportPriority("");
+    setPage(1);
+  }
+
+  const reportControlStyle = {
+    boxSizing: "border-box",
+    height: "40px",
+    minHeight: "40px",
+    minWidth: 0,
+    margin: 0,
+    border: "1px solid #dbe3ef",
+    borderRadius: "9px",
+    backgroundColor: "#ffffff",
+    color: "#334155",
+    fontFamily: "inherit",
+    fontSize: "12px",
+    fontWeight: 500,
+  };
+
+  const reportSelectStyle = {
+    ...reportControlStyle,
+    width: "150px",
+    maxWidth: "100%",
+    padding: "0 12px",
+    flex: "0 1 150px",
+    cursor: "pointer",
+  };
 
   /* ======================================
      MAIN PAGE RENDER
@@ -3669,16 +3882,118 @@ export default function ServiceDeskInsights({ view }) {
         /* REPORTS */
 
         <TicketTable
-          data={data}
-          page={page}
+          data={reportPageData}
+          page={reportPageData.currentPage}
           onPage={setPage}
+          emptyMessage={hasReportFilters
+            ? "No tickets match your search or filters."
+            : "No tickets found for the selected dates."}
+          toolbar={
+            <>
+              <div
+                style={{
+                  position: "relative",
+                  display: "flex",
+                  alignItems: "center",
+                  flex: "1 1 220px",
+                  maxWidth: "280px",
+                  minWidth: 0,
+                }}
+              >
+                <Search
+                  size={16}
+                  aria-hidden="true"
+                  style={{
+                    position: "absolute",
+                    left: "12px",
+                    top: "50%",
+                    transform: "translateY(-50%)",
+                    color: "#64748b",
+                    pointerEvents: "none",
+                  }}
+                />
+
+                <input
+                  type="search"
+                  aria-label="Search report tickets"
+                  placeholder="Search tickets..."
+                  value={reportSearch}
+                  style={{
+                    ...reportControlStyle,
+                    width: "100%",
+                    padding: "0 12px 0 36px",
+                  }}
+                  onChange={(event) => {
+                    setReportSearch(event.target.value);
+                    setPage(1);
+                  }}
+                />
+              </div>
+
+              <select
+                aria-label="Filter reports by priority"
+                value={reportPriority}
+                style={reportSelectStyle}
+                onChange={(event) => {
+                  setReportPriority(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All Priorities</option>
+
+                {reportPriority && !reportPriorityOptions.includes(reportPriority) && (
+                  <option value={reportPriority}>{reportPriority}</option>
+                )}
+
+                {reportPriorityOptions.map((priority) => (
+                  <option key={priority} value={priority}>{priority}</option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filter reports by status"
+                value={reportStatus}
+                style={reportSelectStyle}
+                onChange={(event) => {
+                  setReportStatus(event.target.value);
+                  setPage(1);
+                }}
+              >
+                <option value="">All Statuses</option>
+
+                {reportStatus && !reportStatusOptions.includes(reportStatus) && (
+                  <option value={reportStatus}>{reportStatus}</option>
+                )}
+
+                {reportStatusOptions.map((status) => (
+                  <option key={status} value={status}>{status}</option>
+                ))}
+              </select>
+
+              {hasReportFilters && (
+                <button
+                  type="button"
+                  className="secondary-button"
+                  onClick={clearReportFilters}
+                  style={{
+                    ...reportControlStyle,
+                    padding: "0 13px",
+                    whiteSpace: "nowrap",
+                    cursor: "pointer",
+                  }}
+                >
+                  Clear Filters
+                </button>
+              )}
+            </>
+          }
           action={
 
             <ReportExport
-              key={`${start}-${end}`}
+              key={JSON.stringify([requestKey, reportSearch, reportStatus, reportPriority])}
               start={start}
               end={end}
-              total={data.total}
+              tickets={reportFilteredTickets}
             />
 
           }

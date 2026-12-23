@@ -4769,3 +4769,41 @@ dialog.ticket-details-dialog,
   }
 
 }
+
+/* ==========================================================
+   TICKET PAGE HEADING - COLOR AND VISIBILITY FIX
+========================================================== */
+
+.tickets-page > .page-heading > div > h1 {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+
+  background: none !important;
+  opacity: 1 !important;
+
+  font-weight: 800;
+  letter-spacing: -0.7px;
+
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* HEADER DESCRIPTION */
+
+.tickets-page > .page-heading > div > p {
+  color: #e2e8f0 !important;
+  -webkit-text-fill-color: #e2e8f0 !important;
+
+  opacity: 1 !important;
+  font-weight: 500;
+}
+
+/* LAST UPDATED TEXT */
+
+.tickets-page > .page-heading > .tickets-last-updated {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+
+  opacity: 1 !important;
+  font-size: 12px;
+  font-weight: 500;
+}

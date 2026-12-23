@@ -82,11 +82,34 @@ class UserCreate(BaseModel):
 
     designation: str
 
+    # Optional employee profile information; inherited by UserUpdate.
+    mobile_number: Optional[str] = Field(default=None, max_length=30)
+    project_name: Optional[str] = Field(default=None, max_length=150)
+    site_location: Optional[str] = Field(default=None, max_length=150)
+    reporting_manager: Optional[str] = Field(default=None, max_length=150)
+    employment_type: Optional[str] = Field(default=None, max_length=50)
+
     role: Literal[
         "agent",
         "manager",
         "employee",
     ] = "agent"
+
+
+# ============================================================
+# USER UPDATE
+# ============================================================
+
+class UserUpdate(UserCreate):
+    model_config = ConfigDict(
+        str_strip_whitespace=True,
+        extra="forbid",
+    )
+
+    employee_id: str = Field(min_length=1, max_length=50)
+    full_name: str = Field(min_length=1, max_length=150)
+    designation: str = Field(min_length=1, max_length=100)
+    role: Literal["agent", "manager", "employee"] = Field(...)
 
 
 # ============================================================
@@ -691,6 +714,7 @@ class EscalationRuleCreate(CommonSchema):
     trigger_type: Literal[
         "SLA_PERCENTAGE",
         "SLA_BREACH",
+        "ELAPSED_MINUTES",
     ] = "SLA_PERCENTAGE"
 
     # Recommended:
@@ -707,6 +731,8 @@ class EscalationRuleCreate(CommonSchema):
     # ========================================================
     # ESCALATION RECIPIENTS
     # ========================================================
+
+    trigger_minutes: Optional[int] = Field(default=None, ge=1, le=525600)
 
     escalate_to_role: Literal[
         "agent",

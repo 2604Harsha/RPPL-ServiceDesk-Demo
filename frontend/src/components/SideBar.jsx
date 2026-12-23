@@ -47,6 +47,7 @@ import {
   BookOpen,
   SlidersHorizontal,
   Timer,
+  History,
   GitBranch,
   Library,
   Megaphone,
@@ -470,6 +471,12 @@ const SERVICE_MANAGEMENT_MENU = [
     name: "Knowledge Base",
     icon: Library,
     path: "/admin/knowledge-base",
+  },
+
+  {
+    name: "Resolution Templates",
+    icon: ClipboardList,
+    path: "/admin/resolution-templates",
   },
 
   {
@@ -1815,36 +1822,18 @@ export default function Sidebar({
 
       </div>
 
-      {/* =================================
-          DEPARTMENT LABEL
-      ================================= */}
-
+      {/* DEPARTMENT AND WORKSPACE LABEL */}
       <div className="department-label">
-
         {isAdmin
-
           ? "System Administration"
-
-          : user?.department ||
-            "Service Desk"}
-
+          : isAgent && isSAPDepartment
+            ? assignedSAPModule
+              ? `SAP ${assignedSAPModule} Agent`
+              : "SAP Agent"
+            : isAgent
+              ? `${user?.department || "Service Desk"} Agent`
+              : user?.department || "Service Desk"}
       </div>
-
-      {/* =================================
-          ASSIGNED SAP AGENT MODULE
-      ================================= */}
-
-      {isAgent &&
-        isSAPDepartment &&
-        assignedSAPModule && (
-
-          <div className="department-label">
-
-            SAP {assignedSAPModule} Tickets
-
-          </div>
-
-        )}
 
       {/* =================================
           AGENT SIDEBAR
@@ -1887,6 +1876,16 @@ export default function Sidebar({
 
           </SidebarDropdown>
 
+          {/* AGENT-SCOPED ESCALATED TICKETS */}
+          {user?.is_active !== false && (
+            <SidebarLink
+              to="/dashboard?view=escalated"
+              icon={Siren}
+            >
+              Escalated Tickets
+            </SidebarLink>
+          )}
+
           {/* TICKET CALENDAR */}
 
           <SidebarLink
@@ -1922,6 +1921,22 @@ export default function Sidebar({
           <SidebarMenuItems
             items={REPORT_MENU}
           />
+
+          {user?.is_active !== false && (
+            <>
+              <SidebarLink to="/agent/sla-alerts" icon={Timer}>
+                SLA Alerts
+              </SidebarLink>
+              <SidebarLink to="/agent/activity-history" icon={History}>
+                Activity History
+              </SidebarLink>
+
+              <div className="menu-heading">RESOURCES</div>
+              <SidebarLink to="/agent/knowledge-base" icon={BookOpen}>Knowledge Base</SidebarLink>
+              <SidebarLink to="/agent/resolution-templates" icon={ClipboardList}>Resolution Templates</SidebarLink>
+              <SidebarLink to="/agent/announcements" icon={Megaphone}>Announcements</SidebarLink>
+            </>
+          )}
 
           {/* IT ASSETS */}
 

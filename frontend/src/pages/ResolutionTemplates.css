@@ -1,0 +1,1916 @@
+/* ============================================================
+   RPPL SERVICE DESK
+   ADMIN RESOLUTION TEMPLATES
+============================================================ */
+
+/* ============================================================
+   01. DESIGN VARIABLES
+============================================================ */
+
+.rsv-templates {
+  --art-primary: #4f46e5;
+  --art-purple: #7c3aed;
+  --art-heading: #172033;
+  --art-text: #334155;
+  --art-muted: #64748b;
+  --art-border: #e2e8f0;
+
+  --art-gradient: linear-gradient(
+    135deg,
+    #4f46e5,
+    #7c3aed
+  );
+
+  --art-shadow:
+    0 5px 20px rgba(30, 41, 80, 0.05);
+
+  --art-transition: 0.2s ease;
+
+  width: 100%;
+  min-width: 0;
+}
+
+.rsv-templates *,
+.rsv-templates *::before,
+.rsv-templates *::after {
+  box-sizing: border-box;
+}
+
+
+/* ============================================================
+   02. ADMIN PAGE
+============================================================ */
+
+.art-page {
+  display: flex;
+  flex-direction: column;
+
+  gap: 24px;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--art-text);
+}
+
+
+/* ============================================================
+   03. PAGE HEADER
+============================================================ */
+
+.art-page .art-header {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 20px;
+
+  width: 100%;
+  min-height: 118px;
+
+  padding: 26px 28px;
+
+  border: 1px solid rgba(99, 102, 241, 0.18);
+  border-radius: 18px;
+
+  background: linear-gradient(
+    115deg,
+    #0b1426 0%,
+    #172554 58%,
+    #4338ca 100%
+  );
+
+  box-shadow:
+    0 10px 28px rgba(30, 41, 80, 0.13);
+
+  overflow: hidden;
+}
+
+.art-page .art-header::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.035) 1px,
+      transparent 1px
+    );
+
+  background-size: 26px 26px;
+
+  pointer-events: none;
+}
+
+.art-page .art-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -130px;
+  right: -40px;
+
+  width: 350px;
+  height: 350px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, 0.38),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+.art-page .art-header-left {
+  display: flex;
+  align-items: center;
+
+  gap: 15px;
+
+  min-width: 0;
+}
+
+.art-page .art-heading-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 56px;
+  height: 56px;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 15px;
+
+  background: rgba(255, 255, 255, 0.12);
+
+  color: #ffffff;
+}
+
+.art-page .art-header h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(22px, 2.5vw, 29px);
+  font-weight: 750;
+
+  letter-spacing: -0.6px;
+  line-height: 1.3;
+}
+
+.art-page .art-header p {
+  margin: 6px 0 0;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   04. COMMON BUTTONS
+============================================================ */
+
+.rsv-templates :is(
+  .art-create-btn,
+  .art-primary-btn,
+  .art-refresh-btn,
+  .art-reset-btn,
+  .art-cancel-btn
+) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 7px;
+
+  width: auto;
+  min-height: 36px;
+
+  padding: 8px 14px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  line-height: 1.4;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--art-transition),
+    color var(--art-transition),
+    border-color var(--art-transition),
+    box-shadow var(--art-transition),
+    transform var(--art-transition);
+}
+
+.rsv-templates button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.art-page .art-create-btn {
+  min-height: 41px;
+
+  padding: 10px 17px;
+
+  background: #ffffff;
+
+  color: #4f46e5;
+
+  box-shadow:
+    0 4px 12px rgba(15, 23, 42, 0.1);
+}
+
+.art-page .art-create-btn:hover:not(:disabled) {
+  background: #eef2ff;
+
+  transform: translateY(-1px);
+}
+
+.rsv-templates .art-primary-btn {
+  background: var(--art-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 10px rgba(79, 70, 229, 0.18);
+}
+
+.rsv-templates .art-primary-btn:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    #4338ca,
+    #6d28d9
+  );
+
+  box-shadow:
+    0 5px 15px rgba(79, 70, 229, 0.25);
+}
+
+.rsv-templates :is(
+  .art-refresh-btn,
+  .art-reset-btn,
+  .art-cancel-btn
+) {
+  border-color: #dbe2ea;
+
+  background: #ffffff;
+
+  color: #475569;
+}
+
+.rsv-templates :is(
+  .art-refresh-btn,
+  .art-reset-btn,
+  .art-cancel-btn
+):hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+}
+
+
+/* ============================================================
+   05. STATISTICS GRID
+============================================================ */
+
+.art-page .art-stats-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 20px;
+
+  width: 100%;
+}
+
+
+/* ============================================================
+   06. STATISTICS CARDS
+============================================================ */
+
+.art-page .art-stat {
+  position: relative;
+  isolation: isolate;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  gap: 12px;
+
+  min-width: 0;
+  min-height: 125px;
+
+  padding: 22px 24px;
+
+  border: 1px solid var(--stat-border);
+  border-left: 4px solid var(--stat-color);
+  border-radius: 15px;
+
+  background: linear-gradient(
+    125deg,
+    #ffffff,
+    var(--stat-bg)
+  );
+
+  box-shadow: var(--art-shadow);
+
+  overflow: hidden;
+
+  transition:
+    transform var(--art-transition),
+    box-shadow var(--art-transition);
+}
+
+.art-page .art-stat::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -36px;
+  right: -18px;
+
+  width: 108px;
+  height: 108px;
+
+  border-radius: 50%;
+
+  background: var(--stat-decoration);
+
+  pointer-events: none;
+}
+
+.art-page .art-stat:hover {
+  transform: translateY(-3px);
+
+  box-shadow:
+    0 8px 24px rgba(30, 41, 80, 0.08);
+}
+
+.art-page .art-stat-label {
+  position: relative;
+  z-index: 1;
+
+  color: #64748b;
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.art-page .art-stat strong {
+  position: relative;
+  z-index: 1;
+
+  color: var(--stat-color);
+
+  font-size: 35px;
+  font-weight: 750;
+
+  line-height: 1;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.art-page .art-stat-icon {
+  position: absolute;
+
+  right: 22px;
+  bottom: 20px;
+
+  color: var(--stat-color);
+
+  opacity: 0.07;
+
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   07. STATISTICS COLORS
+============================================================ */
+
+.art-page .art-stat-total {
+  --stat-color: #4f46e5;
+  --stat-bg: #f3f2ff;
+  --stat-border: #e5e7ff;
+  --stat-decoration: rgba(79, 70, 229, 0.09);
+}
+
+.art-page .art-stat-active {
+  --stat-color: #0891b2;
+  --stat-bg: #effcfd;
+  --stat-border: #cffafe;
+  --stat-decoration: rgba(8, 145, 178, 0.09);
+}
+
+.art-page .art-stat-inactive {
+  --stat-color: #059669;
+  --stat-bg: #ecfdf5;
+  --stat-border: #d1fae5;
+  --stat-decoration: rgba(5, 150, 105, 0.09);
+}
+
+.art-page .art-stat-department {
+  --stat-color: #d97706;
+  --stat-bg: #fffbeb;
+  --stat-border: #fef3c7;
+  --stat-decoration: rgba(217, 119, 6, 0.09);
+}
+
+
+/* ============================================================
+   08. TABLE PANEL
+============================================================ */
+
+.art-page .art-table-panel {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  border: 1px solid var(--art-border);
+  border-radius: 15px;
+
+  background: #ffffff;
+
+  box-shadow: var(--art-shadow);
+
+  overflow: hidden;
+}
+
+.art-page .art-table-panel::before {
+  content: "";
+
+  display: block;
+
+  width: 100%;
+  height: 3px;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #8b5cf6,
+    #38bdf8,
+    #e0f2fe
+  );
+}
+
+
+/* ============================================================
+   09. TABLE PANEL HEADING
+============================================================ */
+
+.art-page .art-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  padding: 18px 22px;
+
+  border-bottom: 1px solid var(--art-border);
+}
+
+.art-page .art-panel-heading h2 {
+  margin: 0;
+
+  color: var(--art-heading);
+
+  font-size: 16px;
+  font-weight: 750;
+
+  letter-spacing: -0.3px;
+}
+
+.art-page .art-panel-heading p {
+  margin: 4px 0 0;
+
+  color: var(--art-muted);
+
+  font-size: 11.5px;
+}
+
+
+/* ============================================================
+   10. FILTER TOOLBAR
+============================================================ */
+
+.art-page .art-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  width: 100%;
+
+  padding: 14px 22px;
+
+  border-bottom: 1px solid var(--art-border);
+
+  background: #ffffff;
+}
+
+
+/* ============================================================
+   11. SEARCH BAR
+============================================================ */
+
+.art-page .art-search {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 250px;
+
+  gap: 8px;
+
+  width: 250px;
+  max-width: 100%;
+  min-width: 0;
+
+  height: 36px;
+
+  padding: 0 11px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  transition:
+    border-color var(--art-transition),
+    box-shadow var(--art-transition);
+}
+
+.art-page .art-search svg {
+  flex-shrink: 0;
+}
+
+.art-page .art-search input {
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 100%;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+
+  background: transparent;
+
+  color: var(--art-heading);
+
+  font-family: inherit;
+  font-size: 12px;
+
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.art-page .art-search input::placeholder {
+  color: #94a3b8;
+}
+
+.art-page .art-search:focus-within {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+
+/* ============================================================
+   12. FILTER DROPDOWNS
+============================================================ */
+
+.art-page .art-toolbar select {
+  flex: 0 1 150px;
+
+  width: 150px;
+  min-width: 120px;
+  max-width: 100%;
+
+  height: 36px;
+
+  margin: 0;
+  padding: 0 10px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  color: var(--art-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 550;
+
+  cursor: pointer;
+
+  outline: none;
+
+  transition:
+    border-color var(--art-transition),
+    box-shadow var(--art-transition);
+}
+
+.art-page .art-toolbar select:first-of-type {
+  flex-basis: 180px;
+  width: 180px;
+}
+
+.art-page .art-toolbar select:focus {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.art-page .art-reset-btn {
+  min-width: 65px;
+  height: 36px;
+}
+
+
+/* ============================================================
+   13. TABLE
+============================================================ */
+
+.art-page .art-table-scroll {
+  width: 100%;
+
+  overflow-x: auto;
+}
+
+.art-page .art-table {
+  width: 100%;
+  min-width: 850px;
+
+  border-collapse: collapse;
+
+  table-layout: auto;
+
+  text-align: left;
+}
+
+.art-page .art-table thead {
+  background: #edf1fc;
+}
+
+.art-page .art-table th {
+  padding: 15px 16px;
+
+  border-bottom: 1px solid #e0e7ef;
+
+  color: #475569;
+
+  font-size: 10.5px;
+  font-weight: 750;
+
+  letter-spacing: 0.15px;
+
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.art-page .art-table td {
+  padding: 15px 16px;
+
+  border-bottom: 1px solid #edf0f5;
+
+  color: #475569;
+
+  font-size: 12px;
+  line-height: 1.5;
+
+  vertical-align: middle;
+}
+
+.art-page .art-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.art-page .art-table tbody tr:hover {
+  background: #fafbff;
+}
+
+.art-page .art-table th:first-child,
+.art-page .art-table td:first-child {
+  padding-left: 22px;
+}
+
+.art-page .art-table th:last-child,
+.art-page .art-table td:last-child {
+  padding-right: 22px;
+}
+
+
+/* ============================================================
+   14. TEMPLATE ID AND TITLE
+============================================================ */
+
+.art-page .art-template-id {
+  color: #4f46e5;
+
+  font-size: 11.5px;
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.art-page .art-title-cell {
+  display: flex;
+  flex-direction: column;
+
+  gap: 5px;
+
+  min-width: 150px;
+  max-width: 270px;
+}
+
+.art-page .art-title-cell strong {
+  color: var(--art-heading);
+
+  font-size: 12px;
+  font-weight: 650;
+
+  overflow-wrap: anywhere;
+}
+
+.art-page .art-title-cell small {
+  color: #94a3b8;
+
+  font-size: 11px;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ============================================================
+   15. CATEGORY BADGE
+============================================================ */
+
+.rsv-templates .art-category {
+  display: inline-flex;
+  align-items: center;
+
+  width: fit-content;
+  max-width: 180px;
+
+  padding: 5px 9px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 6px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 10.5px;
+  font-weight: 650;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   16. STATUS BADGES
+============================================================ */
+
+.rsv-templates .art-status {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 5px;
+
+  width: fit-content;
+
+  padding: 5px 9px;
+
+  border: 1px solid transparent;
+  border-radius: 20px;
+
+  font-size: 10.5px;
+  font-weight: 650;
+
+  white-space: nowrap;
+}
+
+.rsv-templates .art-status::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+.rsv-templates .art-status-active {
+  border-color: #bbf7d0;
+
+  background: #ecfdf5;
+
+  color: #047857;
+}
+
+.rsv-templates .art-status-inactive {
+  border-color: #e2e8f0;
+
+  background: #f1f5f9;
+
+  color: #64748b;
+}
+
+
+/* ============================================================
+   17. TABLE ACTION BUTTONS
+============================================================ */
+
+.art-page .art-actions {
+  display: flex;
+  align-items: center;
+
+  gap: 6px;
+}
+
+.art-page .art-action {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 31px;
+  height: 31px;
+
+  padding: 0;
+
+  border: 1px solid transparent;
+  border-radius: 7px;
+
+  cursor: pointer;
+
+  transition:
+    background var(--art-transition),
+    transform var(--art-transition);
+}
+
+.art-page .art-view {
+  border-color: #dbeafe;
+
+  background: #eff6ff;
+
+  color: #2563eb;
+}
+
+.art-page .art-copy {
+  border-color: #d1fae5;
+
+  background: #ecfdf5;
+
+  color: #059669;
+}
+
+.art-page .art-edit {
+  border-color: #fde68a;
+
+  background: #fffbeb;
+
+  color: #d97706;
+}
+
+.art-page .art-view:hover {
+  background: #dbeafe;
+}
+
+.art-page .art-copy:hover {
+  background: #d1fae5;
+}
+
+.art-page .art-edit:hover {
+  background: #fef3c7;
+}
+
+.art-page .art-action:hover {
+  transform: translateY(-2px);
+}
+
+
+/* ============================================================
+   18. EMPTY STATE
+============================================================ */
+
+.art-page .art-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  gap: 13px;
+
+  min-height: 205px;
+
+  padding: 28px 20px;
+
+  background: #ffffff;
+
+  text-align: center;
+}
+
+.art-page .art-empty > svg {
+  color: #94a3b8;
+}
+
+.art-page .art-empty strong {
+  color: var(--art-heading);
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.art-page .art-empty p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.art-page .art-empty .art-primary-btn {
+  margin-top: 3px;
+}
+
+
+/* ============================================================
+   19. SUCCESS NOTIFICATION
+============================================================ */
+
+.rsv-templates .art-notice {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  padding: 12px 16px;
+
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+
+  background: #f0fdf4;
+
+  color: #166534;
+
+  font-size: 12px;
+}
+
+.rsv-templates .art-notice > svg {
+  flex-shrink: 0;
+}
+
+.rsv-templates .art-notice span {
+  flex: 1;
+}
+
+.rsv-templates .art-notice button {
+  display: grid;
+  place-items: center;
+
+  width: 27px;
+  height: 27px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 6px;
+
+  background: transparent;
+
+  color: #166534;
+
+  cursor: pointer;
+}
+
+.rsv-templates .art-notice button:hover {
+  background: #dcfce7;
+}
+
+
+/* ============================================================
+   20. MODAL OVERLAY
+============================================================ */
+
+.rsv-templates .art-modal-overlay {
+  position: fixed;
+  z-index: 1500;
+
+  inset: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+
+  background: rgba(15, 23, 42, 0.55);
+
+  backdrop-filter: blur(4px);
+
+  animation: art-fade-in 0.2s ease;
+}
+
+
+/* ============================================================
+   21. MODAL CARD
+============================================================ */
+
+.rsv-templates .art-modal {
+  display: flex;
+  flex-direction: column;
+
+  width: min(720px, 100%);
+  max-height: calc(100dvh - 48px);
+
+  margin: 0;
+  padding: 0;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 17px;
+
+  background: #ffffff;
+
+  color: var(--art-text);
+
+  box-shadow:
+    0 25px 80px rgba(15, 23, 42, 0.25);
+
+  overflow: hidden;
+
+  animation: art-modal-in 0.25s ease;
+}
+
+
+/* ============================================================
+   22. MODAL HEADER
+============================================================ */
+
+.rsv-templates .art-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-shrink: 0;
+
+  gap: 15px;
+
+  padding: 20px 24px;
+
+  border-bottom: 1px solid #e2e8f0;
+
+  background: linear-gradient(
+    135deg,
+    #f8faff,
+    #f5f3ff
+  );
+}
+
+.rsv-templates .art-modal-heading {
+  display: flex;
+  align-items: center;
+
+  gap: 12px;
+
+  min-width: 0;
+}
+
+.rsv-templates .art-modal-icon {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 44px;
+  height: 44px;
+
+  border: 1px solid #ddd6fe;
+  border-radius: 11px;
+
+  background: #ede9fe;
+
+  color: #6d28d9;
+}
+
+.rsv-templates .art-modal-header h2 {
+  margin: 0;
+
+  color: var(--art-heading);
+
+  font-size: 17px;
+  font-weight: 750;
+
+  overflow-wrap: anywhere;
+}
+
+.rsv-templates .art-modal-header p {
+  margin: 5px 0 0;
+
+  color: var(--art-muted);
+
+  font-size: 12px;
+}
+
+.rsv-templates .art-close-btn {
+  display: grid;
+  place-items: center;
+
+  flex-shrink: 0;
+
+  width: 33px;
+  height: 33px;
+
+  padding: 0;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  cursor: pointer;
+}
+
+.rsv-templates .art-close-btn:hover {
+  border-color: #fecdd3;
+
+  background: #fff1f2;
+
+  color: #be123c;
+}
+
+
+/* ============================================================
+   23. MODAL BODY
+============================================================ */
+
+.rsv-templates .art-modal-body {
+  display: flex;
+  flex-direction: column;
+
+  gap: 18px;
+
+  min-height: 0;
+
+  padding: 24px;
+
+  overflow-y: auto;
+}
+
+
+/* ============================================================
+   24. FORM GRID
+============================================================ */
+
+.rsv-templates .art-form-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(2, minmax(0, 1fr));
+
+  gap: 18px;
+}
+
+.rsv-templates .art-form-grid label,
+.rsv-templates .art-content-label {
+  display: block;
+
+  min-width: 0;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rsv-templates .art-required {
+  color: #dc2626;
+}
+
+
+/* ============================================================
+   25. FORM INPUTS
+============================================================ */
+
+.rsv-templates .art-editor :is(
+  input:not([type="checkbox"]),
+  select,
+  textarea
+) {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 7px 0 0;
+  padding: 10px 12px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+
+  outline: none;
+
+  transition:
+    border-color var(--art-transition),
+    box-shadow var(--art-transition);
+}
+
+.rsv-templates .art-editor :is(
+  input:not([type="checkbox"]),
+  select
+) {
+  height: 40px;
+}
+
+.rsv-templates .art-editor textarea {
+  min-height: 160px;
+
+  line-height: 1.8;
+
+  resize: vertical;
+}
+
+.rsv-templates .art-editor :is(
+  input,
+  textarea
+)::placeholder {
+  color: #94a3b8;
+}
+
+.rsv-templates .art-editor :is(
+  input,
+  select,
+  textarea
+):focus {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.rsv-templates .art-editor select:disabled {
+  background: #f1f5f9;
+
+  color: #94a3b8;
+
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   26. ACTIVE TEMPLATE CHECKBOX
+============================================================ */
+
+.rsv-templates .art-checkbox {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+
+  padding: 14px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 9px;
+
+  background: #f8faff;
+
+  cursor: pointer;
+}
+
+.rsv-templates .art-checkbox input {
+  flex-shrink: 0;
+
+  width: 16px;
+  height: 16px;
+
+  margin: 2px 0 0;
+
+  accent-color: #4f46e5;
+
+  cursor: pointer;
+}
+
+.rsv-templates .art-checkbox div {
+  display: flex;
+  flex-direction: column;
+
+  gap: 4px;
+}
+
+.rsv-templates .art-checkbox strong {
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rsv-templates .art-checkbox small {
+  color: #64748b;
+
+  font-size: 11px;
+}
+
+
+/* ============================================================
+   27. MODAL FOOTER
+============================================================ */
+
+.rsv-templates .art-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+
+  flex-shrink: 0;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 16px 24px;
+
+  border-top: 1px solid #e2e8f0;
+
+  background: #f8fafc;
+}
+
+
+/* ============================================================
+   28. PREVIEW TEMPLATE
+============================================================ */
+
+.rsv-templates .art-preview-meta {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.rsv-templates .art-preview-content {
+  width: 100%;
+
+  min-height: 150px;
+
+  padding: 18px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  background: #f8fafc;
+
+  color: #334155;
+
+  font-size: 13px;
+  line-height: 1.9;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   29. ERROR MESSAGE
+============================================================ */
+
+.rsv-templates .art-inline-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 12px 14px;
+
+  border: 1px solid #fecdd3;
+  border-radius: 8px;
+
+  background: #fff1f2;
+
+  color: #be123c;
+
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.art-page .art-table-panel > .art-inline-error {
+  margin: 12px 22px;
+}
+
+
+/* ============================================================
+   30. AGENT TEMPLATE CARDS
+============================================================ */
+
+.agent-templates-page .rsv-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fill, minmax(260px, 1fr));
+
+  gap: 16px;
+}
+
+.agent-templates-page .rsv-card {
+  display: flex;
+  flex-direction: column;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  padding: 18px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+
+  background: #ffffff;
+
+  box-shadow: var(--art-shadow);
+}
+
+.agent-templates-page .rsv-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 10px;
+}
+
+.agent-templates-page .rsv-card-icon {
+  display: grid;
+  place-items: center;
+
+  width: 42px;
+  height: 42px;
+
+  border-radius: 10px;
+
+  background: #eef2ff;
+
+  color: #4f46e5;
+}
+
+.agent-templates-page .rsv-card h2 {
+  margin: 0;
+
+  color: #172033;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  overflow-wrap: anywhere;
+}
+
+.agent-templates-page .rsv-preview {
+  flex: 1;
+
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.7;
+
+  overflow-wrap: anywhere;
+}
+
+.agent-templates-page .rsv-card-actions {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: auto;
+}
+
+.agent-templates-page .rsv-tag {
+  padding: 5px 8px;
+
+  border-radius: 6px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   31. AGENT FILTER TOOLBAR
+============================================================ */
+
+.agent-templates-page .rsv-toolbar {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  padding: 12px 16px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 11px;
+
+  background: #ffffff;
+}
+
+.agent-templates-page .rsv-toolbar .rsv-search {
+  flex: 0 1 240px;
+
+  width: 240px;
+  min-width: 0;
+}
+
+.agent-templates-page .rsv-toolbar select {
+  width: 150px;
+  height: 36px;
+
+  padding: 0 10px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-size: 12px;
+}
+
+.agent-templates-page .rsv-count {
+  margin-left: auto;
+
+  color: #64748b;
+
+  font-size: 12px;
+}
+
+
+/* ============================================================
+   32. RESOLUTION TEMPLATE PICKER
+============================================================ */
+
+.rsv-template-picker {
+  display: flex;
+  flex-direction: column;
+
+  gap: 9px;
+
+  width: 100%;
+
+  padding: 14px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 10px;
+
+  background: #f8faff;
+}
+
+.rsv-template-picker > label {
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.rsv-template-picker .rsv-picker-row {
+  display: flex;
+  align-items: center;
+
+  flex-wrap: wrap;
+
+  gap: 8px;
+}
+
+.rsv-template-picker select {
+  flex: 1 1 180px;
+
+  min-width: 0;
+
+  height: 37px;
+
+  padding: 0 10px;
+
+  border: 1px solid #dbe2ea;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-size: 12px;
+}
+
+.rsv-template-picker small {
+  color: #64748b;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+
+/* ============================================================
+   33. ACCESSIBILITY
+============================================================ */
+
+.rsv-templates :is(
+  button,
+  select,
+  input,
+  textarea
+):focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+.art-page .art-search input:focus-visible {
+  outline: none;
+}
+
+
+/* ============================================================
+   34. ANIMATIONS
+============================================================ */
+
+@keyframes art-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes art-fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes art-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.rsv-templates .art-spin {
+  animation: art-spin 0.8s linear infinite;
+}
+
+
+/* ============================================================
+   35. TABLET RESPONSIVE
+============================================================ */
+
+@media (max-width: 1100px) {
+
+  .art-page .art-stats-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 14px;
+  }
+
+  .art-page .art-stat {
+    min-height: 110px;
+
+    padding: 18px 20px;
+  }
+
+  .art-page .art-toolbar {
+    gap: 8px;
+
+    padding: 12px 16px;
+  }
+
+  .art-page .art-search {
+    flex: 1 1 220px;
+  }
+}
+
+
+/* ============================================================
+   36. MOBILE RESPONSIVE
+============================================================ */
+
+@media (max-width: 600px) {
+
+  .art-page {
+    gap: 15px;
+  }
+
+  .art-page .art-header {
+    min-height: auto;
+
+    padding: 18px;
+
+    border-radius: 13px;
+  }
+
+  .art-page .art-header-left {
+    gap: 11px;
+  }
+
+  .art-page .art-heading-icon {
+    width: 43px;
+    height: 43px;
+
+    border-radius: 10px;
+  }
+
+  .art-page .art-heading-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .art-page .art-header h1 {
+    font-size: 21px;
+  }
+
+  .art-page .art-header p {
+    font-size: 11px;
+  }
+
+  .art-page .art-create-btn {
+    min-height: 36px;
+  }
+
+  .art-page .art-stats-grid {
+    gap: 10px;
+  }
+
+  .art-page .art-stat {
+    min-height: 95px;
+
+    padding: 14px;
+  }
+
+  .art-page .art-stat strong {
+    font-size: 28px;
+  }
+
+  .art-page .art-stat-label {
+    font-size: 11px;
+  }
+
+  .art-page .art-panel-heading {
+    padding: 15px;
+  }
+
+  .art-page .art-toolbar {
+    padding: 12px;
+  }
+
+  .art-page .art-search {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
+  .art-page .art-toolbar select,
+  .art-page .art-toolbar select:first-of-type {
+    flex: 1 1 125px;
+
+    width: auto;
+    min-width: 0;
+  }
+
+  .art-page .art-table {
+    min-width: 850px;
+  }
+
+  .rsv-templates .art-modal-overlay {
+    padding: 12px;
+  }
+
+  .rsv-templates .art-modal {
+    max-height: calc(100dvh - 24px);
+
+    border-radius: 12px;
+  }
+
+  .rsv-templates .art-modal-header,
+  .rsv-templates .art-modal-body,
+  .rsv-templates .art-modal-footer {
+    padding: 16px;
+  }
+
+  .rsv-templates .art-modal-header h2 {
+    font-size: 15px;
+  }
+
+  .rsv-templates .art-form-grid {
+    grid-template-columns: 1fr;
+
+    gap: 14px;
+  }
+
+  .agent-templates-page .rsv-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .agent-templates-page .rsv-toolbar .rsv-search {
+    flex-basis: 100%;
+
+    width: 100%;
+  }
+}
+
+
+/* ============================================================
+   37. REDUCED MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .rsv-templates *,
+  .rsv-templates *::before,
+  .rsv-templates *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .art-page .art-stat:hover,
+  .art-page .art-action:hover {
+    transform: none;
+  }
+}

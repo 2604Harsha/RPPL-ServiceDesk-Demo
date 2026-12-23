@@ -1,0 +1,825 @@
+/* ============================================================
+   RPPL SERVICE DESK
+   ADMIN USER MANAGEMENT
+   Filters | Export Excel | Pagination | Form Helpers
+============================================================ */
+
+
+/* ==================== DESIGN VARIABLES ==================== */
+
+.um-user-management {
+  --um-filter-primary: #4f46e5;
+  --um-filter-secondary: #8b5cf6;
+  --um-filter-heading: #17233d;
+  --um-filter-text: #334155;
+  --um-filter-muted: #64748b;
+  --um-filter-border: #dbe2ef;
+
+  --um-filter-height: 36px;
+
+  --um-filter-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --um-filter-transition: 0.25s ease;
+}
+
+
+/* ============================================================
+   01. FILTER TOOLBAR
+============================================================ */
+
+.um-user-management .um-filter-bar {
+  position: relative;
+
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 16px 0;
+  padding: 14px 16px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f8f7ff
+  );
+
+  box-shadow:
+    0 3px 12px rgba(30, 41, 80, 0.04);
+
+  box-sizing: border-box;
+
+  animation: um-filter-enter 0.35s ease;
+}
+
+.um-user-management .um-filter-bar > * {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+
+/* ============================================================
+   02. COMMON FILTER CONTROLS
+============================================================ */
+
+.um-user-management .um-filter-bar input,
+.um-user-management .um-filter-bar select {
+  box-sizing: border-box;
+
+  height: var(--um-filter-height);
+  min-height: var(--um-filter-height);
+
+  min-width: 0;
+  max-width: 100%;
+
+  padding: 0 11px;
+
+  border: 1px solid var(--um-filter-border);
+  border-radius: 8px;
+
+  background-color: #ffffff;
+  color: var(--um-filter-text);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  line-height: 1.4;
+
+  transition:
+    background var(--um-filter-transition),
+    border-color var(--um-filter-transition),
+    box-shadow var(--um-filter-transition);
+}
+
+
+/* ============================================================
+   03. COMPACT SEARCH BAR
+============================================================ */
+
+.um-user-management .um-filter-bar input {
+  flex: 0 1 220px;
+
+  width: 220px;
+  min-width: 0;
+  max-width: 100%;
+
+  padding-left: 12px;
+
+  background-color: #f8fafc;
+}
+
+.um-user-management .um-filter-bar input::placeholder {
+  color: #64748b;
+
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+.um-user-management .um-filter-bar input:hover {
+  border-color: #a5b4fc;
+
+  background-color: #ffffff;
+}
+
+
+/* ============================================================
+   04. COMPACT FILTER DROPDOWNS
+============================================================ */
+
+.um-user-management .um-filter-bar select {
+  flex: 0 1 145px;
+
+  width: 145px;
+  min-width: 120px;
+  max-width: 170px;
+
+  padding-right: 30px;
+
+  appearance: none;
+  -webkit-appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%234f46e5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 13px;
+
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+.um-user-management .um-filter-bar select:hover {
+  border-color: #a5b4fc;
+}
+
+.um-user-management .um-filter-bar select option {
+  background-color: #ffffff;
+
+  color: #334155;
+
+  font-size: 13px;
+}
+
+
+/* ============================================================
+   05. FILTER FOCUS EFFECT
+============================================================ */
+
+.um-user-management .um-filter-bar input:focus,
+.um-user-management .um-filter-bar select:focus {
+  outline: none;
+
+  border-color: #818cf8;
+
+  background-color: #ffffff;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+
+/* ============================================================
+   06. COMMON FILTER BUTTONS
+============================================================ */
+
+.um-user-management .um-filter-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 auto;
+
+  gap: 7px;
+
+  width: auto;
+  min-width: 65px;
+
+  height: var(--um-filter-height);
+  min-height: var(--um-filter-height);
+
+  padding: 0 12px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+  color: #4338ca;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--um-filter-transition),
+    color var(--um-filter-transition),
+    border-color var(--um-filter-transition),
+    box-shadow var(--um-filter-transition),
+    transform var(--um-filter-transition);
+}
+
+.um-user-management .um-filter-bar button svg {
+  flex-shrink: 0;
+
+  width: 15px;
+  height: 15px;
+}
+
+.um-user-management
+.um-filter-bar button:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+  color: #3730a3;
+
+  box-shadow:
+    0 3px 8px rgba(79, 70, 229, 0.08);
+
+  transform: translateY(-1px);
+}
+
+.um-user-management
+.um-filter-bar button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+
+/* ============================================================
+   07. EXPORT EXCEL BUTTON
+============================================================ */
+
+.um-user-management .um-filter-bar .um-export {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 auto;
+
+  gap: 7px;
+
+  min-width: 115px;
+
+  height: var(--um-filter-height);
+  min-height: var(--um-filter-height);
+
+  margin-left: auto;
+  padding: 0 13px;
+
+  border: 1px solid #a7f3d0;
+  border-radius: 8px;
+
+  background: linear-gradient(
+    135deg,
+    #ecfdf5,
+    #d1fae5
+  );
+
+  color: #047857;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+
+  cursor: pointer;
+  overflow: hidden;
+
+  transition:
+    background var(--um-filter-transition),
+    color var(--um-filter-transition),
+    border-color var(--um-filter-transition),
+    box-shadow var(--um-filter-transition),
+    transform var(--um-filter-transition);
+}
+
+.um-user-management .um-export svg {
+  flex-shrink: 0;
+
+  width: 16px;
+  height: 16px;
+}
+
+.um-user-management
+.um-filter-bar .um-export:hover:not(:disabled) {
+  border-color: #047857;
+
+  background: linear-gradient(
+    135deg,
+    #047857,
+    #059669
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(5, 150, 105, 0.18);
+
+  transform: translateY(-1px);
+}
+
+.um-user-management
+.um-filter-bar .um-export:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+
+/* ============================================================
+   08. EXPORT BUTTON SHINE EFFECT
+============================================================ */
+
+.um-user-management .um-export::after {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: -100%;
+
+  width: 70%;
+  height: 100%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.2),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+
+  pointer-events: none;
+
+  transition: left 0.55s ease;
+}
+
+.um-user-management
+.um-export:hover:not(:disabled)::after {
+  left: 140%;
+}
+
+
+/* ============================================================
+   09. PAGINATION CONTAINER
+============================================================ */
+
+.um-user-management .um-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 14px;
+  padding: 13px 16px;
+
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f8faff
+  );
+
+  color: var(--um-filter-muted);
+
+  font-size: 12px;
+  font-weight: 500;
+
+  box-sizing: border-box;
+}
+
+.um-user-management .um-pagination > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 7px;
+
+  min-width: 0;
+}
+
+.um-user-management .um-pagination strong {
+  color: #3730a3;
+
+  font-weight: 700;
+}
+
+
+/* ============================================================
+   10. PAGINATION BUTTONS
+============================================================ */
+
+.um-user-management .um-pagination button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 5px;
+
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 5px 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 7px;
+
+  background: #ffffff;
+  color: #4338ca;
+
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 650;
+
+  line-height: 1.4;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--um-filter-transition),
+    border-color var(--um-filter-transition),
+    color var(--um-filter-transition),
+    transform var(--um-filter-transition);
+}
+
+.um-user-management .um-pagination button svg {
+  width: 14px;
+  height: 14px;
+
+  flex-shrink: 0;
+}
+
+.um-user-management
+.um-pagination button:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+  color: #3730a3;
+
+  transform: translateY(-1px);
+}
+
+.um-user-management
+.um-pagination button:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+
+/* ============================================================
+   11. ACTIVE PAGINATION BUTTON
+============================================================ */
+
+.um-user-management .um-pagination button:is(
+  .active,
+  .um-active-page,
+  [aria-current="page"]
+) {
+  border-color: transparent;
+
+  background: var(--um-filter-gradient);
+  color: #ffffff;
+
+  font-weight: 700;
+
+  box-shadow:
+    0 3px 9px rgba(79, 70, 229, 0.16);
+}
+
+.um-user-management .um-pagination button:is(
+  .active,
+  .um-active-page,
+  [aria-current="page"]
+):hover:not(:disabled) {
+  background: #4338ca;
+  color: #ffffff;
+}
+
+
+/* ============================================================
+   12. PAGINATION SELECT
+============================================================ */
+
+.um-user-management .um-pagination select {
+  width: auto;
+
+  min-width: 65px;
+  min-height: 32px;
+
+  padding: 5px 9px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 7px;
+
+  background-color: #ffffff;
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 600;
+
+  cursor: pointer;
+}
+
+
+/* ============================================================
+   13. DISABLED BUTTONS
+============================================================ */
+
+.um-user-management .um-pagination button:disabled,
+.um-user-management .um-filter-bar button:disabled,
+.um-user-management .um-filter-bar select:disabled,
+.um-user-management .um-filter-bar input:disabled {
+  opacity: 0.5;
+
+  cursor: not-allowed;
+
+  transform: none;
+  box-shadow: none;
+}
+
+
+/* ============================================================
+   14. ACCOUNT FORM HELPER TEXT
+============================================================ */
+
+.um-user-management .um-account-form label small {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 400;
+
+  line-height: 1.6;
+
+  overflow-wrap: anywhere;
+}
+
+.um-user-management
+.um-account-form label small strong {
+  color: #4338ca;
+
+  font-weight: 650;
+}
+
+
+/* ============================================================
+   15. KEYBOARD ACCESSIBILITY
+============================================================ */
+
+.um-user-management
+.um-filter-bar :is(button, input, select):focus-visible,
+.um-user-management
+.um-pagination :is(button, select):focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 2px;
+}
+
+.um-user-management .um-export:focus-visible {
+  outline-color: #059669;
+}
+
+
+/* ============================================================
+   16. ANIMATION
+============================================================ */
+
+@keyframes um-filter-enter {
+  from {
+    opacity: 0;
+
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+
+/* ============================================================
+   17. SMALL DESKTOP
+============================================================ */
+
+@media (max-width: 1200px) {
+  .um-user-management .um-filter-bar {
+    gap: 8px;
+
+    padding: 12px;
+  }
+
+  .um-user-management .um-filter-bar input {
+    flex-basis: 200px;
+
+    width: 200px;
+  }
+
+  .um-user-management .um-filter-bar select {
+    flex-basis: 130px;
+
+    width: 130px;
+    min-width: 110px;
+  }
+}
+
+
+/* ============================================================
+   18. TABLET RESPONSIVE
+============================================================ */
+
+@media (max-width: 900px) {
+  .um-user-management .um-filter-bar input {
+    flex: 1 1 200px;
+
+    width: 200px;
+  }
+
+  .um-user-management .um-filter-bar select {
+    flex: 1 1 120px;
+
+    width: auto;
+    max-width: 100%;
+  }
+
+  .um-user-management .um-filter-bar .um-export {
+    margin-left: 0;
+  }
+
+  .um-user-management .um-pagination {
+    padding: 12px;
+
+    gap: 10px;
+  }
+}
+
+
+/* ============================================================
+   19. MOBILE RESPONSIVE
+============================================================ */
+
+@media (max-width: 600px) {
+  .um-user-management {
+    --um-filter-height: 38px;
+  }
+
+  .um-user-management .um-filter-bar {
+    gap: 8px;
+
+    margin: 12px 0;
+    padding: 10px;
+
+    border-radius: 10px;
+  }
+
+  .um-user-management .um-filter-bar input {
+    flex: 1 1 100%;
+
+    width: 100%;
+    max-width: 100%;
+
+    font-size: 16px;
+  }
+
+  .um-user-management .um-filter-bar select {
+    flex: 1 1 120px;
+
+    width: auto;
+    min-width: 0;
+    max-width: 100%;
+
+    font-size: 13px;
+  }
+
+  .um-user-management .um-filter-bar button {
+    flex: 1 1 100px;
+
+    width: auto;
+  }
+
+  .um-user-management .um-filter-bar .um-export {
+    flex: 1 1 100%;
+
+    width: 100%;
+
+    margin-left: 0;
+  }
+
+  .um-user-management .um-pagination {
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 12px;
+
+    text-align: center;
+  }
+
+  .um-user-management .um-pagination > div {
+    justify-content: center;
+
+    gap: 6px;
+  }
+
+  .um-user-management .um-pagination button {
+    min-height: 34px;
+    min-width: 34px;
+  }
+}
+
+
+/* ============================================================
+   20. EXTRA SMALL MOBILE
+============================================================ */
+
+@media (max-width: 360px) {
+  .um-user-management .um-filter-bar select {
+    flex-basis: 100%;
+
+    width: 100%;
+  }
+
+  .um-user-management .um-pagination > div {
+    gap: 4px;
+  }
+}
+
+
+/* ============================================================
+   21. TOUCH DEVICES
+============================================================ */
+
+@media (hover: none) {
+  .um-user-management .um-filter-bar button:hover,
+  .um-user-management .um-pagination button:hover,
+  .um-user-management .um-export:hover {
+    transform: none;
+  }
+}
+
+
+/* ============================================================
+   22. REDUCED MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+  .um-user-management .um-filter-bar,
+  .um-user-management .um-filter-bar *,
+  .um-user-management .um-pagination *,
+  .um-user-management .um-export::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .um-user-management .um-filter-bar button:hover,
+  .um-user-management .um-pagination button:hover {
+    transform: none !important;
+  }
+}
+
+
+/* ============================================================
+   23. HIGH CONTRAST SUPPORT
+============================================================ */
+
+@media (forced-colors: active) {
+  .um-user-management .um-filter-bar select {
+    appearance: auto;
+
+    background-image: none;
+  }
+}

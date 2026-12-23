@@ -1,13 +1,16 @@
 import re
 
-from datetime import (
-    datetime,
-    timedelta,
-    timezone,
-)
+from datetime import datetime, timedelta, timezone
 
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
+
+from sla_clock import (
+    progress as clock_progress,
+    add_seconds,
+    calendar_config,
+    evaluate_trigger,
+)
 
 from models import (
     Department,
@@ -27,25 +30,16 @@ from department_services import (
 
 
 # ============================================================
-# DEFAULT SLA RESOLUTION TIMES
+# DEFAULT SLA TIMES
 # ============================================================
 
 DEFAULT_SLA_MINUTES = {
-
-    "Critical": 240,     # 4 Hours
-
-    "High": 480,         # 8 Hours
-
-    "Medium": 2880,      # 2 Days
-
-    "Low": 7200,         # 5 Days
-
+    "Critical": 240,
+    "High": 480,
+    "Medium": 2880,
+    "Low": 7200,
 }
 
-
-# ============================================================
-# TERMINAL TICKET STATUSES
-# ============================================================
 
 TERMINAL_TICKET_STATUSES = {
     "resolved",
@@ -58,7 +52,25 @@ TERMINAL_TICKET_STATUSES = {
 
 
 # ============================================================
-# RESOLVE DEPARTMENT CODE
+# FIXED ESCALATION RECIPIENTS
+# ============================================================
+
+ESCALATION_RECIPIENT_ROLES = {
+    1: "agent",
+    2: "manager",
+    3: "admin_manager",
+}
+
+
+def escalation_recipient_role(level):
+
+    return ESCALATION_RECIPIENT_ROLES.get(
+        level
+    )
+
+
+# ============================================================
+# DEPARTMENT CODE
 # ============================================================
 
 def resolve_department_code(department):
@@ -75,7 +87,6 @@ def resolve_department_code(department):
         "HR",
         "SAP",
     }:
-
         return code
 
     return normalize_department(
@@ -84,7 +95,7 @@ def resolve_department_code(department):
 
 
 # ============================================================
-# RESOLVE SAP MODULE CODE
+# SAP MODULE CODE
 # ============================================================
 
 def resolve_module_code(module):
@@ -93,19 +104,12 @@ def resolve_module_code(module):
         return ""
 
     recognized = {
-
         code
 
         for code in (
-
             normalize_sap_module(
-                getattr(
-                    module,
-                    "name",
-                    None,
-                )
+                getattr(module, "name", None)
             ),
-
             normalize_sap_module(
                 getattr(
                     module,
@@ -120,9 +124,7 @@ def resolve_module_code(module):
 
     return (
         next(iter(recognized))
-
         if len(recognized) == 1
-
         else ""
     )
 
@@ -143,59 +145,43 @@ def unique_services(service_names):
 
         key = normalize(name)
 
-        if (
-            not key
-            or key == "UNCLASSIFIED"
-        ):
-
+        if not key or key == "UNCLASSIFIED":
             continue
 
         if key not in services:
-
             services[key] = name
 
-    return list(
-        services.values()
-    )
+    return list(services.values())
 
 
 # ============================================================
-# ACTIVE SERVICE CATALOG QUERY
+# ACTIVE SERVICE QUERY
 # ============================================================
 
 def active_service_query(db: Session):
 
     return (
-
         db.query(ServiceCatalog)
-
         .join(
             Department,
-
             Department.id
             == ServiceCatalog.department_id,
         )
-
         .outerjoin(
             SubDepartment,
-
             SubDepartment.id
             == ServiceCatalog.sub_department_id,
         )
-
         .filter(
-
             ServiceCatalog.is_active.is_(True),
 
             Department.is_active.is_(True),
 
             or_(
-
                 ServiceCatalog.sub_department_id.is_(None),
 
                 (
                     SubDepartment.is_active.is_(True)
-
                     & (
                         SubDepartment.department_id
                         == ServiceCatalog.department_id
@@ -207,7 +193,7 @@ def active_service_query(db: Session):
 
 
 # ============================================================
-# GET SERVICE CATALOG BY DEPARTMENT AND MODULE
+# GET DEPARTMENT / SAP MODULE SERVICES
 # ============================================================
 
 def get_catalog_services(
@@ -221,11 +207,7 @@ def get_catalog_services(
         department_id,
     )
 
-    if (
-        not department
-        or not department.is_active
-    ):
-
+    if not department or not department.is_active:
         return []
 
     department_code = resolve_department_code(
@@ -233,10 +215,6 @@ def get_catalog_services(
     )
 
     sap_module = None
-
-    # ========================================================
-    # SAP MODULE VALIDATION
-    # ========================================================
 
     if department_code == "SAP":
 
@@ -250,12 +228,9 @@ def get_catalog_services(
 
         if (
             not module
-
             or not module.is_active
-
             or module.department_id != department_id
         ):
-
             return []
 
         sap_module = resolve_module_code(
@@ -269,42 +244,26 @@ def get_catalog_services(
 
         return []
 
-    # ========================================================
-    # EXISTING DEPARTMENT DEFAULT SERVICES
-    # ========================================================
-
     default_services = get_department_services(
         department_code,
         sap_module,
     )
 
-    # ========================================================
-    # ADMIN SERVICE CATALOG RECORDS
-    # ========================================================
-
     records = (
-
         db.query(ServiceCatalog)
-
         .filter(
-
-            ServiceCatalog.department_id
-            == department_id,
+            ServiceCatalog.department_id == department_id,
 
             ServiceCatalog.sub_department_id
             == sub_department_id,
         )
-
         .order_by(
             ServiceCatalog.id.asc()
         )
-
         .all()
     )
 
     services = {}
-
-    # Add existing default services.
 
     for service_name in default_services:
 
@@ -314,17 +273,10 @@ def get_catalog_services(
 
         key = normalize(name)
 
-        if (
-            not key
-            or key == "UNCLASSIFIED"
-        ):
-
+        if not key or key == "UNCLASSIFIED":
             continue
 
         services[key] = name
-
-    # Apply admin-created service catalog records.
-    # Inactive records remove matching default services.
 
     for record in records:
 
@@ -334,11 +286,7 @@ def get_catalog_services(
 
         key = normalize(name)
 
-        if (
-            not key
-            or key == "UNCLASSIFIED"
-        ):
-
+        if not key or key == "UNCLASSIFIED":
             continue
 
         if record.is_active:
@@ -352,9 +300,7 @@ def get_catalog_services(
                 None,
             )
 
-    return list(
-        services.values()
-    )
+    return list(services.values())
 
 
 # ============================================================
@@ -371,11 +317,7 @@ def get_department_catalog(
         department_id,
     )
 
-    if (
-        not department
-        or not department.is_active
-    ):
-
+    if not department or not department.is_active:
         return []
 
     department_code = resolve_department_code(
@@ -387,21 +329,16 @@ def get_department_catalog(
     if department_code == "SAP":
 
         modules = (
-
             db.query(SubDepartment)
-
             .filter(
-
                 SubDepartment.department_id
                 == department_id,
 
                 SubDepartment.is_active.is_(True),
             )
-
             .order_by(
                 SubDepartment.id.asc()
             )
-
             .all()
         )
 
@@ -415,11 +352,8 @@ def get_department_catalog(
                 continue
 
             module_services = get_catalog_services(
-
                 db=db,
-
                 department_id=department_id,
-
                 sub_department_id=module.id,
             )
 
@@ -430,13 +364,9 @@ def get_department_catalog(
     else:
 
         services.extend(
-
             get_catalog_services(
-
                 db=db,
-
                 department_id=department_id,
-
                 sub_department_id=None,
             )
         )
@@ -447,7 +377,7 @@ def get_department_catalog(
 
 
 # ============================================================
-# GET ALL SERVICES FROM ALL DEPARTMENTS
+# GET ALL DEPARTMENT SERVICES
 # ============================================================
 
 def get_all_catalog_services(
@@ -455,17 +385,13 @@ def get_all_catalog_services(
 ):
 
     departments = (
-
         db.query(Department)
-
         .filter(
             Department.is_active.is_(True)
         )
-
         .order_by(
             Department.id.asc()
         )
-
         .all()
     )
 
@@ -474,9 +400,7 @@ def get_all_catalog_services(
     for department in departments:
 
         department_services = get_department_catalog(
-
             db=db,
-
             department_id=department.id,
         )
 
@@ -490,7 +414,7 @@ def get_all_catalog_services(
 
 
 # ============================================================
-# GET SINGLE ACTIVE CATALOG SERVICE
+# GET SINGLE SERVICE
 # ============================================================
 
 def get_catalog_service(
@@ -505,58 +429,40 @@ def get_catalog_service(
 
     key = normalize(category)
 
-    if (
-        not key
-        or key == "UNCLASSIFIED"
-    ):
-
+    if not key or key == "UNCLASSIFIED":
         return None
 
     available = get_catalog_services(
-
         db,
-
         department_id,
-
         sub_department_id,
     )
 
     available_keys = {
         normalize(name)
-
         for name in available
     }
 
     if key not in available_keys:
-
         return None
 
     records = (
-
         db.query(ServiceCatalog)
-
         .filter(
-
-            ServiceCatalog.department_id
-            == department_id,
+            ServiceCatalog.department_id == department_id,
 
             ServiceCatalog.sub_department_id
             == sub_department_id,
         )
-
         .order_by(
             ServiceCatalog.id.asc()
         )
-
         .all()
     )
 
     matches = [
-
         record
-
         for record in records
-
         if normalize(record.service_name) == key
     ]
 
@@ -564,14 +470,13 @@ def get_catalog_service(
         not matches
         or not matches[-1].is_active
     ):
-
         return None
 
     return matches[-1]
 
 
 # ============================================================
-# CHECK SERVICE AVAILABILITY
+# VALIDATE CATEGORY
 # ============================================================
 
 def is_catalog_service_available(
@@ -582,75 +487,50 @@ def is_catalog_service_available(
 ):
 
     if not category:
-
         return False
 
     category_key = normalize(category)
 
     if not category_key:
-
         return False
 
     if category_key == "UNCLASSIFIED":
-
         return False
 
     services = get_catalog_services(
-
         db=db,
-
         department_id=department_id,
-
         sub_department_id=sub_department_id,
     )
 
     return any(
-
-        normalize(service_name)
-        == category_key
-
+        normalize(service_name) == category_key
         for service_name in services
     )
 
-
-# ============================================================
-# NORMALIZE CATEGORY SELECTION
-# ============================================================
 
 def canonical_category(
     categories,
     category,
 ):
-    """
-    Return the exact active catalog name
-    for the normalized category selection.
-    """
 
     key = normalize(category)
 
-    if (
-        not key
-        or key == "UNCLASSIFIED"
-    ):
-
+    if not key or key == "UNCLASSIFIED":
         return None
 
     return next(
-
         (
             name
-
             for name in categories or []
-
             if normalize(name) == key
         ),
-
         None,
     )
 
 
 # ============================================================
-# GET TICKET CONFIGURATION VALUE
+# GET TICKET CONFIGURATION
 # ============================================================
 
 def get_ticket_configuration(
@@ -660,29 +540,24 @@ def get_ticket_configuration(
 ):
 
     configuration = (
-
         db.query(TicketConfiguration)
-
         .filter(
-
             TicketConfiguration.config_key
             == config_key,
 
             TicketConfiguration.is_active.is_(True),
         )
-
         .first()
     )
 
     if not configuration:
-
         return default
 
     return configuration.config_value
 
 
 # ============================================================
-# RESOLVE EMAIL SERVICE CATEGORY
+# EMAIL SERVICE CLASSIFICATION
 # ============================================================
 
 def resolve_email_service(
@@ -693,11 +568,7 @@ def resolve_email_service(
     legacy_category: str | None = None,
 ):
 
-    if (
-        not department
-        or not department.is_active
-    ):
-
+    if not department or not department.is_active:
         return "Unclassified", None
 
     department_code = resolve_department_code(
@@ -714,24 +585,16 @@ def resolve_email_service(
 
     candidates = []
 
-    # ========================================================
-    # SAP EMAIL CLASSIFICATION
-    # ========================================================
-
     if department_code == "SAP":
 
         modules = (
-
             db.query(SubDepartment)
-
             .filter(
-
                 SubDepartment.department_id
                 == department.id,
 
                 SubDepartment.is_active.is_(True),
             )
-
             .all()
         )
 
@@ -742,15 +605,11 @@ def resolve_email_service(
             )
 
             if not module_code:
-
                 continue
 
             services = get_catalog_services(
-
                 db=db,
-
                 department_id=department.id,
-
                 sub_department_id=module.id,
             )
 
@@ -763,18 +622,11 @@ def resolve_email_service(
                     )
                 )
 
-    # ========================================================
-    # IT / HR EMAIL CLASSIFICATION
-    # ========================================================
-
     else:
 
         services = get_catalog_services(
-
             db=db,
-
             department_id=department.id,
-
             sub_department_id=None,
         )
 
@@ -793,28 +645,19 @@ def resolve_email_service(
 
         name = normalize(service_name)
 
-        if (
-            not name
-            or name == "UNCLASSIFIED"
-        ):
-
+        if not name or name == "UNCLASSIFIED":
             continue
 
         name_matched = bool(
-
             re.search(
-
                 r"(?<!\w)"
                 + re.escape(name)
                 + r"(?!\w)",
-
                 content,
             )
         )
 
-        legacy_matched = (
-            legacy_key == name
-        )
+        legacy_matched = legacy_key == name
 
         if name_matched or legacy_matched:
 
@@ -826,20 +669,14 @@ def resolve_email_service(
                 module_id,
             )
 
-    # Avoid classifying ambiguous emails
-    # to the wrong SAP module.
-
     if len(matches) != 1:
-
         return "Unclassified", None
 
-    return next(
-        iter(matches.values())
-    )
+    return next(iter(matches.values()))
 
 
 # ============================================================
-# GET APPLICABLE SLA POLICY
+# SELECT APPLICABLE SLA POLICY
 # ============================================================
 
 def get_applicable_sla(
@@ -851,69 +688,51 @@ def get_applicable_sla(
 ):
 
     service = get_catalog_service(
-
         db=db,
-
         department_id=department_id,
-
         sub_department_id=sub_department_id,
-
         category=category,
     )
 
     scopes = []
 
-    # ========================================================
-    # PRIORITY 1 - SERVICE-SPECIFIC SLA
-    # ========================================================
+    # Service-specific
 
     if service:
 
         scopes.append(
             (
                 service.department_id,
-
                 service.sub_department_id,
-
                 service.id,
             )
         )
 
-    # ========================================================
-    # PRIORITY 2 - SAP MODULE-SPECIFIC SLA
-    # ========================================================
+    # SAP module-specific
 
     if department_id and sub_department_id:
 
         scopes.append(
             (
                 department_id,
-
                 sub_department_id,
-
                 None,
             )
         )
 
-    # ========================================================
-    # PRIORITY 3 - DEPARTMENT-SPECIFIC SLA
-    # ========================================================
+    # Department-specific
 
     if department_id:
 
         scopes.append(
             (
                 department_id,
-
                 None,
-
                 None,
             )
         )
 
-    # ========================================================
-    # PRIORITY 4 - GLOBAL SLA
-    # ========================================================
+    # Global SLA
 
     scopes.append(
         (
@@ -923,18 +742,11 @@ def get_applicable_sla(
         )
     )
 
-    # ========================================================
-    # SELECT FIRST MATCHING ACTIVE SLA POLICY
-    # ========================================================
-
     for dept_id, module_id, service_id in scopes:
 
         policy = (
-
             db.query(SLAPolicy)
-
             .filter(
-
                 SLAPolicy.is_active.is_(True),
 
                 SLAPolicy.priority == priority,
@@ -945,23 +757,20 @@ def get_applicable_sla(
 
                 SLAPolicy.service_id == service_id,
             )
-
             .order_by(
                 SLAPolicy.id.desc()
             )
-
             .first()
         )
 
         if policy:
-
             return policy
 
     return None
 
 
 # ============================================================
-# CALCULATE SLA RESOLUTION DEADLINE
+# CALCULATE SLA DEADLINE
 # ============================================================
 
 def calculate_catalog_deadline(
@@ -979,23 +788,14 @@ def calculate_catalog_deadline(
     )
 
     policy = get_applicable_sla(
-
         db=db,
-
         priority=priority,
-
         department_id=department_id,
-
         sub_department_id=sub_department_id,
-
         category=category,
     )
 
-    # Admin-configured policy takes precedence.
-    # Default SLA is used only when no policy exists.
-
     minutes = (
-
         policy.resolution_minutes
 
         if policy
@@ -1006,13 +806,21 @@ def calculate_catalog_deadline(
         )
     )
 
-    return start + timedelta(
-        minutes=minutes
+    return add_seconds(
+        start,
+        minutes * 60,
+        {
+            "business_hours_only": bool(
+                policy
+                and policy.business_hours_only
+            ),
+            "calendar": calendar_config(),
+        },
     )
 
 
 # ============================================================
-# NORMALIZE ESCALATION TEXT
+# NORMALIZE TEXT
 # ============================================================
 
 def escalation_text(value):
@@ -1023,7 +831,7 @@ def escalation_text(value):
 
 
 # ============================================================
-# NORMALIZE SLA TIMESTAMPS
+# NORMALIZE TIMESTAMP
 # ============================================================
 
 def escalation_datetime(value):
@@ -1043,48 +851,45 @@ def escalation_datetime(value):
 
 
 # ============================================================
-# GET MANAGER ESCALATION RULES
+# GET ACTIVE ESCALATION RULES
 # ============================================================
 
 def get_manager_escalation_rules(
     db: Session,
-    department_id: int,
+    department_id: int | None,
 ):
 
-    if not department_id:
-
-        return []
-
-    return (
-
+    query = (
         db.query(EscalationRule)
-
         .filter(
+            EscalationRule.is_active.is_(True)
+        )
+    )
 
-            EscalationRule.is_active.is_(True),
+    # None means admin can fetch all department rules.
 
+    if department_id is not None:
+
+        query = query.filter(
             or_(
-
                 EscalationRule.department_id.is_(None),
 
                 EscalationRule.department_id
                 == department_id,
-            ),
+            )
         )
 
-        .order_by(
-
+    return (
+        query.order_by(
             EscalationRule.escalation_level.desc(),
-
             EscalationRule.id.desc(),
         )
-
         .all()
     )
 
 
 # ============================================================
-# CALCULATE TICKET SLA PROGRESS
+# GET CURRENT SLA PROGRESS
 # ============================================================
 
 def calculate_ticket_sla_progress(
@@ -1093,88 +898,18 @@ def calculate_ticket_sla_progress(
 ):
 
     now = escalation_datetime(
-
         current_time
-
         or datetime.now(timezone.utc)
     )
 
-    # For legacy tickets with no SLA start,
-    # use the creation timestamp.
-
-    created = escalation_datetime(
-
-        getattr(
-            ticket,
-            "sla_started_at",
-            None,
-        )
-
-        or ticket.created_at
+    return clock_progress(
+        ticket,
+        now,
     )
-
-    deadline = escalation_datetime(
-        ticket.sla_deadline
-    )
-
-    if deadline is None:
-
-        return None
-
-    percentage = None
-
-    if created is not None:
-
-        duration = (
-            deadline - created
-        ).total_seconds()
-
-        if duration > 0:
-
-            elapsed = max(
-
-                0,
-
-                (
-                    now - created
-                ).total_seconds(),
-            )
-
-            percentage = (
-                elapsed
-                / duration
-                * 100
-            )
-
-    overdue_minutes = max(
-
-        0,
-
-        int(
-            (
-                now - deadline
-            ).total_seconds() // 60
-        ),
-    )
-
-    return {
-
-        "created_at": created,
-
-        "sla_deadline": deadline,
-
-        "sla_percentage": percentage,
-
-        "sla_breached": (
-            now >= deadline
-        ),
-
-        "overdue_minutes": overdue_minutes,
-    }
 
 
 # ============================================================
-# CHECK ESCALATION RULE APPLICABILITY
+# VALIDATE APPLICABLE ESCALATION RULE
 # ============================================================
 
 def escalation_rule_matches_ticket(
@@ -1183,11 +918,9 @@ def escalation_rule_matches_ticket(
 ):
 
     return (
-
         rule.is_active
 
         and (
-
             rule.department_id is None
 
             or rule.department_id
@@ -1195,7 +928,6 @@ def escalation_rule_matches_ticket(
         )
 
         and (
-
             rule.sub_department_id is None
 
             or rule.sub_department_id
@@ -1203,7 +935,6 @@ def escalation_rule_matches_ticket(
         )
 
         and (
-
             rule.priority is None
 
             or escalation_text(rule.priority)
@@ -1221,84 +952,10 @@ def evaluate_escalation_rule(
     progress,
 ):
 
-    if progress is None:
-
-        return None
-
-    trigger = escalation_text(
-        rule.trigger_type
+    return evaluate_trigger(
+        rule,
+        progress,
     )
-
-    deadline = progress[
-        "sla_deadline"
-    ]
-
-    created = progress[
-        "created_at"
-    ]
-
-    # ========================================================
-    # SLA BREACH TRIGGER
-    # ========================================================
-
-    if (
-
-        trigger == "sla_breach"
-
-        and progress["sla_breached"]
-    ):
-
-        return {
-
-            "escalation_reason": "SLA Breached",
-
-            "escalated_at": deadline,
-        }
-
-    # ========================================================
-    # SLA PERCENTAGE TRIGGER
-    # ========================================================
-
-    if trigger == "sla_percentage":
-
-        threshold = rule.trigger_percentage
-
-        percentage = progress[
-            "sla_percentage"
-        ]
-
-        if (
-
-            threshold is not None
-
-            and 1 <= threshold <= 100
-
-            and percentage is not None
-
-            and percentage >= threshold
-        ):
-
-            escalated_at = (
-
-                created
-
-                + (
-                    deadline - created
-                ) * (
-                    threshold / 100
-                )
-            )
-
-            return {
-
-                "escalation_reason": (
-                    f"SLA {threshold}% Consumed"
-                ),
-
-                "escalated_at": escalated_at,
-            }
-
-    return None
 
 
 # ============================================================
@@ -1308,38 +965,22 @@ def evaluate_escalation_rule(
 def escalation_rule_rank(rule):
 
     return (
-
         rule.escalation_level or 0,
-
         rule.sub_department_id is not None,
-
         rule.department_id is not None,
-
         rule.priority is not None,
-
         rule.id,
     )
 
 
 # ============================================================
-# SELECT EFFECTIVE ESCALATION RULES
+# SELECT ONE EFFECTIVE RULE PER LEVEL
 # ============================================================
 
 def effective_escalation_rules(
     ticket,
     rules,
 ):
-    """
-    Select one effective rule per escalation level.
-
-    Preference:
-    1. SAP module-specific.
-    2. Department-specific.
-    3. Priority-specific.
-    4. Global.
-
-    The latest ID breaks an exact-scope tie.
-    """
 
     selected = {}
 
@@ -1355,7 +996,6 @@ def effective_escalation_rules(
             )
 
             if (
-
                 previous is None
 
                 or escalation_rule_rank(rule)
@@ -1367,15 +1007,13 @@ def effective_escalation_rules(
                 ] = rule
 
     return [
-
         selected[level]
-
         for level in sorted(selected)
     ]
 
 
 # ============================================================
-# RESTART SLA FOR GENUINELY REOPENED TICKETS
+# RESTART SLA FOR REOPENED TICKETS
 # ============================================================
 
 def restart_ticket_sla(
@@ -1385,31 +1023,24 @@ def restart_ticket_sla(
 ):
 
     start = escalation_datetime(
-
         start
-
         or datetime.now(timezone.utc)
     )
+
+    from sla_lifecycle import clear_clock
+
+    clear_clock(ticket)
 
     ticket.sla_started_at = start
 
     ticket.sla_deadline = calculate_catalog_deadline(
-
         db,
-
         ticket.priority,
-
         ticket.department_id,
-
         ticket.sub_department_id,
-
         ticket.category,
-
         start,
     )
-
-    # Existing escalation delivery records remain.
-    # The new cycle start allows valid new escalations.
 
 
 # ============================================================
@@ -1423,54 +1054,43 @@ def get_ticket_escalation(
     recipient_roles=None,
 ):
 
-    # Do not show completed tickets
-    # as currently escalated.
-
     if escalation_text(ticket.status) in (
         TERMINAL_TICKET_STATUSES
     ):
-
         return None
 
     progress = calculate_ticket_sla_progress(
-
         ticket,
-
         current_time,
     )
 
     if progress is None:
-
         return None
 
     matches = []
-
-    # ========================================================
-    # CHECK ALL EFFECTIVE ESCALATION LEVELS
-    # ========================================================
 
     for rule in effective_escalation_rules(
         ticket,
         rules,
     ):
 
-        # Optional recipient filtering
-        # for role-based dashboards.
+        recipient_role = escalation_recipient_role(
+            rule.escalation_level
+        )
+
+        if not recipient_role:
+            continue
 
         if (
-
             recipient_roles is not None
 
-            and rule.escalate_to_role
+            and recipient_role
             not in recipient_roles
         ):
-
             continue
 
         result = evaluate_escalation_rule(
-
             rule,
-
             progress,
         )
 
@@ -1484,15 +1104,12 @@ def get_ticket_escalation(
             )
 
     if not matches:
-
         return None
 
-    # Display highest applicable escalation level.
+    # Highest applicable escalation level
 
     rule, result = max(
-
         matches,
-
         key=lambda item: escalation_rule_rank(
             item[0]
         ),
@@ -1503,13 +1120,11 @@ def get_ticket_escalation(
     ]
 
     return {
-
         "is_escalated": True,
 
         "escalation_rule_id": rule.id,
 
-        "escalation_rule_name":
-            rule.rule_name,
+        "escalation_rule_name": rule.rule_name,
 
         "escalation_type": "Automatic",
 
@@ -1517,77 +1132,70 @@ def get_ticket_escalation(
             f"L{rule.escalation_level}"
         ),
 
-        "escalate_to_role":
-            rule.escalate_to_role,
+        # Strict notification recipient
 
-        "trigger_type":
-            rule.trigger_type,
+        "escalate_to_role": escalation_recipient_role(
+            rule.escalation_level
+        ),
 
-        "trigger_percentage":
-            rule.trigger_percentage,
+        "configured_escalate_to_role": (
+            rule.escalate_to_role
+        ),
+
+        "trigger_type": rule.trigger_type,
+
+        "trigger_percentage": rule.trigger_percentage,
+
+        "trigger_minutes": rule.trigger_minutes,
 
         **result,
 
-        "sla_deadline":
-            progress["sla_deadline"],
+        "sla_deadline": progress["sla_deadline"],
 
-        "sla_breached":
-            progress["sla_breached"],
+        "sla_status": progress["sla_status"],
+
+        "response_sla_status": progress["response_sla_status"],
+
+        "sla_breached": progress["sla_breached"],
 
         "sla_percentage": (
-
-            round(
-                percentage,
-                2,
-            )
-
+            round(percentage, 2)
             if percentage is not None
-
             else None
         ),
 
-        "overdue_minutes":
-            progress["overdue_minutes"],
+        "overdue_minutes": progress["overdue_minutes"],
 
-        "email_notification":
-            rule.email_notification,
+        "email_notification": rule.email_notification,
 
-        "in_app_notification":
-            rule.in_app_notification,
+        "in_app_notification": rule.in_app_notification,
     }
 
 
 # ============================================================
-# EMPTY MANAGER ESCALATION RESPONSE
+# EMPTY ESCALATION RESPONSE
 # ============================================================
 
 def empty_manager_escalation():
 
     return {
-
         "escalated": 0,
 
         "escalated_tickets": [],
 
         "escalation_summary": {
-
             "total": 0,
-
             "sla_breached": 0,
-
             "critical": 0,
-
             "high": 0,
-
             "medium": 0,
-
             "low": 0,
         },
     }
 
 
 # ============================================================
-# GET MANAGER ESCALATION DASHBOARD DATA
+# MANAGER AND ADMIN ESCALATION DASHBOARD
 # ============================================================
 
 def get_manager_escalation_data(
@@ -1599,19 +1207,21 @@ def get_manager_escalation_data(
 
     response = empty_manager_escalation()
 
-    # ========================================================
-    # VALIDATE MANAGER ROLE
-    # ========================================================
+    role = escalation_text(user.role)
 
     if (
-
-        escalation_text(user.role) != "manager"
+        role not in {
+            "manager",
+            "admin",
+        }
 
         or not user.is_active
 
-        or not user.department_id
+        or (
+            role == "manager"
+            and not user.department_id
+        )
     ):
-
         return response
 
     now = datetime.now(
@@ -1619,10 +1229,11 @@ def get_manager_escalation_data(
     )
 
     rules = get_manager_escalation_rules(
-
         db,
 
-        user.department_id,
+        None
+        if role == "admin"
+        else user.department_id,
     )
 
     rows = response[
@@ -1631,65 +1242,49 @@ def get_manager_escalation_data(
 
     seen = set()
 
-    # ========================================================
-    # PROCESS DEPARTMENT TICKETS
-    # ========================================================
-
     for ticket in tickets:
 
+        # Manager department restriction.
+        # Admin can access all departments.
+
         if (
+            role == "manager"
 
-            ticket.department_id
+            and ticket.department_id
             != user.department_id
-
-            or ticket.id in seen
         ):
-
             continue
 
-        # ====================================================
-        # SAP MODULE ACCESS VALIDATION
-        # ====================================================
+        if ticket.id in seen:
+            continue
+
+        # SAP module restriction for managers
 
         if (
+            role == "manager"
 
-            user.sub_department_id is not None
+            and user.sub_department_id is not None
 
             and ticket.sub_department_id
             != user.sub_department_id
         ):
-
             continue
 
-        # ====================================================
-        # MANAGER ESCALATION LEVELS
-        # ====================================================
+        # Admin and manager dashboard can monitor
+        # all escalation levels in their permitted scope.
+        # Notification recipients remain strictly restricted.
 
         escalation = get_ticket_escalation(
-
             ticket,
-
             rules,
-
             now,
-
-            {
-                "manager",
-                "admin_manager",
-            },
+            None,
         )
 
         if escalation is None:
-
             continue
 
-        seen.add(
-            ticket.id
-        )
-
-        # ====================================================
-        # SERIALIZE ESCALATED TICKET
-        # ====================================================
+        seen.add(ticket.id)
 
         data = dict(
             serializer(
@@ -1699,50 +1294,35 @@ def get_manager_escalation_data(
         )
 
         agent = (
-
             data.get("agent_name")
-
             or data.get("assigned_to_name")
-
             or "Unassigned"
         )
 
         data.update({
-
             "id": ticket.id,
 
-            "ticket_number":
-                ticket.ticket_number,
+            "ticket_number": ticket.ticket_number,
 
-            "subject":
-                ticket.subject,
+            "subject": ticket.subject,
 
-            "requester_name":
-                ticket.requester_name,
+            "requester_name": ticket.requester_name,
 
-            "department_id":
-                ticket.department_id,
+            "department_id": ticket.department_id,
 
-            "sub_department_id":
-                ticket.sub_department_id,
+            "sub_department_id": ticket.sub_department_id,
 
-            "assigned_to":
-                ticket.assigned_to,
+            "assigned_to": ticket.assigned_to,
 
-            "assigned_to_name":
-                agent,
+            "assigned_to_name": agent,
 
-            "agent_name":
-                agent,
+            "agent_name": agent,
 
-            "priority":
-                ticket.priority,
+            "priority": ticket.priority,
 
-            "status":
-                ticket.status,
+            "status": ticket.status,
 
-            "category":
-                ticket.category,
+            "category": ticket.category,
         })
 
         data.update(
@@ -1751,28 +1331,17 @@ def get_manager_escalation_data(
 
         rows.append(data)
 
-    # ========================================================
-    # PRIORITY ORDER
-    # ========================================================
+    # Priority-based ordering
 
     priority_order = {
-
         "critical": 0,
-
         "high": 1,
-
         "medium": 2,
-
         "low": 3,
     }
 
-    # Breached tickets first.
-    # Then priority and SLA deadline.
-
     rows.sort(
-
         key=lambda item: (
-
             not item["sla_breached"],
 
             priority_order.get(
@@ -1785,10 +1354,6 @@ def get_manager_escalation_data(
             item["id"],
         )
     )
-
-    # ========================================================
-    # CALCULATE ESCALATION SUMMARY COUNTERS
-    # ========================================================
 
     summary = response[
         "escalation_summary"

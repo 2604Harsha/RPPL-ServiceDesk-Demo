@@ -52,6 +52,12 @@ import ITDashboard from "./pages/ITDashboard";
 import HRDashboard from "./pages/HRDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
+import AgentEscalatedTickets from "./pages/AgentEscalatedTickets";
+import AgentSLAAlerts from "./pages/AgentSLAAlerts";
+import AgentActivityHistory from "./pages/AgentActivityHistory";
+import AgentKnowledgeBase from "./pages/AgentKnowledgeBase";
+import ResolutionTemplates from "./pages/ResolutionTemplates";
+import AgentAnnouncements from "./pages/AgentAnnouncements";
 import AgentProfile from "./pages/AgentProfile";
 
 import CreateTicket from "./pages/CreateTicket";
@@ -512,6 +518,8 @@ function AppLayout({ user, logout }) {
 
   const isEmployee = role === "employee";
 
+  const isAdmin = role === "admin";
+
   const isAgent = role === "agent";
 
   const isManager =
@@ -523,11 +531,11 @@ function AppLayout({ user, logout }) {
 
      AGENT   - ENABLED
      MANAGER - ENABLED
-     ADMIN   - DISABLED
+     ADMIN   - ENABLED
   ===================================== */
 
   const showStaffNotifications =
-    isAgent || isManager;
+    isAdmin || isAgent || isManager;
 
   /* SIDEBAR TOGGLE */
 
@@ -722,7 +730,7 @@ function AppLayout({ user, logout }) {
               />
             )}
 
-            {/* AGENT AND MANAGER NOTIFICATION BELL */}
+            {/* ADMIN, MANAGER AND AGENT NOTIFICATION BELL */}
 
             {showStaffNotifications && (
               <StaffNotificationBell
@@ -829,6 +837,16 @@ function ITAssetsRoute({ user }) {
 function StaffDashboard({ user }) {
   const [searchParams] = useSearchParams();
   const dashboardView = searchParams.get("view");
+
+  // An agent can review their OWN escalated tickets here. The separate
+  // Current SLA and Escalation operations pages remain manager/admin only.
+  if (
+    dashboardView === "escalated" &&
+    user?.is_active !== false &&
+    String(user?.role || "").trim().toLowerCase() === "agent"
+  ) {
+    return <AgentEscalatedTickets key={user.id} user={user} />;
+  }
 
   // Protect older dashboard URLs as well as the new dedicated pages.
   if (
@@ -1176,6 +1194,19 @@ export default function App() {
             <>
 
               <Route
+                path="/agent/sla-alerts"
+                element={<AgentSLAAlerts key={user.id} user={user} />}
+              />
+
+              <Route
+                path="/agent/activity-history"
+                element={<AgentActivityHistory key={user.id} user={user} />}
+              />
+              <Route path="/agent/knowledge-base" element={<AgentKnowledgeBase key={user.id} user={user} />} />
+              <Route path="/agent/resolution-templates" element={<ResolutionTemplates key={user.id} user={user} />} />
+              <Route path="/agent/announcements" element={<AgentAnnouncements key={user.id} user={user} />} />
+
+              <Route
                 path="/tickets"
                 element={
                   <Tickets user={user} />
@@ -1345,6 +1376,7 @@ export default function App() {
               <Route path="/admin/sla-configuration" element={<SLAConfiguration />} />
               <Route path="/admin/escalation-rules" element={<EscalationRules />} />
               <Route path="/admin/knowledge-base" element={<KnowledgeBase />} />
+              <Route path="/admin/resolution-templates" element={<ResolutionTemplates key={user.id} user={user} admin />} />
               <Route path="/admin/announcements" element={<Announcements />} />
             </>
           )}

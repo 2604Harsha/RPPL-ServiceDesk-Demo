@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from sqlalchemy import (
     Column,
     LargeBinary,
+    Float,
     Integer,
     String,
     Text,
@@ -133,6 +134,13 @@ class User(Base):
     )
 
     designation = Column(String(100))
+
+    # Optional employee profile information
+    mobile_number = Column(String(30), nullable=True)
+    project_name = Column(String(150), nullable=True)
+    site_location = Column(String(150), nullable=True)
+    reporting_manager = Column(String(150), nullable=True)
+    employment_type = Column(String(50), nullable=True)
 
     role = Column(
         String(50),
@@ -306,9 +314,13 @@ class Ticket(Base):
         nullable=True,
     )
 
-    sla_deadline = Column(
-        DateTime(timezone=True)
-    )
+    sla_deadline = Column(DateTime(timezone=True))
+    sla_clock_policy = Column(JSON, nullable=True)
+    sla_clock_elapsed_seconds = Column(Float, nullable=True)
+    sla_clock_updated_at = Column(DateTime(timezone=True), nullable=True)
+    sla_clock_running = Column(Boolean, nullable=True)
+    sla_first_response_at = Column(DateTime(timezone=True), nullable=True)
+    sla_response_elapsed_seconds = Column(Float, nullable=True)
 
 
 # ============================================================
@@ -1009,6 +1021,8 @@ class EscalationRule(Base):
         nullable=True,
     )
 
+    trigger_minutes = Column(Integer, nullable=True)
+
     # agent / manager / admin / admin_manager
 
     escalate_to_role = Column(
@@ -1414,7 +1428,6 @@ class TicketAttachment(Base):
             name="ck_ticket_attachment_positive_size",
         ),
     )
-
 
 # ============================================================
 # ESCALATION DELIVERY HISTORY - NEW MODEL

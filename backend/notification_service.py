@@ -12,7 +12,7 @@ from models import (
 
 
 # ============================================================
-# NOTIFICATION EVENT CONFIGURATION
+# NOTIFICATION EVENTS
 # ============================================================
 
 EVENTS = {
@@ -20,52 +20,40 @@ EVENTS = {
         "Approval Required",
         "A new ticket requires your approval.",
     ),
-
     "TICKET_APPROVED": (
         "Ticket Approved",
         "Your ticket has been approved by the department manager.",
     ),
-
     "TICKET_REJECTED": (
         "Ticket Rejected",
         "Your ticket has been rejected by the department manager.",
     ),
-
     "TICKET_ASSIGNED": (
         "New Ticket Assigned",
         "A ticket has been assigned to you.",
     ),
-
     "TICKET_IN_PROGRESS": (
         "Ticket In Progress",
         "Work has started on the ticket.",
     ),
-
     "TICKET_PENDING_USER": (
         "Pending User",
         "The ticket is waiting for information from the requester.",
     ),
-
     "TICKET_ON_HOLD": (
         "Ticket On Hold",
         "The ticket has been placed on hold.",
     ),
-
     "TICKET_RESOLVED": (
         "Ticket Resolved",
         "Your ticket has been resolved. Please review the resolution.",
     ),
-
     "TICKET_REOPENED": (
         "Ticket Reopened",
         "A previously resolved ticket has been reopened.",
     ),
 }
 
-
-# ============================================================
-# TICKET STATUS EVENT MAPPING
-# ============================================================
 
 STATUS_EVENTS = {
     "In Progress": "TICKET_IN_PROGRESS",
@@ -76,10 +64,6 @@ STATUS_EVENTS = {
 }
 
 
-# ============================================================
-# MANAGER NOTIFICATION EVENTS
-# ============================================================
-
 MANAGER_EVENTS = {
     "APPROVAL_REQUIRED",
     "TICKET_IN_PROGRESS",
@@ -88,14 +72,21 @@ MANAGER_EVENTS = {
 }
 
 
-# ============================================================
-# EMPLOYEE NOTIFICATION EVENTS
-# ============================================================
-
 EMPLOYEE_EVENTS = {
     "TICKET_APPROVED",
     "TICKET_REJECTED",
     "TICKET_RESOLVED",
+}
+
+
+# ============================================================
+# STRICT SLA ESCALATION RECIPIENTS
+# ============================================================
+
+ESCALATION_NOTIFICATION_ROLES = {
+    1: {"agent"},
+    2: {"manager"},
+    3: {"admin", "manager"},
 }
 
 
@@ -107,6 +98,7 @@ def get_manager_ids(
     db: Session,
     ticket: Ticket,
 ):
+
     if not ticket.department_id:
         return []
 
@@ -142,6 +134,7 @@ def get_employee_ids(
     db: Session,
     ticket: Ticket,
 ):
+
     if not ticket.requester_id:
         return []
 
@@ -169,6 +162,7 @@ def get_agent_ids(
     db: Session,
     ticket: Ticket,
 ):
+
     if not ticket.assigned_to:
         return []
 
@@ -186,11 +180,10 @@ def get_agent_ids(
     if not agent:
         return []
 
-    # SAP module validation
-
     if (
         ticket.sub_department_id is not None
-        and agent.sub_department_id != ticket.sub_department_id
+        and agent.sub_department_id
+        != ticket.sub_department_id
     ):
         return []
 
@@ -198,7 +191,7 @@ def get_agent_ids(
 
 
 # ============================================================
-# GET NOTIFICATION RECIPIENTS
+# GET NORMAL NOTIFICATION RECIPIENTS
 # ============================================================
 
 def get_notification_recipients(
@@ -206,24 +199,29 @@ def get_notification_recipients(
     ticket: Ticket,
     event: str,
 ):
+
     recipient_ids = set()
 
     if event in MANAGER_EVENTS:
+
         recipient_ids.update(
             get_manager_ids(db, ticket)
         )
 
     elif event in EMPLOYEE_EVENTS:
+
         recipient_ids.update(
             get_employee_ids(db, ticket)
         )
 
     elif event == "TICKET_ASSIGNED":
+
         recipient_ids.update(
             get_agent_ids(db, ticket)
         )
 
     elif event == "TICKET_REOPENED":
+
         recipient_ids.update(
             get_manager_ids(db, ticket)
         )
@@ -244,6 +242,7 @@ def get_event_history_id(
     ticket: Ticket,
     history_id=None,
 ):
+
     db.flush()
 
     query = (
@@ -254,6 +253,7 @@ def get_event_history_id(
     )
 
     if history_id is not None:
+
         event_id = (
             query.filter(
                 TicketHistory.id == history_id
@@ -262,6 +262,7 @@ def get_event_history_id(
         )
 
     else:
+
         event_id = (
             query.order_by(
                 TicketHistory.id.desc()
@@ -280,7 +281,7 @@ def get_event_history_id(
 
 
 # ============================================================
-# CREATE TICKET NOTIFICATION
+# CREATE NORMAL TICKET NOTIFICATION
 # ============================================================
 
 def notify_ticket_event(
@@ -290,6 +291,7 @@ def notify_ticket_event(
     actor_id=None,
     history_id=None,
 ):
+
     if event not in EVENTS:
         raise ValueError(
             f"Invalid notification event: {event}"
@@ -338,8 +340,6 @@ def notify_ticket_event(
         for recipient_id in recipient_ids
     ]
 
-    # PostgreSQL duplicate-safe notification insert
-
     statement = (
         pg_insert(Notification.__table__)
         .values(notification_rows)
@@ -355,11 +355,9 @@ def notify_ticket_event(
 
     db.execute(statement)
 
-    # Commit is handled by the calling endpoint.
-
 
 # ============================================================
-# TICKET STATUS CHANGE NOTIFICATIONS
+# STATUS CHANGE NOTIFICATION
 # ============================================================
 
 def notify_status_change(
@@ -369,6 +367,7 @@ def notify_status_change(
     actor_id=None,
     history_id=None,
 ):
+
     previous_status = str(
         old_status or ""
     ).strip()
@@ -398,7 +397,7 @@ def notify_status_change(
 
 
 # ============================================================
-# CURRENT USER NOTIFICATION QUERY
+# ROLE-BASED NOTIFICATION QUERY
 # ============================================================
 
 def notification_query(
@@ -406,6 +405,18 @@ def notification_query(
     user: User,
     scoped_tickets,
 ):
+
+    role = str(
+        user.role or ""
+    ).strip().lower()
+
+    blocked_types = [
+        f"SLA_ESCALATION_L{level}"
+        for level, roles
+        in ESCALATION_NOTIFICATION_ROLES.items()
+        if role not in roles
+    ]
+
     visible_ticket_ids = (
         scoped_tickets(db, user)
         .with_entities(Ticket.id)
@@ -415,9 +426,15 @@ def notification_query(
         db.query(Notification)
         .filter(
             Notification.user_id == user.id,
+
             Notification.is_cleared.is_(False),
+
             Notification.ticket_id.in_(
                 visible_ticket_ids
+            ),
+
+            Notification.notification_type.notin_(
+                blocked_types
             ),
         )
     )
@@ -434,6 +451,7 @@ def get_notifications(
     limit: int = 50,
     offset: int = 0,
 ):
+
     query = notification_query(
         db,
         user,
@@ -442,12 +460,9 @@ def get_notifications(
 
     total = query.count()
 
-    unread_count = (
-        query.filter(
-            Notification.is_read.is_(False)
-        )
-        .count()
-    )
+    unread_count = query.filter(
+        Notification.is_read.is_(False)
+    ).count()
 
     rows = (
         query.join(
@@ -482,10 +497,7 @@ def get_notifications(
             "ticket_id": ticket.id,
             "ticket_number": ticket.ticket_number,
             "subject": ticket.subject,
-
-            "notification_type":
-                notification.notification_type,
-
+            "notification_type": notification.notification_type,
             "title": notification.title,
             "message": notification.message,
             "is_read": notification.is_read,
@@ -509,6 +521,7 @@ def get_unread_count(
     user: User,
     scoped_tickets,
 ):
+
     return (
         notification_query(
             db,
@@ -523,13 +536,14 @@ def get_unread_count(
 
 
 # ============================================================
-# CLEAR USER NOTIFICATIONS
+# CLEAR NOTIFICATIONS PERMANENTLY
 # ============================================================
 
 def clear_user_notifications(
     db: Session,
     user: User,
 ):
+
     (
         db.query(Notification)
         .filter(
@@ -544,12 +558,9 @@ def clear_user_notifications(
         )
     )
 
-    # Do not delete notification records.
-    # Existing event keys prevent duplicate creation.
-
 
 # ============================================================
-# SLA ESCALATION NOTIFICATIONS
+# CREATE STRICT ROLE-BASED SLA NOTIFICATION
 # ============================================================
 
 def queue_escalation_notification(
@@ -561,6 +572,25 @@ def queue_escalation_notification(
     title: str,
     message: str,
 ):
+
+    role = str(
+        recipient.role or ""
+    ).strip().lower()
+
+    allowed_roles = (
+        ESCALATION_NOTIFICATION_ROLES.get(
+            level,
+            set(),
+        )
+    )
+
+    if role not in allowed_roles:
+
+        raise ValueError(
+            f"Invalid recipient role {role} "
+            f"for SLA escalation level {level}"
+        )
+
     statement = (
         pg_insert(Notification.__table__)
         .values(
@@ -590,6 +620,3 @@ def queue_escalation_notification(
     )
 
     db.execute(statement)
-
-    # The escalation monitor commits the delivery
-    # log, ticket history and notification together.
