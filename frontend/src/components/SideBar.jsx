@@ -2101,7 +2101,7 @@ export default function Sidebar({
           {canAccessTeamManagement && (
             <>
               <SidebarLink to="/dashboard?view=escalated" icon={Siren}>Escalated Tickets</SidebarLink>
-              <SidebarLink to="/dashboard?view=sla-alerts" icon={Timer}>SLA Alerts</SidebarLink>
+              {/* <SidebarLink to="/dashboard?view=sla-alerts" icon={Timer}>SLA Alerts</SidebarLink> */}
               <SidebarLink to="/dashboard?view=escalation-history" icon={History}>Escalation History</SidebarLink>
               <div className="menu-heading">RESOURCES</div>
             </>
