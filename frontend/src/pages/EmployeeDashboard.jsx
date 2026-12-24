@@ -842,30 +842,66 @@ function formatEmployeeTicketDate(value) {
 function employeeTicketText(ticket, key, user) {
   switch (key) {
     case "requester_email":
-      return ticket.requester_email || user.email || "—";
-    case "department":
-      return (
-        (typeof ticket.department === "string" ? ticket.department : ticket.department?.name) ||
+      return ticket.requester_email || user?.email || "—";
+
+    case "department": {
+      const departmentName = String(
         ticket.department_name ||
+        (typeof ticket.department === "string"
+          ? ticket.department
+          : ticket.department?.name) ||
         ticket.department_code ||
-        "—"
-      );
-    case "agent_name":
-      return (
-        ticket.agent_name ||
+        ""
+      ).trim();
+
+      const subDepartmentName = String(
+        ticket.sub_department_name ||
+        (typeof ticket.sub_department === "string"
+          ? ticket.sub_department
+          : ticket.sub_department?.name) ||
+        ticket.sub_department_code ||
+        ticket.sap_module ||
+        ""
+      ).trim();
+
+      if (departmentName && subDepartmentName) {
+        const department = departmentName.toLowerCase();
+        const module = subDepartmentName.toLowerCase();
+
+        if (
+          module === department ||
+          module.startsWith(department + " ") ||
+          module.startsWith(department + "-")
+        ) {
+          return subDepartmentName;
+        }
+
+        return `${departmentName} - ${subDepartmentName}`;
+      }
+
+      return departmentName || subDepartmentName || "—";
+    }
+
+    case "agent_name": {
+      const agentName =
         ticket.assigned_agent_name ||
+        ticket.agent_name ||
+        ticket.assigned_to_name ||
         ticket.assigned_agent?.full_name ||
         ticket.assigned_agent?.name ||
+        ticket.assigned_user_name ||
         ticket.assigned_to?.full_name ||
-        ticket.assigned_to?.name ||
-        (ticket.agent_name === null ||
-          ticket.assigned_agent_name === null ||
-          ticket.assigned_to === null
-          ? "Unassigned"
-          : "—")
-      );
+        ticket.assigned_to?.name;
+
+      if (agentName) return agentName;
+      if (ticket.assigned_to === null) return "Unassigned";
+      if (ticket.assigned_to != null) return "Agent name unavailable";
+      return "—";
+    }
+
     case "created_at":
       return formatEmployeeTicketDate(ticket.created_at);
+
     default:
       return ticket[key] ?? "—";
   }
@@ -2177,6 +2213,7 @@ function EmployeeTicketWorkspace({
     };
   }, [
     needsTickets,
+    view,
     revision,
     user.id,
   ]);

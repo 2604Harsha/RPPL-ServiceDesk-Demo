@@ -41,6 +41,11 @@ import ITAssets, {
 import ManagerApprovals from "../components/ManagerApprovals";
 
 import TeamManagement from "../components/TeamManagement";
+import {
+  ManagerPerformanceCards,
+  ManagerHistory,
+  ManagerHelp,
+} from "../components/ManagerWorkspace";
 
 import "../components/ManagerEscalation.css";
 
@@ -2166,6 +2171,8 @@ function DashboardOverview({
 
       </section>
 
+      {isManager && <ManagerPerformanceCards />}
+
       {/* =================================
           ESCALATION ALERT
       ================================= */}
@@ -2564,6 +2571,13 @@ export default function Dashboard({
     user?.sub_department_id,
     departmentCode,
   ].join("-");
+
+  if (["activity-history", "escalation-history", "help-support"].includes(currentView)) {
+    if (!isManager) return <AccessDenied message="Department manager access required." />;
+    if (currentView === "help-support") return <ManagerHelp key={userScopeKey} />;
+    return <ManagerHistory key={`${userScopeKey}-${currentView}`}
+      kind={currentView === "escalation-history" ? "escalation" : "activity"} />;
+  }
 
   /* =====================================
      TEAM MANAGEMENT

@@ -1,0 +1,2490 @@
+/* ==========================================================
+   RPPL SERVICE DESK
+   MANAGER WORKSPACE & PERFORMANCE
+   PREMIUM ENTERPRISE UI DESIGN
+========================================================== */
+
+
+/* ==================== 01. DESIGN TOKENS ==================== */
+
+.mw-page,
+.mw-performance {
+  --mw-primary: #4f46e5;
+  --mw-primary-dark: #3730a3;
+  --mw-secondary: #8b5cf6;
+
+  --mw-navy: #0b1426;
+  --mw-heading: #17233d;
+  --mw-text: #334155;
+  --mw-muted: #64748b;
+
+  --mw-blue: #2563eb;
+  --mw-green: #059669;
+  --mw-purple: #7c3aed;
+  --mw-orange: #ea580c;
+  --mw-amber: #b45309;
+  --mw-red: #e11d48;
+  --mw-cyan: #0891b2;
+
+  --mw-border: #e0e7f1;
+
+  --mw-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --mw-header-gradient: linear-gradient(
+    115deg,
+    #0b1426 0%,
+    #172554 50%,
+    #312e81 100%
+  );
+
+  --mw-shadow:
+    0 4px 8px rgba(30, 41, 80, .025),
+    0 8px 24px rgba(30, 41, 80, .045);
+
+  --mw-shadow-hover:
+    0 10px 28px rgba(79, 70, 229, .12);
+
+  --mw-transition:
+    .25s cubic-bezier(.22, 1, .36, 1);
+
+  --mw-control-height: 36px;
+}
+
+
+/* ==================== 02. PAGE LAYOUT ==================== */
+
+.mw-page,
+.mw-performance {
+  display: grid;
+
+  grid-template-columns: minmax(0, 1fr);
+
+  gap: 20px;
+
+  width: 100%;
+  min-width: 0;
+
+  color: var(--mw-text);
+
+  font-family: inherit;
+
+  box-sizing: border-box;
+
+  animation: mwPageEnter .4s ease;
+}
+
+.mw-page *,
+.mw-page *::before,
+.mw-page *::after,
+.mw-performance *,
+.mw-performance *::before,
+.mw-performance *::after {
+  box-sizing: border-box;
+}
+
+
+/* ==================== 03. COMMON FLEX LAYOUT ==================== */
+
+.mw-header,
+.mw-section-heading,
+.mw-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  min-width: 0;
+}
+
+
+/* ==================== 04. PREMIUM PAGE HEADER ==================== */
+
+.mw-header {
+  position: relative;
+  isolation: isolate;
+
+  min-height: 110px;
+
+  padding: 23px 26px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(129, 140, 248, .2);
+  border-radius: 17px;
+
+  background: var(--mw-header-gradient);
+
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, .13);
+}
+
+.mw-header::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, .035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, .035) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000
+  );
+
+  pointer-events: none;
+}
+
+.mw-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -140px;
+  right: -50px;
+
+  width: 350px;
+  height: 350px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, .32),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==================== 05. HEADER TITLE ==================== */
+
+.mw-title {
+  display: flex;
+  align-items: center;
+
+  gap: 14px;
+
+  min-width: 0;
+}
+
+.mw-title > div {
+  min-width: 0;
+}
+
+.mw-header h1 {
+  margin: 0;
+
+  color: #ffffff;
+
+  font-size: clamp(22px, 2.4vw, 28px);
+  font-weight: 800;
+  line-height: 1.3;
+
+  letter-spacing: -.65px;
+
+  overflow-wrap: anywhere;
+}
+
+.mw-header p {
+  margin: 6px 0 0;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+
+/* ==================== 06. HEADER ICON ==================== */
+
+.mw-title-icon {
+  display: grid;
+  place-items: center;
+
+  width: 50px;
+  height: 50px;
+
+  flex-shrink: 0;
+
+  border: 1px solid rgba(199, 210, 254, .2);
+  border-radius: 13px;
+
+  background: linear-gradient(
+    145deg,
+    rgba(129, 140, 248, .28),
+    rgba(139, 92, 246, .15)
+  );
+
+  color: #e0e7ff;
+
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, .1),
+    0 5px 14px rgba(15, 23, 42, .1);
+}
+
+.mw-title-icon svg {
+  width: 24px;
+  height: 24px;
+
+  stroke-width: 1.8;
+}
+
+
+/* ==================== 07. ACTION GROUPS ==================== */
+
+.mw-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+
+/* ==================== 08. COMMON BUTTONS ==================== */
+
+.mw-button {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 7px;
+
+  min-height: var(--mw-control-height, 36px);
+
+  padding: 7px 13px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--mw-transition),
+    border-color var(--mw-transition),
+    color var(--mw-transition),
+    transform var(--mw-transition),
+    box-shadow var(--mw-transition);
+}
+
+.mw-button svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  stroke-width: 1.9;
+}
+
+.mw-button:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, .08);
+}
+
+.mw-button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+.mw-button:disabled,
+.mw-button[aria-disabled="true"] {
+  opacity: .45;
+
+  cursor: not-allowed;
+
+  transform: none;
+
+  box-shadow: none;
+}
+
+
+/* ==================== 09. PRIMARY BUTTON ==================== */
+
+.mw-button.mw-primary {
+  overflow: hidden;
+
+  border-color: transparent;
+
+  background: var(--mw-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, .2);
+}
+
+.mw-button.mw-primary::after {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  bottom: 0;
+  left: -100%;
+
+  width: 60%;
+
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, .22),
+    transparent
+  );
+
+  transform: skewX(-20deg);
+
+  transition: left .55s ease;
+
+  pointer-events: none;
+}
+
+.mw-button.mw-primary:hover:not(:disabled) {
+  border-color: transparent;
+
+  background: linear-gradient(
+    135deg,
+    #3730a3,
+    #6366f1,
+    #7c3aed
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 6px 16px rgba(79, 70, 229, .28);
+}
+
+.mw-button.mw-primary:hover:not(:disabled)::after {
+  left: 150%;
+}
+
+
+/* ==================== 10. HEADER BUTTONS ==================== */
+
+.mw-header .mw-button {
+  min-height: 35px;
+
+  border-color: rgba(199, 210, 254, .25);
+
+  background: rgba(255, 255, 255, .09);
+
+  color: #ffffff;
+
+  box-shadow: none;
+}
+
+.mw-header .mw-button:hover:not(:disabled) {
+  border-color: rgba(199, 210, 254, .45);
+
+  background: rgba(255, 255, 255, .17);
+
+  color: #ffffff;
+}
+
+.mw-header .mw-button.mw-primary {
+  border-color: rgba(199, 210, 254, .25);
+
+  background: var(--mw-gradient);
+
+  color: #ffffff;
+}
+
+
+/* ==================== 11. METRIC GRID ==================== */
+
+.mw-metric-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+
+  gap: 14px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ==================== 12. METRIC CARDS ==================== */
+
+.mw-metric {
+  --mw-accent: #4f46e5;
+  --mw-tint: #eef2ff;
+  --mw-card-border: #c7d2fe;
+
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+
+  align-content: start;
+
+  gap: 10px;
+
+  min-width: 0;
+  min-height: 128px;
+
+  padding: 15px 17px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--mw-card-border);
+  border-radius: 14px;
+
+  background: linear-gradient(
+    125deg,
+    #ffffff 0%,
+    var(--mw-tint) 100%
+  );
+
+  color: var(--mw-heading);
+
+  box-shadow: var(--mw-shadow);
+
+  text-decoration: none;
+
+  animation: mwCardEnter .4s ease backwards;
+
+  transition:
+    transform var(--mw-transition),
+    border-color var(--mw-transition),
+    box-shadow var(--mw-transition);
+}
+
+.mw-metric::before {
+  content: "";
+
+  position: absolute;
+
+  top: 15px;
+  bottom: 15px;
+  left: 0;
+
+  width: 3px;
+
+  border-radius: 0 5px 5px 0;
+
+  background: var(--mw-accent);
+
+  pointer-events: none;
+}
+
+.mw-metric::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -48px;
+  right: -35px;
+
+  width: 130px;
+  height: 130px;
+
+  border: 17px solid var(--mw-accent);
+  border-radius: 50%;
+
+  opacity: .05;
+
+  pointer-events: none;
+}
+
+.mw-metric:hover {
+  transform: translateY(-3px);
+
+  border-color: var(--mw-accent);
+
+  box-shadow: var(--mw-shadow-hover);
+}
+
+
+/* ==================== 13. METRIC COLOR VARIANTS ==================== */
+
+.mw-purple {
+  --mw-accent: #7c3aed;
+  --mw-tint: #f5f3ff;
+  --mw-card-border: #ddd6fe;
+}
+
+.mw-orange {
+  --mw-accent: #ea580c;
+  --mw-tint: #fff7ed;
+  --mw-card-border: #fed7aa;
+}
+
+.mw-blue {
+  --mw-accent: #2563eb;
+  --mw-tint: #eff6ff;
+  --mw-card-border: #bfdbfe;
+}
+
+.mw-green {
+  --mw-accent: #059669;
+  --mw-tint: #ecfdf5;
+  --mw-card-border: #a7f3d0;
+}
+
+/* Optional additional variants */
+
+.mw-red {
+  --mw-accent: #e11d48;
+  --mw-tint: #fff1f2;
+  --mw-card-border: #fecdd3;
+}
+
+.mw-amber {
+  --mw-accent: #b45309;
+  --mw-tint: #fffbeb;
+  --mw-card-border: #fde68a;
+}
+
+.mw-cyan {
+  --mw-accent: #0891b2;
+  --mw-tint: #ecfeff;
+  --mw-card-border: #a5f3fc;
+}
+
+.mw-slate {
+  --mw-accent: #475569;
+  --mw-tint: #f1f5f9;
+  --mw-card-border: #dbe2ea;
+}
+
+
+/* ==================== 14. METRIC TOP SECTION ==================== */
+
+.mw-metric-top,
+.mw-metric small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.mw-metric-top {
+  min-height: 34px;
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.mw-metric-top svg {
+  width: 36px;
+  height: 36px;
+
+  flex-shrink: 0;
+
+  padding: 9px;
+
+  border: 1px solid var(--mw-card-border);
+  border-radius: 10px;
+
+  background: var(--mw-tint);
+
+  color: var(--mw-accent);
+
+  stroke-width: 1.9;
+
+  transition: transform var(--mw-transition);
+}
+
+.mw-metric:hover .mw-metric-top svg {
+  transform: scale(1.07);
+}
+
+
+/* ==================== 15. METRIC VALUE ==================== */
+
+.mw-metric strong {
+  display: block;
+
+  min-width: 0;
+
+  color: var(--mw-accent);
+
+  font-size: clamp(26px, 2.5vw, 32px);
+  font-weight: 800;
+  line-height: 1.15;
+
+  letter-spacing: -.8px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.mw-metric small {
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.mw-metric small svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+
+  color: var(--mw-accent);
+}
+
+
+/* ==================== 16. CARD ANIMATION DELAYS ==================== */
+
+.mw-metric:nth-child(1) {
+  animation-delay: .03s;
+}
+
+.mw-metric:nth-child(2) {
+  animation-delay: .06s;
+}
+
+.mw-metric:nth-child(3) {
+  animation-delay: .09s;
+}
+
+.mw-metric:nth-child(4) {
+  animation-delay: .12s;
+}
+
+.mw-metric:nth-child(5) {
+  animation-delay: .15s;
+}
+
+.mw-metric:nth-child(6) {
+  animation-delay: .18s;
+}
+
+
+/* ==================== 17. MAIN PANEL ==================== */
+
+.mw-panel {
+  position: relative;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 20px;
+
+  border: 1px solid var(--mw-border);
+  border-radius: 16px;
+
+  background: #ffffff;
+
+  box-shadow: var(--mw-shadow);
+
+  animation: mwPageEnter .45s ease;
+}
+
+.mw-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 20px;
+  right: 20px;
+
+  height: 3px;
+
+  border-radius: 0 0 5px 5px;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #8b5cf6,
+    #0891b2
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==================== 18. SECTION HEADING ==================== */
+
+.mw-section-heading {
+  margin-bottom: 16px;
+
+  padding-bottom: 13px;
+
+  border-bottom: 1px solid #e8edf5;
+}
+
+.mw-section-heading h2,
+.mw-help-card h2,
+.mw-support h2 {
+  margin: 0;
+
+  color: var(--mw-heading);
+
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.4;
+
+  letter-spacing: -.25px;
+}
+
+.mw-section-heading p,
+.mw-help-card p,
+.mw-support p {
+  margin: 5px 0 0;
+
+  color: var(--mw-muted);
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.65;
+}
+
+
+/* ==================== 19. FILTER TOOLBAR ==================== */
+
+.mw-filters {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0 0 16px;
+
+  padding: 13px;
+
+  border: 1px solid #e0e7f5;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    120deg,
+    #ffffff,
+    #f5f7ff
+  );
+}
+
+
+/* ==================== 20. FILTER FIELD ==================== */
+
+.mw-field {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+
+  flex: 0 1 145px;
+
+  gap: 5px;
+
+  width: 145px;
+  min-width: 115px;
+  max-width: 180px;
+
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.mw-field label,
+.mw-field > span {
+  margin: 0;
+
+  color: #475569;
+
+  font-size: 11px;
+  font-weight: 700;
+}
+
+
+/* ==================== 21. COMPACT SEARCH FIELD ==================== */
+
+.mw-filters .mw-field:has(
+  input[type="search"]
+),
+.mw-filters .mw-field:has(
+  input:not([type])
+),
+.mw-filters .mw-field:has(
+  input[type="text"]
+) {
+  flex: 0 1 220px;
+
+  width: 220px;
+  min-width: 150px;
+  max-width: 240px;
+}
+
+
+/* ==================== 22. INPUTS AND SELECTS ==================== */
+
+.mw-field input,
+.mw-field select {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+
+  height: var(--mw-control-height, 36px);
+  min-height: var(--mw-control-height, 36px);
+
+  margin: 0;
+  padding: 7px 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  color: var(--mw-heading);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  box-shadow: none;
+
+  transition:
+    border-color var(--mw-transition),
+    background var(--mw-transition),
+    box-shadow var(--mw-transition);
+}
+
+.mw-field input::placeholder {
+  color: #94a3b8;
+
+  font-weight: 400;
+}
+
+.mw-field input:hover:not(:disabled),
+.mw-field select:hover:not(:disabled) {
+  border-color: #a5b4fc;
+}
+
+.mw-field input:focus,
+.mw-field select:focus {
+  outline: none;
+
+  border-color: #818cf8;
+
+  background-color: #ffffff;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, .1);
+}
+
+
+/* ==================== 23. DROPDOWN ARROW ==================== */
+
+.mw-field select {
+  appearance: none;
+
+  padding-right: 28px;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 13px;
+
+  cursor: pointer;
+}
+
+.mw-field select option {
+  background: #ffffff;
+
+  color: #17233d;
+}
+
+
+/* ==================== 24. DATE INPUTS ==================== */
+
+.mw-field:has(input[type="date"]) {
+  flex-basis: 145px;
+
+  min-width: 130px;
+}
+
+.mw-field input[type="date"],
+.mw-field input[type="datetime-local"] {
+  color-scheme: light;
+
+  font-size: 12px;
+}
+
+.mw-field input::-webkit-calendar-picker-indicator {
+  width: 14px;
+  height: 14px;
+
+  opacity: .75;
+
+  cursor: pointer;
+}
+
+.mw-field input:disabled,
+.mw-field select:disabled {
+  background-color: #f1f5f9;
+
+  color: #64748b;
+
+  cursor: not-allowed;
+}
+
+
+/* ==================== 25. FILTER BUTTON ALIGNMENT ==================== */
+
+.mw-filters .mw-actions {
+  align-items: center;
+
+  gap: 7px;
+
+  margin: 0;
+}
+
+.mw-filters .mw-button {
+  align-self: flex-end;
+
+  height: var(--mw-control-height, 36px);
+  min-height: var(--mw-control-height, 36px);
+
+  margin: 0;
+  padding: 0 13px;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mw-filters .mw-button.mw-primary {
+  min-width: 105px;
+}
+
+.mw-filters .mw-button:not(.mw-primary) {
+  min-width: 65px;
+
+  border-color: #dbe2ff;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+}
+
+.mw-filters .mw-button:not(.mw-primary):hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #e0e7ff;
+
+  color: #3730a3;
+}
+
+
+/* ==================== 26. TABLE CONTAINER ==================== */
+
+.mw-table-wrap {
+  width: 100%;
+  min-width: 0;
+
+  overflow-x: auto;
+
+  border: 1px solid #dfe5f1;
+  border-radius: 11px;
+
+  background: #ffffff;
+
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe #f8fafc;
+}
+
+
+/* ==================== 27. TABLE LAYOUT ==================== */
+
+.mw-table {
+  width: 100%;
+
+  margin: 0;
+
+  border-collapse: separate;
+  border-spacing: 0;
+
+  table-layout: fixed;
+
+  color: var(--mw-text);
+
+  font-size: 12px;
+
+  text-align: left;
+}
+
+
+/* ==================== 28. TABLE HEADER ==================== */
+
+.mw-table th {
+  height: 42px;
+
+  padding: 11px 12px;
+
+  border-bottom: 1px solid #d5ddf5;
+  border-right: 1px solid rgba(199, 210, 254, .35);
+
+  background: linear-gradient(
+    180deg,
+    #e0e7ff,
+    #e8edfc
+  );
+
+  color: #3730a3;
+
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.4;
+
+  letter-spacing: .35px;
+
+  text-align: left;
+  text-transform: uppercase;
+
+  vertical-align: middle;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.mw-table th:last-child {
+  border-right: 0;
+}
+
+
+/* ==================== 29. TABLE COLUMN WIDTHS ==================== */
+
+/* Preserve the existing five-column proportions. */
+
+.mw-table th:nth-child(1) {
+  width: 25%;
+}
+
+.mw-table th:nth-child(2) {
+  width: 15%;
+}
+
+.mw-table th:nth-child(3) {
+  width: 16%;
+}
+
+.mw-table th:nth-child(4) {
+  width: 28%;
+}
+
+.mw-table th:nth-child(5) {
+  width: 16%;
+}
+
+
+/* ==================== 30. TABLE CELLS ==================== */
+
+.mw-table td {
+  padding: 12px;
+
+  border-bottom: 1px solid #e8edf5;
+
+  background: transparent;
+
+  color: #334155;
+
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.6;
+
+  vertical-align: middle;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+
+  transition: background var(--mw-transition);
+}
+
+.mw-table th:first-child,
+.mw-table td:first-child {
+  padding-left: 15px;
+}
+
+.mw-table th:last-child,
+.mw-table td:last-child {
+  padding-right: 15px;
+}
+
+.mw-table tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+.mw-table tbody tr:nth-child(even) {
+  background: #f8faff;
+}
+
+.mw-table tbody tr:hover {
+  background: #eef2ff;
+}
+
+.mw-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 #6366f1;
+}
+
+.mw-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.mw-table td strong {
+  color: #17233d;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+
+/* ==================== 31. TICKET LINKS ==================== */
+
+.mw-table td a {
+  color: #4f46e5;
+
+  font-size: 12px;
+  font-weight: 750;
+
+  text-decoration: none;
+
+  overflow-wrap: anywhere;
+
+  transition: color var(--mw-transition);
+}
+
+.mw-table td a:hover {
+  color: #3730a3;
+
+  text-decoration: underline;
+
+  text-underline-offset: 3px;
+}
+
+
+/* ==================== 32. SECONDARY TEXT ==================== */
+
+.mw-secondary {
+  display: block;
+
+  margin-top: 4px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.55;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==================== 33. REMARKS ==================== */
+
+.mw-remarks {
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.7;
+
+  white-space: pre-wrap;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==================== 34. STATUS AND LEVEL BADGES ==================== */
+
+.mw-pill {
+  display: inline-flex;
+  align-items: center;
+
+  gap: 6px;
+
+  min-height: 24px;
+  max-width: 100%;
+
+  padding: 4px 9px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 7px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.mw-pill::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* ==================== 35. ESCALATION LEVELS ==================== */
+
+/* Level 1 — Amber */
+
+.mw-level-1 {
+  border-color: #fde68a;
+
+  background: #fef3c7;
+
+  color: #b45309;
+}
+
+/* Level 2 — Orange */
+
+.mw-level-2 {
+  border-color: #fed7aa;
+
+  background: #ffedd5;
+
+  color: #c2410c;
+}
+
+/* Level 3 — Rose red */
+
+.mw-level-3 {
+  border-color: #fecdd3;
+
+  background: #ffe4e6;
+
+  color: #be123c;
+}
+
+
+/* ==================== 36. OPTIONAL STATUS COLORS ==================== */
+
+.mw-pill.mw-status-new {
+  border-color: #bfdbfe;
+
+  background: #dbeafe;
+
+  color: #1d4ed8;
+}
+
+.mw-pill.mw-status-assigned {
+  border-color: #ddd6fe;
+
+  background: #ede9fe;
+
+  color: #6d28d9;
+}
+
+.mw-pill.mw-status-in-progress {
+  border-color: #bae6fd;
+
+  background: #e0f2fe;
+
+  color: #0369a1;
+}
+
+.mw-pill.mw-status-pending {
+  border-color: #fed7aa;
+
+  background: #ffedd5;
+
+  color: #c2410c;
+}
+
+.mw-pill.mw-status-on-hold {
+  border-color: #fde68a;
+
+  background: #fef3c7;
+
+  color: #b45309;
+}
+
+.mw-pill.mw-status-resolved {
+  border-color: #bbf7d0;
+
+  background: #dcfce7;
+
+  color: #047857;
+}
+
+.mw-pill.mw-status-closed {
+  border-color: #e2e8f0;
+
+  background: #f1f5f9;
+
+  color: #475569;
+}
+
+.mw-pill.mw-status-reopened {
+  border-color: #fecdd3;
+
+  background: #ffe4e6;
+
+  color: #be123c;
+}
+
+
+/* ==================== 37. TABLE ACTION BUTTONS ==================== */
+
+.mw-table .mw-button {
+  min-height: 30px;
+
+  padding: 5px 10px;
+
+  border-color: #e0e7ff;
+  border-radius: 7px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
+  font-size: 11px;
+}
+
+.mw-table .mw-button svg {
+  width: 13px;
+  height: 13px;
+}
+
+.mw-table .mw-button:hover:not(:disabled) {
+  border-color: #4f46e5;
+
+  background: #4f46e5;
+
+  color: #ffffff;
+}
+
+
+/* ==================== 38. PAGINATION ==================== */
+
+.mw-pagination {
+  gap: 10px;
+
+  margin-top: 15px;
+  padding: 12px 0 0;
+
+  border-top: 1px solid #e8edf5;
+
+  color: #64748b;
+
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.mw-pagination > div {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 6px;
+}
+
+.mw-pagination .mw-button {
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 5px 10px;
+
+  border-radius: 7px;
+
+  font-size: 11px;
+}
+
+.mw-pagination button.active,
+.mw-pagination button[aria-current="page"] {
+  border-color: transparent;
+
+  background: var(--mw-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 3px 9px rgba(79, 70, 229, .2);
+}
+
+
+/* ==================== 39. EMPTY STATE ==================== */
+
+.mw-empty {
+  min-height: 180px;
+
+  padding: 42px 20px;
+
+  background: linear-gradient(
+    180deg,
+    #ffffff,
+    #fafbff
+  );
+
+  color: #64748b;
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
+
+  text-align: center;
+}
+
+.mw-empty svg {
+  display: block;
+
+  width: 48px;
+  height: 48px;
+
+  margin: 0 auto 13px;
+  padding: 11px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 13px;
+
+  background: #eef2ff;
+
+  color: #818cf8;
+
+  stroke-width: 1.6;
+}
+
+.mw-table td[colspan] {
+  padding: 35px 20px;
+
+  text-align: center;
+
+  box-shadow: none !important;
+}
+
+
+/* ==================== 40. ERROR MESSAGE ==================== */
+
+.mw-error {
+  margin: 0;
+  padding: 12px 15px;
+
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+  border-radius: 9px;
+
+  background: linear-gradient(
+    110deg,
+    #ffe4e6,
+    #fff1f2
+  );
+
+  color: #be123c;
+
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+
+  animation: mwPageEnter .25s ease;
+}
+
+
+/* ==================== 41. OPTIONAL SUCCESS MESSAGE ==================== */
+
+.mw-success {
+  margin: 0;
+  padding: 12px 15px;
+
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid #059669;
+  border-radius: 9px;
+
+  background: #ecfdf5;
+
+  color: #047857;
+
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.65;
+}
+
+
+/* ==================== 42. INFORMATION NOTE ==================== */
+
+.mw-note {
+  margin: 0;
+  padding: 11px 13px;
+
+  border: 1px solid #dbeafe;
+  border-left: 3px solid #6366f1;
+  border-radius: 8px;
+
+  background: linear-gradient(
+    110deg,
+    #eef2ff,
+    #f8faff
+  );
+
+  color: #475569;
+
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+
+/* ==================== 43. HELP CARD GRID ==================== */
+
+.mw-help-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+
+  gap: 15px;
+
+  width: 100%;
+  min-width: 0;
+}
+
+
+/* ==================== 44. HELP CARDS ==================== */
+
+.mw-help-card {
+  --help-tone: #4f46e5;
+  --help-tint: #eef2ff;
+  --help-border: #c7d2fe;
+
+  position: relative;
+  isolation: isolate;
+
+  display: grid;
+
+  align-content: start;
+
+  gap: 11px;
+
+  min-width: 0;
+  min-height: 160px;
+
+  padding: 19px;
+
+  overflow: hidden;
+
+  border: 1px solid #e0e7f1;
+  border-radius: 14px;
+
+  background: linear-gradient(
+    145deg,
+    #ffffff 40%,
+    var(--help-tint)
+  );
+
+  color: #334155;
+
+  box-shadow: var(--mw-shadow);
+
+  text-decoration: none;
+
+  animation: mwCardEnter .4s ease backwards;
+
+  transition:
+    transform var(--mw-transition),
+    border-color var(--mw-transition),
+    box-shadow var(--mw-transition);
+}
+
+.mw-help-card::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 16px;
+  right: 16px;
+
+  height: 3px;
+
+  border-radius: 0 0 5px 5px;
+
+  background: var(--help-tone);
+}
+
+.mw-help-card:hover {
+  transform: translateY(-3px);
+
+  border-color: var(--help-border);
+
+  box-shadow: var(--mw-shadow-hover);
+}
+
+
+/* ==================== 45. HELP CARD COLORS ==================== */
+
+.mw-help-card:nth-child(4n + 1) {
+  --help-tone: #7c3aed;
+  --help-tint: #f5f3ff;
+  --help-border: #ddd6fe;
+}
+
+.mw-help-card:nth-child(4n + 2) {
+  --help-tone: #2563eb;
+  --help-tint: #eff6ff;
+  --help-border: #bfdbfe;
+}
+
+.mw-help-card:nth-child(4n + 3) {
+  --help-tone: #059669;
+  --help-tint: #ecfdf5;
+  --help-border: #a7f3d0;
+}
+
+.mw-help-card:nth-child(4n + 4) {
+  --help-tone: #ea580c;
+  --help-tint: #fff7ed;
+  --help-border: #fed7aa;
+}
+
+
+/* ==================== 46. HELP CARD ICONS ==================== */
+
+.mw-help-card > svg,
+.mw-help-card > .mw-help-icon {
+  display: grid;
+  place-items: center;
+
+  width: 43px;
+  height: 43px;
+
+  padding: 10px;
+
+  border: 1px solid var(--help-border);
+  border-radius: 11px;
+
+  background: var(--help-tint);
+
+  color: var(--help-tone);
+
+  transition: transform var(--mw-transition);
+}
+
+.mw-help-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.mw-help-card:hover > svg,
+.mw-help-card:hover > .mw-help-icon {
+  transform: scale(1.06);
+}
+
+
+/* ==================== 47. HELP CARD CONTENT ==================== */
+
+.mw-help-card h2 {
+  margin: 0;
+
+  color: #17233d;
+
+  font-size: 16px;
+  font-weight: 750;
+
+  overflow-wrap: anywhere;
+}
+
+.mw-help-card p {
+  margin: 0;
+
+  color: #64748b;
+
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+
+/* ==================== 48. HELP OPEN LINK ==================== */
+
+.mw-help-open {
+  display: flex;
+  align-items: center;
+
+  gap: 7px;
+
+  margin-top: 4px;
+
+  color: var(--help-tone, #4f46e5);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.mw-help-open svg {
+  width: 14px;
+  height: 14px;
+
+  transition: transform var(--mw-transition);
+}
+
+.mw-help-card:hover .mw-help-open svg {
+  transform: translateX(3px);
+}
+
+
+/* ==================== 49. SUPPORT PANEL ==================== */
+
+.mw-support {
+  position: relative;
+
+  display: grid;
+
+  gap: 12px;
+
+  min-width: 0;
+
+  padding: 21px;
+
+  border: 1px solid #dbe2f5;
+  border-radius: 14px;
+
+  background: linear-gradient(
+    125deg,
+    #ffffff,
+    #eef2ff
+  );
+
+  box-shadow: var(--mw-shadow);
+}
+
+.mw-support h2 {
+  color: #3730a3;
+
+  font-size: 17px;
+}
+
+.mw-support a:not(.mw-button) {
+  color: #4f46e5;
+
+  font-size: 12px;
+  font-weight: 650;
+
+  text-decoration: none;
+
+  overflow-wrap: anywhere;
+}
+
+.mw-support a:not(.mw-button):hover {
+  text-decoration: underline;
+}
+
+
+/* ==================== 50. SCROLLBAR ==================== */
+
+.mw-table-wrap::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.mw-table-wrap::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.mw-table-wrap::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+
+  background: #c7d2fe;
+}
+
+.mw-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #a5b4fc;
+}
+
+
+/* ==================== 51. FOCUS ACCESSIBILITY ==================== */
+
+.mw-page :focus-visible,
+.mw-performance :focus-visible {
+  outline: 2px solid #818cf8;
+
+  outline-offset: 3px;
+}
+
+.mw-page .mw-field input:focus-visible,
+.mw-page .mw-field select:focus-visible,
+.mw-performance .mw-field input:focus-visible,
+.mw-performance .mw-field select:focus-visible {
+  outline: 2px solid #818cf8;
+
+  outline-offset: 1px;
+}
+
+
+/* ==================== 52. OPTIONAL LOADING SPINNER ==================== */
+
+.mw-spin,
+.mw-spinning {
+  animation: mwSpin .85s linear infinite;
+}
+
+
+/* ==================== 53. ANIMATIONS ==================== */
+
+@keyframes mwPageEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes mwCardEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(9px) scale(.99);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes mwSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==================== 54. LARGE DESKTOP ==================== */
+
+@media (min-width: 1600px) {
+
+  .mw-page,
+  .mw-performance {
+    gap: 22px;
+  }
+
+  .mw-metric-grid {
+    gap: 17px;
+  }
+
+  .mw-metric {
+    min-height: 135px;
+
+    padding: 18px;
+  }
+
+  .mw-panel {
+    padding: 23px;
+  }
+
+  .mw-table td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+}
+
+
+/* ==================== 55. LAPTOP RESPONSIVE ==================== */
+
+@media (max-width: 1200px) {
+
+  .mw-page,
+  .mw-performance {
+    gap: 16px;
+  }
+
+  .mw-header {
+    min-height: 100px;
+
+    padding: 20px;
+  }
+
+  .mw-metric-grid {
+    grid-template-columns:
+      repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+
+    gap: 10px;
+  }
+
+  .mw-metric {
+    min-height: 115px;
+
+    gap: 8px;
+
+    padding: 13px;
+  }
+
+  .mw-metric strong {
+    font-size: 27px;
+  }
+
+  .mw-metric-top {
+    font-size: 11px;
+  }
+
+  .mw-metric-top svg {
+    width: 32px;
+    height: 32px;
+
+    padding: 8px;
+  }
+
+  .mw-panel {
+    padding: 17px;
+  }
+
+  .mw-filters {
+    gap: 8px;
+
+    padding: 11px;
+  }
+
+  .mw-field {
+    flex-basis: 130px;
+
+    width: 130px;
+  }
+
+  .mw-table th,
+  .mw-table td {
+    padding: 11px 10px;
+  }
+
+}
+
+
+/* ==================== 56. TABLET RESPONSIVE ==================== */
+
+@media (max-width: 900px) {
+
+  .mw-header {
+    min-height: 90px;
+
+    padding: 18px;
+  }
+
+  .mw-header h1 {
+    font-size: 24px;
+  }
+
+  .mw-metric-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 11px;
+  }
+
+  .mw-field {
+    flex: 1 1 135px;
+
+    max-width: 200px;
+  }
+
+  .mw-filters .mw-field:has(input[type="search"]),
+  .mw-filters .mw-field:has(input[type="text"]),
+  .mw-filters .mw-field:has(input:not([type])) {
+    flex: 1 1 180px;
+
+    max-width: 250px;
+  }
+
+  /* Preserve the original responsive table-card behavior. */
+
+  .mw-table-wrap {
+    overflow: visible;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+  }
+
+  .mw-table,
+  .mw-table tbody,
+  .mw-table tr,
+  .mw-table td {
+    display: block;
+
+    width: 100%;
+    min-width: 0;
+  }
+
+  .mw-table thead {
+    display: none;
+  }
+
+  .mw-table tbody tr {
+    margin: 0 0 12px;
+
+    padding: 8px 12px;
+
+    border: 1px solid #e0e7f1;
+    border-radius: 11px;
+
+    background: #ffffff;
+
+    box-shadow:
+      0 3px 10px rgba(30, 41, 80, .04);
+  }
+
+  .mw-table tbody tr:nth-child(even) {
+    background: #f8faff;
+  }
+
+  .mw-table td,
+  .mw-table td:first-child,
+  .mw-table td:last-child {
+    display: grid;
+
+    grid-template-columns:
+      minmax(90px, 30%) minmax(0, 1fr);
+
+    gap: 8px;
+
+    padding: 10px 3px;
+
+    border-bottom: 1px solid #edf1f7;
+
+    font-size: 12px;
+
+    text-align: left;
+  }
+
+  .mw-table td::before {
+    content: attr(data-label);
+
+    grid-column: 1;
+    grid-row: 1 / 20;
+
+    color: #475569;
+
+    font-size: 11px;
+    font-weight: 700;
+
+    overflow-wrap: anywhere;
+  }
+
+  .mw-table td > * {
+    grid-column: 2;
+
+    min-width: 0;
+  }
+
+  .mw-table td:last-child {
+    border-bottom: 0;
+  }
+
+  .mw-table tbody tr:hover td:first-child {
+    box-shadow: none;
+  }
+
+  .mw-table td[colspan] {
+    display: block;
+
+    padding: 25px 15px;
+
+    text-align: center;
+  }
+
+  .mw-table td[colspan]::before {
+    display: none;
+  }
+
+  .mw-table .mw-pill {
+    justify-self: start;
+  }
+
+}
+
+
+/* ==================== 57. MOBILE RESPONSIVE ==================== */
+
+@media (max-width: 600px) {
+
+  .mw-page,
+  .mw-performance {
+    gap: 13px;
+  }
+
+  .mw-header {
+    min-height: 0;
+
+    gap: 12px;
+
+    padding: 16px;
+
+    border-radius: 13px;
+  }
+
+  .mw-title {
+    gap: 10px;
+  }
+
+  .mw-title-icon {
+    width: 42px;
+    height: 42px;
+
+    border-radius: 10px;
+  }
+
+  .mw-title-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .mw-header h1 {
+    font-size: 21px;
+  }
+
+  .mw-header p {
+    font-size: 11px;
+  }
+
+  .mw-header .mw-actions {
+    gap: 6px;
+  }
+
+  .mw-header .mw-button {
+    min-height: 33px;
+
+    padding: 6px 10px;
+
+    font-size: 11px;
+  }
+
+  .mw-metric-grid {
+    gap: 9px;
+  }
+
+  .mw-metric {
+    min-height: 105px;
+
+    padding: 12px;
+
+    border-radius: 11px;
+  }
+
+  .mw-metric strong {
+    font-size: 25px;
+  }
+
+  .mw-metric-top {
+    font-size: 10.5px;
+  }
+
+  .mw-metric-top svg {
+    width: 30px;
+    height: 30px;
+
+    padding: 7px;
+  }
+
+  .mw-metric small {
+    font-size: 10px;
+  }
+
+  .mw-panel {
+    padding: 13px;
+
+    border-radius: 12px;
+  }
+
+  .mw-section-heading {
+    gap: 10px;
+
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+  }
+
+  .mw-section-heading h2 {
+    font-size: 16px;
+  }
+
+  .mw-filters {
+    gap: 9px;
+
+    padding: 10px;
+
+    border-radius: 9px;
+  }
+
+  .mw-field {
+    flex: 1 1 130px;
+
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .mw-filters .mw-field:has(input[type="search"]),
+  .mw-filters .mw-field:has(input[type="text"]),
+  .mw-filters .mw-field:has(input:not([type])) {
+    flex: 1 1 100%;
+
+    width: 100%;
+    max-width: none;
+  }
+
+  .mw-filters .mw-actions {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
+  .mw-filters .mw-button {
+    flex: 1;
+  }
+
+  .mw-pagination {
+    justify-content: center;
+
+    text-align: center;
+  }
+
+  .mw-help-grid {
+    grid-template-columns: minmax(0, 1fr);
+
+    gap: 11px;
+  }
+
+  .mw-help-card {
+    min-height: 140px;
+
+    padding: 16px;
+  }
+
+  .mw-support {
+    padding: 16px;
+  }
+
+}
+
+
+/* ==================== 58. EXTRA SMALL DEVICES ==================== */
+
+@media (max-width: 380px) {
+
+  .mw-metric-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mw-field {
+    flex-basis: 100%;
+  }
+
+  .mw-header .mw-actions {
+    width: 100%;
+  }
+
+  .mw-header .mw-actions .mw-button {
+    flex: 1;
+  }
+
+  .mw-table td,
+  .mw-table td:first-child,
+  .mw-table td:last-child {
+    grid-template-columns:
+      minmax(75px, 35%) minmax(0, 1fr);
+
+    gap: 6px;
+  }
+
+}
+
+
+/* ==================== 59. TOUCH OPTIMIZATION ==================== */
+
+@media (hover: none) {
+
+  .mw-metric:hover,
+  .mw-help-card:hover,
+  .mw-button:hover,
+  .mw-metric:hover .mw-metric-top svg,
+  .mw-help-card:hover > svg,
+  .mw-help-card:hover > .mw-help-icon,
+  .mw-help-card:hover .mw-help-open svg {
+    transform: none;
+  }
+
+}
+
+
+/* ==================== 60. REDUCED MOTION ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mw-page,
+  .mw-performance,
+  .mw-page *,
+  .mw-performance *,
+  .mw-page *::before,
+  .mw-page *::after,
+  .mw-performance *::before,
+  .mw-performance *::after {
+    animation: none !important;
+
+    transition: none !important;
+  }
+
+  .mw-metric:hover,
+  .mw-help-card:hover,
+  .mw-button:hover {
+    transform: none;
+  }
+
+}
+
+
+.mw-help-card .mw-title-icon {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+
+  width: 50px;
+  height: 50px;
+
+  flex-shrink: 0;
+
+  border-radius: 14px;
+
+  color: var(--help-icon-color, #7c3aed) !important;
+  background: var(--help-icon-bg, #ede9fe) !important;
+
+  opacity: 1 !important;
+  visibility: visible !important;
+
+  box-shadow: none;
+}
+
+/* FORCE LUCIDE ICON VISIBILITY */
+
+.mw-help-card .mw-title-icon svg {
+  display: block !important;
+
+  width: 25px !important;
+  height: 25px !important;
+
+  color: var(--help-icon-color, #7c3aed) !important;
+  stroke: currentColor !important;
+  stroke-width: 2 !important;
+  fill: none !important;
+
+  opacity: 1 !important;
+  visibility: visible !important;
+
+  flex-shrink: 0;
+}
+
+/* KNOWLEDGE BASE */
+
+.mw-help-card:nth-child(1) {
+  --help-icon-color: #7c3aed;
+  --help-icon-bg: #ede9fe;
+}
+
+/* ANNOUNCEMENTS */
+
+.mw-help-card:nth-child(2) {
+  --help-icon-color: #2563eb;
+  --help-icon-bg: #dbeafe;
+}
+
+/* ACTIVITY HISTORY */
+
+.mw-help-card:nth-child(3) {
+  --help-icon-color: #059669;
+  --help-icon-bg: #d1fae5;
+}
+
+/* ESCALATION HISTORY */
+
+.mw-help-card:nth-child(4) {
+  --help-icon-color: #ea580c;
+  --help-icon-bg: #ffedd5;
+}
+
+/* ICON HOVER EFFECT */
+
+.mw-help-card .mw-title-icon {
+  transition: transform 0.25s ease;
+}
+
+.mw-help-card:hover .mw-title-icon {
+  transform: translateY(-3px) scale(1.05);
+}

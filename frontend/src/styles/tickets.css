@@ -4807,3 +4807,493 @@ dialog.ticket-details-dialog,
   font-size: 12px;
   font-weight: 500;
 }
+
+/* ==========================================================
+   RPPL SERVICE DESK
+   RESPONSIVE TICKET TABLE - NO HORIZONTAL SCROLL
+========================================================== */
+
+.tickets-page {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.tickets-page section[aria-label="Ticket results"] {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* ==========================================================
+   TABLE WRAPPER
+========================================================== */
+
+.tickets-page .table-wrapper.tickets-sla-table-wrapper {
+  display: block;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+  box-sizing: border-box;
+
+  container-type: inline-size;
+  container-name: ticket-table;
+}
+
+/* ==========================================================
+   AUTO FIT TABLE
+========================================================== */
+
+.tickets-page .tickets-sla-table-wrapper table.tickets-sla-table {
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  table-layout: fixed !important;
+  border-collapse: separate;
+  border-spacing: 0;
+  box-sizing: border-box;
+}
+
+/* ==========================================================
+   TABLE HEADERS AND CELLS
+========================================================== */
+
+.tickets-page .tickets-sla-table th,
+.tickets-page .tickets-sla-table td {
+  box-sizing: border-box;
+  min-width: 0 !important;
+  padding: 12px 7px !important;
+  vertical-align: middle;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  line-height: 1.5;
+}
+
+.tickets-page .tickets-sla-table th {
+  font-size: 11px !important;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.tickets-page .tickets-sla-table td {
+  font-size: 12px !important;
+}
+
+/* ==========================================================
+   COLUMN WIDTHS - TOTAL 100%
+========================================================== */
+
+/* Ticket ID */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(1) {
+  width: 12% !important;
+}
+
+/* Subject */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(2) {
+  width: 7% !important;
+}
+
+/* Requester Email */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(3) {
+  width: 14.5% !important;
+}
+
+/* Department */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(4) {
+  width: 6% !important;
+}
+
+/* Category */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(5) {
+  width: 7.5% !important;
+}
+
+/* Priority */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(6) {
+  width: 5.5% !important;
+}
+
+/* Status */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(7) {
+  width: 7.5% !important;
+}
+
+/* Assigned Agent */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(8) {
+  width: 7% !important;
+}
+
+/* Elapsed Time */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(9) {
+  width: 5.5% !important;
+}
+
+/* Remaining Time */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(10) {
+  width: 6.5% !important;
+}
+
+/* SLA Consumed */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(11) {
+  width: 6.5% !important;
+}
+
+/* Created Date */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(12) {
+  width: 8% !important;
+}
+
+/* View Details */
+
+.tickets-page .tickets-sla-table :is(th, td):nth-child(13) {
+  width: 6.5% !important;
+}
+
+/* ==========================================================
+   TICKET ID AND REQUESTER EMAIL
+========================================================== */
+
+.tickets-page .tickets-sla-table td:nth-child(1) {
+  font-size: 11px !important;
+  font-weight: 650;
+}
+
+.tickets-page .tickets-sla-table td:nth-child(3) {
+  font-size: 11px !important;
+}
+
+.tickets-page .tickets-sla-table td a {
+  max-width: 100%;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+}
+
+/* ==========================================================
+   PRIORITY AND STATUS BADGES
+========================================================== */
+
+.tickets-page .tickets-sla-table .priority,
+.tickets-page .tickets-sla-table .ticket-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  max-width: 100%;
+  min-width: 0 !important;
+
+  padding: 4px 6px !important;
+
+  font-size: 10px !important;
+  line-height: 1.4;
+
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+
+  box-sizing: border-box;
+}
+
+.tickets-page .tickets-sla-table .ticket-status::before {
+  flex-shrink: 0;
+}
+
+/* ==========================================================
+   SLA COLUMNS
+========================================================== */
+
+.tickets-page .tickets-sla-table th.ticket-sla-column,
+.tickets-page .tickets-sla-table td.ticket-sla-column {
+  min-width: 0 !important;
+  padding: 12px 6px !important;
+  white-space: normal !important;
+  vertical-align: middle;
+}
+
+/* Elapsed Time and Remaining Time */
+
+.tickets-page .ticket-sla-time {
+  display: inline-block;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   SLA CONSUMED PROGRESS BAR
+========================================================== */
+
+.tickets-page .ticket-sla-consumed {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+
+  gap: 5px;
+}
+
+.tickets-page .ticket-sla-percentage {
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.tickets-page .ticket-sla-track {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: 6px;
+
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.tickets-page .ticket-sla-fill {
+  display: block;
+  height: 100%;
+
+  background: currentColor;
+  border-radius: inherit;
+
+  transition: width 0.3s ease;
+}
+
+.tickets-page .ticket-sla-label {
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.3;
+
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================
+   SLA STATUS COLORS
+========================================================== */
+
+/* Within SLA */
+
+.tickets-page .ticket-sla-tone--within {
+  color: #15803d;
+}
+
+/* At Risk */
+
+.tickets-page .ticket-sla-tone--risk {
+  color: #b45309;
+}
+
+/* Breached */
+
+.tickets-page .ticket-sla-tone--breached {
+  color: #dc2626;
+}
+
+/* Paused */
+
+.tickets-page .ticket-sla-tone--paused {
+  color: #7c3aed;
+}
+
+/* Not Started */
+
+.tickets-page .ticket-sla-tone--inactive {
+  color: #64748b;
+}
+
+/* ==========================================================
+   VIEW DETAILS BUTTON
+========================================================== */
+
+.tickets-page .tickets-sla-table .tickets-row-action {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+
+  padding: 0 !important;
+  margin: 0 !important;
+  gap: 0;
+}
+
+.tickets-page .tickets-sla-table .tickets-row-action button {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0 !important;
+
+  padding: 7px 4px !important;
+
+  font-size: 11px !important;
+  font-weight: 650;
+
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+
+  box-sizing: border-box;
+}
+
+/* ==========================================================
+   LOADING AND EMPTY STATE
+========================================================== */
+
+.tickets-page .tickets-sla-table td[colspan] {
+  width: auto !important;
+  padding: 32px 16px !important;
+  text-align: center;
+}
+
+/* ==========================================================
+   SMALLER SCREENS
+
+   Displays records as compact cards instead of introducing
+   a horizontal scrollbar.
+========================================================== */
+
+@container ticket-table (max-width: 1100px) {
+
+  .tickets-page .tickets-sla-table-wrapper table.tickets-sla-table {
+    display: block;
+    width: 100% !important;
+  }
+
+  .tickets-page .tickets-sla-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+  }
+
+  .tickets-page .tickets-sla-table tbody {
+    display: block;
+    width: 100%;
+  }
+
+  .tickets-page .tickets-sla-table tbody tr {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, 145px), 1fr)
+    );
+
+    gap: 10px;
+
+    margin-bottom: 14px;
+    padding: 12px;
+
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+  }
+
+  .tickets-page .tickets-sla-table tbody tr > td {
+    display: block;
+
+    width: auto !important;
+    min-width: 0 !important;
+
+    padding: 8px !important;
+    border: none;
+  }
+
+  .tickets-page .tickets-sla-table td:not([colspan])::before {
+    display: block;
+
+    margin-bottom: 5px;
+
+    color: #64748b;
+
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(1):not([colspan])::before {
+    content: "Ticket ID";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(2)::before {
+    content: "Subject";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(3)::before {
+    content: "Requester Email";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(4)::before {
+    content: "Department";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(5)::before {
+    content: "Category";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(6)::before {
+    content: "Priority";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(7)::before {
+    content: "Status";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(8)::before {
+    content: "Assigned Agent";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(9)::before {
+    content: "Elapsed Time";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(10)::before {
+    content: "Remaining Time";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(11)::before {
+    content: "SLA Consumed";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(12)::before {
+    content: "Created Date";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(13)::before {
+    content: "Action";
+  }
+
+  .tickets-page .tickets-sla-table td[colspan] {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tickets-page .ticket-sla-fill {
+    transition: none;
+  }
+}

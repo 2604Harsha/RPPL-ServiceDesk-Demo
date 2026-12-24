@@ -58,6 +58,7 @@ import AgentActivityHistory from "./pages/AgentActivityHistory";
 import AgentKnowledgeBase from "./pages/AgentKnowledgeBase";
 import ResolutionTemplates from "./pages/ResolutionTemplates";
 import AgentAnnouncements from "./pages/AgentAnnouncements";
+import ManagerResources from "./pages/ManagerResources";
 import AgentProfile from "./pages/AgentProfile";
 
 import CreateTicket from "./pages/CreateTicket";
@@ -1336,6 +1337,15 @@ export default function App() {
                 element={<FeedbackResults />}
               />
 
+            </>
+          )}
+
+          {/* MANAGER RESOURCES — shared AppLayout keeps the sidebar visible */}
+          {role === "manager" && user?.is_active !== false && (
+            <>
+              <Route path="/manager/knowledge-base" element={<ManagerResources key={`kb-${user.id}`} mode="knowledge-base" />} />
+              <Route path="/manager/announcements" element={<ManagerResources key={`ann-${user.id}`} mode="announcements" />} />
+              <Route path="/manager/audit-history" element={<ManagerResources key={`audit-${user.id}`} mode="audit-history" />} />
             </>
           )}
 

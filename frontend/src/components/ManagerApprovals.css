@@ -1,26 +1,78 @@
-/* =========================================
-   MANAGER APPROVALS - COMMON
-========================================= */
+
+
+/* ==================== 01. DESIGN TOKENS ==================== */
+
+.ma-page {
+  --ma-primary: #4f46e5;
+  --ma-primary-dark: #3730a3;
+  --ma-secondary: #8b5cf6;
+  --ma-cyan: #0891b2;
+
+  --ma-navy: #0b1426;
+  --ma-heading: #17233d;
+  --ma-text: #334155;
+  --ma-muted: #64748b;
+
+  --ma-green: #059669;
+  --ma-orange: #d97706;
+  --ma-red: #e11d48;
+  --ma-blue: #2563eb;
+
+  --ma-border: #e0e7f1;
+
+  --ma-gradient: linear-gradient(
+    135deg,
+    #4338ca,
+    #6366f1,
+    #8b5cf6
+  );
+
+  --ma-header-gradient: linear-gradient(
+    115deg,
+    #0b1426 0%,
+    #172554 50%,
+    #312e81 100%
+  );
+
+  --ma-shadow:
+    0 4px 8px rgba(30, 41, 80, .025),
+    0 8px 24px rgba(30, 41, 80, .05);
+
+  --ma-shadow-hover:
+    0 10px 28px rgba(79, 70, 229, .12);
+
+  --ma-transition:
+    .25s cubic-bezier(.22, 1, .36, 1);
+
+  --ma-control-height: 36px;
+}
+
+
+/* ==================== 02. PAGE LAYOUT ==================== */
 
 .ma-page,
-.ma-page * {
+.ma-page *,
+.ma-page *::before,
+.ma-page *::after {
   box-sizing: border-box;
 }
 
 .ma-page {
-  --ma-primary: #4f46e5;
-  --ma-heading: #172554;
-  --ma-text: #172443;
-  --ma-muted: #64748b;
-  --ma-border: #e0e5ef;
+  display: flex;
+  flex-direction: column;
 
   width: 100%;
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
+
+  gap: 20px;
+
   padding: 4px 0 24px;
+
   color: var(--ma-text);
+
+  font-family: inherit;
+
+  animation: maPageEnter .4s ease;
 }
 
 .ma-page h1,
@@ -30,410 +82,885 @@
   margin: 0;
 }
 
-/* =========================================
-   PAGE HEADER
-========================================= */
+
+/* ==================== 03. PREMIUM PAGE HEADER ==================== */
 
 .ma-page .ma-header {
+  position: relative;
+  isolation: isolate;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
+
   gap: 16px;
+
+  min-width: 0;
+  min-height: 105px;
+
+  padding: 23px 26px;
+
+  overflow: hidden;
+
+  border: 1px solid rgba(129, 140, 248, .2);
+  border-radius: 17px;
+
+  background: var(--ma-header-gradient);
+
+  box-shadow:
+    0 8px 24px rgba(15, 23, 42, .13);
+}
+
+.ma-page .ma-header::before {
+  content: "";
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, .035) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, .035) 1px,
+      transparent 1px
+    );
+
+  background-size: 28px 28px;
+
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000
+  );
+
+  pointer-events: none;
+}
+
+.ma-page .ma-header::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -150px;
+  right: -40px;
+
+  width: 360px;
+  height: 360px;
+
+  border-radius: 50%;
+
+  background: radial-gradient(
+    circle,
+    rgba(139, 92, 246, .3),
+    transparent 70%
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==================== 04. HEADER TITLE ==================== */
+
+.ma-page .ma-header > div {
+  min-width: 0;
 }
 
 .ma-page .ma-header h1 {
   display: flex;
   align-items: center;
+
   gap: 12px;
+
   margin: 0;
-  color: var(--ma-heading);
-  font-size: 30px;
-  font-weight: 750;
-  letter-spacing: -0.7px;
+
+  color: #ffffff;
+
+  font-size: clamp(23px, 2.5vw, 29px);
+  font-weight: 800;
+  line-height: 1.3;
+
+  letter-spacing: -.7px;
+
+  overflow-wrap: anywhere;
 }
 
 .ma-page .ma-header h1 svg {
-  color: var(--ma-primary);
+  flex-shrink: 0;
+
+  width: 43px;
+  height: 43px;
+
+  padding: 10px;
+
+  border: 1px solid rgba(199, 210, 254, .22);
+  border-radius: 12px;
+
+  background: rgba(129, 140, 248, .18);
+
+  color: #e0e7ff;
+
+  stroke-width: 1.8;
 }
 
 .ma-page .ma-header h2 {
-  color: var(--ma-heading);
-  font-size: 21px;
-  font-weight: 700;
+  color: #ffffff;
+
+  font-size: 20px;
+  font-weight: 750;
 }
 
 .ma-page .ma-header p {
   margin-top: 7px;
-  color: var(--ma-muted);
-  font-size: 13px;
-  line-height: 1.6;
+
+  color: #c7d2fe;
+
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.65;
 }
 
-/* =========================================
-   STATISTIC CARDS
-========================================= */
+
+/* ==================== 05. STATISTICS GRID ==================== */
 
 .ma-page .ma-stats {
   display: grid;
-  grid-template-columns: repeat(
-    4,
-    minmax(0, 1fr)
-  );
-  gap: 18px;
+
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
+
+  gap: 15px;
+
   width: 100%;
+  min-width: 0;
 }
+
+
+/* ==================== 06. STATISTIC CARDS ==================== */
 
 .ma-page .ma-stat {
   --ma-card-color: #4f46e5;
-  --ma-card-bg: #eeedff;
+  --ma-card-bg: #eef2ff;
+  --ma-card-border: #c7d2fe;
 
   position: relative;
+  isolation: isolate;
+
   display: flex;
   flex-direction: column;
   align-items: stretch;
   justify-content: space-between;
-  gap: 15px;
+
+  gap: 10px;
 
   width: 100%;
-  min-height: 142px;
-  padding: 19px;
+  min-width: 0;
+  min-height: 118px;
+
+  padding: 15px 17px;
+
+  overflow: hidden;
+
+  border: 1px solid var(--ma-card-border);
+  border-radius: 14px;
 
   background: linear-gradient(
-    145deg,
+    125deg,
     #ffffff,
-    #f5f7fc
+    var(--ma-card-bg)
   );
 
-  border: 1px solid #e2e7f1;
-  border-radius: 17px;
-
-  box-shadow:
-    0 6px 18px rgba(40, 51, 95, 0.06);
-
   color: var(--ma-text);
+
   text-align: left;
   font-family: inherit;
+
+  box-shadow: var(--ma-shadow);
+
   cursor: pointer;
 
+  animation: maCardEnter .4s ease backwards;
+
   transition:
-    transform 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    transform var(--ma-transition),
+    border-color var(--ma-transition),
+    box-shadow var(--ma-transition);
+}
+
+.ma-page .ma-stat::before {
+  content: "";
+
+  position: absolute;
+
+  top: 14px;
+  bottom: 14px;
+  left: 0;
+
+  width: 3px;
+
+  border-radius: 0 5px 5px 0;
+
+  background: var(--ma-card-color);
+
+  pointer-events: none;
+}
+
+.ma-page .ma-stat::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -45px;
+  right: -35px;
+
+  width: 125px;
+  height: 125px;
+
+  border: 17px solid var(--ma-card-color);
+  border-radius: 50%;
+
+  opacity: .055;
+
+  pointer-events: none;
 }
 
 .ma-page .ma-stat:hover {
   transform: translateY(-3px);
 
-  box-shadow:
-    0 12px 25px rgba(40, 51, 95, 0.11);
+  border-color: var(--ma-card-color);
+
+  box-shadow: var(--ma-shadow-hover);
 }
 
-/* CARD COLORS */
+
+/* ==================== 07. STATISTIC CARD COLORS ==================== */
+
+/* Total Requests */
 
 .ma-page .ma-stat.ma-blue {
   --ma-card-color: #4f46e5;
-  --ma-card-bg: #eeedff;
+  --ma-card-bg: #eef2ff;
+  --ma-card-border: #c7d2fe;
 }
 
+/* Pending Requests */
+
 .ma-page .ma-stat.ma-orange {
-  --ma-card-color: #d97706;
-  --ma-card-bg: #fff3df;
+  --ma-card-color: #b45309;
+  --ma-card-bg: #fffbeb;
+  --ma-card-border: #fde68a;
 }
+
+/* Approved Requests */
 
 .ma-page .ma-stat.ma-green {
   --ma-card-color: #059669;
-  --ma-card-bg: #e2f8ef;
+  --ma-card-bg: #ecfdf5;
+  --ma-card-border: #a7f3d0;
 }
+
+/* Rejected Requests */
 
 .ma-page .ma-stat.ma-red {
-  --ma-card-color: #dc2626;
-  --ma-card-bg: #ffe8e8;
+  --ma-card-color: #e11d48;
+  --ma-card-bg: #fff1f2;
+  --ma-card-border: #fecdd3;
 }
 
-/* SELECTED CARD */
 
-.ma-page .ma-stat.ma-selected {
+/* ==================== 08. SELECTED STATISTIC CARD ==================== */
+
+.ma-page .ma-stat.ma-selected,
+.ma-page .ma-stat[aria-pressed="true"] {
   border-color: var(--ma-card-color);
 
   box-shadow:
     0 0 0 1px var(--ma-card-color),
-    0 6px 18px rgba(40, 51, 95, 0.06);
+    0 7px 20px rgba(30, 41, 80, .07);
 }
 
-/* CARD HEADING */
+.ma-page .ma-stat.ma-selected::before,
+.ma-page .ma-stat[aria-pressed="true"]::before {
+  width: 4px;
+}
+
+
+/* ==================== 09. STATISTIC CARD HEADING ==================== */
 
 .ma-page .ma-stat > span {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
 
-  font-size: 13px;
-  font-weight: 650;
+  gap: 9px;
+
+  min-width: 0;
+  min-height: 34px;
+
   color: #475569;
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.5;
 }
 
-/* CARD ICON */
+
+/* ==================== 10. STATISTIC CARD ICON ==================== */
 
 .ma-page .ma-stat > span svg {
   flex-shrink: 0;
 
-  width: 39px;
-  height: 39px;
+  width: 36px;
+  height: 36px;
+
   padding: 9px;
 
+  border: 1px solid var(--ma-card-border);
+  border-radius: 10px;
+
   background: var(--ma-card-bg);
+
   color: var(--ma-card-color);
 
-  border-radius: 11px;
+  stroke-width: 1.9;
+
+  transition: transform var(--ma-transition);
 }
 
-/* CARD NUMBER */
+.ma-page .ma-stat:hover > span svg {
+  transform: scale(1.07);
+}
+
+
+/* ==================== 11. STATISTIC VALUE ==================== */
 
 .ma-page .ma-stat > strong {
   display: block;
 
-  font-size: 31px;
-  line-height: 1;
-  font-weight: 750;
-
   color: var(--ma-card-color);
+
+  font-size: clamp(26px, 2.5vw, 32px);
+  font-weight: 800;
+  line-height: 1.1;
+
+  letter-spacing: -.8px;
+
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
 }
 
-/* CARD FOOTER */
+
+/* ==================== 12. STATISTIC FOOTER ==================== */
 
 .ma-page .ma-stat > small {
   display: flex;
   align-items: center;
   justify-content: space-between;
 
+  gap: 7px;
+
   color: var(--ma-muted);
+
   font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-/* =========================================
-   MAIN PANEL
-========================================= */
+.ma-page .ma-stat > small svg {
+  width: 13px;
+  height: 13px;
+
+  flex-shrink: 0;
+
+  color: var(--ma-card-color);
+}
+
+
+/* ==================== 13. CARD ANIMATION DELAYS ==================== */
+
+.ma-page .ma-stat:nth-child(1) {
+  animation-delay: .03s;
+}
+
+.ma-page .ma-stat:nth-child(2) {
+  animation-delay: .07s;
+}
+
+.ma-page .ma-stat:nth-child(3) {
+  animation-delay: .11s;
+}
+
+.ma-page .ma-stat:nth-child(4) {
+  animation-delay: .15s;
+}
+
+
+/* ==================== 14. MAIN PANEL ==================== */
 
 .ma-page .ma-panel {
+  position: relative;
+
   display: flex;
   flex-direction: column;
-  gap: 18px;
+
+  gap: 16px;
 
   width: 100%;
   min-width: 0;
+
   padding: 20px;
 
-  background: rgba(255, 255, 255, 0.84);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 18px;
+  border: 1px solid var(--ma-border);
+  border-radius: 16px;
 
-  box-shadow:
-    0 8px 25px rgba(42, 54, 102, 0.05);
+  background: #ffffff;
 
-  backdrop-filter: blur(12px);
+  box-shadow: var(--ma-shadow);
+
+  animation: maPageEnter .45s ease;
 }
 
-/* =========================================
-   APPROVAL STATUS TABS
-========================================= */
+.ma-page .ma-panel::before {
+  content: "";
+
+  position: absolute;
+
+  top: 0;
+  left: 18px;
+  right: 18px;
+
+  height: 3px;
+
+  border-radius: 0 0 5px 5px;
+
+  background: linear-gradient(
+    90deg,
+    #4f46e5,
+    #8b5cf6,
+    #0891b2
+  );
+
+  pointer-events: none;
+}
+
+
+/* ==================== 15. APPROVAL STATUS TABS ==================== */
 
 .ma-page .ma-tabs {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
+
   gap: 7px;
+
+  width: 100%;
+  min-width: 0;
 
   padding-bottom: 14px;
 
-  border-bottom: 1px solid #e7ebf3;
+  border-bottom: 1px solid #e8edf5;
 }
 
 .ma-page .ma-tabs button {
+  position: relative;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
+  gap: 6px;
 
   width: auto;
   min-width: 76px;
-  padding: 10px 18px;
+  min-height: 34px;
 
-  background: transparent;
-  color: #64748b;
+  padding: 7px 15px;
 
   border: 1px solid transparent;
-  border-radius: 9px;
+  border-radius: 8px;
 
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 600;
+  background: #f8fafc;
 
-  cursor: pointer;
-
-  transition:
-    background 0.2s ease,
-    color 0.2s ease;
-}
-
-.ma-page .ma-tabs button:hover {
-  background: #f1f3ff;
-  color: #4338ca;
-}
-
-.ma-page .ma-tabs button[aria-pressed="true"] {
-  color: #ffffff;
-
-  background: linear-gradient(
-    135deg,
-    #4f46e5,
-    #7565ec
-  );
-
-  border-color: transparent;
-
-  box-shadow:
-    0 4px 10px rgba(79, 70, 229, 0.18);
-}
-
-/* =========================================
-   FILTERS
-========================================= */
-
-.ma-page .ma-filters {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-
-  width: 100%;
-}
-
-.ma-page .ma-search {
-  display: flex;
-  align-items: center;
-  flex: 1 1 280px;
-  gap: 10px;
-
-  min-width: 0;
-  min-height: 41px;
-  padding: 0 12px;
-
-  background: #ffffff;
   color: #64748b;
-
-  border: 1px solid #dfe5ef;
-  border-radius: 9px;
-}
-
-.ma-page .ma-search svg {
-  flex-shrink: 0;
-  color: #8491a5;
-}
-
-.ma-page .ma-search input {
-  display: block;
-  flex: 1;
-
-  width: 100%;
-  min-width: 0;
-  min-height: 39px;
-
-  padding: 8px 0;
-  margin: 0;
-
-  background: transparent;
-  color: #172443;
-
-  border: none;
-  border-radius: 0;
-  outline: none;
-  box-shadow: none;
-
-  font-family: inherit;
-  font-size: 13px;
-}
-
-.ma-page .ma-search input::placeholder {
-  color: #94a3b8;
-}
-
-.ma-page .ma-search:focus-within {
-  border-color: #818cf8;
-}
-
-.ma-page .ma-filters select {
-  width: 210px;
-  min-height: 41px;
-
-  padding: 8px 13px;
-  margin: 0;
-
-  border: 1px solid #dfe5ef;
-  border-radius: 9px;
-
-  background: #ffffff;
-  color: #334155;
-
-  font: inherit;
-  font-size: 13px;
-
-  cursor: pointer;
-}
-
-/* =========================================
-   COMMON BUTTONS
-========================================= */
-
-.ma-page .ma-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-
-  width: auto;
-  min-height: 39px;
-
-  padding: 9px 15px;
 
   font-family: inherit;
   font-size: 12px;
   font-weight: 650;
+  line-height: 1.4;
 
-  border: 1px solid transparent;
-  border-radius: 9px;
-
-  cursor: pointer;
-  text-decoration: none;
   white-space: nowrap;
 
+  cursor: pointer;
+
   transition:
-    background 0.2s ease,
-    color 0.2s ease;
+    background var(--ma-transition),
+    color var(--ma-transition),
+    border-color var(--ma-transition),
+    box-shadow var(--ma-transition);
 }
 
-.ma-page .ma-button svg {
+.ma-page .ma-tabs button:hover:not(:disabled) {
+  border-color: #dbe2ff;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+}
+
+.ma-page .ma-tabs button[aria-pressed="true"] {
+  border-color: transparent;
+
+  background: var(--ma-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, .2);
+}
+
+.ma-page .ma-tabs button svg {
+  width: 14px;
+  height: 14px;
+
   flex-shrink: 0;
 }
 
-.ma-page .ma-button.ma-outline {
-  background: #ffffff;
-  color: #4338ca;
-  border-color: #dfe5ef;
+
+/* ==================== 16. FILTER TOOLBAR ==================== */
+
+.ma-page .ma-filters {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+
+  gap: 9px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 12px;
+
+  border: 1px solid #e0e7f5;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    120deg,
+    #ffffff,
+    #f5f7ff
+  );
 }
 
-.ma-page .ma-button.ma-outline:hover {
-  background: #eeefff;
-  border-color: #c7c8ff;
+
+/* ==================== 17. COMPACT SEARCH BAR ==================== */
+
+.ma-page .ma-search {
+  display: flex;
+  align-items: center;
+
+  flex: 0 1 240px;
+
+  gap: 8px;
+
+  width: 240px;
+  min-width: 150px;
+  max-width: 100%;
+
+  height: var(--ma-control-height);
+  min-height: var(--ma-control-height);
+
+  margin: 0;
+  padding: 0 11px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background: #ffffff;
+
+  color: #64748b;
+
+  transition:
+    border-color var(--ma-transition),
+    box-shadow var(--ma-transition);
 }
+
+.ma-page .ma-search svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  color: #6366f1;
+
+  stroke-width: 1.8;
+}
+
+.ma-page .ma-search input {
+  display: block;
+
+  flex: 1;
+
+  width: 100%;
+  min-width: 0;
+
+  height: 34px;
+  min-height: 0;
+
+  margin: 0;
+  padding: 0;
+
+  border: none;
+  border-radius: 0;
+
+  background: transparent;
+
+  color: var(--ma-heading);
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  outline: none;
+  box-shadow: none;
+}
+
+.ma-page .ma-search input::placeholder {
+  color: #94a3b8;
+
+  font-weight: 400;
+}
+
+.ma-page .ma-search:hover {
+  border-color: #a5b4fc;
+}
+
+.ma-page .ma-search:focus-within {
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, .1);
+}
+
+
+/* ==================== 18. PRIORITY FILTER ==================== */
+
+.ma-page .ma-filters select {
+  flex: 0 1 150px;
+
+  width: 150px;
+  min-width: 120px;
+  max-width: 100%;
+
+  height: var(--ma-control-height);
+  min-height: var(--ma-control-height);
+
+  margin: 0;
+  padding: 7px 28px 7px 10px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 8px;
+
+  background-color: #ffffff;
+
+  color: #334155;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+
+  appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236366f1' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+
+  background-repeat: no-repeat;
+  background-position: right 9px center;
+  background-size: 13px;
+
+  cursor: pointer;
+
+  transition:
+    border-color var(--ma-transition),
+    box-shadow var(--ma-transition);
+}
+
+.ma-page .ma-filters select:hover {
+  border-color: #a5b4fc;
+}
+
+.ma-page .ma-filters select:focus {
+  outline: none;
+
+  border-color: #818cf8;
+
+  box-shadow:
+    0 0 0 3px rgba(99, 102, 241, .1);
+}
+
+.ma-page .ma-filters select option {
+  background: #ffffff;
+
+  color: #17233d;
+}
+
+
+/* ==================== 19. COMMON BUTTONS ==================== */
+
+.ma-page .ma-button {
+  position: relative;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  gap: 7px;
+
+  width: auto;
+  min-height: var(--ma-control-height);
+
+  margin: 0;
+  padding: 7px 13px;
+
+  border: 1px solid transparent;
+  border-radius: 8px;
+
+  background: var(--ma-gradient);
+
+  color: #ffffff;
+
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.4;
+
+  text-decoration: none;
+  white-space: nowrap;
+
+  cursor: pointer;
+
+  transition:
+    background var(--ma-transition),
+    color var(--ma-transition),
+    border-color var(--ma-transition),
+    transform var(--ma-transition),
+    box-shadow var(--ma-transition);
+}
+
+.ma-page .ma-button svg {
+  width: 15px;
+  height: 15px;
+
+  flex-shrink: 0;
+
+  stroke-width: 1.9;
+}
+
+.ma-page .ma-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+
+  box-shadow:
+    0 4px 12px rgba(79, 70, 229, .15);
+}
+
+.ma-page .ma-button:active:not(:disabled) {
+  transform: scale(.98);
+}
+
+
+/* ==================== 20. OUTLINE BUTTON ==================== */
+
+.ma-page .ma-button.ma-outline {
+  border-color: #dbe2ef;
+
+  background: #ffffff;
+
+  color: #4338ca;
+
+  box-shadow: none;
+}
+
+.ma-page .ma-button.ma-outline:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #eef2ff;
+
+  color: #3730a3;
+}
+
+
+/* ==================== 21. HEADER BUTTONS ==================== */
+
+.ma-page .ma-header .ma-button.ma-outline {
+  border-color: rgba(199, 210, 254, .25);
+
+  background: rgba(255, 255, 255, .09);
+
+  color: #ffffff;
+}
+
+.ma-page .ma-header .ma-button.ma-outline:hover:not(:disabled) {
+  border-color: rgba(199, 210, 254, .45);
+
+  background: rgba(255, 255, 255, .17);
+
+  color: #ffffff;
+}
+
+
+/* ==================== 22. FILTER BUTTON ALIGNMENT ==================== */
+
+.ma-page .ma-filters .ma-button {
+  height: var(--ma-control-height);
+  min-height: var(--ma-control-height);
+
+  padding: 0 13px;
+}
+
+.ma-page .ma-filters .ma-button.ma-outline {
+  min-width: 65px;
+
+  border-color: #dbe2ff;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+}
+
+
+/* ==================== 23. SMALL ACTION BUTTONS ==================== */
 
 .ma-page .ma-button.ma-small {
-  min-height: 32px;
-  padding: 6px 11px;
+  min-height: 30px;
+
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  border-radius: 7px;
+
   font-size: 11px;
 }
 
+.ma-page .ma-button.ma-small svg {
+  width: 13px;
+  height: 13px;
+}
+
+
+/* ==================== 24. APPROVE BUTTON ==================== */
+
 .ma-page .ma-button.ma-approve {
+  border-color: transparent;
+
   background: linear-gradient(
     135deg,
     #047857,
@@ -441,217 +968,489 @@
   );
 
   color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(5, 150, 105, .18);
 }
 
-.ma-page .ma-button.ma-approve:hover {
-  background: #065f46;
-}
-
-.ma-page .ma-button.ma-reject {
+.ma-page .ma-button.ma-approve:hover:not(:disabled) {
   background: linear-gradient(
     135deg,
-    #b91c1c,
-    #dc2626
+    #065f46,
+    #047857
   );
 
   color: #ffffff;
+
+  box-shadow:
+    0 6px 16px rgba(5, 150, 105, .25);
 }
 
-.ma-page .ma-button.ma-reject:hover {
-  background: #991b1b;
+
+/* ==================== 25. REJECT BUTTON ==================== */
+
+.ma-page .ma-button.ma-reject {
+  border-color: transparent;
+
+  background: linear-gradient(
+    135deg,
+    #be123c,
+    #e11d48
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 4px 12px rgba(225, 29, 72, .18);
 }
 
-.ma-page button:disabled {
-  opacity: 0.45;
+.ma-page .ma-button.ma-reject:hover:not(:disabled) {
+  background: linear-gradient(
+    135deg,
+    #9f1239,
+    #be123c
+  );
+
+  color: #ffffff;
+
+  box-shadow:
+    0 6px 16px rgba(225, 29, 72, .25);
+}
+
+
+/* ==================== 26. DISABLED CONTROLS ==================== */
+
+.ma-page button:disabled,
+.ma-page .ma-button[aria-disabled="true"] {
+  opacity: .45;
+
   cursor: not-allowed;
+
   transform: none;
+
+  box-shadow: none;
 }
 
-/* =========================================
-   ACCESSIBLE FOCUS
-========================================= */
+.ma-page input:disabled,
+.ma-page select:disabled,
+.ma-page textarea:disabled {
+  background-color: #f1f5f9;
 
-.ma-page button:focus-visible,
-.ma-page a:focus-visible,
-.ma-page select:focus-visible,
-.ma-page textarea:focus-visible {
-  outline: 2px solid #818cf8;
-  outline-offset: 3px;
+  color: #64748b;
+
+  cursor: not-allowed;
 }
 
-/* =========================================
-   APPROVAL TABLE
-========================================= */
+
+/* ==================== 27. TABLE CONTAINER ==================== */
 
 .ma-page .ma-table-wrap {
   width: 100%;
+  min-width: 0;
   max-width: 100%;
+
   overflow-x: auto;
+
+  border: 1px solid #dfe5f1;
+  border-radius: 11px;
 
   background: #ffffff;
 
-  border: 1px solid #e5eaf2;
-  border-radius: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #c7d2fe #f8fafc;
 }
+
+
+/* ==================== 28. APPROVAL TABLE ==================== */
 
 .ma-page .ma-table {
   width: 100%;
-  min-width: 850px;
+  min-width: 0;
+
+  margin: 0;
+
+  border-collapse: separate;
   border-spacing: 0;
-  border-collapse: collapse;
+
+  table-layout: auto;
 
   color: #334155;
+
   font-size: 12px;
+
+  text-align: left;
 }
 
+
+/* ==================== 29. TABLE HEADER ==================== */
+
 .ma-page .ma-table thead {
-  background: linear-gradient(
-    90deg,
-    #eeeffa,
-    #f4f6fd
-  );
+  background: #e8edfc;
 }
 
 .ma-page .ma-table th {
-  padding: 15px 13px;
+  height: 42px;
 
-  color: #475569;
-  text-align: left;
-  font-size: 10px;
+  padding: 11px 12px;
+
+  border-bottom: 1px solid #d5ddf5;
+  border-right: 1px solid rgba(199, 210, 254, .35);
+
+  background: linear-gradient(
+    180deg,
+    #e0e7ff,
+    #e8edfc
+  );
+
+  color: #3730a3;
+
+  font-size: 10.5px;
   font-weight: 750;
-  letter-spacing: 0.4px;
+  line-height: 1.4;
+
+  letter-spacing: .35px;
+
+  text-align: left;
   text-transform: uppercase;
-  white-space: nowrap;
+
+  vertical-align: middle;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
+.ma-page .ma-table th:last-child {
+  border-right: 0;
+
+  text-align: center;
+}
+
+
+/* ==================== 30. COMPACT TABLE CELLS ==================== */
+
 .ma-page .ma-table td {
-  padding: 15px 13px;
+  height: auto;
+
+  padding: 12px;
+
+  border-bottom: 1px solid #e8edf5;
 
   background: transparent;
+
   color: #334155;
 
-  border-top: 1px solid #edf0f6;
-
   font-size: 12px;
-  line-height: 1.6;
+  font-weight: 500;
+  line-height: 1.55;
+
   vertical-align: middle;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ma-page .ma-table th:first-child,
+.ma-page .ma-table td:first-child {
+  padding-left: 15px;
+}
+
+.ma-page .ma-table th:last-child,
+.ma-page .ma-table td:last-child {
+  padding-right: 15px;
+}
+
+.ma-page .ma-table td:last-child {
+  text-align: center;
+}
+
+
+/* ==================== 31. TABLE ROW COLORS ==================== */
+
+.ma-page .ma-table tbody tr:nth-child(odd) {
+  background: #ffffff;
+}
+
+.ma-page .ma-table tbody tr:nth-child(even) {
+  background: #f8faff;
 }
 
 .ma-page .ma-table tbody tr:hover {
-  background: #f8f9ff;
+  background: #eef2ff;
 }
 
+.ma-page .ma-table tbody tr:hover td:first-child {
+  box-shadow: inset 3px 0 #6366f1;
+}
+
+.ma-page .ma-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+
+/* ==================== 32. TICKET ID AND SUBJECT ==================== */
+
 .ma-page .ma-table td a {
-  color: #4338ca;
+  color: #4f46e5;
+
   font-size: 12px;
-  font-weight: 650;
+  font-weight: 750;
+
   text-decoration: none;
+
+  overflow-wrap: anywhere;
+
+  transition: color var(--ma-transition);
+}
+
+.ma-page .ma-table td a:hover {
+  color: #3730a3;
+
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.ma-page .ma-table td strong {
+  color: #17233d;
+
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .ma-page .ma-table td div {
-  margin-top: 5px;
+  margin-top: 4px;
+
   color: #475569;
+
+  overflow-wrap: anywhere;
 }
 
 .ma-page .ma-table td small {
   display: block;
-  margin-top: 5px;
-  color: #94a3b8;
+
+  margin-top: 4px;
+
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+
+/* ==================== 33. TABLE ACTION BUTTONS ==================== */
+
+.ma-page .ma-table .ma-button.ma-outline {
+  min-height: 30px;
+
+  padding: 5px 9px;
+
+  border-color: #dbe2ff;
+  border-radius: 7px;
+
+  background: #eef2ff;
+
+  color: #4338ca;
+
   font-size: 11px;
 }
 
-/* =========================================
-   APPROVAL STATUS BADGES
-========================================= */
+.ma-page .ma-table .ma-button.ma-outline:hover:not(:disabled) {
+  border-color: #4f46e5;
+
+  background: #4f46e5;
+
+  color: #ffffff;
+}
+
+
+/* ==================== 34. COMMON STATUS BADGES ==================== */
 
 .ma-page .ma-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 
-  padding: 5px 11px;
+  gap: 6px;
+
+  min-height: 24px;
+  max-width: 100%;
+
+  padding: 4px 9px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 7px;
+
+  background: #eef2ff;
 
   color: #4338ca;
-  background: #eeefff;
-  border-radius: 20px;
 
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
-  white-space: nowrap;
+  line-height: 1.4;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
+.ma-page .ma-pill::before {
+  content: "";
+
+  width: 6px;
+  height: 6px;
+
+  flex-shrink: 0;
+
+  border-radius: 50%;
+
+  background: currentColor;
+}
+
+
+/* ==================== 35. APPROVAL STATUS COLORS ==================== */
+
+/* Pending */
+
 .ma-page .ma-status-pending {
-  background: #fff4d6;
+  border-color: #fde68a;
+
+  background: #fef3c7;
+
   color: #a16207;
 }
 
+/* Approved */
+
 .ma-page .ma-status-approved {
-  background: #dff7eb;
+  border-color: #a7f3d0;
+
+  background: #d1fae5;
+
   color: #047857;
 }
 
+/* Rejected */
+
 .ma-page .ma-status-rejected {
-  background: #ffe5e5;
-  color: #b91c1c;
+  border-color: #fecdd3;
+
+  background: #ffe4e6;
+
+  color: #be123c;
 }
 
-/* =========================================
-   PRIORITY BADGES
-========================================= */
+
+/* ==================== 36. PRIORITY BADGES ==================== */
+
+/* Critical */
 
 .ma-page .ma-priority-critical {
-  background: #fee2e2;
-  color: #b91c1c;
+  border-color: #fecdd3;
+
+  background: #ffe4e6;
+
+  color: #be123c;
 }
 
+/* High */
+
 .ma-page .ma-priority-high {
+  border-color: #fed7aa;
+
   background: #ffedd5;
+
   color: #c2410c;
 }
 
+/* Medium */
+
 .ma-page .ma-priority-medium {
+  border-color: #fde68a;
+
   background: #fef3c7;
+
   color: #a16207;
 }
 
+/* Low */
+
 .ma-page .ma-priority-low {
+  border-color: #bbf7d0;
+
   background: #dcfce7;
+
   color: #15803d;
 }
 
-/* =========================================
-   EMPTY STATE
-========================================= */
+
+/* ==================== 37. EMPTY STATE ==================== */
 
 .ma-page .ma-table td.ma-empty {
-  height: 130px;
-  padding: 30px;
+  height: 165px;
+
+  padding: 35px 20px;
+
+  background: linear-gradient(
+    180deg,
+    #ffffff,
+    #fafbff
+  );
 
   color: #64748b;
+
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.7;
 
   text-align: center;
   vertical-align: middle;
 
-  background: #ffffff;
-
-  font-size: 13px;
+  box-shadow: none;
 }
 
-/* =========================================
-   PAGINATION
-========================================= */
+.ma-page .ma-empty svg {
+  display: block;
+
+  width: 46px;
+  height: 46px;
+
+  margin: 0 auto 12px;
+  padding: 10px;
+
+  border: 1px solid #e0e7ff;
+  border-radius: 12px;
+
+  background: #eef2ff;
+
+  color: #818cf8;
+}
+
+.ma-page .ma-table td[colspan] {
+  text-align: center;
+
+  box-shadow: none !important;
+}
+
+
+/* ==================== 38. PAGINATION ==================== */
 
 .ma-page .ma-pagination {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 10px;
 
-  padding-top: 5px;
+  gap: 8px;
+
+  min-width: 0;
+
+  padding-top: 12px;
+
+  border-top: 1px solid #e8edf5;
 
   color: #64748b;
-  font-size: 12px;
+
+  font-size: 11.5px;
+  font-weight: 500;
 }
 
 .ma-page .ma-pagination span:first-child {
@@ -659,243 +1458,776 @@
 }
 
 .ma-page .ma-pagination .ma-button {
-  min-height: 34px;
-  padding: 6px 13px;
+  min-width: 32px;
+  min-height: 32px;
+
+  padding: 5px 10px;
+
+  border-radius: 7px;
+
+  font-size: 11px;
 }
 
-/* =========================================
-   SUCCESS AND ERROR NOTIFICATIONS
-========================================= */
+.ma-page .ma-pagination .ma-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.ma-page .ma-pagination button.active,
+.ma-page .ma-pagination button[aria-current="page"] {
+  border-color: transparent;
+
+  background: var(--ma-gradient);
+
+  color: #ffffff;
+
+  box-shadow:
+    0 3px 9px rgba(79, 70, 229, .2);
+}
+
+
+/* ==================== 39. SUCCESS NOTIFICATION ==================== */
 
 .ma-page .ma-notice {
+  margin: 0;
   padding: 12px 15px;
 
-  background: #e8faf0;
-  color: #047857;
-  border: 1px solid #bbefd4;
-  border-radius: 10px;
+  border: 1px solid #bbf7d0;
+  border-left: 4px solid #059669;
+  border-radius: 9px;
 
-  font-size: 13px;
+  background: linear-gradient(
+    110deg,
+    #dcfce7,
+    #ecfdf5
+  );
+
+  color: #047857;
+
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+
+  animation: maMessageEnter .3s ease;
 }
+
+
+/* ==================== 40. ERROR NOTIFICATION ==================== */
 
 .ma-page .ma-error {
+  margin: 0;
   padding: 12px 15px;
 
-  background: #fff0f0;
-  color: #b91c1c;
-  border: 1px solid #fecaca;
-  border-radius: 10px;
+  border: 1px solid #fecdd3;
+  border-left: 4px solid #e11d48;
+  border-radius: 9px;
 
-  font-size: 13px;
+  background: linear-gradient(
+    110deg,
+    #ffe4e6,
+    #fff1f2
+  );
+
+  color: #be123c;
+
+  font-size: 12px;
+  font-weight: 550;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+
+  animation: maMessageEnter .3s ease;
 }
 
-/* =========================================
-   REVIEW REQUEST SECTION
-========================================= */
+
+/* ==========================================================
+   TICKET APPROVAL REVIEW SECTION
+========================================================== */
+
+
+/* ==================== 41. REVIEW PANEL ==================== */
 
 .ma-page .ma-review {
-  border: 1px solid #dfe4fc;
+  position: relative;
+
+  min-width: 0;
+
+  border: 1px solid #dbe2f5;
+  border-radius: 16px;
+
+  background: #ffffff;
+
+  box-shadow: var(--ma-shadow);
+
+  animation: maPageEnter .35s ease;
 }
+
+.ma-page .ma-review h2 {
+  color: #17233d;
+
+  font-size: 18px;
+  font-weight: 750;
+  line-height: 1.4;
+}
+
+.ma-page .ma-review h3 {
+  color: #17233d;
+
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.ma-page .ma-review .ma-header {
+  min-height: 75px;
+
+  padding: 16px 18px;
+
+  border: 1px solid #e0e7f5;
+  border-radius: 11px;
+
+  background: linear-gradient(
+    120deg,
+    #f8faff,
+    #eef2ff
+  );
+
+  box-shadow: none;
+}
+
+.ma-page .ma-review .ma-header::before,
+.ma-page .ma-review .ma-header::after {
+  display: none;
+}
+
+.ma-page .ma-review .ma-header h1,
+.ma-page .ma-review .ma-header h2 {
+  color: #17233d;
+}
+
+.ma-page .ma-review .ma-header p {
+  color: #64748b;
+}
+
+.ma-page .ma-review .ma-header .ma-button.ma-outline {
+  border-color: #dbe2ff;
+
+  background: #ffffff;
+
+  color: #4338ca;
+}
+
+.ma-page .ma-review .ma-header .ma-button.ma-outline:hover:not(:disabled) {
+  border-color: #a5b4fc;
+
+  background: #e0e7ff;
+
+  color: #3730a3;
+}
+
+
+/* ==================== 42. TICKET DETAIL GRID ==================== */
 
 .ma-page .ma-detail-grid {
   display: grid;
 
-  grid-template-columns: repeat(
-    4,
-    minmax(0, 1fr)
-  );
+  grid-template-columns:
+    repeat(4, minmax(0, 1fr));
 
-  gap: 13px;
+  gap: 12px;
+
+  width: 100%;
+  min-width: 0;
 }
 
+
+/* ==================== 43. TICKET DETAIL CARDS ==================== */
+
 .ma-page .ma-detail-grid > div {
+  position: relative;
+
   display: flex;
   flex-direction: column;
+  justify-content: center;
+
   gap: 7px;
 
-  padding: 15px;
+  min-width: 0;
+  min-height: 77px;
 
-  background: #f2f5fc;
+  padding: 13px 15px;
 
-  border: 1px solid #e9edf7;
-  border-radius: 11px;
+  overflow: hidden;
+
+  border: 1px solid #e0e7f5;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    135deg,
+    #ffffff,
+    #f3f5ff
+  );
+
+  overflow-wrap: anywhere;
+
+  transition:
+    border-color var(--ma-transition),
+    background var(--ma-transition),
+    box-shadow var(--ma-transition);
+}
+
+.ma-page .ma-detail-grid > div::before {
+  content: "";
+
+  position: absolute;
+
+  top: 12px;
+  bottom: 12px;
+  left: 0;
+
+  width: 3px;
+
+  border-radius: 0 4px 4px 0;
+
+  background: #6366f1;
+}
+
+.ma-page .ma-detail-grid > div:nth-child(4n + 2)::before {
+  background: #8b5cf6;
+}
+
+.ma-page .ma-detail-grid > div:nth-child(4n + 3)::before {
+  background: #0891b2;
+}
+
+.ma-page .ma-detail-grid > div:nth-child(4n + 4)::before {
+  background: #059669;
+}
+
+.ma-page .ma-detail-grid > div:hover {
+  border-color: #c7d2fe;
+
+  background: #f5f7ff;
+
+  box-shadow:
+    0 3px 10px rgba(79, 70, 229, .06);
+}
+
+
+/* ==================== 44. DETAIL LABELS AND VALUES ==================== */
+
+.ma-page .ma-detail-grid small {
+  color: #64748b;
+
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.ma-page .ma-detail-grid strong {
+  color: #17233d;
+
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.5;
 
   overflow-wrap: anywhere;
 }
 
-.ma-page .ma-detail-grid small {
-  color: #64748b;
-  font-size: 11px;
-}
 
-.ma-page .ma-detail-grid strong {
-  color: #172554;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-/* =========================================
-   TICKET DESCRIPTION
-========================================= */
+/* ==================== 45. TICKET DESCRIPTION ==================== */
 
 .ma-page .ma-description {
-  padding: 15px;
+  min-width: 0;
 
-  background: #f8f9fd;
+  padding: 15px 17px;
 
-  border: 1px solid #e5e9f2;
+  border: 1px solid #e0e7f1;
+  border-left: 3px solid #818cf8;
   border-radius: 10px;
+
+  background: #f8fafc;
 
   color: #475569;
 
   font-size: 13px;
-  line-height: 1.7;
+  font-weight: 400;
+  line-height: 1.8;
 
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-/* =========================================
-   APPROVAL REMARKS
-========================================= */
+
+/* ==================== 46. APPROVAL REMARKS ==================== */
 
 .ma-page .ma-remarks {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+
+  gap: 9px;
+
+  width: 100%;
+  min-width: 0;
 
   color: #334155;
-  font-size: 13px;
-  font-weight: 650;
+
+  font-size: 12px;
+  font-weight: 700;
 }
 
 .ma-page .ma-remarks textarea {
-  width: 100%;
-  min-height: 105px;
+  display: block;
 
-  padding: 13px;
+  width: 100%;
+  min-width: 0;
+  min-height: 110px;
+
   margin: 0;
+  padding: 12px 14px;
+
+  border: 1px solid #dbe2ef;
+  border-radius: 10px;
 
   background: #ffffff;
-  color: #172443;
 
-  border: 1px solid #dfe5ef;
-  border-radius: 10px;
+  color: #17233d;
 
   font-family: inherit;
   font-size: 13px;
-  line-height: 1.6;
+  font-weight: 400;
+  line-height: 1.7;
 
   resize: vertical;
+
+  transition:
+    border-color var(--ma-transition),
+    box-shadow var(--ma-transition);
+}
+
+.ma-page .ma-remarks textarea::placeholder {
+  color: #94a3b8;
+}
+
+.ma-page .ma-remarks textarea:hover {
+  border-color: #a5b4fc;
 }
 
 .ma-page .ma-remarks textarea:focus {
-  border-color: #818cf8;
   outline: none;
 
+  border-color: #818cf8;
+
   box-shadow:
-    0 0 0 3px rgba(99, 102, 241, 0.08);
+    0 0 0 3px rgba(99, 102, 241, .1);
 }
 
-/* =========================================
-   APPROVE AND REJECT BUTTONS
-========================================= */
+
+/* ==================== 47. REVIEW ACTION BUTTONS ==================== */
 
 .ma-page .ma-review-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
   flex-wrap: wrap;
-  gap: 12px;
+
+  gap: 10px;
+
+  width: 100%;
+  min-width: 0;
+
+  margin-top: 3px;
+  padding-top: 16px;
+
+  border-top: 1px solid #e8edf5;
 }
 
 .ma-page .ma-review-actions .ma-button {
-  min-width: 120px;
-  min-height: 41px;
+  min-width: 115px;
+  min-height: 39px;
+
+  padding: 8px 16px;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+  font-weight: 700;
 }
 
-/* =========================================
-   APPROVAL HISTORY
-========================================= */
+.ma-page .ma-review-actions .ma-button svg {
+  width: 16px;
+  height: 16px;
+}
+
+.ma-page .ma-review-actions .ma-button.ma-outline {
+  min-width: 85px;
+}
+
+
+/* ==================== 48. APPROVAL HISTORY ==================== */
 
 .ma-page .ma-history {
+  position: relative;
+
   display: flex;
   flex-direction: column;
+
   gap: 9px;
 
-  padding: 16px;
+  min-width: 0;
+
+  padding: 16px 18px;
+
+  border: 1px solid #dbe2f5;
+  border-left: 3px solid #6366f1;
+  border-radius: 10px;
+
+  background: linear-gradient(
+    120deg,
+    #eef2ff,
+    #f8faff
+  );
 
   color: #475569;
-  background: #f1f5fb;
 
-  border: 1px solid #e3e8f2;
-  border-radius: 11px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.7;
 
-  font-size: 13px;
-  line-height: 1.6;
+  overflow-wrap: anywhere;
 }
 
 .ma-page .ma-history strong {
-  color: #172554;
+  color: #3730a3;
+
+  font-weight: 700;
 }
 
-/* =========================================
-   RESPONSIVE - TABLET
-========================================= */
+.ma-page .ma-history small {
+  color: #64748b;
 
-@media (max-width: 1100px) {
+  font-size: 11px;
+}
 
-  .ma-page .ma-stats {
-    grid-template-columns: repeat(
-      2,
-      minmax(0, 1fr)
-    );
+.ma-page .ma-history p {
+  color: #475569;
+
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+
+/* ==================== 49. OPTIONAL LOADING STATE ==================== */
+
+.ma-page .ma-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 9px;
+
+  min-height: 130px;
+
+  padding: 25px;
+
+  color: #64748b;
+
+  font-size: 13px;
+}
+
+.ma-page .ma-spin,
+.ma-page .ma-spinning {
+  animation: maSpin .85s linear infinite;
+}
+
+
+/* ==================== 50. TABLE SCROLLBAR ==================== */
+
+.ma-page .ma-table-wrap::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ma-page .ma-table-wrap::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.ma-page .ma-table-wrap::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+
+  background: #c7d2fe;
+}
+
+.ma-page .ma-table-wrap::-webkit-scrollbar-thumb:hover {
+  background: #a5b4fc;
+}
+
+
+/* ==================== 51. ACCESSIBLE FOCUS ==================== */
+
+.ma-page button:focus-visible,
+.ma-page a:focus-visible,
+.ma-page select:focus-visible,
+.ma-page textarea:focus-visible,
+.ma-page input:focus-visible {
+  outline: 2px solid #818cf8;
+
+  outline-offset: 3px;
+}
+
+.ma-page .ma-search input:focus-visible {
+  outline: none;
+}
+
+.ma-page .ma-filters select:focus-visible,
+.ma-page .ma-remarks textarea:focus-visible {
+  outline-offset: 1px;
+}
+
+
+/* ==================== 52. ANIMATIONS ==================== */
+
+@keyframes maPageEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(8px);
   }
 
-  .ma-page .ma-detail-grid {
-    grid-template-columns: repeat(
-      2,
-      minmax(0, 1fr)
-    );
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes maCardEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(9px) scale(.99);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes maMessageEnter {
+  from {
+    opacity: 0;
+
+    transform: translateY(-5px);
+  }
+
+  to {
+    opacity: 1;
+
+    transform: translateY(0);
+  }
+}
+
+@keyframes maSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+
+/* ==========================================================
+   RESPONSIVE DESIGN
+========================================================== */
+
+
+/* ==================== 53. LARGE DESKTOP ==================== */
+
+@media (min-width: 1600px) {
+
+  .ma-page {
+    gap: 22px;
+  }
+
+  .ma-page .ma-stats {
+    gap: 18px;
   }
 
   .ma-page .ma-stat {
-    min-height: 130px;
+    min-height: 125px;
+
+    padding: 17px 19px;
+  }
+
+  .ma-page .ma-panel {
+    padding: 22px;
+  }
+
+  .ma-page .ma-table th,
+  .ma-page .ma-table td {
+    padding: 13px 14px;
   }
 
 }
 
-/* =========================================
-   RESPONSIVE - MOBILE
-========================================= */
+
+/* ==================== 54. LAPTOP RESPONSIVE ==================== */
+
+@media (max-width: 1400px) {
+
+  .ma-page {
+    gap: 17px;
+  }
+
+  .ma-page .ma-stats {
+    gap: 12px;
+  }
+
+  .ma-page .ma-stat {
+    min-height: 112px;
+
+    padding: 14px;
+  }
+
+  .ma-page .ma-stat > span {
+    font-size: 11.5px;
+  }
+
+  .ma-page .ma-stat > span svg {
+    width: 33px;
+    height: 33px;
+
+    padding: 8px;
+  }
+
+  .ma-page .ma-panel {
+    padding: 17px;
+  }
+
+  .ma-page .ma-table th,
+  .ma-page .ma-table td {
+    padding: 11px 10px;
+  }
+
+  .ma-page .ma-table th {
+    font-size: 10px;
+  }
+
+  .ma-page .ma-search {
+    flex-basis: 220px;
+
+    width: 220px;
+  }
+
+}
+
+
+/* ==================== 55. TABLET RESPONSIVE ==================== */
+
+@media (max-width: 1100px) {
+
+  .ma-page .ma-header {
+    min-height: 95px;
+
+    padding: 20px;
+  }
+
+  .ma-page .ma-header h1 {
+    font-size: 25px;
+  }
+
+  .ma-page .ma-stats {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .ma-page .ma-stat {
+    min-height: 110px;
+  }
+
+  .ma-page .ma-detail-grid {
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+  }
+
+  .ma-page .ma-filters {
+    gap: 8px;
+
+    padding: 10px;
+  }
+
+  .ma-page .ma-table {
+    min-width: 720px;
+  }
+
+}
+
+
+/* ==================== 56. MOBILE RESPONSIVE ==================== */
 
 @media (max-width: 600px) {
 
   .ma-page {
+    gap: 13px;
+
     padding: 0 0 15px;
-    gap: 15px;
   }
 
   .ma-page .ma-header {
     align-items: flex-start;
+
+    min-height: 0;
+
+    gap: 12px;
+
+    padding: 16px;
+
+    border-radius: 13px;
   }
 
   .ma-page .ma-header h1 {
-    font-size: 24px;
+    gap: 9px;
+
+    font-size: 22px;
+  }
+
+  .ma-page .ma-header h1 svg {
+    width: 36px;
+    height: 36px;
+
+    padding: 8px;
+
+    border-radius: 9px;
+  }
+
+  .ma-page .ma-header p {
+    font-size: 11px;
+  }
+
+  .ma-page .ma-header .ma-button {
+    min-height: 33px;
+
+    padding: 6px 10px;
+
+    font-size: 11px;
   }
 
   .ma-page .ma-stats {
-    grid-template-columns: repeat(
-      2,
-      minmax(0, 1fr)
-    );
-    gap: 10px;
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 9px;
   }
 
   .ma-page .ma-stat {
-    min-height: 120px;
+    min-height: 103px;
+
+    gap: 8px;
+
     padding: 12px;
-    gap: 12px;
+
+    border-radius: 11px;
   }
 
   .ma-page .ma-stat > span {
@@ -905,6 +2237,7 @@
   .ma-page .ma-stat > span svg {
     width: 30px;
     height: 30px;
+
     padding: 7px;
   }
 
@@ -917,41 +2250,103 @@
   }
 
   .ma-page .ma-panel {
+    gap: 13px;
+
     padding: 12px;
-    gap: 14px;
-  }
 
-  .ma-page .ma-filters {
-    gap: 9px;
-  }
-
-  .ma-page .ma-search {
-    flex: 1 1 100%;
-  }
-
-  .ma-page .ma-filters select {
-    flex: 1;
-    width: auto;
-    min-width: 135px;
+    border-radius: 12px;
   }
 
   .ma-page .ma-tabs {
-    gap: 4px;
+    gap: 5px;
+
+    padding-bottom: 11px;
   }
 
   .ma-page .ma-tabs button {
     flex: 1;
-    min-width: 60px;
-    padding: 8px 10px;
+
+    min-width: 65px;
+    min-height: 32px;
+
+    padding: 6px 9px;
+
+    font-size: 11px;
+  }
+
+  .ma-page .ma-filters {
+    gap: 8px;
+
+    padding: 10px;
+  }
+
+  .ma-page .ma-search {
+    flex: 1 1 100%;
+
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .ma-page .ma-filters select {
+    flex: 1 1 120px;
+
+    width: auto;
+    min-width: 0;
+  }
+
+  .ma-page .ma-table th,
+  .ma-page .ma-table td {
+    padding: 10px;
+
     font-size: 11px;
   }
 
   .ma-page .ma-detail-grid {
-    grid-template-columns: repeat(
-      2,
-      minmax(0, 1fr)
-    );
+    grid-template-columns:
+      repeat(2, minmax(0, 1fr));
+
+    gap: 9px;
+  }
+
+  .ma-page .ma-detail-grid > div {
+    min-height: 70px;
+
+    padding: 11px 12px;
+  }
+
+  .ma-page .ma-detail-grid strong {
+    font-size: 12px;
+  }
+
+  .ma-page .ma-review {
+    border-radius: 12px;
+  }
+
+  .ma-page .ma-description {
+    padding: 12px;
+
+    font-size: 12px;
+  }
+
+  .ma-page .ma-remarks textarea {
+    min-height: 100px;
+
+    font-size: 12px;
+  }
+
+  .ma-page .ma-review-actions {
     gap: 8px;
+  }
+
+  .ma-page .ma-review-actions .ma-button {
+    flex: 1;
+
+    min-width: 100px;
+
+    padding: 8px 11px;
+
+    font-size: 11px;
   }
 
   .ma-page .ma-pagination {
@@ -960,12 +2355,78 @@
 
   .ma-page .ma-pagination span:first-child {
     width: 100%;
+
     margin-right: 0;
+
     text-align: center;
   }
 
-  .ma-page .ma-review-actions .ma-button {
+}
+
+
+/* ==================== 57. SMALL MOBILE ==================== */
+
+@media (max-width: 380px) {
+
+  .ma-page .ma-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ma-page .ma-detail-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ma-page .ma-filters select {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
+  .ma-page .ma-filters .ma-button {
     flex: 1;
   }
 
+  .ma-page .ma-review-actions .ma-button {
+    flex: 1 1 100%;
+
+    width: 100%;
+  }
+
 }
+
+
+/* ==================== 58. TOUCH OPTIMIZATION ==================== */
+
+@media (hover: none) {
+
+  .ma-page .ma-stat:hover,
+  .ma-page .ma-stat:hover > span svg,
+  .ma-page .ma-button:hover {
+    transform: none;
+  }
+
+}
+
+
+/* ==================== 59. REDUCED MOTION ==================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .ma-page,
+  .ma-page *,
+  .ma-page *::before,
+  .ma-page *::after {
+    animation: none !important;
+
+    transition: none !important;
+  }
+
+  .ma-page .ma-stat:hover,
+  .ma-page .ma-button:hover,
+  .ma-page .ma-stat:hover > span svg {
+    transform: none;
+  }
+
+}
+
+

@@ -1,4 +1,3 @@
-
 import React, {
   useEffect,
   useRef,
@@ -22,13 +21,18 @@ import {
 
 import api, { errorMessage } from "../api";
 
+import "../styles/index.css";
+
 /* =========================================
    CONFIGURATION
 ========================================= */
 
 const PAGE_SIZE = 20;
 
-const IST_OFFSET_MS = (5 * 60 + 30) * 60 * 1000;
+const SLA_REFRESH_INTERVAL_MS = 30000;
+
+const IST_OFFSET_MS =
+  (5 * 60 + 30) * 60 * 1000;
 
 const PRIORITIES = [
   "Critical",
@@ -41,6 +45,21 @@ const EMPTY_DATA = {
   items: [],
   total: 0,
 };
+
+const SLA_COLUMN_KEYS = new Set([
+  "sla_elapsed_minutes",
+  "sla_remaining_minutes",
+  "sla_percentage",
+]);
+
+const TERMINAL_SLA_STATUSES = new Set([
+  "resolved",
+  "closed",
+  "archived",
+  "rejected",
+  "cancelled",
+  "canceled",
+]);
 
 /* =========================================
    TICKET TABLE COLUMNS
@@ -88,6 +107,21 @@ const TICKET_COLUMNS = [
     width: 24,
   },
   {
+    header: "Elapsed Time",
+    key: "sla_elapsed_minutes",
+    width: 20,
+  },
+  {
+    header: "Remaining Time",
+    key: "sla_remaining_minutes",
+    width: 23,
+  },
+  {
+    header: "SLA Consumed",
+    key: "sla_percentage",
+    width: 20,
+  },
+  {
     header: "Created Date",
     key: "created_at",
     width: 28,
@@ -109,7 +143,9 @@ function parseTicketDate(value) {
     timestamp += ":00";
   }
 
-  if (!/(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp)) {
+  if (
+    !/(?:Z|[+-]\d{2}:?\d{2})$/i.test(timestamp)
+  ) {
     timestamp += "Z";
   }
 
@@ -147,13 +183,253 @@ function toExcelIndiaTime(value) {
 }
 
 /* =========================================
-   TICKET CELL
+   VALIDATE SLA NUMBER
+========================================= */
+
+function nonnegativeNumber(value) {
+  if (
+    value === null ||
+    value === undefined ||
+    value === "" ||
+    typeof value === "boolean" ||
+    typeof value === "object"
+  ) {
+    return null;
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) &&
+    number >= 0
+    ? number
+    : null;
+}
+
+/* =========================================
+   FORMAT SLA TIME
+========================================= */
+
+function formatSlaMinutes(value) {
+  const minutes = nonnegativeNumber(value);
+
+  if (minutes === null) {
+    return "—";
+  }
+
+  if (minutes > 0 && minutes < 1) {
+    return "<1m";
+  }
+
+  const whole = Math.floor(minutes);
+
+  const hours = Math.floor(whole / 60);
+
+  const mins = whole % 60;
+
+  return hours
+    ? `${hours}h ${String(mins).padStart(
+        2,
+        "0"
+      )}m`
+    : `${mins}m`;
+}
+
+/* =========================================
+   FORMAT SLA PERCENTAGE
+========================================= */
+
+function formatSlaPercentage(value) {
+  if (value === null) {
+    return "—";
+  }
+
+  const display =
+    value < 100
+      ? Math.min(
+          99.99,
+          Math.floor(value * 100 + 1e-8) /
+            100
+        )
+      : Math.round(value * 100) / 100;
+
+  return `${display
+    .toFixed(2)
+    .replace(/\.?0+$/, "")}%`;
+}
+
+/* =========================================
+   GET SLA INFORMATION FROM BACKEND
+========================================= */
+
+function getSlaSnapshot(ticket) {
+  const elapsed = nonnegativeNumber(
+    ticket.sla_elapsed_minutes
+  );
+
+  const remaining = nonnegativeNumber(
+    ticket.sla_remaining_minutes
+  );
+
+  const overdue = nonnegativeNumber(
+    ticket.sla_overdue_minutes
+  );
+
+  const percentage = nonnegativeNumber(
+    ticket.sla_percentage
+  );
+
+  const terminal =
+    TERMINAL_SLA_STATUSES.has(
+      String(ticket.status || "")
+        .trim()
+        .toLowerCase()
+    );
+
+  const paused =
+    ticket.sla_paused === true;
+
+  const breached =
+    typeof ticket.sla_breached === "boolean"
+      ? ticket.sla_breached
+      : percentage !== null &&
+        percentage >= 100;
+
+  const available =
+    elapsed !== null &&
+    percentage !== null;
+
+  let tone = "inactive";
+
+  let label =
+    ticket.sla_status === "Historical" ||
+    terminal
+      ? "Historical"
+      : ticket.sla_status === "Not Started"
+      ? "Not started"
+      : "Not available";
+
+  if (available) {
+    tone = breached
+      ? "breached"
+      : paused
+      ? "paused"
+      : percentage >= 75
+      ? "risk"
+      : "within";
+
+    label = terminal
+      ? breached
+        ? "Stopped · Breached"
+        : "Stopped"
+      : breached
+      ? paused
+        ? "Breached · Paused"
+        : "Breached"
+      : paused
+      ? "Paused"
+      : percentage >= 75
+      ? "At risk"
+      : "Within SLA";
+  }
+
+  const remainingText =
+    overdue !== null && overdue > 0
+      ? `${formatSlaMinutes(overdue)} overdue`
+      : formatSlaMinutes(remaining);
+
+  return {
+    available,
+    elapsedText: formatSlaMinutes(elapsed),
+    remainingText,
+    percentage,
+    percentageText:
+      formatSlaPercentage(percentage),
+    tone,
+    label,
+  };
+}
+
+/* =========================================
+   TICKET TABLE CELL
 ========================================= */
 
 function ticketCell(ticket, key) {
-  if (key === "created_at") {
-    return formatCreatedDate(ticket.created_at);
+  /* =====================================
+     SLA COLUMNS
+  ===================================== */
+
+  if (SLA_COLUMN_KEYS.has(key)) {
+    const sla = getSlaSnapshot(ticket);
+
+    // ELAPSED TIME
+
+    if (key === "sla_elapsed_minutes") {
+      return (
+        <span className="ticket-sla-time">
+          {sla.elapsedText}
+        </span>
+      );
+    }
+
+    // REMAINING TIME
+
+    if (key === "sla_remaining_minutes") {
+      return (
+        <span
+          className={`ticket-sla-time ticket-sla-tone--${sla.tone}`}
+        >
+          {sla.remainingText}
+        </span>
+      );
+    }
+
+    // SLA CONSUMED
+
+    return (
+      <div
+        className={`ticket-sla-consumed ticket-sla-tone--${sla.tone}`}
+      >
+        <span className="ticket-sla-percentage">
+          {sla.percentageText}
+        </span>
+
+        {sla.available && (
+          <span
+            className="ticket-sla-track"
+            aria-hidden="true"
+          >
+            <span
+              className="ticket-sla-fill"
+              style={{
+                width: `${Math.min(
+                  100,
+                  sla.percentage
+                )}%`,
+              }}
+            />
+          </span>
+        )}
+
+        <span className="ticket-sla-label">
+          {sla.label}
+        </span>
+      </div>
+    );
   }
+
+  /* =====================================
+     CREATED DATE
+  ===================================== */
+
+  if (key === "created_at") {
+    return formatCreatedDate(
+      ticket.created_at
+    );
+  }
+
+  /* =====================================
+     PRIORITY
+  ===================================== */
 
   if (key === "priority" && ticket.priority) {
     return (
@@ -166,6 +442,10 @@ function ticketCell(ticket, key) {
       </span>
     );
   }
+
+  /* =====================================
+     STATUS
+  ===================================== */
 
   if (key === "status" && ticket.status) {
     const statusClass = String(ticket.status)
@@ -180,6 +460,10 @@ function ticketCell(ticket, key) {
       </span>
     );
   }
+
+  /* =====================================
+     ASSIGNED AGENT
+  ===================================== */
 
   if (key === "agent_name") {
     return ticket.agent_name || "Unassigned";
@@ -207,8 +491,14 @@ function uniqueTickets(tickets = []) {
    GET TICKETS
 ========================================= */
 
-async function getTicketsPage(filters, page) {
+async function getTicketsPage(
+  filters,
+  page,
+  signal
+) {
   const response = await api.get("/tickets", {
+    signal,
+
     params: {
       ...filters,
       page,
@@ -220,7 +510,9 @@ async function getTicketsPage(filters, page) {
     filters.assignment === "unassigned" &&
     response.data?.assignment !== "unassigned"
   ) {
-    throw new Error("Update the backend to enable unassigned ticket filtering.");
+    throw new Error(
+      "Update the backend to enable unassigned ticket filtering."
+    );
   }
 
   return response.data;
@@ -254,7 +546,9 @@ async function getTicketsForExport(filters) {
       page
     );
 
-    tickets.push(...(result.items || []));
+    tickets.push(
+      ...(result.items || [])
+    );
   }
 
   const unique = uniqueTickets(tickets);
@@ -276,13 +570,14 @@ async function getTicketsForExport(filters) {
 ========================================= */
 
 async function downloadTicketsExcel(tickets) {
-  const { default: ExcelJS } = await import(
-    "exceljs"
-  );
+  const { default: ExcelJS } =
+    await import("exceljs");
 
-  const workbook = new ExcelJS.Workbook();
+  const workbook =
+    new ExcelJS.Workbook();
 
-  workbook.creator = "RPPL Service Desk";
+  workbook.creator =
+    "RPPL Service Desk";
 
   const sheet = workbook.addWorksheet(
     "Tickets"
@@ -291,6 +586,7 @@ async function downloadTicketsExcel(tickets) {
   sheet.columns = TICKET_COLUMNS.map(
     (column) => ({
       ...column,
+
       header:
         column.key === "created_at"
           ? "Created Date (IST)"
@@ -298,10 +594,30 @@ async function downloadTicketsExcel(tickets) {
     })
   );
 
+  /* =====================================
+     EXPORT SLA INFORMATION
+  ===================================== */
+
   for (const ticket of tickets) {
+    const sla = getSlaSnapshot(ticket);
+
     sheet.addRow({
       ...ticket,
-      agent_name: ticket.agent_name || "Unassigned",
+
+      agent_name:
+        ticket.agent_name || "Unassigned",
+
+      sla_elapsed_minutes:
+        sla.elapsedText,
+
+      sla_remaining_minutes:
+        sla.remainingText,
+
+      sla_percentage:
+        sla.percentage === null
+          ? sla.label
+          : `${sla.percentageText} (${sla.label})`,
+
       created_at: toExcelIndiaTime(
         ticket.created_at
       ),
@@ -315,6 +631,7 @@ async function downloadTicketsExcel(tickets) {
 
   sheet.getRow(1).font = {
     bold: true,
+
     color: {
       argb: "FFFFFFFF",
     },
@@ -323,6 +640,7 @@ async function downloadTicketsExcel(tickets) {
   sheet.getRow(1).fill = {
     type: "pattern",
     pattern: "solid",
+
     fgColor: {
       argb: "FF172554",
     },
@@ -345,6 +663,7 @@ async function downloadTicketsExcel(tickets) {
       row: 1,
       column: 1,
     },
+
     to: {
       row: 1,
       column: TICKET_COLUMNS.length,
@@ -355,7 +674,8 @@ async function downloadTicketsExcel(tickets) {
     await workbook.xlsx.writeBuffer();
 
   const blob = new Blob([buffer], {
-    type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    type:
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
   });
 
   const indiaDate = new Date(
@@ -366,7 +686,8 @@ async function downloadTicketsExcel(tickets) {
 
   const url = URL.createObjectURL(blob);
 
-  const link = document.createElement("a");
+  const link =
+    document.createElement("a");
 
   link.href = url;
 
@@ -393,16 +714,21 @@ export default function Tickets({ user }) {
   const [params, setParams] =
     useSearchParams();
 
-  const status = params.get("status") || "";
-  const assignment = params.get("assignment") || "";
-  const isUnassigned = assignment === "unassigned";
+  const status =
+    params.get("status") || "";
+
+  const assignment =
+    params.get("assignment") || "";
+
+  const isUnassigned =
+    assignment === "unassigned";
 
   const category =
     params.get("category") || "";
 
-  /* =======================================
+  /* ======================================
      USER PERMISSIONS
-  ======================================= */
+  ====================================== */
 
   const role = String(user?.role || "")
     .trim()
@@ -417,11 +743,12 @@ export default function Tickets({ user }) {
     "ho_admin",
   ].includes(role);
 
-  /* =======================================
+  /* ======================================
      FILTER STATES
-  ======================================= */
+  ====================================== */
 
-  const [search, setSearch] = useState("");
+  const [search, setSearch] =
+    useState("");
 
   const [priority, setPriority] =
     useState("");
@@ -437,9 +764,9 @@ export default function Tickets({ user }) {
     setDepartmentError,
   ] = useState("");
 
-  /* =======================================
+  /* ======================================
      DEPARTMENT SERVICES
-  ======================================= */
+  ====================================== */
 
   const [workspace, setWorkspace] =
     useState(null);
@@ -455,16 +782,18 @@ export default function Tickets({ user }) {
     setServicesLoading,
   ] = useState(true);
 
-  /* =======================================
+  /* ======================================
      TICKET STATES
-  ======================================= */
+  ====================================== */
 
-  const [page, setPage] = useState(1);
+  const [page, setPage] =
+    useState(1);
 
   const [data, setData] =
     useState(EMPTY_DATA);
 
-  const [error, setError] = useState("");
+  const [error, setError] =
+    useState("");
 
   const [loading, setLoading] =
     useState(true);
@@ -475,19 +804,21 @@ export default function Tickets({ user }) {
   const [lastUpdated, setLastUpdated] =
     useState(null);
 
-  /* =======================================
+  /* ======================================
      EXPORT STATES
-  ======================================= */
+  ====================================== */
 
   const [exporting, setExporting] =
     useState(false);
 
-  const [exportMessage, setExportMessage] =
-    useState("");
+  const [
+    exportMessage,
+    setExportMessage,
+  ] = useState("");
 
-  /* =======================================
+  /* ======================================
      TICKET DETAILS
-  ======================================= */
+  ====================================== */
 
   const [
     selectedTicket,
@@ -496,14 +827,14 @@ export default function Tickets({ user }) {
 
   const detailsDialog = useRef(null);
 
-  /* =======================================
+  /* ======================================
      WORKSPACE INFORMATION
-  ======================================= */
+  ====================================== */
 
   const departmentCode = String(
     workspace?.department_code ||
-    user?.department_code ||
-    ""
+      user?.department_code ||
+      ""
   )
     .trim()
     .toUpperCase();
@@ -529,20 +860,25 @@ export default function Tickets({ user }) {
     user?.sub_department ||
     "";
 
-  const effectiveDepartmentId = isAdmin
-    ? departmentId
-    : workspace?.department_id ||
-    user?.department_id ||
-    "";
+  const effectiveDepartmentId =
+    isAdmin
+      ? departmentId
+      : workspace?.department_id ||
+        user?.department_id ||
+        "";
 
-  /* =======================================
+  /* ======================================
      ACTIVE FILTERS
-  ======================================= */
+  ====================================== */
 
   const activeFilters = {
     status,
-    assignment: assignment || undefined,
+
+    assignment:
+      assignment || undefined,
+
     category,
+
     priority,
 
     department_id:
@@ -571,16 +907,17 @@ export default function Tickets({ user }) {
     ) &&
     !invalidCategory;
 
-  /* =======================================
+  /* ======================================
      LOAD DEPARTMENTS
      ADMIN ONLY
-  ======================================= */
+  ====================================== */
 
   useEffect(() => {
     let active = true;
 
     if (!isAdmin) {
       setDepartments([]);
+
       setDepartmentError("");
 
       return;
@@ -628,9 +965,9 @@ export default function Tickets({ user }) {
     };
   }, [isAdmin, user?.id]);
 
-  /* =======================================
+  /* ======================================
      LOAD AUTHORIZED DEPARTMENT SERVICES
-  ======================================= */
+  ====================================== */
 
   useEffect(() => {
     let active = true;
@@ -658,7 +995,8 @@ export default function Tickets({ user }) {
         );
 
         if (active) {
-          const result = response.data || {};
+          const result =
+            response.data || {};
 
           setWorkspace(result);
 
@@ -699,9 +1037,9 @@ export default function Tickets({ user }) {
     user?.sub_department_id,
   ]);
 
-  /* =======================================
+  /* ======================================
      RESET PAGINATION
-  ======================================= */
+  ====================================== */
 
   useEffect(() => {
     setPage(1);
@@ -717,20 +1055,30 @@ export default function Tickets({ user }) {
     user?.id,
   ]);
 
-  /* =======================================
-     FETCH FILTERED TICKETS
-  ======================================= */
+  /* ======================================
+     FETCH TICKETS
+     AUTOMATIC SLA REFRESH
+  ====================================== */
 
   useEffect(() => {
-    let active = true;
-
     if (!canLoadTickets) {
       setData(EMPTY_DATA);
+
+      setLastUpdated(null);
 
       setLoading(false);
 
       return;
     }
+
+    let active = true;
+
+    let timeout;
+
+    let hasSnapshot = false;
+
+    const controller =
+      new AbortController();
 
     setLoading(true);
 
@@ -738,8 +1086,12 @@ export default function Tickets({ user }) {
 
     const filters = {
       status,
-      assignment: assignment || undefined,
+
+      assignment:
+        assignment || undefined,
+
       category,
+
       priority,
 
       department_id:
@@ -748,47 +1100,113 @@ export default function Tickets({ user }) {
       search: search.trim(),
     };
 
-    const timeout = window.setTimeout(
-      async () => {
-        try {
-          const result =
-            await getTicketsPage(
-              filters,
-              page
-            );
+    /* ====================================
+       GET UPDATED SLA VALUES FROM BACKEND
+    ==================================== */
 
-          if (active) {
-            setData({
-              items: uniqueTickets(
-                result.items || []
-              ),
+    async function fetchTickets(
+      initial = false
+    ) {
+      if (!active) return;
 
-              total: result.total || 0,
-            });
+      // Skip background refresh when
+      // the browser tab is hidden.
 
-            setLastUpdated(new Date());
+      if (
+        !initial &&
+        document.visibilityState === "hidden"
+      ) {
+        timeout = window.setTimeout(
+          fetchTickets,
+          SLA_REFRESH_INTERVAL_MS
+        );
 
-            setError("");
-          }
-        } catch (err) {
-          if (active) {
-            setData(EMPTY_DATA);
+        return;
+      }
 
-            setError(
-              errorMessage(err)
-            );
-          }
-        } finally {
-          if (active) {
-            setLoading(false);
-          }
+      try {
+        const result =
+          await getTicketsPage(
+            filters,
+            page,
+            controller.signal
+          );
+
+        if (!active) return;
+
+        const items = uniqueTickets(
+          result.items || []
+        );
+
+        setData({
+          items,
+
+          total: result.total || 0,
+        });
+
+        // Update SLA information in the
+        // currently opened ticket dialog.
+
+        setSelectedTicket((current) =>
+          current
+            ? items.find(
+                (ticket) =>
+                  ticket.id === current.id
+              ) || current
+            : null
+        );
+
+        setLastUpdated(new Date());
+
+        setError("");
+
+        hasSnapshot = true;
+      } catch (err) {
+        if (
+          !active ||
+          controller.signal.aborted
+        ) {
+          return;
         }
-      },
+
+        if (!hasSnapshot) {
+          setData(EMPTY_DATA);
+
+          setLastUpdated(null);
+
+          setError(
+            errorMessage(err)
+          );
+        } else {
+          setError(
+            "SLA refresh failed. Showing the last successful update."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+
+          timeout = window.setTimeout(
+            fetchTickets,
+            SLA_REFRESH_INTERVAL_MS
+          );
+        }
+      }
+    }
+
+    // Initial request with search debounce.
+
+    timeout = window.setTimeout(
+      () => fetchTickets(true),
       250
     );
 
+    // Prevent duplicate polling requests.
+
     return () => {
       active = false;
+
+      controller.abort();
 
       window.clearTimeout(timeout);
     };
@@ -805,12 +1223,13 @@ export default function Tickets({ user }) {
     canLoadTickets,
   ]);
 
-  /* =======================================
+  /* ======================================
      OPEN TICKET DETAILS DIALOG
-  ======================================= */
+  ====================================== */
 
   useEffect(() => {
-    const dialog = detailsDialog.current;
+    const dialog =
+      detailsDialog.current;
 
     if (
       selectedTicket &&
@@ -821,9 +1240,9 @@ export default function Tickets({ user }) {
     }
   }, [selectedTicket]);
 
-  /* =======================================
+  /* ======================================
      CLOSE DETAILS ON ACCOUNT CHANGE
-  ======================================= */
+  ====================================== */
 
   useEffect(() => {
     if (detailsDialog.current?.open) {
@@ -833,9 +1252,9 @@ export default function Tickets({ user }) {
     setSelectedTicket(null);
   }, [user?.id]);
 
-  /* =======================================
+  /* ======================================
      SERVICE SELECTION
-  ======================================= */
+  ====================================== */
 
   function handleServiceChange(event) {
     const value = event.target.value;
@@ -859,12 +1278,14 @@ export default function Tickets({ user }) {
     setParams(nextParams);
   }
 
-  /* =======================================
+  /* ======================================
      DEPARTMENT SELECTION
-  ======================================= */
+  ====================================== */
 
   function handleDepartmentChange(event) {
-    setDepartmentId(event.target.value);
+    setDepartmentId(
+      event.target.value
+    );
 
     setPage(1);
 
@@ -876,9 +1297,9 @@ export default function Tickets({ user }) {
     setParams(nextParams);
   }
 
-  /* =======================================
-     REFRESH
-  ======================================= */
+  /* ======================================
+     MANUAL REFRESH
+  ====================================== */
 
   function handleRefresh() {
     setRefreshCount(
@@ -888,9 +1309,9 @@ export default function Tickets({ user }) {
     setExportMessage("");
   }
 
-  /* =======================================
+  /* ======================================
      CLEAR FILTERS
-  ======================================= */
+  ====================================== */
 
   function handleClearFilters() {
     setSearch("");
@@ -908,14 +1329,14 @@ export default function Tickets({ user }) {
 
     nextParams.delete("category");
 
-    // Preserve the sidebar status and scope.
+    // Preserve sidebar status and assignment.
 
     setParams(nextParams);
   }
 
-  /* =======================================
+  /* ======================================
      EXPORT FILTERED TICKETS
-  ======================================= */
+  ====================================== */
 
   async function handleExport() {
     if (
@@ -954,20 +1375,22 @@ export default function Tickets({ user }) {
         err.response
           ? errorMessage(err)
           : err.message ||
-          "Excel export failed. Please try again."
+            "Excel export failed. Please try again."
       );
     } finally {
       setExporting(false);
     }
   }
 
-  /* =======================================
+  /* ======================================
      PAGINATION
-  ======================================= */
+  ====================================== */
 
   const totalPages = Math.max(
     1,
-    Math.ceil(data.total / PAGE_SIZE)
+    Math.ceil(
+      data.total / PAGE_SIZE
+    )
   );
 
   useEffect(() => {
@@ -986,48 +1409,46 @@ export default function Tickets({ user }) {
         String(departmentId)
     );
 
-  /* =======================================
+  /* ======================================
      PAGE TITLE
-  ======================================= */
+  ====================================== */
 
   const pageTitle =
-    (isUnassigned ? "Unassigned Tickets" : "") ||
+    (isUnassigned
+      ? "Unassigned Tickets"
+      : "") ||
     category ||
     status ||
     (isAgent
       ? "My Tickets"
       : "All Tickets");
 
-  /* =======================================
+  /* ======================================
      RENDER
-  ======================================= */
+  ====================================== */
 
   return (
     <div className="tickets-page">
 
-      {/* ===================================
+      {/* ==================================
           PAGE HEADING
-      =================================== */}
+      ================================== */}
 
       <div className="page-heading">
-
         <div>
-
           <h1>{pageTitle}</h1>
 
           <p>
             {isUnassigned
               ? "Manage active tickets awaiting agent assignment"
               : isAgent
-                ? "Manage tickets assigned to your workspace"
-                : "Manage incoming departmental support requests"}
+              ? "Manage tickets assigned to your workspace"
+              : "Manage incoming departmental support requests"}
           </p>
-
         </div>
 
         {lastUpdated && (
           <span className="tickets-last-updated">
-
             Last updated:{" "}
 
             {lastUpdated.toLocaleTimeString(
@@ -1039,59 +1460,46 @@ export default function Tickets({ user }) {
                 second: "2-digit",
               }
             )}
-
           </span>
         )}
-
       </div>
 
-      {/* ===================================
+      {/* ==================================
           AGENT / MANAGER WORKSPACE
-      =================================== */}
+      ================================== */}
 
       {(isAgent || isManager) && (
-
-        <section
-          className="tickets-workspace-banner"
-        >
+        <section className="tickets-workspace-banner">
 
           <div className="tickets-workspace-icon">
-
             {isSAP ? (
               <Database size={25} />
             ) : (
               <Building2 size={25} />
             )}
-
           </div>
 
           <div className="tickets-workspace-content">
 
             <span className="tickets-workspace-label">
-
               ASSIGNED WORKSPACE
-
             </span>
 
             <h3>
-
               {departmentName}
 
               {isSAP && sapModule
                 ? ` - ${sapModule}`
                 : ""}
-
             </h3>
 
             <p>
-
               {isSAP && isAgent
                 ? subDepartmentName ||
-                "SAP module-based ticket access"
+                  "SAP module-based ticket access"
                 : isAgent
-                  ? "Access to assigned department services"
-                  : "Department-level ticket management"}
-
+                ? "Access to assigned department services"
+                : "Department-level ticket management"}
             </p>
 
           </div>
@@ -1099,30 +1507,25 @@ export default function Tickets({ user }) {
           <div className="tickets-workspace-right">
 
             <span className="tickets-workspace-access">
-
               <ShieldCheck size={16} />
 
               Department Access
-
             </span>
 
             <span className="tickets-workspace-count">
-
               {servicesLoading
                 ? "Loading..."
                 : `${services.length} Services`}
-
             </span>
 
           </div>
 
         </section>
-
       )}
 
-      {/* ===================================
+      {/* ==================================
           FILTER PANEL
-      =================================== */}
+      ================================== */}
 
       <section
         className="glass panel tickets-filter-panel"
@@ -1146,7 +1549,9 @@ export default function Tickets({ user }) {
               placeholder="Search tickets..."
               value={search}
               onChange={(event) =>
-                setSearch(event.target.value)
+                setSearch(
+                  event.target.value
+                )
               }
             />
 
@@ -1189,14 +1594,12 @@ export default function Tickets({ user }) {
               </option>
 
               {PRIORITIES.map((value) => (
-
                 <option
                   key={value}
                   value={value}
                 >
                   {value}
                 </option>
-
               ))}
 
             </select>
@@ -1223,14 +1626,12 @@ export default function Tickets({ user }) {
 
                 {departments.map(
                   (department) => (
-
                     <option
                       key={department.id}
                       value={department.id}
                     >
                       {department.name}
                     </option>
-
                   )
                 )}
 
@@ -1253,7 +1654,6 @@ export default function Tickets({ user }) {
           {/* SAP MODULE */}
 
           {isSAP && isAgent && (
-
             <div className="tickets-dropdown-filter">
 
               <input
@@ -1269,7 +1669,6 @@ export default function Tickets({ user }) {
               />
 
             </div>
-
           )}
 
           {/* DEPARTMENT SERVICES */}
@@ -1287,62 +1686,56 @@ export default function Tickets({ user }) {
             >
 
               <option value="">
-
                 {servicesLoading
                   ? "Loading Services..."
                   : "All Services"}
-
               </option>
 
               {category &&
                 !services.includes(category) && (
-
                   <option
                     value={category}
                     disabled
                   >
                     {category}
                   </option>
-
                 )}
 
               {services.map((service) => (
-
                 <option
                   key={service}
                   value={service}
                 >
                   {service}
                 </option>
-
               ))}
 
             </select>
 
           </div>
 
-          {/* ACTION BUTTONS */}
+          {/* FILTER ACTION BUTTONS */}
 
           <div className="tickets-filter-actions">
+
+            {/* CLEAR FILTERS */}
 
             {(search ||
               priority ||
               departmentId ||
               category) && (
 
-                <button
-                  type="button"
-                  className="tickets-clear-filter"
-                  onClick={handleClearFilters}
-                >
+              <button
+                type="button"
+                className="tickets-clear-filter"
+                onClick={handleClearFilters}
+              >
+                <X size={15} />
 
-                  <X size={15} />
+                Clear Filters
+              </button>
 
-                  Clear Filters
-
-                </button>
-
-              )}
+            )}
 
             {/* REFRESH */}
 
@@ -1410,12 +1803,12 @@ export default function Tickets({ user }) {
 
           {isUnassigned && (
             <span>
-              Assignment: <strong>Unassigned</strong>
+              Assignment:{" "}
+              <strong>Unassigned</strong>
             </span>
           )}
 
           <span>
-
             Status:{" "}
 
             <strong>
@@ -1423,70 +1816,53 @@ export default function Tickets({ user }) {
                 ? "Unassigned"
                 : status || "All Statuses"}
             </strong>
-
           </span>
 
           <span>
-
             Priority:{" "}
 
             <strong>
               {priority || "All Priorities"}
             </strong>
-
           </span>
 
           <span>
-
             Department:{" "}
 
             <strong>
-
               {isAdmin
                 ? selectedDepartment?.name ||
-                "All Departments"
+                  "All Departments"
                 : departmentName}
-
             </strong>
-
           </span>
 
           {isSAP && sapModule && (
-
             <span>
-
               SAP Module:{" "}
-
               <strong>{sapModule}</strong>
-
             </span>
-
           )}
 
           <span>
-
             Service:{" "}
 
             <strong>
               {category || "All Services"}
             </strong>
-
           </span>
 
           <span>
-
             Total Tickets:{" "}
 
             <strong>{data.total}</strong>
-
           </span>
 
         </div>
 
-        {/* ERRORS */}
+        {/* DEPARTMENT ERROR */}
 
         {departmentError && (
-
           <p
             className="error"
             role="alert"
@@ -1494,11 +1870,11 @@ export default function Tickets({ user }) {
             Could not load departments:{" "}
             {departmentError}
           </p>
-
         )}
 
-        {serviceError && (
+        {/* SERVICE ERROR */}
 
+        {serviceError && (
           <p
             className="error"
             role="alert"
@@ -1506,11 +1882,11 @@ export default function Tickets({ user }) {
             Could not load department services:{" "}
             {serviceError}
           </p>
-
         )}
 
-        {invalidCategory && (
+        {/* INVALID CATEGORY */}
 
+        {invalidCategory && (
           <p
             className="error"
             role="alert"
@@ -1519,15 +1895,15 @@ export default function Tickets({ user }) {
             in your assigned workspace.
             Please select an authorized service.
           </p>
-
         )}
+
+        {/* SAP MODULE ERROR */}
 
         {!servicesLoading &&
           !serviceError &&
           isSAP &&
           isAgent &&
           !sapModule && (
-
             <p
               className="error"
               role="alert"
@@ -1535,25 +1911,24 @@ export default function Tickets({ user }) {
               No SAP module has been assigned.
               Contact your administrator.
             </p>
-
           )}
 
-        {exportMessage && (
+        {/* EXPORT MESSAGE */}
 
+        {exportMessage && (
           <p
             className="tickets-export-message"
             role="status"
           >
             {exportMessage}
           </p>
-
         )}
 
       </section>
 
-      {/* ===================================
+      {/* ==================================
           TICKET RESULTS
-      =================================== */}
+      ================================== */}
 
       <section
         className="glass panel"
@@ -1561,34 +1936,38 @@ export default function Tickets({ user }) {
       >
 
         {error && (
-
           <div
             className="error"
             role="alert"
           >
             {error}
           </div>
-
         )}
 
-        <div className="table-wrapper">
+        <div className="table-wrapper tickets-sla-table-wrapper">
 
-          <table>
+          <table className="tickets-sla-table">
+
+            {/* TABLE HEADER */}
 
             <thead>
-
               <tr>
 
                 {TICKET_COLUMNS.map(
                   (column) => (
-
                     <th
                       key={column.key}
                       scope="col"
+                      className={
+                        SLA_COLUMN_KEYS.has(
+                          column.key
+                        )
+                          ? "ticket-sla-column"
+                          : undefined
+                      }
                     >
                       {column.header}
                     </th>
-
                   )
                 )}
 
@@ -1597,27 +1976,23 @@ export default function Tickets({ user }) {
                 </th>
 
               </tr>
-
             </thead>
+
+            {/* TABLE BODY */}
 
             <tbody>
 
-              {loading ||
-                servicesLoading ? (
+              {loading || servicesLoading ? (
 
                 <tr>
-
                   <td
                     colSpan={
                       TICKET_COLUMNS.length + 1
                     }
                     className="tickets-empty-state"
                   >
-
                     Loading tickets...
-
                   </td>
-
                 </tr>
 
               ) : data.items.length > 0 &&
@@ -1630,7 +2005,16 @@ export default function Tickets({ user }) {
                     {TICKET_COLUMNS.map(
                       (column) => (
 
-                        <td key={column.key}>
+                        <td
+                          key={column.key}
+                          className={
+                            SLA_COLUMN_KEYS.has(
+                              column.key
+                            )
+                              ? "ticket-sla-column"
+                              : undefined
+                          }
+                        >
 
                           {ticketCell(
                             ticket,
@@ -1641,6 +2025,8 @@ export default function Tickets({ user }) {
 
                       )
                     )}
+
+                    {/* VIEW DETAILS */}
 
                     <td>
 
@@ -1656,9 +2042,7 @@ export default function Tickets({ user }) {
                             )
                           }
                         >
-
                           View Details
-
                         </button>
 
                       </div>
@@ -1683,12 +2067,12 @@ export default function Tickets({ user }) {
                     {invalidCategory
                       ? "Service access is restricted."
                       : !canLoadTickets
-                        ? "Workspace unavailable."
-                        : error
-                          ? "Unable to load tickets."
-                          : isUnassigned
-                            ? "No unassigned tickets found."
-                            : "No tickets found."}
+                      ? "Workspace unavailable."
+                      : error
+                      ? "Unable to load tickets."
+                      : isUnassigned
+                      ? "No unassigned tickets found."
+                      : "No tickets found."}
 
                   </td>
 
@@ -1721,15 +2105,11 @@ export default function Tickets({ user }) {
               )
             }
           >
-
             Previous
-
           </button>
 
           <span>
-
             Page {page} of {totalPages}
-
           </span>
 
           <button
@@ -1745,18 +2125,16 @@ export default function Tickets({ user }) {
               )
             }
           >
-
             Next
-
           </button>
 
         </div>
 
       </section>
 
-      {/* ===================================
-          READ-ONLY TICKET DETAILS
-      =================================== */}
+      {/* ==================================
+          READ-ONLY TICKET DETAILS DIALOG
+      ================================== */}
 
       <dialog
         ref={detailsDialog}
@@ -1776,10 +2154,8 @@ export default function Tickets({ user }) {
               <div>
 
                 <h2 id="ticket-details-title">
-
                   Ticket{" "}
                   {selectedTicket.ticket_number}
-
                 </h2>
 
                 <p>
@@ -1796,21 +2172,19 @@ export default function Tickets({ user }) {
                   detailsDialog.current?.close()
                 }
               >
-
                 <X size={20} />
-
               </button>
 
             </div>
+
+            {/* TICKET DETAILS TABLE */}
 
             <div className="table-wrapper">
 
               <table>
 
                 <thead>
-
                   <tr>
-
                     <th scope="col">
                       Field
                     </th>
@@ -1818,9 +2192,7 @@ export default function Tickets({ user }) {
                     <th scope="col">
                       Details
                     </th>
-
                   </tr>
-
                 </thead>
 
                 <tbody>
@@ -1854,6 +2226,8 @@ export default function Tickets({ user }) {
 
             </div>
 
+            {/* DETAILS ACTIONS */}
+
             <div className="pagination">
 
               <Link
@@ -1866,19 +2240,13 @@ export default function Tickets({ user }) {
                   }
                 }}
               >
-
                 Open Full Ticket
-
               </Link>
 
               <form method="dialog">
-
                 <button type="submit">
-
                   Close
-
                 </button>
-
               </form>
 
             </div>

@@ -5,10 +5,7 @@ import React, {
   useCallback,
 } from "react";
 
-import {
-  useParams,
-  Link,
-} from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 
 import {
   Clock,
@@ -24,45 +21,18 @@ import {
 import api, { errorMessage } from "../api";
 import { ResolutionTemplatePicker } from "./ResolutionTemplates";
 
-/* ==========================================
-   TICKET STATUS TRANSITIONS
-========================================== */
+/* ==========================================================
+   TICKET STATUS CONFIGURATION
+========================================================== */
 
 const TRANSITIONS = {
-  New: [
-    "Assigned",
-    "In Progress",
-  ],
-
-  Assigned: [
-    "In Progress",
-    "Pending User",
-    "On Hold",
-  ],
-
-  "In Progress": [
-    "Pending User",
-    "On Hold",
-    "Resolved",
-  ],
-
-  "Pending User": [
-    "In Progress",
-  ],
-
-  "On Hold": [
-    "In Progress",
-  ],
-
-  Resolved: [
-    "Reopened",
-  ],
-
-  Reopened: [
-    "Assigned",
-    "In Progress",
-  ],
-
+  New: ["Assigned", "In Progress"],
+  Assigned: ["In Progress", "Pending User", "On Hold"],
+  "In Progress": ["Pending User", "On Hold", "Resolved"],
+  "Pending User": ["In Progress"],
+  "On Hold": ["In Progress"],
+  Resolved: ["Reopened"],
+  Reopened: ["Assigned", "In Progress"],
   Closed: [],
 };
 
@@ -77,17 +47,14 @@ const TERMINAL_STATUSES = new Set([
 
 const SLA_REFRESH_INTERVAL = 15000;
 
-/* ==========================================
+/* ==========================================================
    DATE AND TIME HELPERS
-========================================== */
+========================================================== */
 
 function getTimestamp(value) {
   if (!value) return null;
 
   let normalized = value;
-
-  // Backend treats legacy timezone-naive
-  // database timestamps as UTC.
 
   if (
     typeof value === "string" &&
@@ -97,9 +64,7 @@ function getTimestamp(value) {
     normalized = `${value}Z`;
   }
 
-  const timestamp = new Date(
-    normalized
-  ).getTime();
+  const timestamp = new Date(normalized).getTime();
 
   return Number.isFinite(timestamp)
     ? timestamp
@@ -113,23 +78,20 @@ function formatDateTime(value) {
     return "—";
   }
 
-  return new Date(timestamp).toLocaleString(
-    "en-IN",
-    {
-      timeZone: "Asia/Kolkata",
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: true,
-    }
-  );
+  return new Date(timestamp).toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: true,
+  });
 }
 
-/* ==========================================
+/* ==========================================================
    FORMAT SLA DURATION
-========================================== */
+========================================================== */
 
 function formatDuration(milliseconds) {
   if (
@@ -139,35 +101,27 @@ function formatDuration(milliseconds) {
     return "—";
   }
 
-  const totalMinutes = Math.max(
+  const minutes = Math.max(
     0,
-    Math.floor(milliseconds / 60000)
+    milliseconds / 60000
   );
 
-  const days = Math.floor(
-    totalMinutes / 1440
-  );
-
-  const hours = Math.floor(
-    (totalMinutes % 1440) / 60
-  );
-
-  const minutes = totalMinutes % 60;
-
-  if (days > 0) {
-    return `${days}d ${hours}h ${minutes}m`;
+  if (minutes > 0 && minutes < 1) {
+    return "<1m";
   }
 
-  if (hours > 0) {
-    return `${hours}h ${minutes}m`;
-  }
+  const whole = Math.floor(minutes);
+  const hours = Math.floor(whole / 60);
+  const mins = whole % 60;
 
-  return `${minutes}m`;
+  return hours
+    ? `${hours}h ${String(mins).padStart(2, "0")}m`
+    : `${mins}m`;
 }
 
-/* ==========================================
-   NORMALIZE ESCALATION LEVEL
-========================================== */
+/* ==========================================================
+   ESCALATION LEVEL HELPER
+========================================================== */
 
 function normalizeEscalationLevel(value) {
   const normalized = String(value ?? "")
@@ -183,22 +137,65 @@ function normalizeEscalationLevel(value) {
     : null;
 }
 
-/* ==========================================
-   CALCULATE SLA PROGRESS
+/* ==========================================================
+   SLA NUMBER HELPERS
+========================================================== */
 
-   Uses the actual SLA deadline stored
-   in the backend.
+function nonnegativeSlaNumber(value) {
+  if (
+    value == null ||
+    value === "" ||
+    typeof value === "boolean" ||
+    typeof value === "object"
+  ) {
+    return null;
+  }
 
-   No hardcoded priority durations.
-========================================== */
+  const number = Number(value);
 
-function calculateSLAProgress(
-  ticket,
-  currentTime
-) {
+  return Number.isFinite(number) && number >= 0
+    ? number
+    : null;
+}
+
+function formatSlaPercentage(value) {
+  const number = nonnegativeSlaNumber(value);
+
+  if (number === null) {
+    return "—";
+  }
+
+  const display =
+    number < 100
+      ? Math.min(
+          99.99,
+          Math.floor(number * 100 + 1e-8) / 100
+        )
+      : Math.round(number * 100) / 100;
+
+  return `${display
+    .toFixed(2)
+    .replace(/\.?0+$/, "")}%`;
+}
+
+/* ==========================================================
+   CALENDAR-AWARE SLA CALCULATION
+
+   Uses backend SLA values only.
+
+   Supports:
+   - Working hours
+   - Holidays
+   - Second Saturday holidays
+   - Pending User pause
+   - On Hold pause
+   - Resolution SLA
+   - Reopened SLA cycles
+========================================================== */
+
+function calculateSLAProgress(ticket) {
   const start = getTimestamp(
-    ticket.sla_started_at ||
-      ticket.created_at
+    ticket.sla_started_at
   );
 
   const deadline = getTimestamp(
@@ -214,21 +211,54 @@ function calculateSLAProgress(
   const completed =
     TERMINAL_STATUSES.has(status);
 
-  const duration =
-    start !== null &&
-    deadline !== null &&
-    deadline > start
-      ? deadline - start
-      : null;
+  const paused =
+    !completed &&
+    ticket.sla_paused === true;
+
+  const target = nonnegativeSlaNumber(
+    ticket.sla_resolution_target_minutes
+  );
+
+  const spent = nonnegativeSlaNumber(
+    ticket.sla_elapsed_minutes
+  );
+
+  const left = nonnegativeSlaNumber(
+    ticket.sla_remaining_minutes
+  );
+
+  const late = nonnegativeSlaNumber(
+    ticket.sla_overdue_minutes
+  );
+
+  const percentage = nonnegativeSlaNumber(
+    ticket.sla_percentage
+  );
+
+  const available =
+    target !== null &&
+    spent !== null &&
+    percentage !== null;
+
+  const breached =
+    typeof ticket.sla_breached === "boolean"
+      ? ticket.sla_breached
+      : percentage !== null &&
+        percentage >= 100;
+
+  const ms = (number) =>
+    number === null
+      ? null
+      : number * 60000;
 
   let completionTime = null;
 
-  /* ======================================
-     STOP SLA CLOCK FOR COMPLETED TICKETS
-  ====================================== */
+  /* ========================================================
+     COMPLETED TICKET SLA
+  ======================================================== */
 
   if (completed) {
-    const candidates = [
+    const times = [
       getTimestamp(ticket.resolved_at),
       getTimestamp(ticket.closed_at),
     ];
@@ -247,119 +277,80 @@ function calculateSLAProgress(
         .toLowerCase();
 
       if (
-        TERMINAL_STATUSES.has(newStatus) &&
-        oldStatus !== newStatus
+        oldStatus !== newStatus &&
+        TERMINAL_STATUSES.has(newStatus)
       ) {
-        candidates.push(
-          getTimestamp(
-            history.created_at
-          )
+        times.push(
+          getTimestamp(history.created_at)
         );
       }
     }
 
-    const validTimes = candidates.filter(
-      (value) =>
-        value !== null &&
-        (
-          start === null ||
-          value >= start
-        )
+    const valid = times.filter(
+      (timestamp) =>
+        timestamp !== null &&
+        (start === null || timestamp >= start)
     );
 
-    if (validTimes.length > 0) {
-      completionTime = Math.min(
-        ...validTimes
-      );
+    if (valid.length) {
+      completionTime = Math.min(...valid);
     }
   }
 
-  const effectiveTime = completed
-    ? completionTime
-    : currentTime;
+  /* ========================================================
+     SLA STATUS
+  ======================================================== */
 
-  const elapsed =
-    start !== null &&
-    effectiveTime !== null
-      ? Math.max(
-          0,
-          effectiveTime - start
-        )
-      : null;
-
-  const percentage =
-    duration !== null &&
-    elapsed !== null
-      ? (elapsed / duration) * 100
-      : null;
-
-  const remaining =
-    !completed &&
-    deadline !== null
-      ? Math.max(
-          0,
-          deadline - currentTime
-        )
-      : null;
-
-  const overdue =
-    deadline !== null &&
-    effectiveTime !== null
-      ? Math.max(
-          0,
-          effectiveTime - deadline
-        )
-      : null;
-
-  const breached =
-    deadline !== null &&
-    effectiveTime !== null &&
-    (
-      completed
-        ? effectiveTime > deadline
-        : effectiveTime >= deadline
-    );
-
-  let label = "SLA Not Configured";
+  let label = completed
+    ? "Historical SLA"
+    : ticket.sla_status === "Not Started"
+    ? "SLA Not Started"
+    : "SLA Data Unavailable";
 
   let color = "#64748b";
-
   let background = "#f1f5f9";
 
-  if (deadline !== null) {
-    if (completed) {
-      if (completionTime === null) {
-        label = "SLA Inactive";
-      } else if (breached) {
-        label = "Completed After SLA Deadline";
-        color = "#b91c1c";
-        background = "#fef2f2";
-      } else {
-        label = "Completed Within SLA Deadline";
-        color = "#15803d";
-        background = "#f0fdf4";
-      }
-    } else if (breached) {
-      label = "SLA Breached";
-      color = "#b91c1c";
+  if (available) {
+    if (breached) {
+      label = completed
+        ? "Stopped · Breached"
+        : paused
+        ? "Breached · Paused"
+        : "SLA Breached";
+
+      color = "#dc2626";
       background = "#fef2f2";
+    } else if (completed) {
+      label = "Stopped · Within SLA";
+      color = "#15803d";
+      background = "#f0fdf4";
+    } else if (paused) {
+      label = "SLA Paused";
+      color = "#7c3aed";
+      background = "#f5f3ff";
+    } else if (percentage >= 75) {
+      label = "SLA At Risk";
+      color = "#b45309";
+      background = "#fffbeb";
     } else {
-      label = "Within SLA Deadline";
+      label = "Within SLA";
       color = "#15803d";
       background = "#f0fdf4";
     }
   }
 
   return {
+    available,
     start,
     deadline,
-    duration,
-    elapsed,
+    duration: ms(target),
+    elapsed: ms(spent),
+    remaining: ms(left),
+    overdue: ms(late),
     percentage,
-    remaining,
-    overdue,
     completed,
     completionTime,
+    paused,
     breached,
     label,
     color,
@@ -367,13 +358,11 @@ function calculateSLAProgress(
   };
 }
 
-/* ==========================================
+/* ==========================================================
    ESCALATION LEVEL BADGE
-========================================== */
+========================================================== */
 
-function EscalationLevelBadge({
-  level,
-}) {
+function EscalationLevelBadge({ level }) {
   const normalized =
     normalizeEscalationLevel(level);
 
@@ -383,13 +372,11 @@ function EscalationLevelBadge({
       background: "#fef3c7",
       border: "#fde68a",
     },
-
     2: {
       color: "#c2410c",
       background: "#fff7ed",
       border: "#fed7aa",
     },
-
     3: {
       color: "#b91c1c",
       background: "#fef2f2",
@@ -431,9 +418,9 @@ function EscalationLevelBadge({
   );
 }
 
-/* ==========================================
+/* ==========================================================
    NOTIFICATION QUEUE BADGE
-========================================== */
+========================================================== */
 
 function QueueBadge({
   queued,
@@ -446,12 +433,8 @@ function QueueBadge({
         display: "inline-flex",
         alignItems: "center",
         gap: "6px",
-        color: queued
-          ? "#15803d"
-          : "#64748b",
-        background: queued
-          ? "#f0fdf4"
-          : "#f1f5f9",
+        color: queued ? "#15803d" : "#64748b",
+        background: queued ? "#f0fdf4" : "#f1f5f9",
         borderRadius: "6px",
         padding: "5px 9px",
         fontSize: "12px",
@@ -462,23 +445,34 @@ function QueueBadge({
 
       {label}:{" "}
 
-      {queued
-        ? "Queued"
-        : "Not queued"}
+      {queued ? "Queued" : "Not queued"}
     </span>
   );
 }
 
-/* ==========================================
-   SLA MONITORING AND ESCALATION PANEL
-========================================== */
+/* ==========================================================
+   SLA MONITORING AND ESCALATION HISTORY
+========================================================== */
 
 function TicketSLAMonitoring({
-  ticket,
+  ticket: initialTicket,
   user,
 }) {
-  const [currentTime, setCurrentTime] =
-    useState(Date.now());
+  const [snapshot, setSnapshot] =
+    useState(null);
+
+  const [slaRefreshError, setSlaRefreshError] =
+    useState("");
+
+  const slaRequestRef = useRef(null);
+
+  const ticket =
+    snapshot?.source === initialTicket
+      ? {
+          ...initialTicket,
+          ...snapshot.data,
+        }
+      : initialTicket;
 
   const [escalations, setEscalations] =
     useState([]);
@@ -501,118 +495,160 @@ function TicketSLAMonitoring({
     .trim()
     .toLowerCase();
 
+  const canChangeSLACycle =
+    user?.is_active !== false &&
+    ["admin", "manager"].includes(role);
+
   const canViewHistory =
     user?.is_active !== false &&
-    [
-      "admin",
-      "manager",
-      "agent",
-    ].includes(role);
+    ["admin", "manager", "agent"].includes(role);
 
-  /* ======================================
-     LOAD ESCALATION HISTORY
-  ====================================== */
+  /* ========================================================
+     REFRESH SLA FROM BACKEND
+  ======================================================== */
 
-  const loadEscalations = useCallback(
-    async () => {
-      if (
-        !canViewHistory ||
-        !ticket.id ||
-        requestRef.current
-      ) {
+  const refreshSla = useCallback(async () => {
+    if (
+      !initialTicket.id ||
+      slaRequestRef.current
+    ) {
+      return;
+    }
+
+    const controller =
+      new AbortController();
+
+    slaRequestRef.current = controller;
+
+    try {
+      const { data } = await api.get(
+        `/tickets/${initialTicket.id}/sla`,
+        {
+          signal: controller.signal,
+        }
+      );
+
+      if (controller.signal.aborted) {
         return;
       }
 
-      const controller =
-        new AbortController();
-
-      requestRef.current = controller;
-
-      setRefreshing(true);
-
-      try {
-        const { data } = await api.get(
-          `/tickets/${ticket.id}/escalations`,
-          {
-            signal: controller.signal,
-          }
+      if (
+        !data ||
+        Number(data.id) !== Number(initialTicket.id)
+      ) {
+        throw new Error(
+          "Invalid SLA clock response."
         );
+      }
 
-        if (controller.signal.aborted) {
-          return;
-        }
+      setSnapshot({
+        source: initialTicket,
+        data,
+      });
 
-        if (!Array.isArray(data)) {
-          throw new Error(
-            "Invalid escalation history response."
-          );
-        }
-
-        const uniqueRows = Array.from(
-          new Map(
-            data.map((item) => [
-              item.id,
-              item,
-            ])
-          ).values()
+      setSlaRefreshError("");
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setSlaRefreshError(
+          errorMessage(err) ||
+            "Unable to refresh SLA."
         );
+      }
+    } finally {
+      if (
+        slaRequestRef.current === controller
+      ) {
+        slaRequestRef.current = null;
+      }
+    }
+  }, [initialTicket]);
 
-        uniqueRows.sort((a, b) => {
-          return (
-            (
-              getTimestamp(
-                b.triggered_at
-              ) ?? 0
-            ) -
-            (
-              getTimestamp(
-                a.triggered_at
-              ) ?? 0
-            ) ||
-            Number(b.id) - Number(a.id)
-          );
-        });
+  /* ========================================================
+     LOAD ESCALATION HISTORY
+  ======================================================== */
 
-        setEscalations(uniqueRows);
-        setError("");
+  const loadEscalations = useCallback(async () => {
+    if (
+      !canViewHistory ||
+      !ticket.id ||
+      requestRef.current
+    ) {
+      return;
+    }
 
-      } catch (err) {
+    const controller =
+      new AbortController();
+
+    requestRef.current = controller;
+
+    setRefreshing(true);
+
+    try {
+      const { data } = await api.get(
+        `/tickets/${ticket.id}/escalations`,
+        {
+          signal: controller.signal,
+        }
+      );
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      if (!Array.isArray(data)) {
+        throw new Error(
+          "Invalid escalation history response."
+        );
+      }
+
+      const uniqueRows = Array.from(
+        new Map(
+          data.map((item) => [
+            item.id,
+            item,
+          ])
+        ).values()
+      );
+
+      uniqueRows.sort((a, b) => {
+        return (
+          (getTimestamp(b.triggered_at) ?? 0) -
+            (getTimestamp(a.triggered_at) ?? 0) ||
+          Number(b.id) - Number(a.id)
+        );
+      });
+
+      setEscalations(uniqueRows);
+      setError("");
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setError(
+          errorMessage(err) ||
+            "Unable to load escalation history."
+        );
+      }
+    } finally {
+      if (
+        requestRef.current === controller
+      ) {
+        requestRef.current = null;
+
         if (!controller.signal.aborted) {
-          setError(
-            errorMessage(err) ||
-              "Unable to load escalation history."
-          );
-        }
-      } finally {
-        if (
-          requestRef.current === controller
-        ) {
-          requestRef.current = null;
-
-          if (!controller.signal.aborted) {
-            setLoading(false);
-            setRefreshing(false);
-          }
+          setLoading(false);
+          setRefreshing(false);
         }
       }
-    },
-    [
-      ticket.id,
-      canViewHistory,
-    ]
-  );
+    }
+  }, [ticket.id, canViewHistory]);
 
-  /* ======================================
-     AUTOMATIC SLA REFRESH
-
-     Refreshes SLA history independently.
-
-     Does not reset the ticket processing
-     form or overwrite unsaved changes.
-  ====================================== */
+  /* ========================================================
+     AUTOMATIC REFRESH EVERY 15 SECONDS
+  ======================================================== */
 
   useEffect(() => {
-    setCurrentTime(Date.now());
+    setSlaRefreshError("");
+
+    void refreshSla();
 
     if (canViewHistory) {
       void loadEscalations();
@@ -620,29 +656,26 @@ function TicketSLAMonitoring({
       setLoading(false);
     }
 
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        setCurrentTime(Date.now());
-
-        if (canViewHistory) {
-          void loadEscalations();
-        }
+    const refresh = () => {
+      if (document.hidden) {
+        return;
       }
-    }, SLA_REFRESH_INTERVAL);
 
-    function handleVisibilityChange() {
-      if (!document.hidden) {
-        setCurrentTime(Date.now());
+      void refreshSla();
 
-        if (canViewHistory) {
-          void loadEscalations();
-        }
+      if (canViewHistory) {
+        void loadEscalations();
       }
-    }
+    };
+
+    const interval = setInterval(
+      refresh,
+      SLA_REFRESH_INTERVAL
+    );
 
     document.addEventListener(
       "visibilitychange",
-      handleVisibilityChange
+      refresh
     );
 
     return () => {
@@ -650,37 +683,28 @@ function TicketSLAMonitoring({
 
       document.removeEventListener(
         "visibilitychange",
-        handleVisibilityChange
+        refresh
       );
 
       requestRef.current?.abort();
       requestRef.current = null;
+
+      slaRequestRef.current?.abort();
+      slaRequestRef.current = null;
     };
   }, [
+    refreshSla,
     loadEscalations,
     canViewHistory,
-    ticket.sla_started_at,
-    ticket.sla_deadline,
-    ticket.status,
   ]);
 
-  /* ======================================
-     SLA PROGRESS
-  ====================================== */
+  /* ========================================================
+     CURRENT SLA CYCLE
+  ======================================================== */
 
-  const sla = calculateSLAProgress(
-    ticket,
-    currentTime
-  );
+  const sla = calculateSLAProgress(ticket);
 
-  /* ======================================
-     CURRENT SLA CYCLE ESCALATIONS
-  ====================================== */
-
-  const cycleStart = getTimestamp(
-    ticket.sla_started_at ||
-      ticket.created_at
-  );
+  const cycleStart = sla.start;
 
   const currentCycleEscalations =
     escalations.filter((item) => {
@@ -715,33 +739,25 @@ function TicketSLAMonitoring({
     escalations.length -
     currentCycleEscalations.length;
 
+  const effectiveHistoryFilter =
+    canChangeSLACycle
+      ? historyFilter
+      : "current";
+
   const visibleHistory =
-    historyFilter === "current"
+    effectiveHistoryFilter === "current"
       ? currentCycleEscalations
       : escalations;
 
-  const progressColor =
-    sla.breached
-      ? "#dc2626"
-      : highestRecordedLevel === 3
-      ? "#dc2626"
-      : highestRecordedLevel === 2
-      ? "#ea580c"
-      : highestRecordedLevel === 1
-      ? "#d97706"
-      : "#16a34a";
-
-  /* ======================================
-     SLA MONITORING CARD
-  ====================================== */
+  const progressColor = sla.color;
 
   return (
     <>
+      {/* ==================================================
+          SLA MONITORING CARD
+      ================================================== */}
 
       <div className="glass panel">
-
-        {/* SLA HEADER */}
-
         <div
           style={{
             display: "flex",
@@ -752,7 +768,6 @@ function TicketSLAMonitoring({
             marginBottom: "18px",
           }}
         >
-
           <div
             style={{
               display: "flex",
@@ -760,13 +775,11 @@ function TicketSLAMonitoring({
               gap: "10px",
             }}
           >
-
             <Clock size={22} />
 
             <h3 style={{ margin: 0 }}>
               SLA Monitoring
             </h3>
-
           </div>
 
           <span
@@ -782,23 +795,19 @@ function TicketSLAMonitoring({
               fontWeight: 600,
             }}
           >
-
-            {sla.breached
-              ? <ShieldAlert size={16} />
-              : sla.completed
-              ? <CheckCircle size={16} />
-              : <Clock size={16} />}
+            {sla.breached ? (
+              <ShieldAlert size={16} />
+            ) : sla.completed ? (
+              <CheckCircle size={16} />
+            ) : (
+              <Clock size={16} />
+            )}
 
             {sla.label}
-
           </span>
-
         </div>
 
-        {/* SLA INFORMATION */}
-
         <div className="details-grid">
-
           <div>
             <small>Priority</small>
 
@@ -811,10 +820,7 @@ function TicketSLAMonitoring({
             <small>SLA Start Time (IST)</small>
 
             <strong>
-              {formatDateTime(
-                ticket.sla_started_at ||
-                  ticket.created_at
-              )}
+              {formatDateTime(sla.start)}
             </strong>
           </div>
 
@@ -822,9 +828,7 @@ function TicketSLAMonitoring({
             <small>SLA Deadline (IST)</small>
 
             <strong>
-              {formatDateTime(
-                ticket.sla_deadline
-              )}
+              {formatDateTime(sla.deadline)}
             </strong>
           </div>
 
@@ -832,9 +836,7 @@ function TicketSLAMonitoring({
             <small>Configured SLA Duration</small>
 
             <strong>
-              {formatDuration(
-                sla.duration
-              )}
+              {formatDuration(sla.duration)}
             </strong>
           </div>
 
@@ -842,31 +844,29 @@ function TicketSLAMonitoring({
             <small>Elapsed Time</small>
 
             <strong>
-              {formatDuration(
-                sla.elapsed
-              )}
+              {formatDuration(sla.elapsed)}
             </strong>
           </div>
 
           <div>
-            <small>
-              {sla.completed
-                ? "SLA Completion Time (IST)"
-                : "Remaining Time"}
-            </small>
+            <small>Remaining Time</small>
 
             <strong>
-              {sla.completed
-                ? sla.completionTime !== null
-                  ? formatDateTime(
-                      sla.completionTime
-                    )
-                  : "—"
-                : formatDuration(
-                    sla.remaining
-                  )}
+              {formatDuration(sla.remaining)}
             </strong>
           </div>
+
+          {sla.completed && (
+            <div>
+              <small>
+                SLA Completion Time (IST)
+              </small>
+
+              <strong>
+                {formatDateTime(sla.completionTime)}
+              </strong>
+            </div>
+          )}
 
           <div>
             <small>Overdue Duration</small>
@@ -878,27 +878,21 @@ function TicketSLAMonitoring({
                   : undefined,
               }}
             >
-              {formatDuration(
-                sla.overdue
-              )}
+              {formatDuration(sla.overdue)}
             </strong>
           </div>
 
           {canViewHistory && (
             <div>
-
               <small>
                 Recorded Escalation Level
               </small>
 
               {highestRecordedLevel ? (
-
                 <EscalationLevelBadge
                   level={highestRecordedLevel}
                 />
-
               ) : (
-
                 <strong>
                   {loading
                     ? "Loading..."
@@ -906,23 +900,15 @@ function TicketSLAMonitoring({
                     ? "Unavailable"
                     : "Not recorded"}
                 </strong>
-
               )}
-
             </div>
           )}
-
         </div>
 
         {/* SLA PROGRESS BAR */}
 
         {sla.percentage !== null && (
-          <div
-            style={{
-              marginTop: "24px",
-            }}
-          >
-
+          <div style={{ marginTop: "24px" }}>
             <div
               style={{
                 display: "flex",
@@ -931,7 +917,6 @@ function TicketSLAMonitoring({
                 marginBottom: "8px",
               }}
             >
-
               <strong>
                 SLA Duration Consumed
               </strong>
@@ -941,9 +926,8 @@ function TicketSLAMonitoring({
                   color: progressColor,
                 }}
               >
-                {sla.percentage.toFixed(1)}%
+                {formatSlaPercentage(sla.percentage)}
               </strong>
-
             </div>
 
             <div
@@ -955,9 +939,9 @@ function TicketSLAMonitoring({
                 100,
                 sla.percentage
               )}
-              aria-valuetext={`${sla.percentage.toFixed(
-                1
-              )}% consumed`}
+              aria-valuetext={`${formatSlaPercentage(
+                sla.percentage
+              )} consumed`}
               style={{
                 width: "100%",
                 height: "12px",
@@ -966,7 +950,6 @@ function TicketSLAMonitoring({
                 overflow: "hidden",
               }}
             >
-
               <div
                 style={{
                   height: "100%",
@@ -979,59 +962,46 @@ function TicketSLAMonitoring({
                   transition: "width 0.4s ease",
                 }}
               />
-
             </div>
-
           </div>
         )}
 
         {/* SLA BREACH WARNING */}
 
-        {!sla.completed &&
-          sla.breached && (
-            <div
-              role="status"
-              style={{
-                marginTop: "18px",
-                padding: "14px",
-                borderRadius: "8px",
-                color: "#b91c1c",
-                background: "#fef2f2",
-                border: "1px solid #fecaca",
-                display: "flex",
-                alignItems: "flex-start",
-                gap: "10px",
-              }}
-            >
+        {!sla.completed && sla.breached && (
+          <div
+            role="status"
+            style={{
+              marginTop: "18px",
+              padding: "14px",
+              borderRadius: "8px",
+              color: "#b91c1c",
+              background: "#fef2f2",
+              border: "1px solid #fecaca",
+              display: "flex",
+              alignItems: "flex-start",
+              gap: "10px",
+            }}
+          >
+            <ShieldAlert
+              size={20}
+              style={{ flexShrink: 0 }}
+            />
 
-              <ShieldAlert
-                size={20}
-                style={{
-                  flexShrink: 0,
-                }}
-              />
+            <div>
+              <strong>
+                SLA Deadline Exceeded
+              </strong>
 
-              <div>
-
-                <strong>
-                  SLA Deadline Exceeded
-                </strong>
-
-                <p
-                  style={{
-                    margin: "5px 0 0",
-                  }}
-                >
-                  This ticket requires attention.
-                  The backend escalation monitor
-                  processes the applicable
-                  escalation rules.
-                </p>
-
-              </div>
-
+              <p style={{ margin: "5px 0 0" }}>
+                This ticket requires attention.
+                The backend escalation monitor
+                processes the applicable
+                escalation rules.
+              </p>
             </div>
-          )}
+          </div>
+        )}
 
         {ticket.status === "Reopened" && (
           <p
@@ -1054,20 +1024,31 @@ function TicketSLAMonitoring({
             }}
           >
             SLA progress refreshes every 15 seconds.
-            The timer uses the ticket's stored
-            SLA deadline.
+            Uses the configured SLA policy, working
+            calendar and pause settings.
           </p>
         )}
 
+        {slaRefreshError && (
+          <p
+            role="status"
+            style={{
+              color: "#b45309",
+              fontSize: "12px",
+            }}
+          >
+            {slaRefreshError}
+            {" "}Showing the last available SLA values.
+          </p>
+        )}
       </div>
 
-      {/* ====================================
+      {/* ==================================================
           ESCALATION HISTORY
-      ==================================== */}
+      ================================================== */}
 
       {canViewHistory && (
         <div className="glass panel">
-
           <div
             style={{
               display: "flex",
@@ -1078,7 +1059,6 @@ function TicketSLAMonitoring({
               marginBottom: "16px",
             }}
           >
-
             <div
               style={{
                 display: "flex",
@@ -1098,7 +1078,7 @@ function TicketSLAMonitoring({
               className="secondary-button"
               disabled={refreshing}
               onClick={() => {
-                setCurrentTime(Date.now());
+                void refreshSla();
                 void loadEscalations();
               }}
               style={{
@@ -1107,21 +1087,15 @@ function TicketSLAMonitoring({
                 gap: "7px",
               }}
             >
-
               <RefreshCw size={15} />
 
               {refreshing
                 ? "Refreshing..."
                 : "Refresh"}
-
             </button>
-
           </div>
 
-          {/* ESCALATION SUMMARY */}
-
           <div className="details-grid">
-
             <div>
               <small>
                 Current Cycle Records
@@ -1134,33 +1108,36 @@ function TicketSLAMonitoring({
               </strong>
             </div>
 
-            <div>
-              <small>
-                Previous Cycle Records
-              </small>
+            {canChangeSLACycle && (
+              <>
+                <div>
+                  <small>
+                    Previous Cycle Records
+                  </small>
 
-              <strong>
-                {loading
-                  ? "—"
-                  : previousCycleCount}
-              </strong>
-            </div>
+                  <strong>
+                    {loading
+                      ? "—"
+                      : previousCycleCount}
+                  </strong>
+                </div>
 
-            <div>
-              <small>
-                Total Notification Records
-              </small>
+                <div>
+                  <small>
+                    Total Notification Records
+                  </small>
 
-              <strong>
-                {loading
-                  ? "—"
-                  : escalations.length}
-              </strong>
-            </div>
-
+                  <strong>
+                    {loading
+                      ? "—"
+                      : escalations.length}
+                  </strong>
+                </div>
+              </>
+            )}
           </div>
 
-          {/* HISTORY FILTER */}
+          {/* SLA CYCLE SELECTION */}
 
           <div
             style={{
@@ -1171,34 +1148,63 @@ function TicketSLAMonitoring({
               margin: "18px 0",
             }}
           >
-
             <label htmlFor="sla-history-filter">
               SLA Cycle
             </label>
 
-            <select
-              id="sla-history-filter"
-              value={historyFilter}
-              onChange={(event) =>
-                setHistoryFilter(
-                  event.target.value
-                )
-              }
-            >
+            {canChangeSLACycle ? (
+              <select
+                id="sla-history-filter"
+                value={effectiveHistoryFilter}
+                onChange={(event) => {
+                  if (canChangeSLACycle) {
+                    setHistoryFilter(
+                      event.target.value
+                    );
+                  }
+                }}
+              >
+                <option value="all">
+                  All SLA Cycles
+                </option>
 
-              <option value="all">
-                All SLA Cycles
-              </option>
+                <option value="current">
+                  Current SLA Cycle
+                </option>
+              </select>
+            ) : (
+              <>
+                <select
+                  id="sla-history-filter"
+                  value="current"
+                  disabled
+                  aria-describedby="sla-cycle-read-only"
+                >
+                  <option value="current">
+                    Current SLA Cycle
+                  </option>
+                </select>
 
-              <option value="current">
-                Current SLA Cycle
-              </option>
+                <span
+                  id="sla-cycle-read-only"
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "6px",
+                    fontSize: "12px",
+                    opacity: 0.75,
+                  }}
+                >
+                  <ShieldAlert
+                    size={14}
+                    aria-hidden="true"
+                  />
 
-            </select>
-
+                  Read Only
+                </span>
+              </>
+            )}
           </div>
-
-          {/* ERROR MESSAGE */}
 
           {error && (
             <div
@@ -1209,13 +1215,11 @@ function TicketSLAMonitoring({
             </div>
           )}
 
-          {/* LOADING STATE */}
-
           {loading && (
-            <p>Loading escalation history...</p>
+            <p>
+              Loading escalation history...
+            </p>
           )}
-
-          {/* EMPTY STATE */}
 
           {!loading &&
             !error &&
@@ -1227,13 +1231,10 @@ function TicketSLAMonitoring({
               </p>
             )}
 
-          {/* ESCALATION HISTORY RECORDS */}
-
           {visibleHistory.map((item) => {
-            const itemCycle =
-              getTimestamp(
-                item.cycle_started_at
-              );
+            const itemCycle = getTimestamp(
+              item.cycle_started_at
+            );
 
             const isCurrentCycle =
               cycleStart !== null &&
@@ -1245,7 +1246,6 @@ function TicketSLAMonitoring({
                 key={item.id}
                 className="timeline-item"
               >
-
                 <div
                   style={{
                     display: "flex",
@@ -1255,66 +1255,50 @@ function TicketSLAMonitoring({
                     marginBottom: "10px",
                   }}
                 >
-
                   <EscalationLevelBadge
-                    level={
-                      item.escalation_level
-                    }
+                    level={item.escalation_level}
                   />
 
-                  <strong>
-                    SLA Escalation
-                  </strong>
+                  <strong>SLA Escalation</strong>
 
                   <small>
                     {isCurrentCycle
                       ? "Current SLA Cycle"
                       : "Previous SLA Cycle"}
                   </small>
-
                 </div>
 
                 <p>
-
                   Recipient User ID:{" "}
 
                   <strong>
                     {item.user_id ?? "—"}
                   </strong>
-
                 </p>
 
                 <p>
-
                   Escalation Rule ID:{" "}
 
                   {item.rule_id ?? "—"}
-
                 </p>
 
                 <p>
-
                   Triggered At:{" "}
 
                   {formatDateTime(
                     item.triggered_at
                   )}{" "}
                   IST
-
                 </p>
 
                 <p>
-
                   SLA Cycle Started:{" "}
 
                   {formatDateTime(
                     item.cycle_started_at
                   )}{" "}
                   IST
-
                 </p>
-
-                {/* NOTIFICATION QUEUE STATUS */}
 
                 <div
                   style={{
@@ -1324,25 +1308,18 @@ function TicketSLAMonitoring({
                     marginTop: "10px",
                   }}
                 >
-
                   <QueueBadge
-                    queued={
-                      item.in_app_queued
-                    }
+                    queued={item.in_app_queued}
                     icon={Bell}
                     label="In-app"
                   />
 
                   <QueueBadge
-                    queued={
-                      item.email_queued
-                    }
+                    queued={item.email_queued}
                     icon={Mail}
                     label="Email"
                   />
-
                 </div>
-
               </div>
             );
           })}
@@ -1354,95 +1331,76 @@ function TicketSLAMonitoring({
                 opacity: 0.7,
               }}
             >
-              Agents can view their own escalation
-              notification records.
+              Agents can view their own current-cycle
+              escalation notification records.
+              Only Admin or Manager can change the SLA
+              cycle selection or manually reopen a
+              resolved ticket.
             </p>
           )}
-
         </div>
       )}
-
     </>
   );
 }
 
-/* ==========================================
+/* ==========================================================
    ATTACHMENT PREVIEW CONFIGURATION
-========================================== */
+========================================================== */
 
 const PREVIEW_TYPES = {
   ".pdf": {
     kind: "pdf",
     mime: "application/pdf",
   },
-
   ".png": {
     kind: "image",
     mime: "image/png",
   },
-
   ".jpg": {
     kind: "image",
     mime: "image/jpeg",
   },
-
   ".jpeg": {
     kind: "image",
     mime: "image/jpeg",
   },
-
   ".gif": {
     kind: "image",
     mime: "image/gif",
   },
-
   ".webp": {
     kind: "image",
     mime: "image/webp",
   },
-
   ".txt": {
     kind: "text",
   },
-
   ".csv": {
     kind: "text",
   },
-
   ".log": {
     kind: "text",
   },
 };
 
-const TEXT_PREVIEW_LIMIT =
-  256 * 1024;
-
-/* ==========================================
-   GET PREVIEW TYPE
-========================================== */
+const TEXT_PREVIEW_LIMIT = 256 * 1024;
 
 function getPreviewType(filename) {
-  const extension = String(
-    filename || ""
-  )
+  const extension = String(filename || "")
     .toLowerCase()
     .match(/\.[^.]+$/)?.[0];
 
   return PREVIEW_TYPES[extension] || null;
 }
 
-/* ==========================================
-   VERIFY FILE SIGNATURE
-========================================== */
+/* ==========================================================
+   VALIDATE ATTACHMENT CONTENT
+========================================================== */
 
-async function hasExpectedSignature(
-  blob,
-  mime
-) {
+async function hasExpectedSignature(blob, mime) {
   const bytes = new Uint8Array(
-    await blob
-      .slice(0, 12)
-      .arrayBuffer()
+    await blob.slice(0, 12).arrayBuffer()
   );
 
   const matches = (
@@ -1455,46 +1413,31 @@ async function hasExpectedSignature(
     );
 
   switch (mime) {
-
     case "application/pdf":
-
       return matches([
         37, 80, 68, 70, 45,
       ]);
 
     case "image/png":
-
       return matches([
         137, 80, 78, 71, 13, 10, 26, 10,
       ]);
 
     case "image/jpeg":
-
       return matches([
         255, 216, 255,
       ]);
 
     case "image/gif":
-
       return (
-        matches([
-          71, 73, 70, 56, 55, 97,
-        ]) ||
-        matches([
-          71, 73, 70, 56, 57, 97,
-        ])
+        matches([71, 73, 70, 56, 55, 97]) ||
+        matches([71, 73, 70, 56, 57, 97])
       );
 
     case "image/webp":
-
       return (
-        matches([
-          82, 73, 70, 70,
-        ]) &&
-        matches(
-          [87, 69, 66, 80],
-          8
-        )
+        matches([82, 73, 70, 70]) &&
+        matches([87, 69, 66, 80], 8)
       );
 
     default:
@@ -1502,9 +1445,9 @@ async function hasExpectedSignature(
   }
 }
 
-/* ==========================================
+/* ==========================================================
    ATTACHMENT PREVIEW DIALOG
-========================================== */
+========================================================== */
 
 function AttachmentPreviewDialog({
   preview,
@@ -1551,7 +1494,6 @@ function AttachmentPreviewDialog({
         boxShadow: "0 18px 60px rgba(0,0,0,0.25)",
       }}
     >
-
       {/* PREVIEW HEADER */}
 
       <div
@@ -1563,9 +1505,7 @@ function AttachmentPreviewDialog({
           marginBottom: "16px",
         }}
       >
-
         <div style={{ minWidth: 0 }}>
-
           <h3
             id="attachment-preview-title"
             style={{ margin: 0 }}
@@ -1590,7 +1530,6 @@ function AttachmentPreviewDialog({
             ).toFixed(1)}{" "}
             KB
           </small>
-
         </div>
 
         <button
@@ -1602,10 +1541,9 @@ function AttachmentPreviewDialog({
         >
           Close
         </button>
-
       </div>
 
-      {/* PREVIEW BODY */}
+      {/* PREVIEW CONTENT */}
 
       <div
         style={{
@@ -1617,19 +1555,14 @@ function AttachmentPreviewDialog({
           color: "CanvasText",
         }}
       >
-
         {preview.kind === "loading" && (
           <p
             role="status"
-            style={{
-              padding: "24px",
-            }}
+            style={{ padding: "24px" }}
           >
             Loading attachment...
           </p>
         )}
-
-        {/* IMAGE PREVIEW */}
 
         {preview.kind === "image" && (
           <div
@@ -1651,8 +1584,6 @@ function AttachmentPreviewDialog({
           </div>
         )}
 
-        {/* PDF PREVIEW */}
-
         {preview.kind === "pdf" && (
           <iframe
             src={preview.url}
@@ -1667,8 +1598,6 @@ function AttachmentPreviewDialog({
           />
         )}
 
-        {/* TEXT PREVIEW */}
-
         {preview.kind === "text" && (
           <>
             <pre
@@ -1682,16 +1611,11 @@ function AttachmentPreviewDialog({
                 fontSize: "14px",
               }}
             >
-              {preview.text ||
-                "(Empty text file)"}
+              {preview.text || "(Empty text file)"}
             </pre>
 
             {preview.truncated && (
-              <p
-                style={{
-                  padding: "0 16px",
-                }}
-              >
+              <p style={{ padding: "0 16px" }}>
                 Showing the first 256 KB.
                 Download the complete file.
               </p>
@@ -1699,31 +1623,23 @@ function AttachmentPreviewDialog({
           </>
         )}
 
-        {/* UNSUPPORTED FILE OR ERROR */}
-
-        {(
-          preview.kind === "unsupported" ||
-          preview.kind === "error"
-        ) && (
+        {(preview.kind === "unsupported" ||
+          preview.kind === "error") && (
           <p
             role={
               preview.kind === "error"
                 ? "alert"
                 : "status"
             }
-            style={{
-              padding: "24px",
-              margin: 0,
-            }}
+            style={{ padding: "24px" }}
           >
             {preview.message ||
               "Preview is not available for this file type. Download it to open in its appropriate application."}
           </p>
         )}
-
       </div>
 
-      {/* PREVIEW FOOTER */}
+      {/* PREVIEW ACTIONS */}
 
       <div
         style={{
@@ -1735,7 +1651,6 @@ function AttachmentPreviewDialog({
           marginTop: "16px",
         }}
       >
-
         {preview.kind === "pdf" && (
           <a
             href={preview.url}
@@ -1751,33 +1666,23 @@ function AttachmentPreviewDialog({
           className="primary-button"
           disabled={downloading !== null}
           onClick={() =>
-            onDownload(
-              preview.attachment
-            )
+            onDownload(preview.attachment)
           }
         >
-          {downloading ===
-          preview.attachment.id
+          {downloading === preview.attachment.id
             ? "Downloading..."
             : "Download"}
         </button>
-
       </div>
-
     </dialog>
   );
 }
 
-/* ==========================================
+/* ==========================================================
    MAIN TICKET DETAILS COMPONENT
+========================================================== */
 
-   Reset component state when ticket
-   or authenticated user changes.
-========================================== */
-
-export default function TicketDetails({
-  user,
-}) {
+export default function TicketDetails({ user }) {
   const { id } = useParams();
 
   return (
@@ -1789,9 +1694,9 @@ export default function TicketDetails({
   );
 }
 
-/* ==========================================
+/* ==========================================================
    TICKET DETAILS CONTENT
-========================================== */
+========================================================== */
 
 function TicketDetailsContent({
   id,
@@ -1811,8 +1716,12 @@ function TicketDetailsContent({
 
   const [form, setForm] =
     useState({});
-  const [pendingResolution, setPendingResolution] = useState(false);
-  const [resolutionDraft, setResolutionDraft] = useState("");
+
+  const [pendingResolution, setPendingResolution] =
+    useState(false);
+
+  const [resolutionDraft, setResolutionDraft] =
+    useState("");
 
   const [message, setMessage] =
     useState("");
@@ -1833,161 +1742,135 @@ function TicketDetailsContent({
     useState(true);
 
   const previewRequest = useRef(null);
-
   const previewObjectUrl = useRef(null);
-
   const ticketRequest = useRef(null);
-
   const mountedRef = useRef(false);
 
-  /* ======================================
+  /* ========================================================
      LOAD TICKET DETAILS
-  ====================================== */
+  ======================================================== */
 
-  const loadTicket = useCallback(
-    async () => {
-      if (!mountedRef.current) {
+  const loadTicket = useCallback(async () => {
+    if (!mountedRef.current) {
+      return false;
+    }
+
+    ticketRequest.current?.abort();
+
+    const controller =
+      new AbortController();
+
+    ticketRequest.current = controller;
+
+    setLoading(true);
+
+    try {
+      const [
+        ticketRes,
+        agentsRes,
+        departmentRes,
+      ] = await Promise.all([
+        api.get(`/tickets/${id}`, {
+          signal: controller.signal,
+        }),
+
+        api.get("/agents", {
+          signal: controller.signal,
+        }),
+
+        api.get("/departments", {
+          signal: controller.signal,
+        }),
+      ]);
+
+      if (
+        controller.signal.aborted ||
+        !mountedRef.current
+      ) {
         return false;
       }
 
-      ticketRequest.current?.abort();
+      const t = ticketRes.data;
 
-      const controller =
-        new AbortController();
+      setTicket(t);
 
-      ticketRequest.current = controller;
+      setAgents(
+        Array.isArray(agentsRes.data)
+          ? agentsRes.data
+          : []
+      );
 
-      setLoading(true);
+      setDepartments(
+        Array.isArray(departmentRes.data)
+          ? departmentRes.data
+          : []
+      );
 
-      try {
-        const [
-          ticketRes,
-          agentsRes,
-          departmentRes,
-        ] = await Promise.all([
+      setForm({
+        category: t.category || "",
 
-          api.get(`/tickets/${id}`, {
-            signal: controller.signal,
-          }),
+        sub_department_id:
+          t.sub_department_id || "",
 
-          api.get("/agents", {
-            signal: controller.signal,
-          }),
+        subcategory: t.subcategory || "",
 
-          api.get("/departments", {
-            signal: controller.signal,
-          }),
+        impact: t.impact || "Medium",
 
-        ]);
+        urgency: t.urgency || "Medium",
 
-        if (
-          controller.signal.aborted ||
-          !mountedRef.current
-        ) {
-          return false;
-        }
+        status: t.status,
 
-        const t = ticketRes.data;
+        assigned_to: t.assigned_to || "",
 
-        setTicket(t);
+        project_name: t.project_name || "",
 
-        setAgents(
-          Array.isArray(agentsRes.data)
-            ? agentsRes.data
-            : []
+        site_location: t.site_location || "",
+
+        asset_id: t.asset_id || "",
+
+        device_type: t.device_type || "",
+
+        operating_system:
+          t.operating_system || "",
+
+        payroll_month: t.payroll_month || "",
+
+        from_date: t.from_date || "",
+
+        to_date: t.to_date || "",
+
+        resolution_notes:
+          t.resolution_notes || "",
+      });
+
+      return true;
+    } catch (error) {
+      if (
+        !controller.signal.aborted &&
+        mountedRef.current
+      ) {
+        setMessage(
+          errorMessage(error) ||
+            "Unable to load ticket."
         );
+      }
 
-        setDepartments(
-          Array.isArray(departmentRes.data)
-            ? departmentRes.data
-            : []
-        );
+      return false;
+    } finally {
+      if (
+        ticketRequest.current === controller
+      ) {
+        ticketRequest.current = null;
 
-        setForm({
-          category: t.category || "",
-
-          sub_department_id:
-            t.sub_department_id || "",
-
-          subcategory:
-            t.subcategory || "",
-
-          impact:
-            t.impact || "Medium",
-
-          urgency:
-            t.urgency || "Medium",
-
-          status:
-            t.status,
-
-          assigned_to:
-            t.assigned_to || "",
-
-          project_name:
-            t.project_name || "",
-
-          site_location:
-            t.site_location || "",
-
-          asset_id:
-            t.asset_id || "",
-
-          device_type:
-            t.device_type || "",
-
-          operating_system:
-            t.operating_system || "",
-
-          payroll_month:
-            t.payroll_month || "",
-
-          from_date:
-            t.from_date || "",
-
-          to_date:
-            t.to_date || "",
-
-          resolution_notes:
-            t.resolution_notes || "",
-        });
-
-        return true;
-
-      } catch (error) {
         if (
           !controller.signal.aborted &&
           mountedRef.current
         ) {
-          setMessage(
-            errorMessage(error) ||
-              "Unable to load ticket."
-          );
-        }
-
-        return false;
-
-      } finally {
-        if (
-          ticketRequest.current === controller
-        ) {
-          ticketRequest.current = null;
-
-          if (
-            !controller.signal.aborted &&
-            mountedRef.current
-          ) {
-            setLoading(false);
-          }
+          setLoading(false);
         }
       }
-    },
-    [id]
-  );
-
-  /* ======================================
-     LOAD TICKET ON PAGE OPEN
-  ====================================== */
+    }
+  }, [id]);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -2002,15 +1885,12 @@ function TicketDetailsContent({
     };
   }, [loadTicket]);
 
-  /* ======================================
-     FORM CHANGE
-  ====================================== */
+  /* ========================================================
+     HANDLE FORM CHANGES
+  ======================================================== */
 
   function change(event) {
-    const {
-      name,
-      value,
-    } = event.target;
+    const { name, value } = event.target;
 
     setForm((previous) => ({
       ...previous,
@@ -2018,9 +1898,9 @@ function TicketDetailsContent({
     }));
   }
 
-  /* ======================================
-     SAVE TICKET
-  ====================================== */
+  /* ========================================================
+     ADMIN AND MANAGER - UPDATE TICKET
+  ======================================================== */
 
   async function save(event) {
     event.preventDefault();
@@ -2032,32 +1912,22 @@ function TicketDetailsContent({
 
     try {
       const payload = {
+        category: form.category,
 
-        category:
-          form.category,
+        subcategory: form.subcategory,
 
-        subcategory:
-          form.subcategory,
+        impact: form.impact,
 
-        impact:
-          form.impact,
+        urgency: form.urgency,
 
-        urgency:
-          form.urgency,
+        status: form.status,
 
-        status:
-          form.status,
+        assigned_to: form.assigned_to
+          ? Number(form.assigned_to)
+          : null,
 
-        assigned_to:
-          form.assigned_to
-            ? Number(form.assigned_to)
-            : null,
-
-        resolution_notes:
-          form.resolution_notes,
+        resolution_notes: form.resolution_notes,
       };
-
-      /* SAP MODULE */
 
       if (isSAP) {
         if (!selectedModule) {
@@ -2069,8 +1939,6 @@ function TicketDetailsContent({
         payload.sub_department_id =
           Number(form.sub_department_id);
       }
-
-      /* IT DEPARTMENT FIELDS */
 
       if (isIT) {
         for (const field of [
@@ -2084,8 +1952,6 @@ function TicketDetailsContent({
         }
       }
 
-      /* HR DEPARTMENT FIELDS */
-
       if (isHR) {
         for (const field of [
           "payroll_month",
@@ -2096,13 +1962,7 @@ function TicketDetailsContent({
         }
       }
 
-      /* CATEGORY VALIDATION */
-
-      if (
-        !categories.includes(
-          payload.category
-        )
-      ) {
+      if (!categories.includes(payload.category)) {
         throw new Error(
           "Select a category for the ticket department and module."
         );
@@ -2119,20 +1979,15 @@ function TicketDetailsContent({
 
       setMessage(
         form.status === "Resolved" &&
-        ticket.status !== "Resolved"
-
+          ticket.status !== "Resolved"
           ? "Ticket resolved. Resolution and feedback email queued."
-
           : form.status === "Reopened" &&
             ticket.status !== "Reopened"
-
           ? "Ticket reopened. A new SLA cycle has started."
-
           : "Ticket updated successfully."
       );
 
       await loadTicket();
-
     } catch (error) {
       if (mountedRef.current) {
         setMessage(
@@ -2147,18 +2002,41 @@ function TicketDetailsContent({
     }
   }
 
-  /* ======================================
-     AGENT STATUS UPDATE
-  ====================================== */
+  /* ========================================================
+     AGENT - UPDATE TICKET STATUS
+  ======================================================== */
 
   async function updateAgentStatus(
-    nextStatus, resolutionNotes
+    nextStatus,
+    resolutionNotes
   ) {
     if (
       !ticket ||
       saving ||
       nextStatus === ticket.status
     ) {
+      return;
+    }
+
+    const currentRole = String(
+      user?.role || ""
+    )
+      .trim()
+      .toLowerCase();
+
+    if (
+      nextStatus === "Reopened" &&
+      (
+        user?.is_active === false ||
+        !["admin", "manager"].includes(
+          currentRole
+        )
+      )
+    ) {
+      setMessage(
+        "Only Admin or Manager can reopen this ticket and restart the SLA cycle."
+      );
+
       return;
     }
 
@@ -2170,8 +2048,14 @@ function TicketDetailsContent({
         `/tickets/${id}/status`,
         {
           status: nextStatus,
-          ...(nextStatus === "Resolved" && resolutionNotes !== undefined
-            ? { resolution_notes: resolutionNotes.trim() } : {}),
+
+          ...(nextStatus === "Resolved" &&
+          resolutionNotes !== undefined
+            ? {
+                resolution_notes:
+                  resolutionNotes.trim(),
+              }
+            : {}),
         }
       );
 
@@ -2181,6 +2065,7 @@ function TicketDetailsContent({
 
       setPendingResolution(false);
       setResolutionDraft("");
+
       setMessage(
         nextStatus === "Reopened"
           ? "Ticket reopened. A new SLA cycle has started."
@@ -2188,7 +2073,6 @@ function TicketDetailsContent({
       );
 
       await loadTicket();
-
     } catch (error) {
       if (mountedRef.current) {
         setMessage(
@@ -2202,9 +2086,9 @@ function TicketDetailsContent({
     }
   }
 
-  /* ======================================
-     MANUAL DEPARTMENT ROUTING
-  ====================================== */
+  /* ========================================================
+     ADMIN - MANUAL DEPARTMENT ROUTING
+  ======================================================== */
 
   async function routeTicket() {
     if (
@@ -2223,8 +2107,7 @@ function TicketDetailsContent({
         null,
         {
           params: {
-            department_id:
-              routeDepartment,
+            department_id: routeDepartment,
           },
         }
       );
@@ -2238,7 +2121,6 @@ function TicketDetailsContent({
       );
 
       await loadTicket();
-
     } catch (error) {
       if (mountedRef.current) {
         setMessage(
@@ -2252,13 +2134,12 @@ function TicketDetailsContent({
     }
   }
 
-  /* ======================================
-     UPLOAD ATTACHMENT
-  ====================================== */
+  /* ========================================================
+     UPLOAD ATTACHMENTS
+  ======================================================== */
 
   async function uploadAttachment(event) {
-    const file =
-      event.target.files?.[0];
+    const file = event.target.files?.[0];
 
     event.target.value = "";
 
@@ -2266,6 +2147,7 @@ function TicketDetailsContent({
       setMessage(
         "Only administrators can upload files to active tickets."
       );
+
       return;
     }
 
@@ -2273,10 +2155,7 @@ function TicketDetailsContent({
       return;
     }
 
-    if (
-      file.size >
-      10 * 1024 * 1024
-    ) {
+    if (file.size > 10 * 1024 * 1024) {
       setMessage(
         "Attachment must be 10 MB or smaller."
       );
@@ -2309,16 +2188,15 @@ function TicketDetailsContent({
       }
 
       setTicket((previous) => {
-        if (!previous) return previous;
+        if (!previous) {
+          return previous;
+        }
 
         return {
           ...previous,
 
           attachments: [
-            ...(
-              previous.attachments || []
-            ),
-
+            ...(previous.attachments || []),
             response.data,
           ],
         };
@@ -2327,7 +2205,6 @@ function TicketDetailsContent({
       setMessage(
         "Attachment uploaded successfully."
       );
-
     } catch (error) {
       if (mountedRef.current) {
         setMessage(
@@ -2341,16 +2218,14 @@ function TicketDetailsContent({
     }
   }
 
-  /* ======================================
-     RELEASE PREVIEW RESOURCES
-  ====================================== */
+  /* ========================================================
+     ATTACHMENT PREVIEW CLEANUP
+  ======================================================== */
 
   const releasePreviewResources =
     useCallback(() => {
-
       if (previewRequest.current) {
         previewRequest.current.abort();
-
         previewRequest.current = null;
       }
 
@@ -2361,7 +2236,6 @@ function TicketDetailsContent({
 
         previewObjectUrl.current = null;
       }
-
     }, []);
 
   function closeAttachmentPreview() {
@@ -2374,13 +2248,11 @@ function TicketDetailsContent({
     return releasePreviewResources;
   }, [releasePreviewResources]);
 
-  /* ======================================
+  /* ========================================================
      VIEW ATTACHMENT
-  ====================================== */
+  ======================================================== */
 
-  async function viewAttachment(
-    attachment
-  ) {
+  async function viewAttachment(attachment) {
     releasePreviewResources();
 
     const type = getPreviewType(
@@ -2390,9 +2262,7 @@ function TicketDetailsContent({
     if (!type) {
       setAttachmentPreview({
         attachment,
-
         kind: "unsupported",
-
         message:
           "This file type cannot be previewed directly. Download it to open in Excel, Word, PowerPoint or its appropriate application.",
       });
@@ -2403,8 +2273,7 @@ function TicketDetailsContent({
     const controller =
       new AbortController();
 
-    previewRequest.current =
-      controller;
+    previewRequest.current = controller;
 
     setAttachmentPreview({
       attachment,
@@ -2429,8 +2298,6 @@ function TicketDetailsContent({
         return;
       }
 
-      /* TEXT FILE PREVIEW */
-
       if (type.kind === "text") {
         const text = await blob
           .slice(0, TEXT_PREVIEW_LIMIT)
@@ -2449,14 +2316,11 @@ function TicketDetailsContent({
           text,
 
           truncated:
-            blob.size >
-            TEXT_PREVIEW_LIMIT,
+            blob.size > TEXT_PREVIEW_LIMIT,
         });
 
         return;
       }
-
-      /* VALIDATE PDF AND IMAGE CONTENT */
 
       const valid =
         await hasExpectedSignature(
@@ -2474,9 +2338,7 @@ function TicketDetailsContent({
       if (!valid) {
         setAttachmentPreview({
           attachment,
-
           kind: "error",
-
           message:
             "The file contents do not match the expected preview format. Preview is unavailable.",
         });
@@ -2485,9 +2347,12 @@ function TicketDetailsContent({
       }
 
       const url = URL.createObjectURL(
-        new Blob([blob], {
-          type: type.mime,
-        })
+        new Blob(
+          [blob],
+          {
+            type: type.mime,
+          }
+        )
       );
 
       previewObjectUrl.current = url;
@@ -2497,7 +2362,6 @@ function TicketDetailsContent({
         kind: type.kind,
         url,
       });
-
     } catch (error) {
       if (
         controller.signal.aborted ||
@@ -2511,7 +2375,6 @@ function TicketDetailsContent({
         kind: "error",
         message: errorMessage(error),
       });
-
     } finally {
       if (
         previewRequest.current === controller
@@ -2521,19 +2384,16 @@ function TicketDetailsContent({
     }
   }
 
-  /* ======================================
+  /* ========================================================
      DOWNLOAD ATTACHMENT
-  ====================================== */
+  ======================================================== */
 
-  async function downloadAttachment(
-    attachment
-  ) {
+  async function downloadAttachment(attachment) {
     if (downloading !== null) {
       return;
     }
 
     setDownloading(attachment.id);
-
     setMessage("");
 
     try {
@@ -2552,24 +2412,19 @@ function TicketDetailsContent({
         response.data
       );
 
-      const link =
-        document.createElement("a");
+      const link = document.createElement("a");
 
       link.href = url;
-
-      link.download =
-        attachment.filename;
+      link.download = attachment.filename;
 
       document.body.appendChild(link);
 
       link.click();
-
       link.remove();
 
       setTimeout(() => {
         URL.revokeObjectURL(url);
       }, 1000);
-
     } catch (error) {
       if (mountedRef.current) {
         setMessage(
@@ -2583,19 +2438,17 @@ function TicketDetailsContent({
     }
   }
 
-  /* ======================================
-     LOADING AND ERROR STATE
-  ====================================== */
+  /* ========================================================
+     LOADING STATE
+  ======================================================== */
 
   if (!ticket) {
     return (
       <div className="glass panel">
-
         <p>
           {loading
             ? "Loading ticket..."
-            : message ||
-              "Unable to load ticket."}
+            : message || "Unable to load ticket."}
         </p>
 
         {!loading && (
@@ -2610,16 +2463,17 @@ function TicketDetailsContent({
             Retry
           </button>
         )}
-
       </div>
     );
   }
 
-  /* ======================================
-     TICKET ROLE AND DEPARTMENT
-  ====================================== */
+  /* ========================================================
+     ROLE AND ACCESS CONTROL
+  ======================================================== */
 
-  const role = String(user?.role || "")
+  const role = String(
+    user?.role || ""
+  )
     .trim()
     .toLowerCase();
 
@@ -2627,7 +2481,14 @@ function TicketDetailsContent({
     role === "agent";
 
   const canProcessTicket =
+    user?.is_active !== false &&
     ["admin", "manager"].includes(role);
+
+  const agentAllowedStatuses =
+    (TRANSITIONS[ticket.status] || []).filter(
+      (status) =>
+        status !== "Reopened"
+    );
 
   const departmentCode = String(
     ticket.department_code || ""
@@ -2642,15 +2503,14 @@ function TicketDetailsContent({
   const isHR =
     departmentCode === "HR";
 
-  const isEmailTicket = String(
-    ticket.source || ""
-  )
-    .trim()
-    .toLowerCase() === "email";
+  const isEmailTicket =
+    String(ticket.source || "")
+      .trim()
+      .toLowerCase() === "email";
 
-  /* ======================================
-     DEPARTMENT PROCESSING OPTIONS
-  ====================================== */
+  /* ========================================================
+     DEPARTMENT AND AGENT OPTIONS
+  ======================================================== */
 
   const options =
     ticket.processing_options || {};
@@ -2674,10 +2534,6 @@ function TicketDetailsContent({
     ? selectedModule?.categories || []
     : options.categories || [];
 
-  /* ======================================
-     FILTER AGENTS BY DEPARTMENT AND MODULE
-  ====================================== */
-
   const filteredAgents = agents.filter(
     (agent) =>
       Number(agent.department_id) ===
@@ -2692,92 +2548,50 @@ function TicketDetailsContent({
       )
   );
 
-  /* ======================================
-     ATTACHMENT PERMISSIONS
-  ====================================== */
-
   const canUpload =
     role === "admin" &&
-    ![
-      "resolved",
-      "closed",
-      "archived",
-    ].includes(
-      String(ticket.status)
-        .toLowerCase()
+    !["resolved", "closed", "archived"].includes(
+      String(ticket.status).toLowerCase()
     );
 
-  /* ======================================
-     TICKET INFORMATION FIELDS
-  ====================================== */
+  /* ========================================================
+     TICKET INFORMATION
+  ======================================================== */
 
   const fields = [
+    ["Ticket ID", ticket.ticket_number],
 
-    [
-      "Ticket ID",
-      ticket.ticket_number,
-    ],
+    ["Employee ID", ticket.employee_id],
 
-    [
-      "Employee ID",
-      ticket.employee_id,
-    ],
+    ["Requester", ticket.requester_name],
 
-    [
-      "Requester",
-      ticket.requester_name,
-    ],
+    ["Requester Email", ticket.requester_email],
 
-    [
-      "Requester Email",
-      ticket.requester_email,
-    ],
+    ["Employee Department", ticket.employee_department],
 
-    [
-      "Employee Department",
-      ticket.employee_department,
-    ],
-
-    [
-      "Support Department",
-      ticket.department,
-    ],
+    ["Support Department", ticket.department],
 
     ...(isSAP
       ? [
           [
             "SAP Module",
-            ticket.sub_department ||
-              "Not selected",
+            ticket.sub_department || "Not selected",
           ],
         ]
       : []),
 
-    [
-      "Category",
-      ticket.category,
-    ],
+    ["Category", ticket.category],
 
-    [
-      "Source",
-      ticket.source,
-    ],
+    ["Source", ticket.source],
 
     [
       "Assigned Agent",
-      ticket.agent_name ||
-        "Unassigned",
+      ticket.agent_name || "Unassigned",
     ],
 
-    [
-      "Priority",
-      ticket.priority,
-    ],
+    ["Priority", ticket.priority],
 
-    [
-      "Status",
-      ticket.status,
-    ],
+    ["Status", ticket.status],
 
     [
       "Created At (IST)",
@@ -2793,24 +2607,20 @@ function TicketDetailsContent({
       "Resolved At (IST)",
       formatDateTime(ticket.resolved_at),
     ],
-
   ];
 
-  /* ======================================
-     MAIN TICKET DETAILS UI
-  ====================================== */
+  /* ========================================================
+     RENDER TICKET DETAILS
+  ======================================================== */
 
   return (
     <div>
-
-      {/* ==================================
+      {/* ==================================================
           PAGE HEADER
-      ================================== */}
+      ================================================== */}
 
       <div className="page-heading">
-
         <div>
-
           <Link
             to={
               isAgent
@@ -2818,11 +2628,9 @@ function TicketDetailsContent({
                 : "/tickets"
             }
           >
-
             {isAgent
               ? "Back to My Tickets"
               : "Back to Tickets"}
-
           </Link>
 
           <h1>
@@ -2832,16 +2640,12 @@ function TicketDetailsContent({
           <p>
             {ticket.ticket_number}
           </p>
-
         </div>
 
         <span className="status">
           {ticket.status}
         </span>
-
       </div>
-
-      {/* MESSAGE */}
 
       {message && (
         <div className="notice">
@@ -2849,49 +2653,42 @@ function TicketDetailsContent({
         </div>
       )}
 
-      {/* ==================================
+      {/* ==================================================
           TICKET INFORMATION
-      ================================== */}
+      ================================================== */}
 
       <div className="glass panel">
-
         <h3>Ticket Information</h3>
 
         <div className="details-grid">
+          {fields.map(([label, value]) => (
+            <div key={label}>
+              <small>
+                {label}
+              </small>
 
-          {fields.map(
-            ([label, value]) => (
-              <div key={label}>
-
-                <small>{label}</small>
-
-                <strong>
-                  {value || "—"}
-                </strong>
-
-              </div>
-            )
-          )}
-
+              <strong>
+                {value || "—"}
+              </strong>
+            </div>
+          ))}
         </div>
-
       </div>
 
-      {/* ==================================
-          SLA AND ESCALATION MONITORING
-      ================================== */}
+      {/* ==================================================
+          LIVE SLA AND ESCALATION MONITORING
+      ================================================== */}
 
       <TicketSLAMonitoring
         ticket={ticket}
         user={user}
       />
 
-      {/* ==================================
-          TICKET DESCRIPTION / ORIGINAL EMAIL
-      ================================== */}
+      {/* ==================================================
+          DESCRIPTION / ORIGINAL EMAIL
+      ================================================== */}
 
       <div className="glass panel">
-
         <h3>
           {isEmailTicket
             ? "Original Email"
@@ -2900,7 +2697,6 @@ function TicketDetailsContent({
 
         {isEmailTicket && (
           <>
-
             <p>
               From:{" "}
 
@@ -2914,7 +2710,6 @@ function TicketDetailsContent({
               {ticket.original_email?.subject ||
                 ticket.subject}
             </p>
-
           </>
         )}
 
@@ -2925,112 +2720,175 @@ function TicketDetailsContent({
             overflowWrap: "anywhere",
           }}
         >
-
           {isEmailTicket
-            ? (
-                ticket.original_email?.body ??
-                ticket.description
-              )
+            ? ticket.original_email?.body ??
+              ticket.description
             : ticket.description}
-
         </div>
-
       </div>
 
-      {/* ==================================
-          AGENT STATUS UPDATE
-      ================================== */}
+      {/* ==================================================
+          AGENT - UPDATE TICKET STATUS
+      ================================================== */}
 
       {isAgent && (
         <div className="glass panel">
-
           <h3>
             Update Ticket Status
           </h3>
 
           <p>
             Ticket information is read-only.
-            You can update the status of tickets assigned to you
-            and enter resolution notes when resolving them.
+            You can update the status of tickets
+            assigned to you and enter resolution
+            notes when resolving them.
           </p>
 
           <div className="form-grid">
-
             <div>
-
               <label htmlFor="agent-ticket-status">
                 Ticket Status
               </label>
 
               <select
                 id="agent-ticket-status"
-                value={pendingResolution ? "Resolved" : ticket.status}
+                value={
+                  pendingResolution
+                    ? "Resolved"
+                    : ticket.status
+                }
                 disabled={
                   saving ||
                   loading ||
-                  ticket.status === "Closed"
+                  agentAllowedStatuses.length === 0
                 }
                 onChange={(event) => {
-                  const next = event.target.value;
-                  if (next === "Resolved" && next !== ticket.status) {
-                    setResolutionDraft(ticket.resolution_notes || "");
-                    setPendingResolution(true);
+                  const next =
+                    event.target.value;
+
+                  if (
+                    !agentAllowedStatuses.includes(next)
+                  ) {
                     return;
                   }
+
+                  if (
+                    next === "Resolved" &&
+                    next !== ticket.status
+                  ) {
+                    setResolutionDraft(
+                      ticket.resolution_notes || ""
+                    );
+
+                    setPendingResolution(true);
+
+                    return;
+                  }
+
                   setPendingResolution(false);
-                  if (next !== ticket.status) void updateAgentStatus(next);
+
+                  if (next !== ticket.status) {
+                    void updateAgentStatus(next);
+                  }
                 }}
               >
-
                 <option value={ticket.status}>
                   {ticket.status}
                 </option>
 
-                {(
-                  TRANSITIONS[ticket.status] || []
-                ).map((status) => (
-
-                  <option
-                    key={status}
-                    value={status}
-                  >
-                    {status}
-                  </option>
-
-                ))}
-
+                {agentAllowedStatuses.map(
+                  (status) => (
+                    <option
+                      key={status}
+                      value={status}
+                    >
+                      {status}
+                    </option>
+                  )
+                )}
               </select>
-
             </div>
-
           </div>
 
-          {pendingResolution && (TRANSITIONS[ticket.status] || []).includes("Resolved") && (
-            <div className="rsv-ticket-resolution">
-              <ResolutionTemplatePicker
-                ticketId={ticket.id || id}
-                onApply={(body) => setResolutionDraft((previous) =>
-                  previous.trim() ? previous + "\n\n" + body : body
-                )}
-              />
-              <label htmlFor="agent-resolution-notes">Resolution notes</label>
-              <textarea
-                id="agent-resolution-notes"
-                rows={7}
-                maxLength={20000}
-                value={resolutionDraft}
-                disabled={saving || loading}
-                onChange={(event) => setResolutionDraft(event.target.value)}
-                placeholder="Describe the actual diagnosis, solution and verification…"
-              />
-              <div className="rsv-ticket-actions">
-                <button type="button" className="secondary-button" disabled={saving} onClick={() => setPendingResolution(false)}>Cancel</button>
-                <button type="button" className="primary-button" disabled={saving || loading || !resolutionDraft.trim() || resolutionDraft.length > 20000}
-                  onClick={() => updateAgentStatus("Resolved", resolutionDraft)}>
-                  {saving ? "Resolving…" : "Resolve ticket"}
-                </button>
+          {/* RESOLUTION NOTES AND TEMPLATES */}
+
+          {pendingResolution &&
+            agentAllowedStatuses.includes(
+              "Resolved"
+            ) && (
+              <div className="rsv-ticket-resolution">
+                <ResolutionTemplatePicker
+                  ticketId={ticket.id || id}
+                  onApply={(body) =>
+                    setResolutionDraft(
+                      (previous) =>
+                        previous.trim()
+                          ? previous + "\n\n" + body
+                          : body
+                    )
+                  }
+                />
+
+                <label htmlFor="agent-resolution-notes">
+                  Resolution notes
+                </label>
+
+                <textarea
+                  id="agent-resolution-notes"
+                  rows={7}
+                  maxLength={20000}
+                  value={resolutionDraft}
+                  disabled={saving || loading}
+                  onChange={(event) =>
+                    setResolutionDraft(
+                      event.target.value
+                    )
+                  }
+                  placeholder="Describe the actual diagnosis, solution and verification…"
+                />
+
+                <div className="rsv-ticket-actions">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={saving}
+                    onClick={() =>
+                      setPendingResolution(false)
+                    }
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    type="button"
+                    className="primary-button"
+                    disabled={
+                      saving ||
+                      loading ||
+                      !resolutionDraft.trim() ||
+                      resolutionDraft.length > 20000
+                    }
+                    onClick={() =>
+                      updateAgentStatus(
+                        "Resolved",
+                        resolutionDraft
+                      )
+                    }
+                  >
+                    {saving
+                      ? "Resolving…"
+                      : "Resolve ticket"}
+                  </button>
+                </div>
               </div>
-            </div>
+            )}
+
+          {ticket.status === "Resolved" && (
+            <p>
+              Only Admin or Department Manager can
+              reopen a resolved ticket and start a
+              new SLA cycle.
+            </p>
           )}
 
           {ticket.status === "Closed" && (
@@ -3039,20 +2897,16 @@ function TicketDetailsContent({
               be changed.
             </p>
           )}
-
         </div>
       )}
 
-      {/* ==================================
-          MANUAL DEPARTMENT ROUTING
-          ADMIN ONLY
-      ================================== */}
+      {/* ==================================================
+          ADMIN - MANUAL DEPARTMENT ROUTING
+      ================================================== */}
 
       {!ticket.department_id &&
         role === "admin" && (
-
           <div className="glass panel">
-
             <h3>
               Manual Department Routing
             </h3>
@@ -3066,24 +2920,18 @@ function TicketDetailsContent({
                 )
               }
             >
-
               <option value="">
                 Select Department
               </option>
 
-              {departments.map(
-                (department) => (
-
-                  <option
-                    key={department.id}
-                    value={department.id}
-                  >
-                    {department.name}
-                  </option>
-
-                )
-              )}
-
+              {departments.map((department) => (
+                <option
+                  key={department.id}
+                  value={department.id}
+                >
+                  {department.name}
+                </option>
+              ))}
             </select>
 
             <button
@@ -3095,42 +2943,33 @@ function TicketDetailsContent({
               }
               onClick={routeTicket}
             >
-
               {saving
                 ? "Assigning..."
                 : "Assign Department"}
-
             </button>
-
           </div>
-
         )}
 
-      {/* ==================================
-          TICKET PROCESSING
-          ADMIN AND MANAGER
-      ================================== */}
+      {/* ==================================================
+          ADMIN AND MANAGER - TICKET PROCESSING
+      ================================================== */}
 
       {canProcessTicket &&
         ticket.department_id &&
         ticket.status !== "Closed" && (
-
           <form
             className="glass panel"
             onSubmit={save}
           >
-
             <h3>
               Ticket Processing
             </h3>
 
             <div className="form-grid">
-
               {/* SAP MODULE */}
 
               {isSAP && (
                 <div>
-
                   <label>
                     SAP Module
                   </label>
@@ -3153,63 +2992,45 @@ function TicketDetailsContent({
 
                       setForm((previous) => ({
                         ...previous,
-
-                        sub_department_id:
-                          value,
-
+                        sub_department_id: value,
                         category: "",
-
                         subcategory: "",
-
                         assigned_to: "",
                       }));
                     }}
                   >
-
                     <option value="">
                       Select SAP Module
                     </option>
 
                     {modules.map((module) => (
-
                       <option
                         key={module.id}
                         value={module.id}
                       >
                         {module.name}
                       </option>
-
                     ))}
-
                   </select>
-
                 </div>
               )}
 
               {/* CATEGORY */}
 
               <div>
-
-                <label>
-                  Category
-                </label>
+                <label>Category</label>
 
                 <select
                   name="category"
                   value={
-                    categories.includes(
-                      form.category
-                    )
+                    categories.includes(form.category)
                       ? form.category
                       : ""
                   }
                   onChange={(event) =>
                     setForm((previous) => ({
                       ...previous,
-
-                      category:
-                        event.target.value,
-
+                      category: event.target.value,
                       subcategory: "",
                     }))
                   }
@@ -3219,7 +3040,6 @@ function TicketDetailsContent({
                     saving
                   }
                 >
-
                   <option value="">
                     {isSAP && !selectedModule
                       ? "Select SAP Module first"
@@ -3227,40 +3047,31 @@ function TicketDetailsContent({
                   </option>
 
                   {categories.map((category) => (
-
                     <option
                       key={category}
                       value={category}
                     >
                       {category}
                     </option>
-
                   ))}
-
                 </select>
-
               </div>
 
               {/* SUBCATEGORY */}
 
               <div>
-
-                <label>
-                  Subcategory
-                </label>
+                <label>Subcategory</label>
 
                 <input
                   name="subcategory"
                   value={form.subcategory}
                   onChange={change}
                 />
-
               </div>
 
               {/* ASSIGN AGENT */}
 
               <div>
-
                 <label>
                   Assign Agent
                 </label>
@@ -3271,7 +3082,6 @@ function TicketDetailsContent({
                   onChange={change}
                   disabled={saving}
                 >
-
                   <option value="">
                     Unassigned
                   </option>
@@ -3282,7 +3092,6 @@ function TicketDetailsContent({
                         Number(agent.id) ===
                         Number(form.assigned_to)
                     ) && (
-
                       <option
                         value={form.assigned_to}
                         disabled
@@ -3290,28 +3099,22 @@ function TicketDetailsContent({
                         {ticket.agent_name ||
                           "Previously assigned (unavailable)"}
                       </option>
-
                     )}
 
                   {filteredAgents.map((agent) => (
-
                     <option
                       key={agent.id}
                       value={agent.id}
                     >
                       {agent.full_name}
                     </option>
-
                   ))}
-
                 </select>
-
               </div>
 
               {/* TICKET STATUS */}
 
               <div>
-
                 <label>
                   Ticket Status
                 </label>
@@ -3322,38 +3125,24 @@ function TicketDetailsContent({
                   onChange={change}
                   disabled={saving}
                 >
-
                   {[
                     ticket.status,
-
-                    ...(
-                      TRANSITIONS[ticket.status] ||
-                      []
-                    ),
+                    ...(TRANSITIONS[ticket.status] || []),
                   ].map((status) => (
-
                     <option
                       key={status}
                       value={status}
                     >
                       {status}
                     </option>
-
                   ))}
-
                 </select>
-
               </div>
 
               {/* IMPACT AND URGENCY */}
 
-              {[
-                "impact",
-                "urgency",
-              ].map((field) => (
-
+              {["impact", "urgency"].map((field) => (
                 <div key={field}>
-
                   <label>
                     {field.toUpperCase()}
                   </label>
@@ -3363,37 +3152,25 @@ function TicketDetailsContent({
                     value={form[field]}
                     onChange={change}
                   >
-
-                    {[
-                      "Low",
-                      "Medium",
-                      "High",
-                    ].map((value) => (
-
-                      <option
-                        key={value}
-                        value={value}
-                      >
-                        {value}
-                      </option>
-
-                    ))}
-
+                    {["Low", "Medium", "High"].map(
+                      (value) => (
+                        <option
+                          key={value}
+                          value={value}
+                        >
+                          {value}
+                        </option>
+                      )
+                    )}
                   </select>
-
                 </div>
-
               ))}
 
-              {/* =================================
-                  IT DEPARTMENT FIELDS
-              ================================= */}
+              {/* IT DEPARTMENT FIELDS */}
 
               {isIT && (
                 <>
-
                   <div>
-
                     <label>
                       Project Name
                     </label>
@@ -3403,11 +3180,9 @@ function TicketDetailsContent({
                       value={form.project_name}
                       onChange={change}
                     />
-
                   </div>
 
                   <div>
-
                     <label>
                       Site Location
                     </label>
@@ -3417,11 +3192,9 @@ function TicketDetailsContent({
                       value={form.site_location}
                       onChange={change}
                     />
-
                   </div>
 
                   <div>
-
                     <label>
                       Asset ID
                     </label>
@@ -3431,11 +3204,9 @@ function TicketDetailsContent({
                       value={form.asset_id}
                       onChange={change}
                     />
-
                   </div>
 
                   <div>
-
                     <label>
                       Device Type
                     </label>
@@ -3445,7 +3216,6 @@ function TicketDetailsContent({
                       value={form.device_type}
                       onChange={change}
                     >
-
                       <option value="">
                         Select Device
                       </option>
@@ -3458,48 +3228,35 @@ function TicketDetailsContent({
                         "Network Device",
                         "Other",
                       ].map((device) => (
-
                         <option
                           key={device}
                           value={device}
                         >
                           {device}
                         </option>
-
                       ))}
-
                     </select>
-
                   </div>
 
                   <div>
-
                     <label>
                       Operating System
                     </label>
 
                     <input
                       name="operating_system"
-                      value={
-                        form.operating_system
-                      }
+                      value={form.operating_system}
                       onChange={change}
                     />
-
                   </div>
-
                 </>
               )}
 
-              {/* =================================
-                  HR DEPARTMENT FIELDS
-              ================================= */}
+              {/* HR DEPARTMENT FIELDS */}
 
               {isHR && (
                 <>
-
                   <div>
-
                     <label>
                       Payroll Month
                     </label>
@@ -3510,11 +3267,9 @@ function TicketDetailsContent({
                       value={form.payroll_month}
                       onChange={change}
                     />
-
                   </div>
 
                   <div>
-
                     <label>
                       From Date
                     </label>
@@ -3525,11 +3280,9 @@ function TicketDetailsContent({
                       value={form.from_date}
                       onChange={change}
                     />
-
                   </div>
 
                   <div>
-
                     <label>
                       To Date
                     </label>
@@ -3540,12 +3293,9 @@ function TicketDetailsContent({
                       value={form.to_date}
                       onChange={change}
                     />
-
                   </div>
-
                 </>
               )}
-
             </div>
 
             {/* RESOLUTION NOTES */}
@@ -3565,45 +3315,35 @@ function TicketDetailsContent({
               placeholder="Describe the issue and resolution..."
             />
 
-            {/* SAVE TICKET */}
-
             <button
               type="submit"
               className="primary-button"
               disabled={
                 saving ||
                 loading ||
-                !categories.includes(
-                  form.category
-                ) ||
-                (
-                  isSAP &&
-                  !selectedModule
-                )
+                !categories.includes(form.category) ||
+                (isSAP && !selectedModule)
               }
             >
-
               {saving
                 ? "Saving..."
                 : form.status === "Resolved"
                 ? "Save Resolution & Send Email"
                 : "Update Ticket"}
-
             </button>
-
           </form>
-
         )}
 
-      {/* ==================================
+      {/* ==================================================
           SAP ATTACHMENTS
-      ================================== */}
+      ================================================== */}
 
       {isSAP && (
         <div className="glass panel">
-
           <h3>
-            {role === "manager" ? "Files" : "Attachments"}
+            {role === "manager"
+              ? "Files"
+              : "Attachments"}
           </h3>
 
           {!(ticket.attachments || []).length && (
@@ -3616,12 +3356,10 @@ function TicketDetailsContent({
 
           {(ticket.attachments || []).map(
             (attachment) => (
-
               <div
                 key={attachment.id}
                 className="timeline-item"
               >
-
                 <strong
                   style={{
                     overflowWrap: "anywhere",
@@ -3631,7 +3369,6 @@ function TicketDetailsContent({
                 </strong>
 
                 <p>
-
                   {(
                     Number(
                       attachment.size_bytes || 0
@@ -3639,7 +3376,6 @@ function TicketDetailsContent({
                   ).toFixed(1)}{" "}
 
                   KB · {attachment.source}
-
                 </p>
 
                 <div
@@ -3649,59 +3385,38 @@ function TicketDetailsContent({
                     gap: "8px",
                   }}
                 >
-
-                  {/* VIEW ATTACHMENT */}
-
                   <button
                     type="button"
                     className="secondary-button"
                     onClick={() =>
-                      viewAttachment(
-                        attachment
-                      )
+                      viewAttachment(attachment)
                     }
                   >
                     View
                   </button>
 
-                  {/* DOWNLOAD ATTACHMENT */}
-
                   <button
                     type="button"
                     className="primary-button"
-                    disabled={
-                      downloading !== null
-                    }
+                    disabled={downloading !== null}
                     onClick={() =>
-                      downloadAttachment(
-                        attachment
-                      )
+                      downloadAttachment(attachment)
                     }
                   >
-
-                    {downloading ===
-                    attachment.id
+                    {downloading === attachment.id
                       ? "Downloading..."
                       : "Download"}
-
                   </button>
-
                 </div>
-
               </div>
             )
           )}
 
-          {/* UPLOAD ATTACHMENT */}
-
           {canUpload && (
             <div>
-
               <label htmlFor="ticket-attachment">
-
                 Add attachment
                 (maximum 10 MB per file)
-
               </label>
 
               <input
@@ -3717,14 +3432,12 @@ function TicketDetailsContent({
                   Uploading attachment...
                 </p>
               )}
-
             </div>
           )}
-
         </div>
       )}
 
-      {/* ATTACHMENT PREVIEW DIALOG */}
+      {/* ATTACHMENT PREVIEW */}
 
       {isSAP && attachmentPreview && (
         <AttachmentPreviewDialog
@@ -3735,12 +3448,11 @@ function TicketDetailsContent({
         />
       )}
 
-      {/* ==================================
+      {/* ==================================================
           TICKET ACTIVITY HISTORY
-      ================================== */}
+      ================================================== */}
 
       <div className="glass panel">
-
         <h3>
           Ticket Activity History
         </h3>
@@ -3751,115 +3463,90 @@ function TicketDetailsContent({
           </p>
         )}
 
-        {(ticket.history || []).map(
-          (history) => (
+        {(ticket.history || []).map((history) => (
+          <div
+            key={history.id}
+            className="timeline-item"
+          >
+            <strong>
+              {history.old_status ||
+                (
+                  isEmailTicket
+                    ? "Email Received"
+                    : "Ticket Created"
+                )}
 
-            <div
-              key={history.id}
-              className="timeline-item"
-            >
+              {" → "}
 
-              <strong>
+              {history.new_status}
+            </strong>
 
-                {history.old_status ||
-                  (
-                    isEmailTicket
-                      ? "Email Received"
-                      : "Ticket Created"
-                  )}
+            <p>
+              {history.remarks}
+            </p>
 
-                {" → "}
-
-                {history.new_status}
-
-              </strong>
-
-              <p>
-                {history.remarks}
-              </p>
-
-              <small>
-
-                {formatDateTime(
-                  history.created_at
-                )}{" "}
-                IST
-
-              </small>
-
-            </div>
-          )
-        )}
-
+            <small>
+              {formatDateTime(
+                history.created_at
+              )}{" "}
+              IST
+            </small>
+          </div>
+        ))}
       </div>
 
-      {/* ==================================
+      {/* ==================================================
           EMPLOYEE FEEDBACK
-      ================================== */}
+      ================================================== */}
 
       <div className="glass panel">
-
         <h3>
           Employee Feedback
         </h3>
 
-        {(
-          !ticket.feedback ||
-          ticket.feedback.length === 0
-        ) && (
+        {(!ticket.feedback ||
+          ticket.feedback.length === 0) && (
           <p>
             Feedback not received yet.
           </p>
         )}
 
-        {(ticket.feedback || []).map(
-          (feedback) => {
-
-            const rating = Math.max(
-              0,
-              Math.min(
-                5,
-                Math.floor(
-                  Number(feedback.rating) || 0
-                )
+        {(ticket.feedback || []).map((feedback) => {
+          const rating = Math.max(
+            0,
+            Math.min(
+              5,
+              Math.floor(
+                Number(feedback.rating) || 0
               )
-            );
+            )
+          );
 
-            return (
-              <div
-                key={feedback.id}
-                className="timeline-item"
-              >
-
-                <div className="stars">
-
-                  {"★".repeat(rating)}
-
-                  {"☆".repeat(5 - rating)}
-
-                </div>
-
-                <p>
-
-                  Issue resolved:
-
-                  {feedback.issue_resolved
-                    ? " Yes"
-                    : " No"}
-
-                </p>
-
-                <p>
-                  {feedback.comments}
-                </p>
-
+          return (
+            <div
+              key={feedback.id}
+              className="timeline-item"
+            >
+              <div className="stars">
+                {"★".repeat(rating)}
+                {"☆".repeat(5 - rating)}
               </div>
-            );
-          }
-        )}
 
+              <p>
+                Issue resolved:
+
+                {feedback.issue_resolved
+                  ? " Yes"
+                  : " No"}
+              </p>
+
+              <p>
+                {feedback.comments}
+              </p>
+            </div>
+          );
+        })}
       </div>
-
     </div>
   );
 }

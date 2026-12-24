@@ -141,6 +141,9 @@ class ResetPasswordRequest(BaseModel):
 
 class TicketUpdate(BaseModel):
 
+    # SLA fields are server-managed and cannot be set through this payload.
+    model_config = ConfigDict(extra="forbid")
+
     sub_department_id: Optional[int] = Field(
         default=None,
         gt=0,

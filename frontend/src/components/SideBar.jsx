@@ -53,6 +53,8 @@ import {
   Megaphone,
   Siren,
   UserX,
+  CircleHelp,
+  Activity,
 } from "lucide-react";
 
 /* =========================================
@@ -2028,21 +2030,6 @@ export default function Sidebar({
           </SidebarLink>
 
           {/* =================================
-              TEAM MANAGEMENT
-              MANAGER ONLY
-          ================================= */}
-
-          {canAccessTeamManagement && (
-
-            <TeamManagementMenu
-              activePath={
-                activeTeamManagementPath
-              }
-            />
-
-          )}
-
-          {/* =================================
               DEPARTMENT SERVICES
           ================================= */}
 
@@ -2074,6 +2061,25 @@ export default function Sidebar({
 
           )}
 
+          {canAccessTeamManagement && <div className="menu-heading">TEAM MANAGEMENT</div>}
+
+          {/* =================================
+              TEAM MANAGEMENT
+              MANAGER ONLY
+          ================================= */}
+
+          {canAccessTeamManagement && (
+
+            <TeamManagementMenu
+              activePath={
+                activeTeamManagementPath
+              }
+            />
+
+          )}
+
+          {canAccessTeamManagement && <div className="menu-heading">PERFORMANCE</div>}
+
           {/* =================================
               REPORTS AND ANALYTICS
           ================================= */}
@@ -2082,7 +2088,44 @@ export default function Sidebar({
             items={REPORT_MENU}
           />
 
+          {canAccessTeamManagement && (
+            <SidebarLink to="/dashboard?view=activity-history" icon={Activity}>
+              Activity History
+            </SidebarLink>
+          )}
+
+          {canAccessTeamManagement && <div className="menu-heading">SLA &amp; ESCALATION</div>}
+
           <SLAOperationsMenu user={user} />
+
+          {canAccessTeamManagement && (
+            <>
+              <SidebarLink to="/dashboard?view=escalated" icon={Siren}>Escalated Tickets</SidebarLink>
+              <SidebarLink to="/dashboard?view=sla-alerts" icon={Timer}>SLA Alerts</SidebarLink>
+              <SidebarLink to="/dashboard?view=escalation-history" icon={History}>Escalation History</SidebarLink>
+              <div className="menu-heading">RESOURCES</div>
+            </>
+          )}
+
+
+          {/* MANAGER RESOURCES */}
+          {role === "manager" && user?.is_active !== false && (
+            <SidebarDropdown
+              label="Resources"
+              icon={Library}
+              activePath={["/manager/knowledge-base", "/manager/announcements", "/manager/audit-history"].includes(normalizedPath) ? normalizedPath : null}
+            >
+              <SidebarLink to="/manager/knowledge-base" icon={BookOpen} size={16}>
+                Knowledge Base
+              </SidebarLink>
+              <SidebarLink to="/manager/announcements" icon={Megaphone} size={16}>
+                Announcements
+              </SidebarLink>
+              <SidebarLink to="/manager/audit-history" icon={History} size={16}>
+                Audit History
+              </SidebarLink>
+            </SidebarDropdown>
+          )}
 
           {/* =================================
               IT ASSETS REGISTER
@@ -2099,6 +2142,15 @@ export default function Sidebar({
 
             </SidebarLink>
 
+          )}
+
+          {canAccessTeamManagement && (
+            <>
+              <div className="menu-heading">SUPPORT</div>
+              <SidebarLink to="/dashboard?view=help-support" icon={CircleHelp}>
+                Help &amp; Support
+              </SidebarLink>
+            </>
           )}
 
           {/* =================================
