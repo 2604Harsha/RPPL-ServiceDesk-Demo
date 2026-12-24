@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import api, { errorMessage } from "../api";
+import { ResolutionTemplatePicker } from "./ResolutionTemplates";
 
 import "../styles/index.css";
 
@@ -40,6 +41,37 @@ const PRIORITIES = [
   "Medium",
   "Low",
 ];
+
+/* =========================================
+   QUICK STATUS TRANSITIONS (MANAGER + ASSIGNED AGENT)
+   Keep in sync with the backend TRANSITIONS.
+   Reopening from this table is manager-only.
+========================================= */
+
+const QUICK_STATUS_TRANSITIONS = {
+  New: ["Assigned", "In Progress"],
+  Assigned: ["In Progress", "Pending User", "On Hold"],
+  "In Progress": ["Pending User", "On Hold", "Resolved"],
+  "Pending User": ["In Progress"],
+  "On Hold": ["In Progress"],
+  Reopened: ["Assigned", "In Progress"],
+  Resolved: ["Reopened"],
+  Closed: [],
+  Archived: [],
+};
+
+const QUICK_STATUS_NOTE_REQUIRED = new Set([
+  "Pending User",
+  "On Hold",
+  "Resolved",
+  "Reopened",
+]);
+
+const QUICK_STATUS_REQUIRES_ASSIGNMENT = new Set([
+  "Assigned",
+  "In Progress",
+  "Resolved",
+]);
 
 const EMPTY_DATA = {
   items: [],
@@ -743,6 +775,10 @@ export default function Tickets({ user }) {
     "ho_admin",
   ].includes(role);
 
+  // Match the actual roles accepted by the backend status endpoint.
+  // Admins intentionally remain read-only in this ticket table.
+  const canQuickUpdate = isAgent || role === "manager";
+
   /* ======================================
      FILTER STATES
   ====================================== */
@@ -826,6 +862,42 @@ export default function Tickets({ user }) {
   ] = useState(null);
 
   const detailsDialog = useRef(null);
+
+  /* ======================================
+     QUICK TICKET STATUS UPDATE
+  ====================================== */
+
+  const [quickStatus, setQuickStatus] = useState(null);
+  const [quickNotes, setQuickNotes] = useState("");
+  const [quickStatusError, setQuickStatusError] = useState("");
+  const [statusFeedback, setStatusFeedback] = useState(null);
+  const [savingTicketId, setSavingTicketId] = useState(null);
+
+  const quickStatusDialog = useRef(null);
+  const quickStatusLock = useRef(false);
+  const quickStatusAccount = useRef(user?.id);
+
+  // Prevent results from a previous account reaching a new account.
+  quickStatusAccount.current = user?.id;
+
+  useEffect(() => {
+    const dialog = quickStatusDialog.current;
+    if (!dialog) return;
+
+    if (quickStatus && !dialog.open) {
+      dialog.showModal();
+    } else if (!quickStatus && dialog.open) {
+      dialog.close();
+    }
+  }, [quickStatus]);
+
+  useEffect(() => {
+    setQuickStatus(null);
+    setQuickNotes("");
+    setQuickStatusError("");
+    setStatusFeedback(null);
+  }, [user?.id]);
+
 
   /* ======================================
      WORKSPACE INFORMATION
@@ -1300,6 +1372,275 @@ export default function Tickets({ user }) {
   /* ======================================
      MANUAL REFRESH
   ====================================== */
+
+  /* ======================================
+     MANAGER AND AGENT QUICK STATUS UPDATE
+  ====================================== */
+
+  function getQuickStatusOptions(ticket) {
+    if (
+      !canQuickUpdate ||
+      user?.is_active === false ||
+      user?.id == null ||
+      !ticket
+    ) {
+      return [];
+    }
+
+    // Managers may process any ticket in their authenticated department.
+    // Agents must be the assigned agent; the existing scoped API also
+    // enforces department/SAP module access for every request.
+    if (role === "manager") {
+      const managerDepartmentId =
+        user?.department_id ?? workspace?.department_id;
+
+      if (
+        managerDepartmentId == null ||
+        managerDepartmentId === "" ||
+        ticket.department_id == null ||
+        String(ticket.department_id) !== String(managerDepartmentId)
+      ) {
+        return [];
+      }
+    } else if (
+      ticket.assigned_to == null ||
+      String(ticket.assigned_to) !== String(user.id)
+    ) {
+      return [];
+    }
+
+    const available = QUICK_STATUS_TRANSITIONS[ticket.status] || [];
+
+    return available.filter((nextStatus) => {
+      // Reopening starts a new SLA cycle and is manager-only here.
+      if (nextStatus === "Reopened" && role !== "manager") {
+        return false;
+      }
+
+      // Match existing backend assignment/category validation.
+      if (
+        QUICK_STATUS_REQUIRES_ASSIGNMENT.has(nextStatus) &&
+        !ticket.assigned_to
+      ) {
+        return false;
+      }
+
+      if (
+        nextStatus === "Resolved" &&
+        ticket.category === "Unclassified"
+      ) {
+        return false;
+      }
+
+      return true;
+    });
+  }
+
+  function closeQuickStatusDialog() {
+    if (quickStatusLock.current) return;
+
+    setQuickStatus(null);
+    setQuickNotes("");
+    setQuickStatusError("");
+  }
+
+  function handleQuickStatusChange(ticket, nextStatus) {
+    if (
+      quickStatusLock.current ||
+      nextStatus === ticket.status ||
+      !getQuickStatusOptions(ticket).includes(nextStatus)
+    ) {
+      return;
+    }
+
+    setStatusFeedback(null);
+    setQuickStatusError("");
+
+    // Open only a notes dialog, never the full ticket details page.
+    if (QUICK_STATUS_NOTE_REQUIRED.has(nextStatus)) {
+      setQuickStatus({ ticket, nextStatus });
+      setQuickNotes("");
+      return;
+    }
+
+    void saveQuickStatus(ticket, nextStatus);
+  }
+
+  async function saveQuickStatus(
+    ticket,
+    nextStatus,
+    notes = "",
+    fromDialog = false
+  ) {
+    if (quickStatusLock.current) return;
+
+    const accountId = user?.id;
+
+    function showError(message) {
+      if (quickStatusAccount.current !== accountId) return;
+
+      if (fromDialog) {
+        setQuickStatusError(message);
+      } else {
+        setStatusFeedback({ type: "error", message });
+      }
+    }
+
+    if (!getQuickStatusOptions(ticket).includes(nextStatus)) {
+      showError("This status change is not permitted.");
+      return;
+    }
+
+    const cleanNotes = notes.trim();
+
+    if (
+      QUICK_STATUS_NOTE_REQUIRED.has(nextStatus) &&
+      !cleanNotes
+    ) {
+      showError(
+        nextStatus === "Resolved"
+          ? "Please enter resolution notes."
+          : "Please enter a reason."
+      );
+      return;
+    }
+
+    const maximumLength = nextStatus === "Resolved" ? 20000 : 2000;
+
+    if (cleanNotes.length > maximumLength) {
+      showError(`Notes cannot exceed ${maximumLength} characters.`);
+      return;
+    }
+
+    quickStatusLock.current = true;
+    setSavingTicketId(ticket.id);
+    setQuickStatusError("");
+    setStatusFeedback(null);
+
+    try {
+      const payload = {
+        status: nextStatus,
+        // The backend checks this under the existing row lock.
+        expected_status: ticket.status,
+      };
+
+      if (nextStatus === "Resolved") {
+        payload.resolution_notes = cleanNotes;
+      } else if (
+        nextStatus === "Pending User" ||
+        nextStatus === "On Hold" ||
+        nextStatus === "Reopened"
+      ) {
+        payload.remarks = cleanNotes;
+      }
+
+      const response = await api.patch(
+        `/tickets/${ticket.id}/status`,
+        payload
+      );
+
+      if (quickStatusAccount.current !== accountId) return;
+
+      const updatedTicket = response.data?.ticket;
+
+      // Update the visible row immediately if it still belongs to
+      // the current status filter. Re-fetch to restore correct
+      // pagination, counters and server-managed SLA values.
+      if (updatedTicket) {
+        setData((previous) => {
+          if (!previous.items.some((item) => item.id === ticket.id)) {
+            return previous;
+          }
+
+          if (status && updatedTicket.status !== status) {
+            return {
+              ...previous,
+              total: Math.max(0, previous.total - 1),
+              items: previous.items.filter((item) => item.id !== ticket.id),
+            };
+          }
+
+          return {
+            ...previous,
+            items: previous.items.map((item) =>
+              item.id === ticket.id
+                ? { ...item, ...updatedTicket }
+                : item
+            ),
+          };
+        });
+      }
+
+      setQuickStatus(null);
+      setQuickNotes("");
+      setStatusFeedback({
+        type: "success",
+        message: `${ticket.ticket_number} updated to ${nextStatus} successfully.`,
+      });
+
+      // Preserve the current list, route, filters and pagination.
+      setRefreshCount((previous) => previous + 1);
+
+    } catch (err) {
+      // If another user changed this ticket while notes were being
+      // entered, refresh the list and let the agent select the new
+      // available transition rather than overwrite a newer status.
+      if (err?.response?.status === 409) {
+        if (quickStatusAccount.current === accountId) {
+          setQuickStatus(null);
+          setQuickNotes("");
+          setStatusFeedback({
+            type: "error",
+            message: errorMessage(err) ||
+              "The ticket changed. Please select a status again.",
+          });
+          setRefreshCount((previous) => previous + 1);
+        }
+      } else {
+        showError(errorMessage(err) || "Unable to update ticket status.");
+      }
+
+    } finally {
+      quickStatusLock.current = false;
+      setSavingTicketId(null);
+    }
+  }
+
+  function renderTicketStatus(ticket) {
+    const options = getQuickStatusOptions(ticket);
+
+    // Admins and tickets with no permitted transitions retain
+    // the original read-only status badge.
+    if (options.length === 0) {
+      return ticketCell(ticket, "status");
+    }
+
+    const statusClass = String(ticket.status)
+      .toLowerCase()
+      .replace(/\s+/g, "-");
+
+    return (
+      <select
+        className={`quick-status-select ${statusClass}`}
+        value={ticket.status}
+        disabled={savingTicketId !== null}
+        aria-label={`Change status for ${ticket.ticket_number}`}
+        onChange={(event) =>
+          handleQuickStatusChange(ticket, event.target.value)
+        }
+      >
+        <option value={ticket.status}>
+          {savingTicketId === ticket.id ? "Updating..." : ticket.status}
+        </option>
+
+        {options.map((nextStatus) => (
+          <option key={nextStatus} value={nextStatus}>
+            {nextStatus}
+          </option>
+        ))}
+      </select>
+    );
+  }
 
   function handleRefresh() {
     setRefreshCount(
@@ -1944,9 +2285,27 @@ export default function Tickets({ user }) {
           </div>
         )}
 
+        {statusFeedback && (
+          <div
+            className={`quick-status-message ${statusFeedback.type}`}
+            role={statusFeedback.type === "error" ? "alert" : "status"}
+          >
+            <span>{statusFeedback.message}</span>
+            <button
+              type="button"
+              aria-label="Dismiss message"
+              onClick={() => setStatusFeedback(null)}
+            >
+              <X size={16} />
+            </button>
+          </div>
+        )}
+
         <div className="table-wrapper tickets-sla-table-wrapper">
 
-          <table className="tickets-sla-table">
+          <table
+            className={`tickets-sla-table ${canQuickUpdate ? "quick-status-enabled" : ""}`}
+          >
 
             {/* TABLE HEADER */}
 
@@ -2016,10 +2375,9 @@ export default function Tickets({ user }) {
                           }
                         >
 
-                          {ticketCell(
-                            ticket,
-                            column.key
-                          )}
+                          {column.key === "status"
+                            ? renderTicketStatus(ticket)
+                            : ticketCell(ticket, column.key)}
 
                         </td>
 
@@ -2131,6 +2489,147 @@ export default function Tickets({ user }) {
         </div>
 
       </section>
+
+      {/* ==================================
+          QUICK STATUS UPDATE DIALOG
+      ================================== */}
+
+      <dialog
+        ref={quickStatusDialog}
+        className="quick-status-dialog"
+        aria-labelledby="quick-status-title"
+        onCancel={(event) => {
+          event.preventDefault();
+          closeQuickStatusDialog();
+        }}
+      >
+        {quickStatus && (
+          <>
+            <div className="quick-status-dialog-header">
+              <div>
+                <h2 id="quick-status-title">
+                  {quickStatus.nextStatus === "Resolved"
+                    ? "Resolve Ticket"
+                    : quickStatus.nextStatus === "Reopened"
+                    ? "Reopen Ticket"
+                    : "Update Ticket Status"}
+                </h2>
+                <p>{quickStatus.ticket.ticket_number}</p>
+              </div>
+
+              <button
+                type="button"
+                className="quick-status-close"
+                aria-label="Close dialog"
+                disabled={savingTicketId !== null}
+                onClick={closeQuickStatusDialog}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <div className="quick-status-transition">
+              <span>{quickStatus.ticket.status}</span>
+              <span aria-hidden="true">→</span>
+              <strong>{quickStatus.nextStatus}</strong>
+            </div>
+
+            <form
+              className="quick-status-form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void saveQuickStatus(
+                  quickStatus.ticket,
+                  quickStatus.nextStatus,
+                  quickNotes,
+                  true
+                );
+              }}
+            >
+              {quickStatus.nextStatus === "Reopened" && (
+                <p>
+                  Reopening this ticket starts a new SLA cycle and
+                  invalidates unused feedback links.
+                </p>
+              )}
+
+              {isAgent && quickStatus.nextStatus === "Resolved" && (
+                <ResolutionTemplatePicker
+                  ticketId={quickStatus.ticket.id}
+                  onApply={(body) =>
+                    setQuickNotes((previous) =>
+                      (
+                        previous.trim()
+                          ? previous + "\n\n" + body
+                          : body
+                      ).slice(0, 20000)
+                    )
+                  }
+                />
+              )}
+
+              <label htmlFor="quick-status-notes">
+                {quickStatus.nextStatus === "Resolved"
+                  ? "Resolution Notes"
+                  : quickStatus.nextStatus === "On Hold"
+                  ? "Hold Reason"
+                  : quickStatus.nextStatus === "Reopened"
+                  ? "Reopen Reason"
+                  : "Pending User Reason"}
+                <span className="quick-required"> *</span>
+              </label>
+
+              <textarea
+                id="quick-status-notes"
+                rows={6}
+                required
+                value={quickNotes}
+                disabled={savingTicketId !== null}
+                maxLength={
+                  quickStatus.nextStatus === "Resolved" ? 20000 : 2000
+                }
+                placeholder={
+                  quickStatus.nextStatus === "Resolved"
+                    ? "Describe the issue, solution and verification..."
+                    : "Enter the reason for changing the ticket status..."
+                }
+                onChange={(event) => setQuickNotes(event.target.value)}
+              />
+
+              {quickStatusError && (
+                <div className="quick-status-message error" role="alert">
+                  {quickStatusError}
+                </div>
+              )}
+
+              <div className="quick-status-actions">
+                <button
+                  type="button"
+                  className="quick-cancel-button"
+                  disabled={savingTicketId !== null}
+                  onClick={closeQuickStatusDialog}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="quick-save-button"
+                  disabled={savingTicketId !== null || !quickNotes.trim()}
+                >
+                  {savingTicketId !== null
+                    ? "Updating..."
+                    : quickStatus.nextStatus === "Resolved"
+                    ? "Resolve Ticket"
+                    : quickStatus.nextStatus === "Reopened"
+                    ? "Reopen Ticket"
+                    : "Update Status"}
+                </button>
+              </div>
+            </form>
+          </>
+        )}
+      </dialog>
 
       {/* ==================================
           READ-ONLY TICKET DETAILS DIALOG
