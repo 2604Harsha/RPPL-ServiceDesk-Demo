@@ -130,6 +130,16 @@ class TicketStatusUpdate(BaseModel):
         default=None,
         max_length=20000,
     )
+    remarks: str | None = Field(
+        default=None,
+        max_length=2000,
+    )
+    # Optional for old clients; the quick-update UI sends this
+    # to reject a stale status update under the database row lock.
+    expected_status: str | None = Field(
+        default=None,
+        max_length=40,
+    )
 
 
 class EmployeeNotificationState(Base):
@@ -3011,6 +3021,15 @@ def update_ticket_status(
     new_status = data.status.strip()
 
     if (
+        data.expected_status is not None
+        and data.expected_status.strip() != old_status
+    ):
+        raise HTTPException(
+            status_code=409,
+            detail="The ticket status has changed. Refresh and select the new status again.",
+        )
+
+    if (
         new_status == "Reopened"
         and new_status != old_status
         and (
@@ -3055,19 +3074,31 @@ def update_ticket_status(
         target_status=new_status,
     )
 
-    if data.resolution_notes is not None:
-        if new_status != "Resolved":
-            raise HTTPException(
-                400,
-                "Resolution notes require a Resolved transition",
-            )
+    remarks = (data.remarks or "").strip()
 
-        notes = data.resolution_notes.strip()
+    # Require a reason for a quick-table pending/hold update.
+    # Existing full-details clients do not send expected_status
+    # and retain their previous pending/hold behavior.
+    if (
+        data.expected_status is not None
+        and new_status in {"Pending User", "On Hold"}
+        and not remarks
+    ):
+        raise HTTPException(400, "Enter a reason for this status change")
+
+    if new_status == "Resolved":
+        notes = (data.resolution_notes or "").strip()
 
         if not notes:
             raise HTTPException(400, "Enter resolution notes")
 
         ticket.resolution_notes = notes
+
+    elif data.resolution_notes is not None:
+        raise HTTPException(
+            400,
+            "Resolution notes require a Resolved transition",
+        )
 
     ticket.status = new_status
 
@@ -3092,7 +3123,14 @@ def update_ticket_status(
             changed_by=user.id,
             old_status=old_status,
             new_status=new_status,
-            remarks="Ticket status updated",
+            remarks=(
+                remarks
+                or (
+                    ticket.resolution_notes
+                    if new_status == "Resolved"
+                    else "Ticket status updated"
+                )
+            ),
         )
     )
 

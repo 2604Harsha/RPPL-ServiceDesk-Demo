@@ -429,12 +429,6 @@ export function EmployeeNotificationBell({
       return;
     }
 
-    const confirmed = window.confirm(
-      "Are you sure you want to clear all notifications? This will not delete your ticket history."
-    );
-
-    if (!confirmed) return;
-
     setClearing(true);
     setNotice("");
     setError("");
