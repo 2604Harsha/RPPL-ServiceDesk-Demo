@@ -35,6 +35,20 @@ const SLA_REFRESH_INTERVAL_MS = 30000;
 const IST_OFFSET_MS =
   (5 * 60 + 30) * 60 * 1000;
 
+const APPROVAL_STATUSES = [
+  "Pending",
+  "Approved",
+  "Rejected",
+  "Not Required",
+];
+
+const APPROVAL_TONES = new Map([
+  ["Pending", "pending"],
+  ["Approved", "approved"],
+  ["Rejected", "rejected"],
+  ["Not Required", "not-required"],
+]);
+
 const PRIORITIES = [
   "Critical",
   "High",
@@ -127,6 +141,11 @@ const TICKET_COLUMNS = [
     header: "Priority",
     key: "priority",
     width: 16,
+  },
+  {
+    header: "Approval Status",
+    key: "approval_status",
+    width: 20,
   },
   {
     header: "Status",
@@ -386,6 +405,17 @@ function getSlaSnapshot(ticket) {
 ========================================= */
 
 function ticketCell(ticket, key) {
+  if (key === "approval_status") {
+    const approval = ticket.approval_status;
+    const tone = APPROVAL_TONES.get(approval) || "unknown";
+
+    return (
+      <span className={`rppl-ticket-approval-badge rppl-ticket-approval-badge--${tone}`}>
+        {approval || "—"}
+      </span>
+    );
+  }
+
   /* =====================================
      SLA COLUMNS
   ===================================== */
@@ -789,6 +819,8 @@ export default function Tickets({ user }) {
   const [priority, setPriority] =
     useState("");
 
+  const [approvalStatus, setApprovalStatus] = useState("");
+
   const [departmentId, setDepartmentId] =
     useState("");
 
@@ -952,7 +984,7 @@ export default function Tickets({ user }) {
     category,
 
     priority,
-
+    approval_status: approvalStatus,
     department_id:
       effectiveDepartmentId || undefined,
 
@@ -1123,6 +1155,7 @@ export default function Tickets({ user }) {
     category,
     search,
     priority,
+    approvalStatus,
     effectiveDepartmentId,
     user?.id,
   ]);
@@ -1165,7 +1198,7 @@ export default function Tickets({ user }) {
       category,
 
       priority,
-
+      approval_status: approvalStatus,
       department_id:
         effectiveDepartmentId || undefined,
 
@@ -1288,6 +1321,7 @@ export default function Tickets({ user }) {
     category,
     search,
     priority,
+    approvalStatus,
     effectiveDepartmentId,
     page,
     refreshCount,
@@ -1552,7 +1586,10 @@ export default function Tickets({ user }) {
             return previous;
           }
 
-          if (status && updatedTicket.status !== status) {
+          if (
+            (status && updatedTicket.status !== status) ||
+            (approvalStatus && updatedTicket.approval_status !== approvalStatus)
+          ) {
             return {
               ...previous,
               total: Math.max(0, previous.total - 1),
@@ -1658,6 +1695,7 @@ export default function Tickets({ user }) {
     setSearch("");
 
     setPriority("");
+    setApprovalStatus("");
 
     setDepartmentId("");
 
@@ -1947,6 +1985,23 @@ export default function Tickets({ user }) {
 
           </div>
 
+          {/* APPROVAL STATUS — read-only decision, filter only */}
+          <div className="tickets-dropdown-filter">
+            <select
+              aria-label="Filter by approval status"
+              value={approvalStatus}
+              onChange={(event) => {
+                setApprovalStatus(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All Approvals</option>
+              {APPROVAL_STATUSES.map((value) => (
+                <option key={value} value={value}>{value}</option>
+              ))}
+            </select>
+          </div>
+
           {/* DEPARTMENT */}
 
           <div className="tickets-dropdown-filter">
@@ -2063,6 +2118,7 @@ export default function Tickets({ user }) {
 
             {(search ||
               priority ||
+              approvalStatus ||
               departmentId ||
               category) && (
 
@@ -2165,6 +2221,11 @@ export default function Tickets({ user }) {
             <strong>
               {priority || "All Priorities"}
             </strong>
+          </span>
+
+          <span>
+            Approval:{" "}
+            <strong>{approvalStatus || "All Approvals"}</strong>
           </span>
 
           <span>

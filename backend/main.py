@@ -556,7 +556,7 @@ def serialize_sla_fields(ticket, now=None):
     return data
 
 
-def serialize_ticket(db, ticket):
+def serialize_ticket(db, ticket, approval_status=None):
     data = {
         column.name: getattr(ticket, column.name)
         for column in Ticket.__table__.columns
@@ -601,6 +601,13 @@ def serialize_ticket(db, ticket):
             data.pop(key)
 
     data.update(serialize_sla_fields(ticket))
+
+    # Use the actual approval decision, independent of the ticket lifecycle.
+    data["approval_status"] = (
+        approval_status
+        if approval_status is not None
+        else approval_state(db, ticket)
+    )
 
     return data
 
@@ -2559,6 +2566,7 @@ def list_tickets(
     category: str = "",
     search: str = "",
     priority: str = "",
+    approval_status: str = "",
     department_id: int | None = Query(default=None),
     page: int = Query(1, ge=1),
     limit: int = Query(20, ge=1, le=100),
@@ -2608,6 +2616,14 @@ def list_tickets(
             Ticket.priority.ilike(priority_text)
         )
 
+    approval_filter = approval_status.strip()
+    if approval_filter:
+        if approval_filter not in {"Pending", "Approved", "Rejected", "Not Required"}:
+            raise HTTPException(status_code=400, detail="Invalid approval status")
+        query = query.filter(
+            approval_status_expression() == approval_filter
+        )
+
     search_text = search.strip()
 
     if search_text:
@@ -2623,7 +2639,9 @@ def list_tickets(
 
     total = query.count()
 
-    tickets = query.order_by(
+    rows = query.add_columns(
+        approval_status_expression().label("approval_status")
+    ).order_by(
         Ticket.created_at.desc(),
         Ticket.id.desc(),
     ).offset(
@@ -2636,8 +2654,8 @@ def list_tickets(
         "limit": limit,
         "assignment": assignment,
         "items": [
-            serialize_ticket(db, ticket)
-            for ticket in tickets
+            serialize_ticket(db, ticket, approval_status=decision)
+            for ticket, decision in rows
         ],
     }
 
@@ -2701,7 +2719,6 @@ def ticket_details(
         **serialize_ticket(db, ticket),
         "history": history,
         "feedback": feedback,
-        "approval_status": approval_state(db, ticket),
         "processing_options": ticket_processing_options(db, ticket, user),
         "original_email": original_email,
         "attachments": attachment_rows,

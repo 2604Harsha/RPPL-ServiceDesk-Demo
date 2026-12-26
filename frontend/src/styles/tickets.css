@@ -4887,7 +4887,7 @@ dialog.ticket-details-dialog,
 /* Ticket ID */
 
 .tickets-page .tickets-sla-table :is(th, td):nth-child(1) {
-  width: 12% !important;
+  width: 11% !important;
 }
 
 /* Subject */
@@ -4899,67 +4899,72 @@ dialog.ticket-details-dialog,
 /* Requester Email */
 
 .tickets-page .tickets-sla-table :is(th, td):nth-child(3) {
-  width: 14.5% !important;
+  width: 12% !important;
 }
 
 /* Department */
 
 .tickets-page .tickets-sla-table :is(th, td):nth-child(4) {
-  width: 6% !important;
+  width: 5.5% !important;
 }
 
 /* Category */
 
 .tickets-page .tickets-sla-table :is(th, td):nth-child(5) {
-  width: 7.5% !important;
+  width: 7% !important;
 }
 
 /* Priority */
 
 .tickets-page .tickets-sla-table :is(th, td):nth-child(6) {
-  width: 5.5% !important;
+  width: 5% !important;
+}
+
+/* Approval Status */
+.tickets-page .tickets-sla-table :is(th, td):nth-child(7) {
+  width: 7% !important;
 }
 
 /* Status */
 
-.tickets-page .tickets-sla-table :is(th, td):nth-child(7) {
+.tickets-page .tickets-sla-table :is(th, td):nth-child(8) {
   width: 7.5% !important;
 }
 
 /* Assigned Agent */
 
-.tickets-page .tickets-sla-table :is(th, td):nth-child(8) {
-  width: 7% !important;
+.tickets-page .tickets-sla-table :is(th, td):nth-child(9) {
+  width: 6.5% !important;
 }
 
 /* Elapsed Time */
 
-.tickets-page .tickets-sla-table :is(th, td):nth-child(9) {
+.tickets-page .tickets-sla-table :is(th, td):nth-child(10) {
   width: 5.5% !important;
 }
 
 /* Remaining Time */
 
-.tickets-page .tickets-sla-table :is(th, td):nth-child(10) {
-  width: 6.5% !important;
+.tickets-page .tickets-sla-table :is(th, td):nth-child(11) {
+  width: 6% !important;
 }
 
 /* SLA Consumed */
 
-.tickets-page .tickets-sla-table :is(th, td):nth-child(11) {
-  width: 6.5% !important;
+.tickets-page .tickets-sla-table :is(th, td):nth-child(12) {
+  width: 6% !important;
 }
 
 /* Created Date */
 
-.tickets-page .tickets-sla-table :is(th, td):nth-child(12) {
-  width: 8% !important;
+.tickets-page .tickets-sla-table :is(th, td):nth-child(13) {
+  width: 7% !important;
 }
 
 /* View Details */
 
-.tickets-page .tickets-sla-table :is(th, td):nth-child(13) {
-  width: 6.5% !important;
+.tickets-page .tickets-sla-table :is(th, td):nth-child(14) {
+  width: 7% !important;
 }
 
 /* ==========================================================
@@ -5260,30 +5265,34 @@ dialog.ticket-details-dialog,
   }
 
   .tickets-page .tickets-sla-table td:nth-child(7)::before {
-    content: "Status";
+    content: "Approval Status";
   }
 
   .tickets-page .tickets-sla-table td:nth-child(8)::before {
-    content: "Assigned Agent";
+    content: "Status";
   }
 
   .tickets-page .tickets-sla-table td:nth-child(9)::before {
-    content: "Elapsed Time";
+    content: "Assigned Agent";
   }
 
   .tickets-page .tickets-sla-table td:nth-child(10)::before {
-    content: "Remaining Time";
+    content: "Elapsed Time";
   }
 
   .tickets-page .tickets-sla-table td:nth-child(11)::before {
-    content: "SLA Consumed";
+    content: "Remaining Time";
   }
 
   .tickets-page .tickets-sla-table td:nth-child(12)::before {
-    content: "Created Date";
+    content: "SLA Consumed";
   }
 
   .tickets-page .tickets-sla-table td:nth-child(13)::before {
+    content: "Created Date";
+  }
+
+  .tickets-page .tickets-sla-table td:nth-child(14)::before {
     content: "Action";
   }
 
@@ -5377,26 +5386,26 @@ dialog.ticket-details-dialog,
 @container ticket-table (min-width: 1101px) {
   .tickets-page .tickets-sla-table.quick-status-enabled
   :is(th, td):nth-child(1) {
-    width: 11% !important;
+    width: 10% !important;
   }
 
   .tickets-page .tickets-sla-table.quick-status-enabled
   :is(th, td):nth-child(3) {
-    width: 12.5% !important;
+    width: 11% !important;
   }
 
   .tickets-page .tickets-sla-table.quick-status-enabled
   :is(th, td):nth-child(5) {
-    width: 7% !important;
+    width: 6% !important;
   }
 
   .tickets-page .tickets-sla-table.quick-status-enabled
-  :is(th, td):nth-child(7) {
-    width: 12% !important;
+  :is(th, td):nth-child(8) {
+    width: 10.5% !important;
   }
 
   .tickets-page .tickets-sla-table.quick-status-enabled
-  :is(th, td):nth-child(12) {
+  :is(th, td):nth-child(13) {
     width: 7% !important;
   }
 }
@@ -5609,4 +5618,41 @@ dialog.ticket-details-dialog,
   .quick-status-actions button {
     flex: 1;
   }
+}
+
+/* Approval decision is separate from the editable ticket status. */
+.tickets-page .rppl-ticket-approval-badge {
+  display: inline-block;
+  max-width: 100%;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-sizing: border-box;
+}
+.tickets-page .rppl-ticket-approval-badge--pending {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #fde68a;
+}
+.tickets-page .rppl-ticket-approval-badge--approved {
+  color: #166534;
+  background: #dcfce7;
+  border-color: #bbf7d0;
+}
+.tickets-page .rppl-ticket-approval-badge--rejected {
+  color: #991b1b;
+  background: #fee2e2;
+  border-color: #fecaca;
+}
+.tickets-page .rppl-ticket-approval-badge--not-required,
+.tickets-page .rppl-ticket-approval-badge--unknown {
+  color: #475569;
+  background: #f1f5f9;
+  border-color: #e2e8f0;
 }
