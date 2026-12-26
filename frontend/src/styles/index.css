@@ -7,9 +7,11 @@
 @import "./05-animations.css";
 @import "./07-notifications-calendar.css";
 @import "./06-department-dashboard.css";
+@import "./08-app-layout.css";
 @import "./Organization.css";
 @import "./charts.css";
 @import "./service.css";
 @import "./workspace.css";
 @import "./Useraction.css";
 @import "./results.css";
+@import "./09-compact-responsive.css";

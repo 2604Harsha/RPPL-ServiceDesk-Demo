@@ -1,0 +1,625 @@
+/* ==========================================================
+   RPPL SERVICE DESK | COMPACT DESKTOP RESPONSIVE
+   Load after the original stylesheets.
+
+   Admin / Manager / Agent / Employee
+   Compact laptop and short desktop viewports.
+   Original theme, navigation states and mobile CSS are retained.
+   No browser zoom, no global scale, no JavaScript required.
+========================================================== */
+
+@media screen and (min-width: 900px) and (max-width: 1599px),
+       screen and (min-width: 1600px) and (max-height: 850px) {
+
+  /* 01. Attached application shell */
+  .app-layout.rppl-attached-layout {
+    --rppl-sidebar-expanded: 216px;
+    --rppl-sidebar-collapsed: 56px;
+    --rppl-topbar-height: 64px;
+    --rppl-content-padding: 16px;
+
+    --rppl-compact-gap: 12px;
+    --rppl-compact-panel: 16px;
+    --rppl-compact-radius: 14px;
+    --rppl-compact-columns: 4;
+  }
+
+  .rppl-attached-layout > .main-content > .topbar {
+    padding: 8px 16px !important;
+    gap: 12px;
+  }
+
+  .rppl-attached-layout .topbar .topbar-left,
+  .rppl-attached-layout .topbar .rppl-topbar-right {
+    gap: 10px;
+  }
+
+  .rppl-attached-layout .topbar .sidebar-toggle-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    border-radius: 8px;
+  }
+
+  .rppl-attached-layout .topbar .sidebar-toggle-button svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .rppl-attached-layout .topbar .topbar-title h2 {
+    font-size: 16px;
+  }
+
+  .rppl-attached-layout .topbar .topbar-title small {
+    font-size: 11px;
+  }
+
+  .rppl-attached-layout .topbar :is(.notification-button, .notification-bell) {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  /* 02. Compact navigation; do not change open/closed state */
+  .rppl-attached-layout > .sidebar {
+    padding: 0 9px 12px !important;
+  }
+
+  .rppl-attached-layout:not(.sidebar-closed) > .sidebar > .brand {
+    width: calc(100% + 18px) !important;
+    margin: 0 -9px 9px !important;
+    padding: 7px 12px !important;
+  }
+
+  .rppl-attached-layout.sidebar-open .sidebar .sidebar-logo-frame {
+    max-width: 210px !important;
+    height: 46px !important;
+  }
+
+  .rppl-attached-layout .sidebar .department-label {
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    font-size: 11px;
+  }
+
+  .rppl-attached-layout .sidebar :is(.menu-heading, .employee-sidebar-section) {
+    margin: 14px 8px 6px;
+    font-size: 10px;
+  }
+
+  .rppl-attached-layout:not(.sidebar-closed)
+  .sidebar :is(.menu-link, .sidebar-dropdown-toggle, .employee-services-toggle,
+               .sap-module-toggle, .logout-button) {
+    min-height: 34px;
+    padding: 7px 9px;
+    margin-block: 1px;
+    gap: 8px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+    white-space: normal;
+  }
+
+  .rppl-attached-layout:not(.sidebar-closed)
+  .sidebar :is(.menu-link, .sidebar-dropdown-toggle, .employee-services-toggle)
+  > span:not(.notification-count-badge) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .rppl-attached-layout:not(.sidebar-closed)
+  .sidebar :is(.menu-link, .sidebar-dropdown-toggle, .employee-services-toggle)
+  > svg:not(.sidebar-dropdown-chevron):not(.employee-services-chevron) {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar :is(.menu-link, .sidebar-dropdown-toggle, .employee-services-toggle, .logout-button) {
+    min-height: 35px;
+    padding: 7px 0 !important;
+    margin: 1px 0 !important;
+  }
+
+  /* 03. Shared page headings and buttons */
+  .rppl-attached-layout .rppl-page-content {
+    font-size: 13px;
+  }
+
+  .rppl-attached-layout .page-heading {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .rppl-attached-layout .page-heading h1 {
+    font-size: 23px;
+    line-height: 1.25;
+    margin: 0 0 5px;
+  }
+
+  .rppl-attached-layout .page-heading p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .rppl-attached-layout .section-heading {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .rppl-attached-layout .rppl-page-content :is(.primary-button, .secondary-button) {
+    min-height: 34px;
+    padding: 7px 12px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  /* 04. Shared KPI / admin workforce cards.
+     Preserve standard 3-column grids; four cards form one row. */
+  .rppl-attached-layout .kpi-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--rppl-compact-gap);
+    margin-bottom: 14px;
+  }
+
+  .rppl-attached-layout .kpi-grid:has(> .kpi-card:nth-child(4):last-child) {
+    grid-template-columns: repeat(var(--rppl-compact-columns), minmax(0, 1fr));
+  }
+
+  .rppl-attached-layout .kpi-card {
+    min-width: 0;
+    padding: 14px;
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout .kpi-card p {
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 9px 0 4px;
+  }
+
+  .rppl-attached-layout .kpi-card h2 {
+    font-size: 28px;
+    line-height: 1.15;
+  }
+
+  .rppl-attached-layout .kpi-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+  }
+
+  .rppl-attached-layout .kpi-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .rppl-attached-layout .rppl-page-content .panel {
+    padding: var(--rppl-compact-panel);
+    margin-bottom: 14px;
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout .panel h3 {
+    font-size: 15px;
+  }
+
+  .rppl-attached-layout .charts-grid {
+    gap: var(--rppl-compact-gap);
+  }
+
+  /* 05. Agent and department manager dashboards */
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) {
+    gap: 16px;
+    padding-bottom: 18px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-welcome {
+    min-height: 120px;
+    padding: 17px 20px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-welcome h1 {
+    font-size: 24px;
+    line-height: 1.25;
+    margin: 6px 0;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-welcome p {
+    font-size: 12px;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-welcome-meta {
+    margin-top: 9px;
+    gap: 8px;
+    font-size: 11px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-welcome-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-welcome-icon svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-section-heading {
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard)
+  :is(.agent-section-heading h2, .agent-panel h3) {
+    font-size: 17px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-stat-grid {
+    grid-template-columns: repeat(var(--rppl-compact-columns), minmax(0, 1fr));
+    gap: var(--rppl-compact-gap);
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-stat-card {
+    min-height: 108px;
+    padding: 12px 14px;
+    gap: 7px;
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-stat-top {
+    font-size: 12px;
+    gap: 7px;
+    overflow-wrap: anywhere;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-stat-card .agent-stat-top svg {
+    width: 33px;
+    height: 33px;
+    padding: 8px;
+    border-radius: 9px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-stat-card > strong {
+    font-size: 28px;
+    line-height: 1.1;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-stat-card > small {
+    font-size: 11px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  /* Preserve the existing full-width recent-ticket layout. */
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard)
+  :is(.agent-content-grid, .agent-bottom-grid) {
+    gap: var(--rppl-compact-gap);
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-panel {
+    padding: var(--rppl-compact-panel);
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-panel-heading {
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-quick-panel > p {
+    margin-bottom: 10px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .agent-quick-panel > a {
+    gap: 9px;
+    padding: 8px 10px;
+    margin: 2px 0;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .quick-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+
+  .rppl-attached-layout :is(.agent-dashboard, .department-manager-dashboard) .quick-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .rppl-attached-layout .agent-dashboard .agent-services-grid {
+    gap: var(--rppl-compact-gap);
+  }
+
+  .rppl-attached-layout .agent-dashboard .agent-service-card {
+    min-height: 74px;
+    padding: 12px;
+    gap: 9px;
+    border-radius: 11px;
+  }
+
+  .rppl-attached-layout .agent-dashboard .agent-service-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+  }
+
+  /* 06. Employee dashboard */
+  .rppl-attached-layout .employee-overview {
+    gap: 16px;
+  }
+
+  .rppl-attached-layout .employee-overview .employee-count-grid {
+    grid-template-columns: repeat(var(--rppl-compact-columns), minmax(0, 1fr));
+    gap: var(--rppl-compact-gap);
+    margin-top: 10px;
+  }
+
+  .rppl-attached-layout .employee-overview .employee-count-card {
+    min-height: 100px;
+    padding: 13px 14px;
+    gap: 9px;
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout .employee-overview .employee-count-label {
+    font-size: 12px;
+  }
+
+  .rppl-attached-layout .employee-overview .employee-count-value {
+    font-size: 28px;
+    padding-right: 31px;
+    overflow-wrap: anywhere;
+  }
+
+  .rppl-attached-layout .employee-overview .employee-count-arrow {
+    right: 10px;
+    bottom: 10px;
+    width: 26px;
+    height: 26px;
+  }
+
+  .rppl-attached-layout .employee-overview .employee-recent-tickets {
+    padding: var(--rppl-compact-panel);
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  /* 07. Organization management, analytics and feedback */
+  .rppl-attached-layout .om-page {
+    padding: 0;
+  }
+
+  .rppl-attached-layout :is(.om-dashboard-panel, .om-panel, .oc-section,
+                          .oc-chart-card, .fr-page .fr-panel, .insights .ins-card) {
+    padding: var(--rppl-compact-panel);
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout :is(.om-dashboard-panel, .oc-section) {
+    margin-block: 14px;
+  }
+
+  .rppl-attached-layout :is(.om-page-header, .oc-header, .fr-page .fr-page-header) {
+    min-height: 100px;
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    gap: 12px;
+    border-radius: 16px;
+  }
+
+  .rppl-attached-layout :is(.om-heading h1, .oc-heading h2, .fr-page .fr-page-header h1) {
+    font-size: 23px;
+    line-height: 1.3;
+  }
+
+  .rppl-attached-layout .om-page .om-stats-grid,
+  .rppl-attached-layout :is(.om-stats-grid, .om-module-grid, .oc-chart-grid,
+                          .fr-page .fr-summary-grid, .insights .ins-grid) {
+    gap: var(--rppl-compact-gap);
+  }
+
+  .rppl-attached-layout .om-stats-grid:has(> .om-stat-card:nth-child(4):last-child) {
+    grid-template-columns: repeat(var(--rppl-compact-columns), minmax(0, 1fr));
+  }
+
+  .rppl-attached-layout .om-stats-grid {
+    margin-bottom: 14px;
+  }
+
+  .rppl-attached-layout .om-module-grid {
+    margin-top: 14px;
+  }
+
+  .rppl-attached-layout :is(.om-stat-card, .fr-page .fr-summary-card) {
+    min-height: 106px;
+    padding: 14px;
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout :is(.om-stat-card strong, .fr-page .fr-summary-content h2) {
+    font-size: 28px;
+    margin-top: 7px;
+  }
+
+  .rppl-attached-layout .om-module-card {
+    min-height: 175px;
+    padding: 14px;
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout :is(.om-heading-icon, .oc-heading-icon, .oc-card-icon,
+                          .om-module-icon, .fr-page .fr-summary-icon) {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .rppl-attached-layout .oc-card-header {
+    gap: 10px;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+  }
+
+  .rppl-attached-layout .insights > h1 {
+    font-size: 23px;
+    margin-bottom: 14px;
+  }
+
+  .rppl-attached-layout .insights .ins-card h2 {
+    margin-bottom: 12px;
+  }
+
+  .rppl-attached-layout .om-page .om-toolbar {
+    gap: 9px;
+    padding: 10px;
+    margin-bottom: 14px;
+  }
+
+  /* 08. Tickets, filters and tables.
+     Only reduce spacing; don't conceal columns or disable actions. */
+  .rppl-attached-layout .tickets-page {
+    --tk-control-height: 36px;
+  }
+
+  .rppl-attached-layout .tickets-page > .page-heading {
+    margin-bottom: 12px;
+    padding: 14px 18px;
+    min-height: 0;
+  }
+
+  .rppl-attached-layout .tickets-page .tickets-filter-panel,
+  .rppl-attached-layout .tickets-page > section[aria-label="Ticket results"] {
+    padding: 12px;
+    border-radius: var(--rppl-compact-radius);
+  }
+
+  .rppl-attached-layout .tickets-page .tickets-filter-bar {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .rppl-attached-layout .rppl-page-content :is(.table-wrapper, .agent-table-wrap,
+                          .om-table-scroll, .ins-table-scroll) :is(th, td) {
+    padding: 8px 9px;
+    line-height: 1.45;
+  }
+
+  .rppl-attached-layout .rppl-page-content :is(.table-wrapper, .agent-table-wrap,
+                          .om-table-scroll, .ins-table-scroll) th {
+    font-size: 11px;
+    letter-spacing: 0.2px;
+  }
+
+  .rppl-attached-layout .rppl-page-content :is(.table-wrapper, .agent-table-wrap,
+                          .om-table-scroll, .ins-table-scroll) td {
+    font-size: 12px;
+  }
+
+  .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td) {
+    padding: 8px 5px !important;
+  }
+
+  .rppl-attached-layout .tickets-page .tickets-sla-table-wrapper {
+    max-height: none;
+  }
+
+  /* 09. Calendar container; retain existing calendar cell structure. */
+  .rppl-attached-layout .ticket-calendar {
+    padding: var(--rppl-compact-panel);
+    border-radius: var(--rppl-compact-radius);
+  }
+
+}
+
+/* A narrower laptop keeps desktop navigation but uses 3 KPI columns.
+   Below 900px your original tablet/mobile rules take control. */
+@media screen and (min-width: 900px) and (max-width: 1199px) {
+  .app-layout.rppl-attached-layout {
+    --rppl-sidebar-expanded: 196px;
+    --rppl-topbar-height: 60px;
+    --rppl-content-padding: 12px;
+    --rppl-compact-gap: 10px;
+    --rppl-compact-panel: 14px;
+    --rppl-compact-columns: 3;
+  }
+}
+
+/* ==========================================================
+   10. KEEP SLA TICKETS IN TABLE FORMAT ON LAPTOPS
+
+   Existing tickets.css converts every row to a card at <= 1100px
+   of CONTAINER width. Restore the normal table only when the
+   viewport is laptop-sized AND the table has at least 980px.
+   Below that width keep the existing accessible stacked layout.
+========================================================== */
+@media screen and (min-width: 1280px) {
+  @container ticket-table (min-width: 980px) and (max-width: 1100px) {
+
+    .rppl-attached-layout .tickets-page .tickets-sla-table-wrapper table.tickets-sla-table {
+      display: table;
+      table-layout: fixed !important;
+      margin: 0;
+    }
+
+    .rppl-attached-layout .tickets-page .tickets-sla-table thead {
+      display: table-header-group;
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip: auto;
+    }
+
+    .rppl-attached-layout .tickets-page .tickets-sla-table tbody {
+      display: table-row-group;
+      width: auto;
+    }
+
+    .rppl-attached-layout .tickets-page .tickets-sla-table tbody tr {
+      display: table-row;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+    }
+
+    .rppl-attached-layout .tickets-page .tickets-sla-table tbody tr > td {
+      display: table-cell;
+      padding: 8px 5px !important;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    /* Restore all 13 column proportions reset by the card layout. */
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(1) { width: 12% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(2) { width: 7% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(3) { width: 14.5% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(4) { width: 6% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(5) { width: 7.5% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(6) { width: 5.5% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(7) { width: 7.5% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(8) { width: 7% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(9) { width: 5.5% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(10) { width: 6.5% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(11) { width: 6.5% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(12) { width: 8% !important; }
+    .rppl-attached-layout .tickets-page .tickets-sla-table :is(th, td):nth-child(13) { width: 6.5% !important; }
+
+    .rppl-attached-layout .tickets-page .tickets-sla-table td:not([colspan])::before {
+      content: none;
+      display: none;
+    }
+
+    .rppl-attached-layout .tickets-page .tickets-sla-table td[colspan] {
+      width: auto !important;
+    }
+
+  }
+}

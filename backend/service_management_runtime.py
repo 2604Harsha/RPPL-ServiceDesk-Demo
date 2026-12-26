@@ -902,6 +902,12 @@ def calculate_ticket_sla_progress(
         or datetime.now(timezone.utc)
     )
 
+    if (
+        ticket.assigned_to is None
+        and escalation_text(ticket.status) not in TERMINAL_TICKET_STATUSES
+    ):
+        return None
+
     return clock_progress(
         ticket,
         now,
@@ -1027,20 +1033,11 @@ def restart_ticket_sla(
         or datetime.now(timezone.utc)
     )
 
-    from sla_lifecycle import clear_clock
+    from sla_lifecycle import clear_clock, sync_clock
 
     clear_clock(ticket)
-
-    ticket.sla_started_at = start
-
-    ticket.sla_deadline = calculate_catalog_deadline(
-        db,
-        ticket.priority,
-        ticket.department_id,
-        ticket.sub_department_id,
-        ticket.category,
-        start,
-    )
+    if ticket.assigned_to is not None:
+        sync_clock(db, ticket, start, restart=True)
 
 
 # ============================================================

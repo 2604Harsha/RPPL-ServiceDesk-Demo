@@ -36,6 +36,7 @@ from models import (
 )
 
 from security import require_admin
+from notification_service import notify_ticket_event
 
 
 # ==========================================
@@ -991,6 +992,22 @@ def make_approval_router(
         )
 
         db.add(history)
+
+        # Create the requester's approval/rejection notification
+        # in the same transaction as the decision and history.
+        db.flush()
+
+        notify_ticket_event(
+            db=db,
+            ticket=ticket,
+            event=(
+                "TICKET_APPROVED"
+                if decision == "Approved"
+                else "TICKET_REJECTED"
+            ),
+            actor_id=user.id,
+            history_id=history.id,
+        )
 
         # ==================================
         # SAVE DATABASE CHANGES

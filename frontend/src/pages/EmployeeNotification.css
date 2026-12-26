@@ -6726,3 +6726,75 @@
     transform: none;
   }
 }
+
+/* Employee ticket approval badges and filter. */
+.employee-tickets-page .tickets-filter-bar .employee-approval-filter {
+  flex: 0 1 195px;
+  width: 195px;
+  min-width: 180px;
+  max-width: 220px;
+}
+
+.employee-tickets-page .employee-approval-filter select {
+  width: 100%;
+}
+
+.employee-tickets-page .employee-approval-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 9px;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  vertical-align: middle;
+  -webkit-text-fill-color: currentColor;
+}
+
+.employee-tickets-page .employee-approval-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.employee-tickets-page .employee-approval-status.pending {
+  color: #92400e;
+  background: #fef3c7;
+  border-color: #fde68a;
+}
+
+.employee-tickets-page .employee-approval-status.approved {
+  color: #047857;
+  background: #d1fae5;
+  border-color: #a7f3d0;
+}
+
+.employee-tickets-page .employee-approval-status.rejected {
+  color: #be123c;
+  background: #ffe4e6;
+  border-color: #fecdd3;
+}
+
+@media (max-width: 768px) {
+  .employee-tickets-page .tickets-filter-bar .employee-approval-filter {
+    flex: 1 1 180px;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .employee-tickets-page .tickets-filter-bar .employee-approval-filter {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+}

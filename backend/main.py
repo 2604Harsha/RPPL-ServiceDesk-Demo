@@ -55,6 +55,13 @@ from models import (
 from ticket_options import build_ticket_options, validate_ticket_selection
 from reporting import make_reporting_router
 
+from holiday_service import (
+    get_month_holidays,
+    normalize_holiday_state,
+    state_for_location,
+)
+from sla_clock import calendar_config
+
 from schemas import (
     DemoEmailRequest,
     FeedbackRequest,
@@ -91,6 +98,7 @@ from approvals import (
     make_approval_router,
     approval_summary,
     approval_ready_query,
+    approval_status_expression,
     guard_ticket_update,
     approval_state,
 )
@@ -107,7 +115,6 @@ from service_management_runtime import (
     resolve_department_code,
     resolve_module_code,
     canonical_category,
-    calculate_catalog_deadline,
     restart_ticket_sla,
     calculate_ticket_sla_progress,
     TERMINAL_TICKET_STATUSES,
@@ -730,6 +737,38 @@ app.include_router(
         serialize_ticket,
     )
 )
+
+
+# ============================================================
+# AUTOMATIC HOLIDAY CALENDAR — ALL AUTHENTICATED ACTIVE ROLES
+# ============================================================
+
+@app.get("/api/calendar/holidays")
+def ticket_calendar_holidays(
+    year: int = Query(..., ge=1900, le=2100),
+    month: int = Query(..., ge=1, le=12),
+    state: str | None = Query(default=None, max_length=10),
+    user=Depends(get_current_user),
+):
+    if not user.is_active or user.role not in {
+        "admin", "manager", "agent", "employee"
+    }:
+        raise HTTPException(403, "Calendar access required")
+
+    if state is not None:
+        try:
+            region = normalize_holiday_state(state)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+    else:
+        region = state_for_location(getattr(user, "site_location", None))
+
+    return get_month_holidays(
+        year,
+        month,
+        region,
+        calendar_config(),
+    )
 
 
 # ============================================================
@@ -2954,14 +2993,7 @@ def route_ticket(
 
     ticket.category = "Unclassified"
 
-    ticket.sla_deadline = calculate_catalog_deadline(
-        db=db,
-        priority=ticket.priority,
-        department_id=ticket.department_id,
-        sub_department_id=ticket.sub_department_id,
-        category=ticket.category,
-        start=ticket.sla_started_at or ticket.created_at,
-    )
+    # SLA lifecycle handles routing; it never starts an unassigned ticket.
 
     db.commit()
 
@@ -3390,14 +3422,7 @@ def update_ticket(
     ):
         ticket.priority = new_priority
 
-        ticket.sla_deadline = calculate_catalog_deadline(
-            db=db,
-            priority=new_priority,
-            department_id=ticket.department_id,
-            sub_department_id=ticket.sub_department_id,
-            category=ticket.category,
-            start=ticket.sla_started_at or ticket.created_at,
-        )
+        # The SLA lifecycle recalculates the target from the running clock.
 
     if ticket.status == "Resolved" and old_status != "Resolved":
         ticket.resolved_at = now()
@@ -3771,12 +3796,22 @@ def employee_workspace(
     db: Session = Depends(get_db),
 ):
     # Employees may only see tickets they requested.
-    tickets = db.query(Ticket).filter(
+    # Select the actual approval decision in the same database query.
+    rows = db.query(
+        Ticket,
+        approval_status_expression().label("approval_status"),
+    ).filter(
         Ticket.requester_id == user.id
     ).order_by(
         Ticket.created_at.desc(),
         Ticket.id.desc(),
     ).all()
+
+    tickets = [ticket for ticket, _ in rows]
+    approval_statuses = {
+        ticket.id: approval_status
+        for ticket, approval_status in rows
+    }
 
     priority_counts = {
         "Critical": 0,
@@ -3853,6 +3888,7 @@ def employee_workspace(
             "category": ticket.category,
             "priority": ticket.priority,
             "status": ticket.status,
+            "approval_status": approval_statuses[ticket.id],
             "requester_name": ticket.requester_name,
             "requester_email": ticket.requester_email,
             "department_id": ticket.department_id,

@@ -27,8 +27,8 @@ import {
 import api, { errorMessage } from "./api";
 
 import Sidebar from "./components/SideBar";
-
 import StaffNotificationBell from "./components/StaffNotificationBell";
+
 import AgentPerformance from "./pages/AgentPerformance";
 import AgentPerformanceReport from "./pages/AgenPerformanceReport";
 
@@ -52,6 +52,7 @@ import ITDashboard from "./pages/ITDashboard";
 import HRDashboard from "./pages/HRDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
 import AgentDashboard from "./pages/AgentDashboard";
+
 import AgentEscalatedTickets from "./pages/AgentEscalatedTickets";
 import AgentSLAAlerts from "./pages/AgentSLAAlerts";
 import AgentActivityHistory from "./pages/AgentActivityHistory";
@@ -70,6 +71,7 @@ import ServiceDeskInsights, {
   SLAOperationsPage,
   canAccessSLAOperations,
 } from "./pages/ServiceDeskInsights";
+
 import UserManagement from "./pages/UserManagement";
 
 import AllDepartments from "./pages/AllDepartments";
@@ -94,17 +96,21 @@ import "./pages/EmployeeNotification.css";
 import "./pages/ProfileDropdown.css";
 
 /* =========================================
-   COMMON PROFILE DROPDOWN
-
-   ADMIN    - PROFILE, LOGOUT
-   MANAGER  - PROFILE, LOGOUT
-   AGENT    - PROFILE, LOGOUT
-   EMPLOYEE - PROFILE, PASSWORD, LOGOUT
+   SAP WORKSPACE CONFIGURATION
 ========================================= */
-const SAP_MODULE_CODES = ["PS", "MM", "FI", "PM"];
+
+const SAP_MODULE_CODES = [
+  "PS",
+  "MM",
+  "FI",
+  "PM",
+];
 
 function normalizeSAPValue(value) {
-  return String(value || "").trim().toUpperCase().replace(/[-_\s]+/g, "");
+  return String(value || "")
+    .trim()
+    .toUpperCase()
+    .replace(/[-_\s]+/g, "");
 }
 
 function getAssignedSAPModule(user) {
@@ -116,49 +122,126 @@ function getAssignedSAPModule(user) {
     user?.sub_department?.module_code,
     user?.sub_department?.code,
     user?.sub_department?.name,
-    typeof user?.sub_department === "string" ? user.sub_department : "",
+    typeof user?.sub_department === "string"
+      ? user.sub_department
+      : "",
   ];
-  const names = { PS: "PROJECTSYSTEM", MM: "MATERIALSMANAGEMENT", FI: "FINANCIALACCOUNTING", PM: "PLANTMAINTENANCE" };
+
+  const names = {
+    PS: "PROJECTSYSTEM",
+    MM: "MATERIALSMANAGEMENT",
+    FI: "FINANCIALACCOUNTING",
+    PM: "PLANTMAINTENANCE",
+  };
+
   for (const value of values) {
     const normalized = normalizeSAPValue(value);
-    const match = SAP_MODULE_CODES.find(code =>
-      normalized === code || normalized === `SAP${code}` || normalized === names[code]
+
+    const match = SAP_MODULE_CODES.find(
+      (code) =>
+        normalized === code ||
+        normalized === `SAP${code}` ||
+        normalized === names[code]
     );
+
     if (match) return match;
   }
+
   return "";
 }
 
+/* =========================================
+   WORKSPACE VALIDATION
+========================================= */
+
 function hasValidWorkspace(user) {
-  if (!user || user.is_active === false) return false;
-
-  const role = String(user.role || "").trim().toLowerCase();
-  const workspace = sessionStorage.getItem("rppl_selected_service");
-  const sapModule = sessionStorage.getItem("rppl_selected_sap_module");
-
-  if (role === "admin") return workspace === "ADMIN" && !sapModule;
-  if (!["employee", "agent", "manager"].includes(role)) return false;
-
-  const department = String(user.department_code || user.department?.code || user.department || "")
-    .trim().toUpperCase().replace(/[-_\s]+/g, " ");
-  const isSAP = ["SAP", "SAP SUPPORT", "SAP SERVICES"].includes(department);
-
-  if (workspace === "IT") {
-    return !sapModule && (role === "employee" || ["IT", "IT SUPPORT"].includes(department));
+  if (!user || user.is_active === false) {
+    return false;
   }
 
-  if (workspace !== "SAP" || !SAP_MODULE_CODES.includes(sapModule)) return false;
-  if (role === "manager") return isSAP;
-  if (role === "agent" && !isSAP) return false;
+  const role = String(user.role || "")
+    .trim()
+    .toLowerCase();
+
+  const workspace = sessionStorage.getItem(
+    "rppl_selected_service"
+  );
+
+  const sapModule = sessionStorage.getItem(
+    "rppl_selected_sap_module"
+  );
+
+  if (role === "admin") {
+    return workspace === "ADMIN" && !sapModule;
+  }
+
+  if (!["employee", "agent", "manager"].includes(role)) {
+    return false;
+  }
+
+  const department = String(
+    user.department_code ||
+    user.department?.code ||
+    user.department ||
+    ""
+  )
+    .trim()
+    .toUpperCase()
+    .replace(/[-_\s]+/g, " ");
+
+  const isSAP = [
+    "SAP",
+    "SAP SUPPORT",
+    "SAP SERVICES",
+  ].includes(department);
+
+  if (workspace === "IT") {
+    return (
+      !sapModule &&
+      (
+        role === "employee" ||
+        ["IT", "IT SUPPORT"].includes(department)
+      )
+    );
+  }
+
+  if (
+    workspace !== "SAP" ||
+    !SAP_MODULE_CODES.includes(sapModule)
+  ) {
+    return false;
+  }
+
+  if (role === "manager") {
+    return isSAP;
+  }
+
+  if (role === "agent" && !isSAP) {
+    return false;
+  }
 
   return getAssignedSAPModule(user) === sapModule;
 }
 
+/* =========================================
+   PROTECTED WORKSPACE
+========================================= */
+
 function RequireService({ user, children }) {
-  if (!user) return <Navigate to="/login" replace />;
-  if (!hasValidWorkspace(user)) return <Navigate to="/select-service" replace />;
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (!hasValidWorkspace(user)) {
+    return <Navigate to="/select-service" replace />;
+  }
+
   return children;
 }
+
+/* =========================================
+   COMMON PROFILE DROPDOWN
+========================================= */
 
 function EmployeeProfileDropdown({
   user,
@@ -174,8 +257,6 @@ function EmployeeProfileDropdown({
 
   const location = useLocation();
 
-  /* USER ROLES */
-
   const role = String(user?.role || "")
     .trim()
     .toLowerCase();
@@ -188,15 +269,11 @@ function EmployeeProfileDropdown({
     role === "manager" ||
     role === "ho_admin";
 
-  /* PROFILE AVATAR INITIAL */
-
   const initial =
     String(user?.full_name || "")
       .trim()
       .charAt(0)
       .toUpperCase() || "U";
-
-  /* ROLE LABEL */
 
   const roleLabel = isAdmin
     ? "System Administrator"
@@ -208,13 +285,9 @@ function EmployeeProfileDropdown({
           ? "Employee"
           : user.role;
 
-  /* DEPARTMENT LABEL */
-
   const departmentLabel = isAdmin
     ? "All Departments"
     : user.department || roleLabel;
-
-  /* PROFILE ROUTES */
 
   const profilePath = isEmployee
     ? "/employee/profile"
@@ -222,7 +295,7 @@ function EmployeeProfileDropdown({
       ? "/agent/profile"
       : "/profile";
 
-  /* CLOSE WHEN PAGE CHANGES */
+  /* CLOSE WHEN ROUTE CHANGES */
 
   useEffect(() => {
     setOpen(false);
@@ -239,9 +312,7 @@ function EmployeeProfileDropdown({
     function handleOutsideClick(event) {
       if (
         dropdownRef.current &&
-        !dropdownRef.current.contains(
-          event.target
-        )
+        !dropdownRef.current.contains(event.target)
       ) {
         setOpen(false);
       }
@@ -250,7 +321,6 @@ function EmployeeProfileDropdown({
     function handleEscape(event) {
       if (event.key === "Escape") {
         setOpen(false);
-
         buttonRef.current?.focus();
       }
     }
@@ -278,7 +348,7 @@ function EmployeeProfileDropdown({
     };
   }, [open]);
 
-  /* DIRECT LOGOUT WITHOUT CONFIRMATION */
+  /* DIRECT LOGOUT */
 
   async function handleLogout() {
     if (loggingOut) return;
@@ -298,14 +368,12 @@ function EmployeeProfileDropdown({
       className="rppl-profile-wrapper"
       ref={dropdownRef}
     >
-
-      {/* CLICKABLE PROFILE NAME */}
-
       <button
         ref={buttonRef}
         type="button"
-        className={`profile rppl-profile-trigger ${open ? "is-open" : ""
-          }`}
+        className={`profile rppl-profile-trigger ${
+          open ? "is-open" : ""
+        }`}
         onClick={() =>
           setOpen((previous) => !previous)
         }
@@ -314,32 +382,22 @@ function EmployeeProfileDropdown({
         aria-label="Open profile options"
         disabled={loggingOut}
       >
-
         <div className="avatar">
           {initial}
         </div>
 
         <div className="rppl-profile-trigger-info">
-
-          <strong>
-            {user.full_name}
-          </strong>
-
-          <small>
-            {departmentLabel}
-          </small>
-
+          <strong>{user.full_name}</strong>
+          <small>{departmentLabel}</small>
         </div>
 
         <ChevronDown
           size={17}
-          className={`rppl-profile-chevron ${open ? "rotated" : ""
-            }`}
+          className={`rppl-profile-chevron ${
+            open ? "rotated" : ""
+          }`}
         />
-
       </button>
-
-      {/* PROFILE DROPDOWN */}
 
       {open && (
         <section
@@ -347,68 +405,45 @@ function EmployeeProfileDropdown({
           className="rppl-profile-dropdown"
           aria-label="Profile options"
         >
-
-          {/* PROFILE INFORMATION */}
-
           <div className="rppl-dropdown-header">
-
             <div className="rppl-dropdown-avatar">
               {initial}
             </div>
 
             <div className="rppl-dropdown-user-info">
-
-              <h4>
-                {user.full_name}
-              </h4>
-
-              <p>
-                {departmentLabel}
-              </p>
-
-              <small>
-                {user.email}
-              </small>
+              <h4>{user.full_name}</h4>
+              <p>{departmentLabel}</p>
+              <small>{user.email}</small>
 
               <span className="rppl-dropdown-role">
                 {roleLabel}
               </span>
-
             </div>
-
           </div>
-
-          {/* ACCOUNT MENU */}
 
           <div className="rppl-dropdown-menu">
 
-            {/* PROFILE MANAGEMENT - ALL USERS */}
+            {/* PROFILE MANAGEMENT */}
 
             <Link
               to={profilePath}
               className="rppl-dropdown-item"
               onClick={() => setOpen(false)}
             >
-
               <span className="rppl-dropdown-icon">
                 <UserRound size={19} />
               </span>
 
               <span className="rppl-dropdown-item-text">
-
-                <strong>
-                  Profile Management
-                </strong>
+                <strong>Profile Management</strong>
 
                 <small>
                   View and update your profile
                 </small>
-
               </span>
-
             </Link>
 
-            {/* CHANGE PASSWORD - EMPLOYEE ONLY */}
+            {/* EMPLOYEE CHANGE PASSWORD */}
 
             {isEmployee && (
               <Link
@@ -416,45 +451,35 @@ function EmployeeProfileDropdown({
                 className="rppl-dropdown-item"
                 onClick={() => setOpen(false)}
               >
-
                 <span className="rppl-dropdown-icon">
                   <KeyRound size={19} />
                 </span>
 
                 <span className="rppl-dropdown-item-text">
-
-                  <strong>
-                    Change Password
-                  </strong>
+                  <strong>Change Password</strong>
 
                   <small>
                     Manage your account security
                   </small>
-
                 </span>
-
               </Link>
             )}
-
           </div>
 
-          {/* DIRECT LOGOUT - ALL USERS */}
+          {/* LOGOUT */}
 
           <div className="rppl-dropdown-footer">
-
             <button
               type="button"
               className="rppl-dropdown-item rppl-dropdown-logout"
               onClick={handleLogout}
               disabled={loggingOut}
             >
-
               <span className="rppl-dropdown-icon">
                 <LogOut size={19} />
               </span>
 
               <span className="rppl-dropdown-item-text">
-
                 <strong>
                   {loggingOut
                     ? "Logging out..."
@@ -464,29 +489,28 @@ function EmployeeProfileDropdown({
                 <small>
                   Sign out of your account
                 </small>
-
               </span>
-
             </button>
-
           </div>
-
         </section>
       )}
-
     </div>
   );
 }
 
-
 /* =========================================
-   COMMON APP LAYOUT
+   COMMON ATTACHED APPLICATION LAYOUT
+
+   ADMIN / MANAGER / AGENT / EMPLOYEE
 ========================================= */
 
 function AppLayout({ user, logout }) {
-
   const [sidebarOpen, setSidebarOpen] =
-    useState(true);
+    useState(() =>
+      typeof window === "undefined"
+        ? true
+        : window.innerWidth > 768
+    );
 
   const [notifications, setNotifications] =
     useState([]);
@@ -494,46 +518,31 @@ function AppLayout({ user, logout }) {
   const [notificationTotal, setNotificationTotal] =
     useState(0);
 
-  const [
-    notificationLoading,
-    setNotificationLoading,
-  ] = useState(true);
+  const [notificationLoading, setNotificationLoading] =
+    useState(true);
 
-  const [
-    notificationError,
-    setNotificationError,
-  ] = useState("");
+  const [notificationError, setNotificationError] =
+    useState("");
 
-  const [
-    notificationRevision,
-    setNotificationRevision,
-  ] = useState(0);
+  const [notificationRevision, setNotificationRevision] =
+    useState(0);
 
-  /* =====================================
-     USER ROLES
-  ===================================== */
+  const pageContentRef = useRef(null);
+  const location = useLocation();
+
+  /* USER ROLES */
 
   const role = String(user?.role || "")
     .trim()
     .toLowerCase();
 
   const isEmployee = role === "employee";
-
   const isAdmin = role === "admin";
-
   const isAgent = role === "agent";
 
   const isManager =
     role === "manager" ||
     role === "ho_admin";
-
-  /* =====================================
-     STAFF NOTIFICATION PERMISSION
-
-     AGENT   - ENABLED
-     MANAGER - ENABLED
-     ADMIN   - ENABLED
-  ===================================== */
 
   const showStaffNotifications =
     isAdmin || isAgent || isManager;
@@ -546,6 +555,14 @@ function AppLayout({ user, logout }) {
     );
   }
 
+  /* RESET PAGE SCROLL WHEN NAVIGATING */
+
+  useEffect(() => {
+    if (pageContentRef.current) {
+      pageContentRef.current.scrollTop = 0;
+    }
+  }, [location.pathname]);
+
   /* REFRESH EMPLOYEE NOTIFICATIONS */
 
   function reloadNotifications() {
@@ -554,15 +571,15 @@ function AppLayout({ user, logout }) {
     );
   }
 
-  /* =====================================
-     LOAD EMPLOYEE NOTIFICATIONS
-  ===================================== */
+  /* CLEAR NOTIFICATIONS */
 
   function handleNotificationsCleared() {
     setNotifications([]);
     setNotificationTotal(0);
     setNotificationError("");
   }
+
+  /* LOAD EMPLOYEE NOTIFICATIONS */
 
   useEffect(() => {
     if (!isEmployee || !user?.id) {
@@ -580,22 +597,37 @@ function AppLayout({ user, logout }) {
       setNotificationError("");
 
       try {
-        const { data } = await api.get("/notifications", {
-          params: { page: 1, limit: 100 },
-          signal: controller.signal,
-        });
+        const { data } = await api.get(
+          "/notifications",
+          {
+            params: {
+              page: 1,
+              limit: 100,
+            },
+            signal: controller.signal,
+          }
+        );
 
-        if (controller.signal.aborted) return;
+        if (controller.signal.aborted) {
+          return;
+        }
 
-        const items = Array.isArray(data?.items) ? data.items : [];
+        const items = Array.isArray(data?.items)
+          ? data.items
+          : [];
 
         const uniqueItems = Array.from(
-          new Map(items.map((item) => [item.id, item])).values()
+          new Map(
+            items.map((item) => [item.id, item])
+          ).values()
         );
 
         setNotifications(uniqueItems);
+
         setNotificationTotal(
-          Number.isFinite(data?.total) ? data.total : uniqueItems.length
+          Number.isFinite(data?.total)
+            ? data.total
+            : uniqueItems.length
         );
 
       } catch (error) {
@@ -606,8 +638,14 @@ function AppLayout({ user, logout }) {
           return;
         }
 
-        setNotificationError(errorMessage(error));
-        console.error("Notification loading failed:", error);
+        setNotificationError(
+          errorMessage(error)
+        );
+
+        console.error(
+          "Notification loading failed:",
+          error
+        );
 
       } finally {
         if (!controller.signal.aborted) {
@@ -616,31 +654,41 @@ function AppLayout({ user, logout }) {
       }
     }
 
-    // Defer the request so the initial development StrictMode
-    // effect cleanup can cancel it before it starts.
     setNotificationLoading(true);
-    const timer = setTimeout(loadNotifications, 0);
+
+    const timer = setTimeout(
+      loadNotifications,
+      0
+    );
 
     return () => {
       clearTimeout(timer);
       controller.abort();
     };
+
   }, [
     user?.id,
     isEmployee,
     notificationRevision,
   ]);
 
+  /* =====================================
+     ATTACHED APPLICATION SHELL
+  ===================================== */
+
   return (
     <div
-      className={`app-layout ${sidebarOpen
-        ? "sidebar-open"
-        : "sidebar-closed"
-        }`}
+      className={`app-layout rppl-attached-layout ${
+        sidebarOpen
+          ? "sidebar-open"
+          : "sidebar-closed"
+      }`}
     >
 
       {/* =================================
           SIDEBAR
+
+          Existing menus remain unchanged.
       ================================= */}
 
       {isEmployee ? (
@@ -657,18 +705,20 @@ function AppLayout({ user, logout }) {
       )}
 
       {/* =================================
-          MAIN CONTENT
+          MAIN WORKSPACE
       ================================= */}
 
       <main className="main-content">
 
-        <header className="topbar employee-global-topbar">
+        {/* =================================
+            STATIONARY TOP BAR
+        ================================= */}
 
-          {/* TOP BAR LEFT */}
+        <header className="topbar employee-global-topbar">
 
           <div className="topbar-left">
 
-            {/* SIDEBAR TOGGLE BUTTON */}
+            {/* EXISTING SIDEBAR TOGGLE POSITION */}
 
             <button
               type="button"
@@ -686,34 +736,25 @@ function AppLayout({ user, logout }) {
                   : "Open sidebar"
               }
             >
-
               {sidebarOpen ? (
                 <PanelLeftClose size={22} />
               ) : (
                 <PanelLeftOpen size={22} />
               )}
-
             </button>
 
             {/* APPLICATION TITLE */}
 
             <div className="topbar-title">
-
-              <h2>
-                RPPL Service Desk
-              </h2>
+              <h2>RPPL Service Desk</h2>
 
               <small>
                 Enterprise Ticket Management
               </small>
-
             </div>
-
           </div>
 
-          {/* =================================
-              TOP BAR RIGHT
-          ================================= */}
+          {/* TOPBAR RIGHT */}
 
           <div className="rppl-topbar-right">
 
@@ -731,7 +772,7 @@ function AppLayout({ user, logout }) {
               />
             )}
 
-            {/* ADMIN, MANAGER AND AGENT NOTIFICATION BELL */}
+            {/* STAFF NOTIFICATION BELL */}
 
             {showStaffNotifications && (
               <StaffNotificationBell
@@ -749,25 +790,29 @@ function AppLayout({ user, logout }) {
             />
 
           </div>
-
         </header>
 
-        {/* PAGE CONTENT */}
+        {/* =================================
+            INDEPENDENT SCROLLABLE CONTENT
 
-        <Outlet />
+            Only dashboard pages scroll.
+            Topbar stays stationary.
+        ================================= */}
+
+        <div
+          ref={pageContentRef}
+          className="rppl-page-content"
+        >
+          <Outlet />
+        </div>
 
       </main>
-
     </div>
   );
 }
 
 /* =========================================
-   IT ASSETS ROUTE PERMISSION
-
-   ADMIN      - VIEW REGISTER ONLY
-   IT MANAGER - VIEW REGISTER ONLY
-   IT AGENT   - FULL ACCESS
+   IT ASSETS ROUTE PERMISSIONS
 ========================================= */
 
 function ITAssetsRoute({ user }) {
@@ -781,26 +826,15 @@ function ITAssetsRoute({ user }) {
   const isManager = role === "manager";
   const isAgent = role === "agent";
 
-  /* CHECK ACTIVE USER */
-
   if (!user || user.is_active === false) {
-    return (
-      <Navigate
-        to="/dashboard"
-        replace
-      />
-    );
+    return <Navigate to="/dashboard" replace />;
   }
-
-  /* ADMIN AND IT SUPPORT MANAGER */
 
   if (
     isAdmin ||
     (isManager && isITSupport(user))
   ) {
-    if (
-      searchParams.get("view") !== "register"
-    ) {
+    if (searchParams.get("view") !== "register") {
       return (
         <Navigate
           to="/it-assets?view=register"
@@ -809,49 +843,49 @@ function ITAssetsRoute({ user }) {
       );
     }
 
-    return (
-      <ITAssets readOnly={true} />
-    );
+    return <ITAssets readOnly={true} />;
   }
-
-  /* IT SUPPORT AGENT */
 
   if (isAgent && isITSupport(user)) {
-    return (
-      <ITAssets readOnly={false} />
-    );
+    return <ITAssets readOnly={false} />;
   }
 
-  /* OTHER USERS */
-
-  return (
-    <Navigate
-      to="/dashboard"
-      replace
-    />
-  );
+  return <Navigate to="/dashboard" replace />;
 }
 
 /* =========================================
    STAFF DASHBOARD
 ========================================= */
+
 function StaffDashboard({ user }) {
   const [searchParams] = useSearchParams();
-  const dashboardView = searchParams.get("view");
 
-  // An agent can review their OWN escalated tickets here. The separate
-  // Current SLA and Escalation operations pages remain manager/admin only.
+  const dashboardView =
+    searchParams.get("view");
+
+  /* AGENT ESCALATED TICKETS */
+
   if (
     dashboardView === "escalated" &&
     user?.is_active !== false &&
-    String(user?.role || "").trim().toLowerCase() === "agent"
+    String(user?.role || "")
+      .trim()
+      .toLowerCase() === "agent"
   ) {
-    return <AgentEscalatedTickets key={user.id} user={user} />;
+    return (
+      <AgentEscalatedTickets
+        key={user.id}
+        user={user}
+      />
+    );
   }
 
-  // Protect older dashboard URLs as well as the new dedicated pages.
+  /* SLA PERMISSION */
+
   if (
-    ["sla-alerts", "escalated"].includes(dashboardView) &&
+    ["sla-alerts", "escalated"].includes(
+      dashboardView
+    ) &&
     user &&
     !canAccessSLAOperations(user)
   ) {
@@ -867,22 +901,27 @@ function StaffDashboard({ user }) {
     .toLowerCase();
 
   const department = String(
-    user.department_code || user.department || ""
+    user.department_code ||
+    user.department ||
+    ""
   )
     .trim()
     .toUpperCase();
 
-  // ADMIN DASHBOARD
+  /* ADMIN DASHBOARD */
+
   if (role === "admin") {
     return <AdminDashboard user={user} />;
   }
 
-  // AGENT DASHBOARD
+  /* AGENT DASHBOARD */
+
   if (role === "agent") {
     return <AgentDashboard user={user} />;
   }
 
-  // MANAGER DASHBOARD
+  /* DEPARTMENT MANAGER DASHBOARD */
+
   if (role === "manager") {
     if (
       department === "IT" ||
@@ -912,16 +951,15 @@ function StaffDashboard({ user }) {
 
 export default function App() {
   const navigate = useNavigate();
-  useLocation(); // Re-render when workspace navigation changes.
+
+  useLocation();
 
   const [user, setUser] = useState(null);
 
   const [loading, setLoading] =
     useState(true);
 
-  /* =====================================
-     LOAD LOGGED-IN USER
-  ===================================== */
+  /* LOAD AUTHENTICATED USER */
 
   useEffect(() => {
     if (!sessionStorage.getItem("token")) {
@@ -962,9 +1000,7 @@ export default function App() {
     return () => controller.abort();
   }, []);
 
-  /* =====================================
-     END SESSION
-  ===================================== */
+  /* END SESSION */
 
   function endSession() {
     sessionStorage.clear();
@@ -976,16 +1012,17 @@ export default function App() {
     });
   }
 
-  /* =====================================
-     DIRECT LOGOUT
-     NO CONFIRMATION POPUP
-  ===================================== */
+  /* DIRECT LOGOUT */
 
   async function logout() {
     try {
-      await api.post("/auth/logout", null, {
-        timeout: 5000,
-      });
+      await api.post(
+        "/auth/logout",
+        null,
+        {
+          timeout: 5000,
+        }
+      );
 
     } catch (error) {
       console.error(
@@ -998,9 +1035,7 @@ export default function App() {
     }
   }
 
-  /* =====================================
-     LOADING
-  ===================================== */
+  /* APPLICATION LOADING */
 
   if (loading) {
     return (
@@ -1010,26 +1045,31 @@ export default function App() {
     );
   }
 
-  /* =====================================
-     USER ROLES
-  ===================================== */
+  /* USER ROLES */
 
-  const role = String(user?.role || "").trim().toLowerCase();
+  const role = String(user?.role || "")
+    .trim()
+    .toLowerCase();
+
   const isEmployee = role === "employee";
-  const isAdmin = role === "admin" && user?.is_active !== false;
+
+  const isAdmin =
+    role === "admin" &&
+    user?.is_active !== false;
+
   const isAgent = role === "agent";
 
   const homePath = user
-    ? (hasValidWorkspace(user) ? "/dashboard" : "/select-service")
+    ? hasValidWorkspace(user)
+      ? "/dashboard"
+      : "/select-service"
     : "/login";
 
   function handleLogin(authenticatedUser) {
     setUser(authenticatedUser);
   }
 
-  /* =====================================
-     EMPLOYEE PAGE
-  ===================================== */
+  /* EMPLOYEE WORKSPACE */
 
   const employeePage = isEmployee ? (
     <EmployeeDashboard
@@ -1040,12 +1080,14 @@ export default function App() {
     />
   ) : null;
 
+  /* =====================================
+     APPLICATION ROUTES
+  ===================================== */
+
   return (
     <Routes>
 
-      {/* =================================
-          PUBLIC ROUTES
-      ================================= */}
+      {/* PUBLIC ROUTES */}
 
       <Route
         path="/login"
@@ -1076,20 +1118,24 @@ export default function App() {
         element={<Feedback />}
       />
 
-      {/* =================================
-          AUTHENTICATED ROUTES
-      ================================= */}
+      {/* WORKSPACE SELECTION */}
 
       <Route
         path="/select-service"
         element={
           user ? (
-            <SelectService user={user} onLogout={logout} validSelection={hasValidWorkspace(user)} />
+            <SelectService
+              user={user}
+              onLogout={logout}
+              validSelection={hasValidWorkspace(user)}
+            />
           ) : (
             <Navigate to="/login" replace />
           )
         }
       />
+
+      {/* AUTHENTICATED APPLICATION LAYOUT */}
 
       {user && (
         <Route
@@ -1104,20 +1150,18 @@ export default function App() {
           }
         >
 
-          {/* DASHBOARD */}
+          {/* COMMON DASHBOARD */}
 
           <Route
             path="/dashboard"
             element={
-              isEmployee ? (
-                employeePage
-              ) : (
-                <StaffDashboard user={user} />
-              )
+              isEmployee
+                ? employeePage
+                : <StaffDashboard user={user} />
             }
           />
 
-          {/* COMMON PROFILE MANAGEMENT */}
+          {/* COMMON PROFILE */}
 
           <Route
             path="/profile"
@@ -1160,7 +1204,6 @@ export default function App() {
 
           {isEmployee && (
             <>
-
               <Route
                 path="/employee/profile"
                 element={
@@ -1174,16 +1217,13 @@ export default function App() {
 
               <Route
                 path="/employee/calendar"
-                element={
-                  <TicketCalendar employee />
-                }
+                element={<TicketCalendar employee />}
               />
 
               <Route
                 path="/employee/:view"
                 element={employeePage}
               />
-
             </>
           )}
 
@@ -1193,25 +1233,59 @@ export default function App() {
 
           {isAgent && (
             <>
-
               <Route
                 path="/agent/sla-alerts"
-                element={<AgentSLAAlerts key={user.id} user={user} />}
+                element={
+                  <AgentSLAAlerts
+                    key={user.id}
+                    user={user}
+                  />
+                }
               />
 
               <Route
                 path="/agent/activity-history"
-                element={<AgentActivityHistory key={user.id} user={user} />}
+                element={
+                  <AgentActivityHistory
+                    key={user.id}
+                    user={user}
+                  />
+                }
               />
-              <Route path="/agent/knowledge-base" element={<AgentKnowledgeBase key={user.id} user={user} />} />
-              <Route path="/agent/resolution-templates" element={<ResolutionTemplates key={user.id} user={user} />} />
-              <Route path="/agent/announcements" element={<AgentAnnouncements key={user.id} user={user} />} />
+
+              <Route
+                path="/agent/knowledge-base"
+                element={
+                  <AgentKnowledgeBase
+                    key={user.id}
+                    user={user}
+                  />
+                }
+              />
+
+              <Route
+                path="/agent/resolution-templates"
+                element={
+                  <ResolutionTemplates
+                    key={user.id}
+                    user={user}
+                  />
+                }
+              />
+
+              <Route
+                path="/agent/announcements"
+                element={
+                  <AgentAnnouncements
+                    key={user.id}
+                    user={user}
+                  />
+                }
+              />
 
               <Route
                 path="/tickets"
-                element={
-                  <Tickets user={user} />
-                }
+                element={<Tickets user={user} />}
               />
 
               <Route
@@ -1271,7 +1345,6 @@ export default function App() {
                   />
                 }
               />
-
             </>
           )}
 
@@ -1281,19 +1354,14 @@ export default function App() {
 
           {!isEmployee && !isAgent && (
             <>
-
               <Route
                 path="/tickets"
-                element={
-                  <Tickets user={user} />
-                }
+                element={<Tickets user={user} />}
               />
 
               <Route
                 path="/tickets/:id"
-                element={
-                  <TicketDetails user={user} />
-                }
+                element={<TicketDetails user={user} />}
               />
 
               <Route
@@ -1336,66 +1404,179 @@ export default function App() {
                 path="/feedback-results"
                 element={<FeedbackResults />}
               />
-
             </>
           )}
 
-          {/* MANAGER RESOURCES — shared AppLayout keeps the sidebar visible */}
-          {role === "manager" && user?.is_active !== false && (
-            <>
-              <Route path="/manager/knowledge-base" element={<ManagerResources key={`kb-${user.id}`} mode="knowledge-base" />} />
-              <Route path="/manager/announcements" element={<ManagerResources key={`ann-${user.id}`} mode="announcements" />} />
-              <Route path="/manager/audit-history" element={<ManagerResources key={`audit-${user.id}`} mode="audit-history" />} />
-            </>
-          )}
+          {/* =================================
+              MANAGER RESOURCES
+          ================================= */}
 
-          {/* LIVE SLA AND ESCALATION - ADMIN / DEPARTMENT MANAGER ONLY */}
+          {role === "manager" &&
+            user?.is_active !== false && (
+              <>
+                <Route
+                  path="/manager/knowledge-base"
+                  element={
+                    <ManagerResources
+                      key={`kb-${user.id}`}
+                      mode="knowledge-base"
+                    />
+                  }
+                />
+
+                <Route
+                  path="/manager/announcements"
+                  element={
+                    <ManagerResources
+                      key={`ann-${user.id}`}
+                      mode="announcements"
+                    />
+                  }
+                />
+
+                <Route
+                  path="/manager/audit-history"
+                  element={
+                    <ManagerResources
+                      key={`audit-${user.id}`}
+                      mode="audit-history"
+                    />
+                  }
+                />
+              </>
+            )}
+
+          {/* =================================
+              CURRENT SLA
+          ================================= */}
+
           <Route
             path="/current-sla"
             element={
               canAccessSLAOperations(user) ? (
-                <SLAOperationsPage key="current-sla" user={user} mode="current-sla" />
+                <SLAOperationsPage
+                  key="current-sla"
+                  user={user}
+                  mode="current-sla"
+                />
               ) : (
-                <Navigate to="/dashboard" replace />
-              )
-            }
-          />
-          <Route
-            path="/escalation"
-            element={
-              canAccessSLAOperations(user) ? (
-                <SLAOperationsPage key="escalation" user={user} mode="escalation" />
-              ) : (
-                <Navigate to="/dashboard" replace />
+                <Navigate
+                  to="/dashboard"
+                  replace
+                />
               )
             }
           />
 
-          {/* ADMIN ONLY ROUTES */}
+          {/* =================================
+              ESCALATION
+          ================================= */}
+
+          <Route
+            path="/escalation"
+            element={
+              canAccessSLAOperations(user) ? (
+                <SLAOperationsPage
+                  key="escalation"
+                  user={user}
+                  mode="escalation"
+                />
+              ) : (
+                <Navigate
+                  to="/dashboard"
+                  replace
+                />
+              )
+            }
+          />
+
+          {/* =================================
+              ADMIN ONLY ROUTES
+          ================================= */}
+
           {isAdmin && (
             <>
-              <Route path="/admin/agent-performance" element={<AgentPerformance />} />
-              <Route path="/admin/agent-performance-report" element={<AgentPerformanceReport />} />
-              <Route path="/admin/departments" element={<AllDepartments />} />
-              <Route path="/admin/sub-departments" element={<SubDepartments />} />
-              <Route path="/admin/site-management" element={<SiteManagement />} />
-              <Route path="/admin/roles-permissions" element={<RolesPermissions />} />
-              <Route path="/admin/users" element={<UserManagement />} />
-              <Route path="/admin/service-catalog" element={<ServiceCatalog />} />
-              <Route path="/admin/ticket-configuration" element={<TicketConfiguration />} />
-              <Route path="/admin/sla-configuration" element={<SLAConfiguration />} />
-              <Route path="/admin/escalation-rules" element={<EscalationRules />} />
-              <Route path="/admin/knowledge-base" element={<KnowledgeBase />} />
-              <Route path="/admin/resolution-templates" element={<ResolutionTemplates key={user.id} user={user} admin />} />
-              <Route path="/admin/announcements" element={<Announcements />} />
+              <Route
+                path="/admin/agent-performance"
+                element={<AgentPerformance />}
+              />
+
+              <Route
+                path="/admin/agent-performance-report"
+                element={<AgentPerformanceReport />}
+              />
+
+              <Route
+                path="/admin/departments"
+                element={<AllDepartments />}
+              />
+
+              <Route
+                path="/admin/sub-departments"
+                element={<SubDepartments />}
+              />
+
+              <Route
+                path="/admin/site-management"
+                element={<SiteManagement />}
+              />
+
+              <Route
+                path="/admin/roles-permissions"
+                element={<RolesPermissions />}
+              />
+
+              <Route
+                path="/admin/users"
+                element={<UserManagement />}
+              />
+
+              <Route
+                path="/admin/service-catalog"
+                element={<ServiceCatalog />}
+              />
+
+              <Route
+                path="/admin/ticket-configuration"
+                element={<TicketConfiguration />}
+              />
+
+              <Route
+                path="/admin/sla-configuration"
+                element={<SLAConfiguration />}
+              />
+
+              <Route
+                path="/admin/escalation-rules"
+                element={<EscalationRules />}
+              />
+
+              <Route
+                path="/admin/knowledge-base"
+                element={<KnowledgeBase />}
+              />
+
+              <Route
+                path="/admin/resolution-templates"
+                element={
+                  <ResolutionTemplates
+                    key={user.id}
+                    user={user}
+                    admin
+                  />
+                }
+              />
+
+              <Route
+                path="/admin/announcements"
+                element={<Announcements />}
+              />
             </>
           )}
         </Route>
       )}
 
-      {/* =================================
-          FALLBACK ROUTE
-      ================================= */}
+      {/* FALLBACK ROUTE */}
 
       <Route
         path="*"

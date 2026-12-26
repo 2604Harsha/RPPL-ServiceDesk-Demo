@@ -119,10 +119,35 @@ export default function TicketCalendar({ employee = false }) {
   const [selectedDate, setSelectedDate] = useState(todayInIndia);
   const [page, setPage] = useState(1);
   const [revision, setRevision] = useState(0);
+  const [holidayState, setHolidayState] = useState("");
 
   const month = selectedDate.slice(0, 7);
   const { first, start, end, days, leadingBlanks } = monthBounds(month);
   const today = todayInIndia();
+
+  // Holiday data is independent of ticket data and role-specific reports.
+  // A missing or failed holiday response must not hide existing tickets.
+  const holidayRequest = useCalendarRequest(
+    "/calendar/holidays",
+    {
+      year: first.getUTCFullYear(),
+      month: first.getUTCMonth() + 1,
+      ...(holidayState ? { state: holidayState } : {}),
+    },
+    revision
+  );
+
+  const holidaysByDate = useMemo(() => {
+    const records = holidayRequest?.data?.items;
+    return new Map(
+      (Array.isArray(records) ? records : []).map((record) => [
+        record.date,
+        Array.isArray(record.labels) ? record.labels : [],
+      ])
+    );
+  }, [holidayRequest?.data]);
+
+  const selectedHolidays = holidaysByDate.get(selectedDate) || [];
 
   // The backend scopes this endpoint to the authenticated employee.
   const personal = useCalendarRequest(
@@ -240,7 +265,24 @@ export default function TicketCalendar({ employee = false }) {
             )}
           </div>
 
-          <div className="button-group">
+          <div className="button-group calendar-controls">
+            <label className="calendar-region">
+              <span>Holiday region</span>
+              <select
+                value={holidayState}
+                onChange={(event) => setHolidayState(event.target.value)}
+              >
+                <option value="">
+                  Auto{holidayRequest?.data?.state_name
+                    ? ` (${holidayRequest.data.state_name})`
+                    : ""}
+                </option>
+                <option value="IN">India (national)</option>
+                <option value="AP">Andhra Pradesh</option>
+                <option value="TS">Telangana</option>
+              </select>
+            </label>
+
             <button
               type="button"
               className="secondary-button"
@@ -272,6 +314,42 @@ export default function TicketCalendar({ employee = false }) {
         {monthError && <p className="error" role="alert">{monthError}</p>}
         {!monthReady && !monthError && <p role="status">Loading ticket counts…</p>}
 
+        <div className="calendar-holiday-legend" aria-label="Calendar legend">
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-dot public" aria-hidden="true" />
+            Major holiday
+          </span>
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-dot state" aria-hidden="true" />
+            Regional holiday
+          </span>
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-dot company" aria-hidden="true" />
+            Company holiday
+          </span>
+          <span className="calendar-legend-item">
+            <span className="calendar-legend-dot weekly" aria-hidden="true" />
+            Weekly off
+          </span>
+        </div>
+
+        <p className="calendar-holiday-note">
+          Only selected major holidays and weekly offs are detected automatically. Company closures follow the approved holiday policy.
+        </p>
+
+        {holidayRequest?.error && (
+          <p className="calendar-holiday-error" role="status">
+            Holiday calendar unavailable. Ticket data is still available.
+            {" "}{holidayRequest.error}
+          </p>
+        )}
+
+        {!holidayRequest && (
+          <p className="calendar-holiday-note" role="status">
+            Loading holidays…
+          </p>
+        )}
+
         <div className="calendar-grid">
           {WEEKDAYS.map((weekday) => (
             <div className="calendar-weekday" key={weekday}>
@@ -291,8 +369,14 @@ export default function TicketCalendar({ employee = false }) {
               ? employeeDays.get(key)?.length || 0
               : staffMonth?.data?.daily?.[key] || 0;
 
+            const holidayLabels = holidaysByDate.get(key) || [];
+            const holidayTypes = [
+              "public", "state", "company", "weekly",
+            ].filter((type) => holidayLabels.some((item) => item.type === type));
+
             const label = [
               dayLabel.format(calendarDate(key)),
+              ...holidayLabels.map((item) => item.name),
               key === today ? "Today" : "",
               monthReady ? `${count} ${count === 1 ? "ticket" : "tickets"}` : "",
             ].filter(Boolean).join(", ");
@@ -301,13 +385,30 @@ export default function TicketCalendar({ employee = false }) {
               <button
                 key={key}
                 type="button"
-                className="calendar-day"
+                className={[
+                  "calendar-day",
+                  ...holidayTypes.map((type) => `calendar-day--${type}`),
+                ].join(" ")}
+                title={label}
                 aria-label={label}
                 aria-pressed={key === selectedDate}
                 aria-current={key === today ? "date" : undefined}
                 onClick={() => selectDate(key)}
               >
                 <strong>{day}</strong>
+
+                {holidayLabels.length > 0 && (
+                  <span className="calendar-holiday-labels">
+                    {holidayLabels.map((item, i) => (
+                      <span
+                        className={`calendar-holiday-label ${item.type}`}
+                        key={`${item.type}-${i}`}
+                      >
+                        {item.name}
+                      </span>
+                    ))}
+                  </span>
+                )}
 
                 {monthReady && (
                   <span
@@ -337,6 +438,19 @@ export default function TicketCalendar({ employee = false }) {
             <small>{total} {total === 1 ? "ticket" : "tickets"}</small>
           )}
         </div>
+
+        {selectedHolidays.length > 0 && (
+          <div className="calendar-selected-holidays">
+            {selectedHolidays.map((item, i) => (
+              <span
+                className={`calendar-holiday-label ${item.type}`}
+                key={`${item.type}-${i}`}
+              >
+                {item.name}
+              </span>
+            ))}
+          </div>
+        )}
 
         {dayError ? (
           <p className="error" role="alert">{dayError}</p>

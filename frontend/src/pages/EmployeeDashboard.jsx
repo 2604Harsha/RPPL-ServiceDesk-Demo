@@ -788,6 +788,15 @@ const EMPLOYEE_TICKET_PRIORITIES = [
   "Low",
 ];
 
+const EMPLOYEE_APPROVAL_STATUSES = ["Pending", "Approved", "Rejected"];
+
+function employeeApprovalStatus(ticket) {
+  const value = String(ticket.approval_status || "").trim().toLowerCase();
+  return EMPLOYEE_APPROVAL_STATUSES.find(
+    (status) => status.toLowerCase() === value
+  ) || (value === "not required" ? "Not Required" : "—");
+}
+
 const EMPLOYEE_TICKET_COLUMNS = [
   { key: "ticket_number", label: "Ticket ID" },
   { key: "subject", label: "Subject" },
@@ -796,6 +805,7 @@ const EMPLOYEE_TICKET_COLUMNS = [
   { key: "category", label: "Category" },
   { key: "priority", label: "Priority" },
   { key: "status", label: "Status" },
+  { key: "approval_status", label: "Approval Status" },
   { key: "agent_name", label: "Assigned Agent" },
   { key: "created_at", label: "Created Date (IST)" },
 ];
@@ -893,6 +903,9 @@ function employeeTicketText(ticket, key, user) {
       return "—";
     }
 
+    case "approval_status":
+      return employeeApprovalStatus(ticket);
+
     case "created_at":
       return formatEmployeeTicketDate(ticket.created_at);
 
@@ -912,10 +925,18 @@ function EmployeeTicketCell({ ticket, column, user }) {
     return <span className={`ticket-status ${employeeTicketClass(value)}`}>{value}</span>;
   }
 
+  if (column === "approval_status") {
+    return (
+      <span className={`employee-approval-status ${employeeTicketClass(value)}`}>
+        {value}
+      </span>
+    );
+  }
+
   return value;
 }
 
-function getEmployeeFilteredTickets(tickets, search, status, priority, user) {
+function getEmployeeFilteredTickets(tickets, search, status, priority, approvalStatus, user) {
   const keyword = search.trim().toLowerCase();
 
   return tickets.filter((ticket) => {
@@ -929,7 +950,8 @@ function getEmployeeFilteredTickets(tickets, search, status, priority, user) {
     return (
       (!keyword || searchableText.includes(keyword)) &&
       (!status || ticket.status === status) &&
-      (!priority || ticket.priority === priority)
+      (!priority || ticket.priority === priority) &&
+      (!approvalStatus || employeeApprovalStatus(ticket) === approvalStatus)
     );
   });
 }
@@ -946,6 +968,7 @@ function EmployeeTicketList({
 }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
+  const [approvalStatus, setApprovalStatus] = useState("");
   const [page, setPage] = useState(1);
   const [selectedTicketId, setSelectedTicketId] = useState(null);
 
@@ -965,7 +988,7 @@ function EmployeeTicketList({
 
   const activeStatus = fixedStatus || status;
   const filteredTickets = getEmployeeFilteredTickets(
-    tickets, search, activeStatus, priority, user
+    tickets, search, activeStatus, priority, approvalStatus, user
   );
 
   const totalPages = Math.max(
@@ -1011,11 +1034,12 @@ function EmployeeTicketList({
   function clearFilters() {
     setSearch("");
     setStatus("");
+    setApprovalStatus("");
     setPage(1);
     onClearFilters();
   }
 
-  const filtersActive = Boolean(search || status || priority || ticketId);
+  const filtersActive = Boolean(search || status || priority || approvalStatus || ticketId);
 
   return (
     <div className="tickets-page employee-tickets-page">
@@ -1080,6 +1104,22 @@ function EmployeeTicketList({
             </select>
           </div>
 
+          <div className="tickets-dropdown-filter employee-approval-filter">
+            <select
+              value={approvalStatus}
+              aria-label="Filter by approval status"
+              onChange={(event) => {
+                setApprovalStatus(event.target.value);
+                setPage(1);
+              }}
+            >
+              <option value="">All Approval Statuses</option>
+              {EMPLOYEE_APPROVAL_STATUSES.map((value) => (
+                <option key={value} value={value}>{value}</option>
+              ))}
+            </select>
+          </div>
+
           {filtersActive && (
             <div className="tickets-filter-actions">
               <button
@@ -1097,6 +1137,7 @@ function EmployeeTicketList({
         <div className="tickets-filter-info" role="status">
           <span>Status: <strong>{activeStatus || "All Statuses"}</strong></span>
           <span>Priority: <strong>{priority || "All Priorities"}</strong></span>
+          <span>Approval: <strong>{approvalStatus || "All Approval Statuses"}</strong></span>
           {ticketId && <span><strong>Linked ticket only</strong></span>}
           <span>Total Tickets: <strong>{filteredTickets.length}</strong></span>
         </div>

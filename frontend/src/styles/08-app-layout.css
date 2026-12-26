@@ -1,0 +1,1396 @@
+/* ==========================================================
+   RPPL SERVICE DESK
+   COMMON ATTACHED APPLICATION LAYOUT
+
+   ADMIN / MANAGER / AGENT / EMPLOYEE
+
+   - Attached sidebar and topbar
+   - Independent content scrolling
+   - Expanded and collapsed navigation
+   - Original sidebar toggle position
+   - Responsive layout
+========================================================== */
+
+@media screen {
+
+  /* ======================================================
+     01. APPLICATION DESIGN TOKENS
+  ====================================================== */
+
+  .app-layout.rppl-attached-layout {
+    --rppl-sidebar-expanded: 264px;
+    --rppl-sidebar-collapsed: 56px;
+
+    --rppl-topbar-height: 80px;
+
+    --rppl-content-padding: 24px;
+
+    --rppl-layout-transition:
+      280ms cubic-bezier(0.22, 1, 0.36, 1);
+
+    --rppl-layout-border: #dbe2ed;
+  }
+
+  /* ======================================================
+     02. PREVENT DOCUMENT SCROLLING
+
+     Login and public pages remain unchanged.
+  ====================================================== */
+
+  html:has(.rppl-attached-layout),
+  body:has(.rppl-attached-layout),
+  #root:has(.rppl-attached-layout) {
+    width: 100%;
+    height: 100%;
+
+    min-height: 0 !important;
+
+    margin: 0;
+
+    overflow: hidden !important;
+  }
+
+  /* ======================================================
+     03. MAIN APPLICATION LAYOUT
+  ====================================================== */
+
+  .app-layout.rppl-attached-layout {
+    position: relative;
+
+    display: grid !important;
+
+    grid-template-columns:
+      var(--rppl-sidebar-expanded)
+      minmax(0, 1fr) !important;
+
+    grid-template-rows: minmax(0, 1fr);
+
+    width: 100%;
+    max-width: 100%;
+
+    height: 100vh;
+    height: 100dvh;
+
+    min-height: 0 !important;
+
+    gap: 0 !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    overflow: hidden !important;
+
+    box-sizing: border-box;
+
+    transition:
+      grid-template-columns
+      var(--rppl-layout-transition) !important;
+  }
+
+  .rppl-attached-layout,
+  .rppl-attached-layout *,
+  .rppl-attached-layout *::before,
+  .rppl-attached-layout *::after {
+    box-sizing: border-box;
+  }
+
+  /* ======================================================
+     04. COLLAPSED SIDEBAR LAYOUT
+  ====================================================== */
+
+  .app-layout.rppl-attached-layout.sidebar-closed {
+    grid-template-columns:
+      var(--rppl-sidebar-collapsed)
+      minmax(0, 1fr) !important;
+
+    gap: 0 !important;
+
+    padding: 0 !important;
+  }
+
+  /* ======================================================
+     05. ATTACHED SIDEBAR
+
+     No floating sidebar.
+     No outside spacing.
+     Full viewport height.
+  ====================================================== */
+
+  .rppl-attached-layout > .sidebar {
+    position: relative !important;
+
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    grid-column: 1 !important;
+    grid-row: 1 !important;
+
+    width: 100% !important;
+
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    height: 100% !important;
+
+    min-height: 0 !important;
+    max-height: 100% !important;
+
+    margin: 0 !important;
+
+    padding: 0 12px 16px !important;
+
+    border: 0 !important;
+
+    border-right:
+      1px solid rgba(165, 180, 252, 0.14) !important;
+
+    border-radius: 0 !important;
+
+    background:
+      radial-gradient(
+        circle at 10% 0%,
+        rgba(99, 102, 241, 0.14),
+        transparent 35%
+      ),
+      var(
+        --gradient-sidebar,
+        linear-gradient(
+          165deg,
+          #192743,
+          #111d35,
+          #0b1426
+        )
+      );
+
+    box-shadow: none !important;
+
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+
+    overscroll-behavior: contain;
+
+    transform: none !important;
+    animation: none !important;
+
+    transition:
+      padding var(--rppl-layout-transition) !important;
+  }
+
+  /* ======================================================
+     06. COLLAPSED SIDEBAR CONTAINER
+  ====================================================== */
+
+  .rppl-attached-layout.sidebar-closed > .sidebar {
+    width: 100% !important;
+
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    padding: 0 5px 12px !important;
+
+    border-radius: 0 !important;
+  }
+
+  /* ======================================================
+     07. STATIONARY COMPANY LOGO HEADER
+  ====================================================== */
+
+  .rppl-attached-layout > .sidebar > .brand {
+    position: sticky !important;
+
+    top: 0 !important;
+
+    z-index: 40;
+
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+    width: calc(100% + 24px) !important;
+
+    height: var(--rppl-topbar-height);
+    min-height: var(--rppl-topbar-height);
+
+    margin: 0 -12px 14px !important;
+
+    padding: 14px 18px !important;
+
+    background: #192743;
+
+    border: 0;
+
+    border-bottom:
+      1px solid rgba(165, 180, 252, 0.15);
+
+    border-radius: 0 !important;
+
+    transform: none !important;
+  }
+
+  .rppl-attached-layout.sidebar-closed
+  > .sidebar > .brand {
+    width: calc(100% + 10px) !important;
+
+    margin: 0 -5px 12px !important;
+
+    padding: 8px 5px !important;
+  }
+
+  /* ======================================================
+     08. COMPANY LOGO
+  ====================================================== */
+
+  .rppl-attached-layout
+  .sidebar .sidebar-logo-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    max-width: 100%;
+
+    flex-shrink: 0;
+  }
+
+  .rppl-attached-layout
+  .sidebar .sidebar-brand-logo {
+    display: block;
+
+    max-width: 100%;
+    max-height: 48px;
+
+    object-fit: contain;
+  }
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-logo-frame {
+    width: 38px !important;
+    height: 38px !important;
+
+    min-width: 0;
+    max-width: 100%;
+
+    padding: 0;
+
+    border-radius: 9px;
+  }
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-brand-logo {
+    display: none !important;
+  }
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-logo-frame::after {
+    font-size: 23px;
+
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* ======================================================
+     09. SIDEBAR DEPARTMENT LABEL
+  ====================================================== */
+
+  .rppl-attached-layout
+  .sidebar .department-label {
+    flex-shrink: 0;
+
+    margin-bottom: 12px;
+
+    font-size: 12px;
+  }
+
+  /* ======================================================
+     10. SIDEBAR MENU ITEMS
+  ====================================================== */
+
+  .rppl-attached-layout .sidebar .menu-link,
+  .rppl-attached-layout .sidebar .sidebar-dropdown,
+  .rppl-attached-layout .sidebar .menu-heading,
+  .rppl-attached-layout .sidebar .employee-services-menu {
+    min-width: 0;
+
+    flex-shrink: 0;
+  }
+
+  .rppl-attached-layout
+  .sidebar .menu-link > svg {
+    flex-shrink: 0;
+  }
+
+  /* ======================================================
+     11. EMPLOYEE SIDEBAR NAVIGATION
+
+     Logo remains stationary.
+     Navigation scrolls separately.
+  ====================================================== */
+
+  .rppl-attached-layout
+  > .sidebar.employee-sidebar {
+    overflow: hidden !important;
+  }
+
+  .rppl-attached-layout
+  > .employee-sidebar > .brand {
+    position: relative !important;
+
+    flex-shrink: 0;
+  }
+
+  .rppl-attached-layout
+  > .employee-sidebar > nav {
+    flex: 1 1 0;
+
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    padding-bottom: 12px;
+
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+
+    overscroll-behavior: contain;
+  }
+
+  .rppl-attached-layout
+  > .employee-sidebar > nav > * {
+    flex-shrink: 0;
+  }
+
+  /* ======================================================
+     12. HIDE COLLAPSED SIDEBAR TEXT
+  ====================================================== */
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .department-label,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .menu-heading,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-sidebar-section,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .brand h2,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .brand small,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .menu-link > span:not(.notification-count-badge),
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-dropdown-toggle > span,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-services-toggle > span,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-dropdown-chevron,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-services-chevron,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .logout-button > span {
+    display: none !important;
+  }
+
+  /* ======================================================
+     13. COLLAPSED SIDEBAR ICON BUTTONS
+  ====================================================== */
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .menu-link,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-dropdown-toggle,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-services-toggle,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .logout-button {
+    position: relative;
+
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 100% !important;
+    min-width: 0 !important;
+
+    min-height: 40px;
+
+    margin: 2px 0 !important;
+
+    padding: 9px 0 !important;
+
+    gap: 0 !important;
+
+    border-radius: 8px;
+
+    transform: none !important;
+
+    flex-shrink: 0;
+  }
+
+  /* ======================================================
+     14. COLLAPSED ICON SIZES
+  ====================================================== */
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .menu-link > svg,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-dropdown-toggle
+  > svg:not(.sidebar-dropdown-chevron),
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-services-toggle
+  > svg:not(.employee-services-chevron),
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .logout-button > svg {
+    width: 19px !important;
+    height: 19px !important;
+
+    margin: 0 !important;
+
+    flex-shrink: 0;
+
+    stroke-width: 1.8;
+  }
+
+  /* ======================================================
+     15. COLLAPSED SUBMENU
+  ====================================================== */
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-submenu:not([hidden]),
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-services-submenu:not([hidden]) {
+    width: 100%;
+
+    min-width: 0;
+
+    margin: 0 !important;
+
+    padding: 0 !important;
+
+    gap: 2px;
+  }
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-submenu::before,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-services-submenu::before {
+    display: none !important;
+  }
+
+  .rppl-attached-layout
+  .sidebar .sidebar-submenu[hidden],
+
+  .rppl-attached-layout
+  .sidebar .employee-services-submenu[hidden] {
+    display: none !important;
+  }
+
+  /* ======================================================
+     16. COLLAPSED ACTIVE MENU
+  ====================================================== */
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .menu-link.active,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .sidebar-dropdown-toggle.active,
+
+  .rppl-attached-layout.sidebar-closed
+  .sidebar .employee-services-toggle.active {
+    background: var(
+      --gradient-primary,
+      linear-gradient(
+        135deg,
+        #4f46e5,
+        #8b5cf6
+      )
+    );
+
+    color: #ffffff;
+
+    box-shadow: none;
+  }
+
+  /* ======================================================
+     17. MAIN WORKSPACE CONTAINER
+  ====================================================== */
+
+  .rppl-attached-layout > .main-content {
+    position: relative !important;
+
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    align-items: stretch;
+
+    width: 100% !important;
+
+    min-width: 0 !important;
+    max-width: 100% !important;
+
+    height: 100% !important;
+
+    min-height: 0 !important;
+    max-height: 100% !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    /*
+       Allow notification and profile dropdowns
+       to extend outside the header.
+    */
+
+    overflow: visible !important;
+
+    background: transparent;
+
+    transform: none !important;
+
+    box-sizing: border-box;
+  }
+
+  /* ======================================================
+     18. ATTACHED STATIONARY TOPBAR
+
+     The topbar is outside the scrolling area.
+  ====================================================== */
+
+  .rppl-attached-layout
+  > .main-content > .topbar {
+    position: relative !important;
+
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: space-between !important;
+
+    flex: 0 0 var(--rppl-topbar-height) !important;
+
+    width: 100% !important;
+
+    min-width: 0 !important;
+
+    height: var(--rppl-topbar-height) !important;
+
+    min-height: var(--rppl-topbar-height) !important;
+
+    max-height: var(--rppl-topbar-height);
+
+    margin: 0 !important;
+
+    padding: 12px 24px !important;
+
+    gap: 16px;
+
+    border: 0 !important;
+
+    border-bottom:
+      1px solid var(--rppl-layout-border) !important;
+
+    border-radius: 0 !important;
+
+    background: #ffffff !important;
+
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+
+    box-shadow:
+      0 2px 8px rgba(15, 23, 42, 0.04) !important;
+
+    overflow: visible !important;
+
+    z-index: 100;
+
+    animation: none !important;
+
+    transform: none !important;
+
+    transition: none !important;
+
+    box-sizing: border-box;
+  }
+
+  /* ======================================================
+     19. TOPBAR LEFT SECTION
+  ====================================================== */
+
+  .rppl-attached-layout
+  .topbar .topbar-left {
+    display: flex;
+
+    align-items: center;
+
+    flex: 1 1 auto;
+
+    min-width: 0;
+
+    gap: 16px;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ======================================================
+     20. SIDEBAR TOGGLE BUTTON
+
+     Original position inside the topbar.
+  ====================================================== */
+
+  .rppl-attached-layout
+  .topbar .sidebar-toggle-button {
+    position: relative !important;
+
+    top: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    left: auto !important;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    min-width: 42px;
+
+    flex-shrink: 0;
+
+    margin: 0 !important;
+    padding: 0;
+
+    border: 1px solid #e0e7ff;
+
+    border-radius: 10px;
+
+    background: #eef2ff;
+
+    color: #4f46e5;
+
+    cursor: pointer;
+
+    transform: none !important;
+
+    transition:
+      color 180ms ease,
+      background 180ms ease,
+      border-color 180ms ease;
+  }
+
+  .rppl-attached-layout
+  .topbar .sidebar-toggle-button:hover {
+    background: #e0e7ff;
+
+    border-color: #c7d2fe;
+
+    color: #4338ca;
+
+    transform: none !important;
+  }
+
+  .rppl-attached-layout
+  .topbar .sidebar-toggle-button svg {
+    width: 21px;
+    height: 21px;
+
+    flex-shrink: 0;
+  }
+
+  .rppl-attached-layout
+  .topbar .sidebar-toggle-button:focus-visible {
+    outline: 2px solid #818cf8;
+    outline-offset: 3px;
+  }
+
+  /* ======================================================
+     21. TOPBAR APPLICATION TITLE
+  ====================================================== */
+
+  .rppl-attached-layout
+  .topbar .topbar-title {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 3px;
+  }
+
+  .rppl-attached-layout
+  .topbar .topbar-title h2 {
+    margin: 0;
+
+    color: #17233d;
+
+    font-size: 18px;
+    font-weight: 800;
+
+    line-height: 1.3;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .rppl-attached-layout
+  .topbar .topbar-title small {
+    display: block;
+
+    margin: 0;
+
+    color: #64748b;
+
+    font-size: 11.5px;
+    font-weight: 500;
+
+    line-height: 1.4;
+
+    white-space: nowrap;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ======================================================
+     22. TOPBAR RIGHT SECTION
+  ====================================================== */
+
+  .rppl-attached-layout
+  .topbar .rppl-topbar-right {
+    display: flex;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+
+    min-width: 0;
+
+    gap: 14px;
+
+    margin: 0;
+    padding: 0;
+  }
+
+  /* ======================================================
+     23. NOTIFICATION AND PROFILE POSITION
+  ====================================================== */
+
+  .rppl-attached-layout
+  .topbar .employee-notification-wrapper,
+
+  .rppl-attached-layout
+  .topbar .rppl-profile-wrapper {
+    flex-shrink: 0;
+
+    position: relative;
+  }
+
+  .rppl-attached-layout
+  .topbar .rppl-profile-dropdown,
+
+  .rppl-attached-layout
+  .topbar .employee-notification-popup {
+    z-index: 150;
+  }
+
+  /* ======================================================
+     24. INDEPENDENT DASHBOARD SCROLLING
+
+     This is the main scrollable area.
+  ====================================================== */
+
+  .rppl-attached-layout
+  > .main-content > .rppl-page-content {
+    position: relative;
+
+    z-index: 0;
+
+    flex: 1 1 0;
+
+    width: 100%;
+
+    min-width: 0;
+    min-height: 0;
+
+    max-width: 100%;
+
+    margin: 0 !important;
+
+    padding: var(--rppl-content-padding);
+
+    overflow-y: auto !important;
+    overflow-x: auto !important;
+
+    overscroll-behavior: contain;
+
+    scrollbar-gutter: stable;
+
+    scroll-behavior: auto;
+
+    box-sizing: border-box;
+  }
+
+  /* ======================================================
+     25. DASHBOARD PAGE ALIGNMENT
+  ====================================================== */
+
+  .rppl-page-content > .agent-dashboard,
+
+  .rppl-page-content
+  > .department-manager-dashboard,
+
+  .rppl-page-content
+  > .employee-profile-page {
+    width: 100%;
+
+    min-width: 0;
+
+    margin: 0;
+  }
+
+  /* ======================================================
+     26. SIDEBAR SCROLLBARS
+  ====================================================== */
+
+  .rppl-attached-layout > .sidebar,
+
+  .rppl-attached-layout
+  > .employee-sidebar > nav {
+    scrollbar-width: thin;
+
+    scrollbar-color:
+      rgba(165, 180, 252, 0.25)
+      transparent;
+  }
+
+  .rppl-attached-layout
+  > .sidebar::-webkit-scrollbar,
+
+  .rppl-attached-layout
+  > .employee-sidebar > nav::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .rppl-attached-layout
+  > .sidebar::-webkit-scrollbar-track,
+
+  .rppl-attached-layout
+  > .employee-sidebar > nav::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .rppl-attached-layout
+  > .sidebar::-webkit-scrollbar-thumb,
+
+  .rppl-attached-layout
+  > .employee-sidebar > nav::-webkit-scrollbar-thumb {
+    background: rgba(165, 180, 252, 0.25);
+
+    border-radius: 10px;
+  }
+
+  .rppl-attached-layout
+  > .sidebar::-webkit-scrollbar-thumb:hover,
+
+  .rppl-attached-layout
+  > .employee-sidebar > nav::-webkit-scrollbar-thumb:hover {
+    background: rgba(165, 180, 252, 0.45);
+  }
+
+  /* ======================================================
+     27. DASHBOARD CONTENT SCROLLBAR
+  ====================================================== */
+
+  .rppl-attached-layout .rppl-page-content {
+    scrollbar-width: thin;
+
+    scrollbar-color:
+      #a8b3c5 transparent;
+  }
+
+  .rppl-attached-layout
+  .rppl-page-content::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  .rppl-attached-layout
+  .rppl-page-content::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .rppl-attached-layout
+  .rppl-page-content::-webkit-scrollbar-thumb {
+    background: #a8b3c5;
+
+    border-radius: 10px;
+  }
+
+  .rppl-attached-layout
+  .rppl-page-content::-webkit-scrollbar-thumb:hover {
+    background: #64748b;
+  }
+
+  /* ======================================================
+     28. LARGE DESKTOP RESPONSIVE
+  ====================================================== */
+
+  @media (min-width: 1600px) {
+
+    .app-layout.rppl-attached-layout {
+      --rppl-sidebar-expanded: 264px;
+      --rppl-content-padding: 28px;
+    }
+
+  }
+
+  /* ======================================================
+     29. LAPTOP RESPONSIVE
+  ====================================================== */
+
+  @media (max-width: 1200px) {
+
+    .app-layout.rppl-attached-layout {
+      --rppl-sidebar-expanded: 240px;
+      --rppl-content-padding: 20px;
+    }
+
+    .rppl-attached-layout
+    > .main-content > .topbar {
+      padding: 12px 20px !important;
+    }
+
+  }
+
+  /* ======================================================
+     30. TABLET RESPONSIVE
+  ====================================================== */
+
+  @media (max-width: 768px) {
+
+    .app-layout.rppl-attached-layout {
+      --rppl-sidebar-expanded: 200px;
+      --rppl-sidebar-collapsed: 52px;
+
+      --rppl-topbar-height: 68px;
+
+      --rppl-content-padding: 16px;
+    }
+
+    .rppl-attached-layout > .sidebar {
+      padding: 0 8px 12px !important;
+    }
+
+    .rppl-attached-layout > .sidebar > .brand {
+      width: calc(100% + 16px) !important;
+
+      margin: 0 -8px 12px !important;
+
+      padding: 10px !important;
+    }
+
+    .rppl-attached-layout.sidebar-closed
+    > .sidebar > .brand {
+      width: calc(100% + 10px) !important;
+
+      margin: 0 -5px 12px !important;
+
+      padding: 8px 5px !important;
+    }
+
+    .rppl-attached-layout
+    > .main-content > .topbar {
+      padding: 10px 14px !important;
+
+      gap: 10px;
+    }
+
+    .rppl-attached-layout
+    .topbar .topbar-left {
+      gap: 10px;
+    }
+
+    .rppl-attached-layout
+    .topbar .sidebar-toggle-button {
+      width: 36px;
+      height: 36px;
+
+      min-width: 36px;
+
+      border-radius: 8px;
+    }
+
+    .rppl-attached-layout
+    .topbar .topbar-title h2 {
+      font-size: 15px;
+    }
+
+    .rppl-attached-layout
+    .topbar .topbar-title small {
+      font-size: 10px;
+    }
+
+    .rppl-attached-layout
+    .topbar .rppl-topbar-right {
+      gap: 8px;
+    }
+
+    .rppl-attached-layout
+    .topbar .rppl-profile-trigger-info {
+      display: none !important;
+    }
+
+    /*
+       Override previous mobile CSS so the
+       expanded sidebar can show labels.
+    */
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .menu-heading,
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .department-label,
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .employee-sidebar-section {
+      display: block !important;
+    }
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .menu-link > span,
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .logout-button > span {
+      display: inline !important;
+    }
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .menu-link,
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .sidebar-dropdown-toggle,
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .employee-services-toggle,
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .logout-button {
+      justify-content: flex-start !important;
+
+      gap: 8px !important;
+
+      padding: 9px 8px !important;
+    }
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .sidebar-dropdown-chevron,
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .employee-services-chevron {
+      display: block !important;
+    }
+
+  }
+
+  /* ======================================================
+     31. MOBILE RESPONSIVE
+  ====================================================== */
+
+  @media (max-width: 480px) {
+
+    .app-layout.rppl-attached-layout {
+      --rppl-sidebar-expanded: min(190px, 45vw);
+      --rppl-sidebar-collapsed: 50px;
+
+      --rppl-topbar-height: 64px;
+
+      --rppl-content-padding: 12px;
+    }
+
+    .rppl-attached-layout > .sidebar {
+      padding: 0 5px 10px !important;
+    }
+
+    .rppl-attached-layout
+    > .sidebar > .brand {
+      width: calc(100% + 10px) !important;
+
+      margin: 0 -5px 10px !important;
+
+      padding: 8px 5px !important;
+    }
+
+    .rppl-attached-layout
+    > .main-content > .topbar {
+      padding: 8px !important;
+
+      gap: 6px;
+
+      flex-wrap: nowrap !important;
+    }
+
+    .rppl-attached-layout
+    .topbar .topbar-left {
+      gap: 6px;
+    }
+
+    .rppl-attached-layout
+    .topbar .sidebar-toggle-button {
+      width: 32px;
+      height: 32px;
+
+      min-width: 32px;
+    }
+
+    .rppl-attached-layout
+    .topbar .sidebar-toggle-button svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .rppl-attached-layout
+    .topbar .topbar-title h2 {
+      font-size: 13px;
+    }
+
+    .rppl-attached-layout
+    .topbar .topbar-title small {
+      display: none !important;
+    }
+
+    .rppl-attached-layout.sidebar-open
+    .topbar .topbar-title {
+      display: none;
+    }
+
+    .rppl-attached-layout
+    .topbar .rppl-topbar-right {
+      gap: 6px;
+    }
+
+    .rppl-attached-layout
+    .topbar .rppl-profile-chevron {
+      display: none;
+    }
+
+    .rppl-attached-layout
+    .sidebar .sidebar-logo-frame {
+      max-width: 100%;
+    }
+
+    .rppl-attached-layout.sidebar-closed
+    .sidebar .sidebar-logo-frame {
+      width: 32px !important;
+      height: 32px !important;
+    }
+
+    .rppl-attached-layout.sidebar-closed
+    .sidebar .sidebar-logo-frame::after {
+      font-size: 20px;
+    }
+
+    .rppl-attached-layout.sidebar-closed
+    .sidebar .menu-link {
+      min-height: 38px;
+    }
+
+    .rppl-attached-layout.sidebar-closed
+    .sidebar .menu-link > svg {
+      width: 17px !important;
+      height: 17px !important;
+    }
+
+  }
+
+  /* ======================================================
+     32. REDUCED MOTION ACCESSIBILITY
+  ====================================================== */
+
+  @media (prefers-reduced-motion: reduce) {
+
+    .app-layout.rppl-attached-layout,
+
+    .rppl-attached-layout > .sidebar,
+
+    .rppl-attached-layout
+    > .main-content > .topbar,
+
+    .rppl-attached-layout
+    .sidebar-toggle-button {
+      transition: none !important;
+
+      animation: none !important;
+    }
+
+  }
+
+}
+
+/* ==========================================================
+   33. PRINT SUPPORT
+========================================================== */
+
+@media print {
+
+  .app-layout.rppl-attached-layout,
+
+  .rppl-attached-layout > .main-content,
+
+  .rppl-attached-layout
+  > .main-content > .rppl-page-content {
+    display: block !important;
+
+    width: 100% !important;
+
+    height: auto !important;
+
+    max-height: none !important;
+
+    overflow: visible !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .rppl-attached-layout > .sidebar,
+
+  .rppl-attached-layout
+  > .main-content > .topbar {
+    display: none !important;
+  }
+
+}
+
+/* =========================================
+   RITHWIK SIDEBAR LOGO ALIGNMENT FIX
+========================================= */
+
+@media screen {
+
+  /* EXPANDED SIDEBAR LOGO HEADER */
+
+  .rppl-attached-layout.sidebar-open
+  > .sidebar > .brand {
+    display: flex !important;
+
+    align-items: center;
+    justify-content: center;
+
+    height: var(--rppl-topbar-height);
+    min-height: var(--rppl-topbar-height);
+
+    padding: 8px 14px !important;
+
+    background: #192743;
+  }
+
+  /* LOGO CONTAINER */
+
+  .rppl-attached-layout.sidebar-open
+  .sidebar .sidebar-logo-frame {
+    position: relative;
+
+    display: flex !important;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 100% !important;
+    max-width: 230px !important;
+
+    height: 60px !important;
+
+    aspect-ratio: auto !important;
+
+    padding: 0 !important;
+    margin: 0 auto;
+
+    border-radius: 8px;
+
+    background: #ffffff;
+
+    overflow: hidden;
+  }
+
+  /* COMPANY LOGO IMAGE */
+
+  .rppl-attached-layout.sidebar-open
+  .sidebar .brand .sidebar-brand-logo {
+    display: block !important;
+
+    width: 100% !important;
+    height: 100% !important;
+
+    max-width: none !important;
+    max-height: none !important;
+
+    object-fit: cover !important;
+    object-position: center !important;
+
+    margin: 0 !important;
+    padding: 0 !important;
+
+    transform: none !important;
+
+    filter: none !important;
+
+    mix-blend-mode: normal;
+  }
+
+  /* REMOVE LOGO HOVER MOVEMENT */
+
+  .rppl-attached-layout.sidebar-open
+  .sidebar .brand:hover .sidebar-brand-logo {
+    transform: none !important;
+  }
+
+  /* RESPONSIVE LOGO */
+
+  @media (max-width: 768px) {
+
+    .rppl-attached-layout.sidebar-open
+    .sidebar .sidebar-logo-frame {
+      height: 48px !important;
+    }
+
+  }
+
+}

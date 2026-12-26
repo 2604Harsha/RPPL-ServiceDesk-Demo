@@ -5,6 +5,15 @@ import os
 from datetime import datetime, timedelta, timezone, time, date
 from zoneinfo import ZoneInfo
 
+from holiday_service import (
+    automatic_holiday_dates,
+    configured_holiday_state,
+    configured_major_holiday_codes,
+    is_auto_holiday,
+    is_legacy_auto_holiday,
+    normalize_holiday_state,
+)
+
 
 UTC = timezone.utc
 
@@ -117,6 +126,38 @@ def calendar_config():
             "SLA_WORK_START must be earlier than SLA_WORK_END"
         )
 
+    # Keep company-entered dates separate from automatic public holidays.
+    config["company_holidays"] = list(config["holidays"])
+    config["major_holiday_codes"] = list(configured_major_holiday_codes())
+
+    # Opt in only after RPPL confirms that the selected major holidays
+    # are non-working days for the support team.
+    config["auto_public_holidays"] = os.getenv(
+        "SLA_AUTO_PUBLIC_HOLIDAYS", "false"
+    ).strip().lower() in {"true", "1", "yes"}
+
+    if config["auto_public_holidays"]:
+        configured_state = os.getenv("SLA_HOLIDAY_STATE", "").strip()
+        state = (
+            normalize_holiday_state(configured_state)
+            if configured_state else configured_holiday_state()
+        )
+        config["holiday_state"] = state
+
+        # Store a bounded multi-year snapshot in the existing "holidays"
+        # field so existing consumers of the SLA policy see the same dates.
+        # Cover prior-year assignments and deadlines that cross New Year.
+        current_year = datetime.now(ZoneInfo(config["timezone"])).year
+        years = list(range(current_year - 1, current_year + 3))
+        detected = set()
+        for year in years:
+            detected.update(automatic_holiday_dates(
+                year, state, config["major_holiday_codes"]
+            ))
+
+        config["automatic_holiday_years"] = years
+        config["holidays"] = sorted(set(config["holidays"]) | detected)
+
     return config
 
 
@@ -130,6 +171,19 @@ def work_window(day, cal):
         day.weekday() not in cal["weekdays"]
 
         or day.isoformat() in cal["holidays"]
+
+        # Old stored policies have no automatic flag and keep their
+        # original behavior. Beyond the snapshot, generate the specific
+        # year on demand rather than treating it as holiday-free.
+        or (
+            cal.get("auto_public_holidays", False)
+            and day.year not in cal.get("automatic_holiday_years", [])
+            and (
+                is_auto_holiday(day, cal["holiday_state"], cal["major_holiday_codes"])
+                if "major_holiday_codes" in cal
+                else is_legacy_auto_holiday(day, cal["holiday_state"])
+            )
+        )
 
         or (
             cal["second_saturday_off"]

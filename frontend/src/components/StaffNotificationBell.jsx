@@ -16,6 +16,7 @@ import {
   RefreshCw,
   ArrowRight,
   CheckCircle,
+  ClipboardCheck,
   AlertTriangle,
   ShieldAlert,
 } from "lucide-react";
@@ -91,6 +92,7 @@ function getNotificationLabel(notification) {
   ).toUpperCase();
 
   const labels = {
+    APPROVAL_REQUIRED: "Approval Required",
     TICKET_CREATED: "New Ticket",
     TICKET_ASSIGNED: "Ticket Assigned",
     TICKET_UPDATED: "Ticket Updated",
@@ -107,10 +109,33 @@ function getNotificationLabel(notification) {
 }
 
 /* =========================================
+   NOTIFICATION DESTINATION
+========================================= */
+
+function getNotificationPath(notification, role) {
+  const type = String(notification?.notification_type || "")
+    .trim()
+    .toUpperCase();
+
+  if (role === "manager" && type === "APPROVAL_REQUIRED") {
+    return "/dashboard?view=approvals";
+  }
+
+  return `/tickets/${notification.ticket_id}`;
+}
+
+/* =========================================
    NOTIFICATION ICON
 ========================================= */
 
 function NotificationIcon({ notification }) {
+  if (
+    String(notification?.notification_type || "").trim().toUpperCase()
+      === "APPROVAL_REQUIRED"
+  ) {
+    return <ClipboardCheck size={19} />;
+  }
+
   const level = getEscalationLevel(notification);
 
   if (level === 3) {
@@ -845,11 +870,11 @@ function StaffNotificationContent({ user }) {
 
                       <div className="staff-notification-content">
 
-                        {/* TICKET DETAILS */}
+                        {/* OPEN APPROVALS OR TICKET DETAILS */}
 
                         <Link
                           className="staff-ticket-link"
-                          to={`/tickets/${notification.ticket_id}`}
+                          to={getNotificationPath(notification, role)}
                           onClick={() =>
                             void markAsRead(notification)
                           }

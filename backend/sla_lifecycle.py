@@ -1,8 +1,8 @@
 """
 RPPL Service Desk - SLA Lifecycle
 
-Integrates the calendar-aware SLA clock with ticket approvals,
-assignments, status changes and ORM ticket mutations.
+SLA starts only after agent assignment.
+Ticket creation and manager approval do not start SLA.
 
 All stored datetimes are UTC.
 """
@@ -27,23 +27,14 @@ from sla_clock import (
 )
 
 
+ASSIGNMENT_BASIS = "agent_assignment"
+
+
 # ============================================================
 # APPROVAL VALIDATION
 # ============================================================
 
 def approved(db, ticket):
-    """
-    Check whether the ticket is eligible for SLA processing.
-
-    Approved:
-        SLA can start and continue.
-
-    Not Required:
-        SLA can start and continue.
-
-    Pending / Rejected:
-        SLA must not start or continue.
-    """
 
     from approvals import approval_state
 
@@ -51,7 +42,11 @@ def approved(db, ticket):
         return False
 
     with db.no_autoflush:
-        state = approval_state(db, ticket)
+
+        state = approval_state(
+            db,
+            ticket,
+        )
 
     return status_key(state) in {
         "approved",
@@ -67,10 +62,10 @@ def policy_for(db, ticket):
 
     from service_management_runtime import (
         get_applicable_sla,
-        DEFAULT_SLA_MINUTES,
     )
 
     with db.no_autoflush:
+
         policy = get_applicable_sla(
             db,
             ticket.priority,
@@ -79,16 +74,14 @@ def policy_for(db, ticket):
             ticket.category,
         )
 
-    resolution = (
-        policy.resolution_minutes
-        if policy
-        else DEFAULT_SLA_MINUTES.get(
-            ticket.priority,
-            2880,
-        )
-    )
+    # No configured SLA policy:
+    # ticket processing continues normally.
+
+    if policy is None:
+        return None
 
     return {
+
         "scope": [
             ticket.department_id,
             ticket.sub_department_id,
@@ -96,35 +89,31 @@ def policy_for(db, ticket):
             ticket.priority,
         ],
 
-        "policy_id": (
-            policy.id if policy else None
-        ),
+        "policy_id": policy.id,
 
-        "resolution_minutes": resolution,
+        "resolution_minutes": (
+            policy.resolution_minutes
+        ),
 
         "response_minutes": (
             policy.response_minutes
-            if policy
-            else min(60, resolution)
         ),
 
         "business_hours_only": bool(
-            policy and policy.business_hours_only
+            policy.business_hours_only
         ),
 
         "pause_on_pending_user": (
             policy.pause_on_pending_user
-            if policy
-            else True
         ),
 
         "pause_on_hold": (
             policy.pause_on_hold
-            if policy
-            else True
         ),
 
         "calendar": calendar_config(),
+
+        "start_basis": ASSIGNMENT_BASIS,
     }
 
 
@@ -147,6 +136,77 @@ def clear_clock(ticket):
 
 
 # ============================================================
+# GET HISTORICAL ASSIGNMENT TIME
+# ============================================================
+
+def _assignment_history(db, ticket):
+
+    if ticket.id is None:
+        return None
+
+    with db.no_autoflush:
+
+        rows = (
+            db.query(TicketHistory.created_at)
+            .filter(
+                TicketHistory.ticket_id == ticket.id,
+
+                TicketHistory.old_status == "New",
+
+                TicketHistory.new_status == "Assigned",
+            )
+            .order_by(TicketHistory.created_at)
+            .limit(2)
+            .all()
+        )
+
+    # Only use an unambiguous initial assignment record.
+
+    if len(rows) != 1:
+        return None
+
+    return utc(rows[0][0])
+
+
+# ============================================================
+# INITIALIZE SLA CLOCK
+# ============================================================
+
+def _initialize(
+    ticket,
+    policy,
+    start,
+    now,
+    status,
+):
+
+    ticket.sla_started_at = start
+
+    ticket.sla_clock_policy = policy
+
+    ticket.sla_clock_elapsed_seconds = (
+        elapsed_seconds(
+            start,
+            now,
+            policy,
+        )
+    )
+
+    ticket.sla_clock_updated_at = now
+
+    ticket.sla_clock_running = running_for(
+        status,
+        policy,
+    )
+
+    ticket.sla_deadline = add_seconds(
+        start,
+        policy["resolution_minutes"] * 60,
+        policy,
+    )
+
+
+# ============================================================
 # SYNCHRONIZE SLA CLOCK
 # ============================================================
 
@@ -156,14 +216,9 @@ def sync_clock(
     now=None,
     previous_status=None,
     ready=None,
+    first_assignment=False,
+    restart=False,
 ):
-    """
-    Synchronize the SLA clock.
-
-    Call while holding the ticket row lock.
-
-    This function does not commit the transaction.
-    """
 
     now = utc(
         now or datetime.now(timezone.utc)
@@ -171,30 +226,49 @@ def sync_clock(
 
     status = status_key(ticket.status)
 
-    ready = (
-        approved(db, ticket)
-        if ready is None
-        else ready
-    )
-
     policy = ticket.sla_clock_policy
 
-    # --------------------------------------------------------
-    # APPROVAL PENDING OR REJECTED
-    # --------------------------------------------------------
+    assignment_based = (
 
-    if not ready:
+        bool(policy)
 
-        # No SLA cycle before approval.
-        if not policy:
+        and policy.get("start_basis")
+        == ASSIGNMENT_BASIS
+    )
+
+    # ========================================================
+    # PRESERVE COMPLETED HISTORICAL TICKETS
+    # ========================================================
+
+    if (
+        status in TERMINAL
+        and previous_status is None
+        and not restart
+    ):
+
+        return False
+
+    # ========================================================
+    # SLA MUST NOT START BEFORE AGENT ASSIGNMENT
+    # ========================================================
+
+    if ticket.assigned_to is None:
+
+        # Clear any legacy SLA started before assignment.
+
+        if not assignment_based:
 
             if (
-                ticket.sla_started_at
+                policy
+                or ticket.sla_started_at
                 or ticket.sla_deadline
             ):
+
                 clear_clock(ticket)
 
-        # Preserve consumed SLA time when paused.
+        # If an agent is removed after SLA started,
+        # preserve the consumed time and pause the clock.
+
         elif ticket.sla_clock_running:
 
             ticket.sla_clock_elapsed_seconds = (
@@ -202,166 +276,295 @@ def sync_clock(
             )
 
             ticket.sla_clock_updated_at = now
+
             ticket.sla_clock_running = False
 
         return False
 
-    # --------------------------------------------------------
+    # ========================================================
+    # APPROVAL VALIDATION
+    # ========================================================
+
+    ready = (
+        approved(db, ticket)
+        if ready is None
+        else ready
+    )
+
+    if not ready:
+
+        if not assignment_based:
+
+            clear_clock(ticket)
+
+        elif ticket.sla_clock_running:
+
+            ticket.sla_clock_elapsed_seconds = (
+                consumed(ticket, now)
+            )
+
+            ticket.sla_clock_updated_at = now
+
+            ticket.sla_clock_running = False
+
+        return False
+
+    # ========================================================
+    # FIRST AGENT ASSIGNMENT
+    # ========================================================
+
+    # Reset an old approval-based clock on first assignment.
+    # Do not reset an existing assignment-based clock
+    # when transferring a ticket to another agent.
+
+    if (
+        restart
+        or (
+            first_assignment
+            and not assignment_based
+        )
+    ):
+
+        clear_clock(ticket)
+
+        policy = None
+
+        assignment_based = False
+
+    # Do not start a new clock for completed tickets.
+
+    if status in TERMINAL and not policy:
+
+        return False
+
+    # ========================================================
     # START NEW SLA CLOCK
-    # --------------------------------------------------------
+    # ========================================================
 
-    if not policy:
+    if (
+        not policy
+        or policy.get("policy_id") is None
+    ):
 
-        # Do not create a new SLA cycle for old,
-        # already completed tickets.
-        if (
-            status in TERMINAL
-            and previous_status is None
-        ):
+        configured = policy_for(
+            db,
+            ticket,
+        )
+
+        if configured is None:
+
+            if (
+                policy
+                or ticket.sla_started_at
+                or ticket.sla_deadline
+            ):
+
+                clear_clock(ticket)
+
             return False
 
-        policy = policy_for(db, ticket)
+        # Start from the current assignment time,
+        # not ticket.created_at or approval time.
 
-        # Preserve existing legacy SLA start if available.
-        start = utc(
-            ticket.sla_started_at
-            or (
-                ticket.created_at
-                if ticket.sla_deadline
-                else now
-            )
-        )
+        start = now
 
-        start = min(
-            start or now,
-            now,
-        )
+        # Recover historical assignment time if available.
 
-        ticket.sla_started_at = start
+        if (
+            not first_assignment
+            and not restart
+            and status == "assigned"
+        ):
 
-        ticket.sla_clock_policy = policy
-
-        ticket.sla_clock_elapsed_seconds = (
-            elapsed_seconds(
-                start,
-                now,
-                policy,
-            )
-        )
-
-        ticket.sla_clock_updated_at = now
-
-        ticket.sla_clock_running = running_for(
-            status,
-            policy,
-        )
-
-        ticket.sla_deadline = add_seconds(
-            start,
-            policy["resolution_minutes"] * 60,
-            policy,
-        )
-
-    # --------------------------------------------------------
-    # UPDATE EXISTING SLA CLOCK
-    # --------------------------------------------------------
-
-    else:
-
-        scope = [
-            ticket.department_id,
-            ticket.sub_department_id,
-            ticket.category,
-            ticket.priority,
-        ]
-
-        scope_changed = (
-            scope != policy["scope"]
-        )
-
-        running = running_for(
-            status,
-            policy,
-        )
-
-        was_running = bool(
-            ticket.sla_clock_running
-        )
-
-        running_changed = (
-            running != was_running
-        )
-
-        # Update only when policy scope or
-        # clock running state changes.
-        if scope_changed or running_changed:
-
-            # Capture elapsed SLA time before changing
-            # the policy or clock state.
-            spent = consumed(
+            recorded = _assignment_history(
+                db,
                 ticket,
-                now,
             )
 
-            # Refresh SLA policy for changes in priority,
-            # department, sub-department or category.
-            if scope_changed:
+            if recorded and recorded <= now:
 
-                policy = policy_for(
+                start = recorded
+
+        clear_clock(ticket)
+
+        _initialize(
+            ticket,
+            configured,
+            start,
+            now,
+            status,
+        )
+
+        policy = configured
+
+    # ========================================================
+    # CORRECT EXISTING APPROVAL-BASED SLA
+    # ========================================================
+
+    elif (
+        not assignment_based
+        and status == "assigned"
+        and not ticket.sla_first_response_at
+    ):
+
+        recorded = _assignment_history(
+            db,
+            ticket,
+        )
+
+        if recorded and recorded <= now:
+
+            original = utc(
+                ticket.sla_started_at
+            )
+
+            if (
+                original is None
+                or recorded > original
+            ):
+
+                configured = policy_for(
                     db,
                     ticket,
                 )
 
-                ticket.sla_clock_policy = policy
+                if configured is None:
 
-                running = running_for(
-                    status,
-                    policy,
-                )
+                    clear_clock(ticket)
 
-            # Preserve previously consumed time.
-            ticket.sla_clock_elapsed_seconds = spent
+                    return False
 
-            ticket.sla_clock_updated_at = now
+                clear_clock(ticket)
 
-            ticket.sla_clock_running = running
-
-            target_seconds = (
-                policy["resolution_minutes"] * 60
-            )
-
-            remaining = (
-                target_seconds - spent
-            )
-
-            # Preserve an already breached deadline
-            # unless the applicable SLA policy changes.
-            if remaining > 0 or scope_changed:
-
-                ticket.sla_deadline = add_seconds(
+                _initialize(
+                    ticket,
+                    configured,
+                    recorded,
                     now,
-                    max(0, remaining),
-                    policy,
+                    status,
                 )
 
-    # --------------------------------------------------------
+                policy = configured
+
+    # ========================================================
+    # UPDATE EXISTING SLA CLOCK
+    # ========================================================
+
+    scope = [
+
+        ticket.department_id,
+
+        ticket.sub_department_id,
+
+        ticket.category,
+
+        ticket.priority,
+    ]
+
+    scope_changed = (
+        scope != policy.get("scope")
+    )
+
+    running = running_for(
+        status,
+        policy,
+    )
+
+    was_running = bool(
+        ticket.sla_clock_running
+    )
+
+    running_changed = (
+        running != was_running
+    )
+
+    if scope_changed or running_changed:
+
+        # Capture consumed time before updating
+        # SLA settings or pause/resume state.
+
+        spent = consumed(
+            ticket,
+            now,
+        )
+
+        if scope_changed:
+
+            configured = policy_for(
+                db,
+                ticket,
+            )
+
+            if configured is None:
+
+                clear_clock(ticket)
+
+                return False
+
+            if (
+                policy.get("start_basis")
+                != ASSIGNMENT_BASIS
+            ):
+
+                configured.pop(
+                    "start_basis",
+                    None,
+                )
+
+            policy = configured
+
+            ticket.sla_clock_policy = policy
+
+            running = running_for(
+                status,
+                policy,
+            )
+
+        ticket.sla_clock_elapsed_seconds = spent
+
+        ticket.sla_clock_updated_at = now
+
+        ticket.sla_clock_running = running
+
+        target_seconds = (
+            policy["resolution_minutes"] * 60
+        )
+
+        remaining = (
+            target_seconds - spent
+        )
+
+        # Preserve an already breached deadline
+        # unless the SLA policy changes.
+
+        if remaining > 0 or scope_changed:
+
+            ticket.sla_deadline = add_seconds(
+                now,
+                max(0, remaining),
+                policy,
+            )
+
+    # ========================================================
     # FIRST RESPONSE SLA
-    # --------------------------------------------------------
+    # ========================================================
 
     if (
+
         not ticket.sla_first_response_at
+
         and previous_status is not None
-        and status_key(previous_status) not in RESPONSE
+
+        and status_key(previous_status)
+        not in RESPONSE
+
         and status in RESPONSE
     ):
 
         ticket.sla_first_response_at = now
 
         ticket.sla_response_elapsed_seconds = (
-            consumed(
-                ticket,
-                now,
-            )
+            consumed(ticket, now)
         )
 
     return True
@@ -372,11 +575,6 @@ def sync_clock(
 # ============================================================
 
 def install_sla_lifecycle():
-    """
-    Register SLA lifecycle events.
-
-    Also supports tickets created through email ingestion.
-    """
 
     if not event.contains(
         Session,
@@ -420,19 +618,29 @@ def _before_flush(
         set(),
     )
 
-    # --------------------------------------------------------
-    # NEW RECORDS
-    # --------------------------------------------------------
+    # ========================================================
+    # NEW TICKET RECORDS
+    # ========================================================
 
     for record in list(db.new):
 
         if isinstance(record, Ticket):
 
-            # SLA starts after approval.
+            # Do not start SLA during ticket creation.
+
             clear_clock(record)
 
+            if record.assigned_to is not None:
+
+                db.info.setdefault(
+                    "sla_new_assigned",
+                    [],
+                ).append(record)
+
         elif (
+
             isinstance(record, TicketHistory)
+
             and record.ticket_id
         ):
 
@@ -440,61 +648,120 @@ def _before_flush(
                 record.ticket_id
             )
 
-    # --------------------------------------------------------
+    # ========================================================
     # EXISTING TICKET UPDATES
-    # --------------------------------------------------------
+    # ========================================================
 
     for ticket in list(db.dirty):
 
         if not isinstance(ticket, Ticket):
+
             continue
 
         state = inspect(ticket)
 
         tracked_fields = (
+
             "status",
+
             "priority",
+
             "category",
+
             "department_id",
+
             "sub_department_id",
+
             "assigned_to",
         )
 
         changed = any(
-            state.attrs[field].history.has_changes()
+
+            state.attrs[field]
+            .history.has_changes()
+
             for field in tracked_fields
         )
 
         if not changed:
+
             continue
+
+        # ====================================================
+        # DETECT FIRST AGENT ASSIGNMENT
+        # ====================================================
+
+        assignment = (
+            state.attrs.assigned_to.history
+        )
+
+        first_assignment = (
+
+            assignment.has_changes()
+
+            and ticket.assigned_to is not None
+
+            and bool(assignment.deleted)
+
+            and assignment.deleted[0] is None
+        )
 
         old_status = (
             state.attrs.status.history.deleted
         )
 
         previous_status = (
+
             old_status[0]
+
             if old_status
+
             else None
         )
 
-        # Recheck eligibility after an assignment
-        # has been flushed to the database.
-        if (
-            state.attrs.assigned_to.history.has_changes()
-            and ticket.id is not None
-        ):
-
-            history_ids.add(ticket.id)
-
         with db.no_autoflush:
 
-            sync_clock(
+            synced = sync_clock(
+
                 db,
+
                 ticket,
+
                 now=now,
+
                 previous_status=previous_status,
+
+                first_assignment=first_assignment,
             )
+
+            # Recheck assignment after database flush
+            # if eligibility could not yet be confirmed.
+
+            if (
+
+                not synced
+
+                and assignment.has_changes()
+
+                and ticket.id is not None
+
+                and ticket.assigned_to is not None
+            ):
+
+                db.info.setdefault(
+
+                    "sla_assignment_recheck",
+
+                    {},
+
+                )[ticket.id] = (
+
+                    now,
+
+                    previous_status,
+
+                    first_assignment,
+                )
 
 
 # ============================================================
@@ -505,45 +772,98 @@ def _after_flush(
     db,
     flush_context,
 ):
-    """
-    Recheck SLA eligibility after approval or assignment
-    changes have been persisted by the flush.
-
-    Approval history starts the SLA clock immediately.
-    The background SLA monitor remains the fallback.
-    """
 
     ticket_ids = db.info.pop(
+
         "sla_history_ticket_ids",
+
         set(),
     )
 
-    if not ticket_ids:
-        return
+    new_assigned = db.info.pop(
 
-    now = datetime.now(timezone.utc)
+        "sla_new_assigned",
+
+        [],
+    )
+
+    rechecks = db.info.pop(
+
+        "sla_assignment_recheck",
+
+        {},
+    )
+
+    ticket_ids.update(rechecks)
+
+    # Support integrations that create tickets
+    # with an agent already assigned.
+
+    for ticket in new_assigned:
+
+        with db.no_autoflush:
+
+            sync_clock(
+
+                db,
+
+                ticket,
+
+                first_assignment=True,
+            )
+
+    # Recheck eligibility after approval or assignment.
+    # Approval alone cannot start SLA.
 
     for ticket_id in sorted(ticket_ids):
 
         with db.no_autoflush:
 
             ticket = (
+
                 db.query(Ticket)
+
                 .filter(
                     Ticket.id == ticket_id
                 )
+
                 .with_for_update()
+
                 .first()
             )
 
             if ticket is None:
+
                 continue
 
             if status_key(ticket.status) in TERMINAL:
+
                 continue
 
-            sync_clock(
-                db,
-                ticket,
-                now=now,
-            )
+            if ticket_id in rechecks:
+
+                assigned_at, previous, first = (
+                    rechecks[ticket_id]
+                )
+
+                sync_clock(
+
+                    db,
+
+                    ticket,
+
+                    now=assigned_at,
+
+                    previous_status=previous,
+
+                    first_assignment=first,
+                )
+
+            else:
+
+                sync_clock(
+
+                    db,
+
+                    ticket,
+                )

@@ -121,17 +121,31 @@ export default function ManagerApprovals() {
   const reviewRef = useRef(null);
 
   /* =======================================
-     SCROLL TO REVIEW
+     OPEN REVIEW AS A MODAL CARD
   ======================================= */
 
   useEffect(() => {
-    if (selectedTicket) {
-      reviewRef.current?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-      });
-    }
+    if (!selectedTicket) return;
+
+    const dialog = reviewRef.current;
+    if (!dialog) return;
+
+    const previousOverflow = document.body.style.overflow;
+    if (!dialog.open) dialog.showModal();
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      if (dialog.open) dialog.close();
+      document.body.style.overflow = previousOverflow;
+    };
   }, [selectedTicket]);
+
+  function closeReview() {
+    if (saving) return;
+
+    reviewRef.current?.close();
+    setSelectedTicket(null);
+  }
 
   /* =======================================
      FETCH APPROVALS
@@ -261,6 +275,7 @@ export default function ManagerApprovals() {
         }
       );
 
+      reviewRef.current?.close();
       setSelectedTicket(null);
 
       setMessage(
@@ -639,167 +654,169 @@ export default function ManagerApprovals() {
         </footer>
       </section>
 
-      {/* REVIEW REQUEST SECTION */}
+      {/* REVIEW REQUEST MODAL CARD */}
 
       {selectedTicket && (
-        <section
+        <dialog
           ref={reviewRef}
-          className="ma-panel ma-review"
+          className="ma-review-dialog"
+          aria-labelledby="ma-review-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeReview();
+          }}
         >
-          <header className="ma-header">
-            <div>
-              <h2>Review Request</h2>
+          <section className="ma-panel ma-review">
+            <header className="ma-header">
+              <div>
+                <h2 id="ma-review-title">Review Request</h2>
 
-              <p>
-                {selectedTicket.ticket_number}
-                {" — "}
-                {selectedTicket.subject}
-              </p>
-            </div>
-
-            <button
-              type="button"
-              className="ma-button ma-outline"
-              disabled={saving}
-              onClick={() =>
-                setSelectedTicket(null)
-              }
-            >
-              Close
-            </button>
-          </header>
-
-          <div className="ma-detail-grid">
-            <div>
-              <small>Requester</small>
-
-              <strong>
-                {selectedTicket.requester_name ||
-                  selectedTicket.requester_email ||
-                  "—"}
-              </strong>
-            </div>
-
-            <div>
-              <small>Service</small>
-
-              <strong>
-                {selectedTicket.category}
-              </strong>
-            </div>
-
-            <div>
-              <small>Ticket Status</small>
-
-              <strong>
-                {selectedTicket.status}
-              </strong>
-            </div>
-
-            <div>
-              <small>Approval Status</small>
-
-              <strong>
-                {selectedTicket.approval_status}
-              </strong>
-            </div>
-          </div>
-
-          <p className="ma-description">
-            {selectedTicket.description ||
-              "No description available."}
-          </p>
-
-          {/* PENDING REQUEST ACTIONS */}
-
-          {selectedTicket.approval_status ===
-          "Pending" ? (
-            <>
-              <label className="ma-remarks">
-                Approval Remarks
-
-                <textarea
-                  value={remarks}
-                  maxLength={2000}
-                  rows={4}
-                  disabled={saving}
-                  placeholder="
-                    Enter remarks.
-                    Required for rejection.
-                  "
-                  onChange={(event) =>
-                    setRemarks(
-                      event.target.value
-                    )
-                  }
-                />
-              </label>
-
-              {decisionError && (
-                <p className="ma-error">
-                  {decisionError}
+                <p>
+                  {selectedTicket.ticket_number}
+                  {" — "}
+                  {selectedTicket.subject}
                 </p>
-              )}
-
-              <div className="ma-review-actions">
-                <button
-                  type="button"
-                  disabled={
-                    saving || !remarks.trim()
-                  }
-                  className="
-                    ma-button ma-reject
-                  "
-                  onClick={() =>
-                    handleDecision("Rejected")
-                  }
-                >
-                  <XCircle size={16} />
-
-                  Reject
-                </button>
-
-                <button
-                  type="button"
-                  disabled={saving}
-                  className="
-                    ma-button ma-approve
-                  "
-                  onClick={() =>
-                    handleDecision("Approved")
-                  }
-                >
-                  <CheckCircle size={16} />
-
-                  {saving
-                    ? "Processing..."
-                    : "Approve"}
-                </button>
               </div>
-            </>
-          ) : (
-            <div className="ma-history">
-              <strong>
-                Decision By:{" "}
-                {selectedTicket.approved_by ||
-                  "—"}
-              </strong>
 
-              <span>
-                Decision Date:{" "}
-                {formatDate(
-                  selectedTicket.decided_at
-                )}
-              </span>
+              <button
+                type="button"
+                className="ma-button ma-outline"
+                disabled={saving}
+                onClick={closeReview}
+              >
+                Close
+              </button>
+            </header>
 
-              <p>
-                Remarks:{" "}
-                {selectedTicket.approval_remarks ||
-                  "No remarks provided."}
-              </p>
+            <div className="ma-detail-grid">
+              <div>
+                <small>Requester</small>
+
+                <strong>
+                  {selectedTicket.requester_name ||
+                    selectedTicket.requester_email ||
+                    "—"}
+                </strong>
+              </div>
+
+              <div>
+                <small>Service</small>
+
+                <strong>
+                  {selectedTicket.category}
+                </strong>
+              </div>
+
+              <div>
+                <small>Ticket Status</small>
+
+                <strong>
+                  {selectedTicket.status}
+                </strong>
+              </div>
+
+              <div>
+                <small>Approval Status</small>
+
+                <strong>
+                  {selectedTicket.approval_status}
+                </strong>
+              </div>
             </div>
-          )}
-        </section>
+
+            <p className="ma-description">
+              {selectedTicket.description ||
+                "No description available."}
+            </p>
+
+            {/* PENDING REQUEST ACTIONS */}
+
+            {selectedTicket.approval_status ===
+            "Pending" ? (
+              <>
+                <label className="ma-remarks">
+                  Approval Remarks
+
+                  <textarea
+                    value={remarks}
+                    maxLength={2000}
+                    rows={2}
+                    disabled={saving}
+                    placeholder="Enter remarks (required for rejection)"
+                    onChange={(event) =>
+                      setRemarks(
+                        event.target.value
+                      )
+                    }
+                  />
+                </label>
+
+                {decisionError && (
+                  <p className="ma-error">
+                    {decisionError}
+                  </p>
+                )}
+
+                <div className="ma-review-actions">
+                  <button
+                    type="button"
+                    disabled={
+                      saving || !remarks.trim()
+                    }
+                    className="
+                      ma-button ma-reject
+                    "
+                    onClick={() =>
+                      handleDecision("Rejected")
+                    }
+                  >
+                    <XCircle size={16} />
+
+                    Reject
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={saving}
+                    className="
+                      ma-button ma-approve
+                    "
+                    onClick={() =>
+                      handleDecision("Approved")
+                    }
+                  >
+                    <CheckCircle size={16} />
+
+                    {saving
+                      ? "Processing..."
+                      : "Approve"}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <div className="ma-history">
+                <strong>
+                  Decision By:{" "}
+                  {selectedTicket.approved_by ||
+                    "—"}
+                </strong>
+
+                <span>
+                  Decision Date:{" "}
+                  {formatDate(
+                    selectedTicket.decided_at
+                  )}
+                </span>
+
+                <p>
+                  Remarks:{" "}
+                  {selectedTicket.approval_remarks ||
+                    "No remarks provided."}
+                </p>
+              </div>
+            )}
+          </section>
+        </dialog>
       )}
     </main>
   );

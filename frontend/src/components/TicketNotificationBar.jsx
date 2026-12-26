@@ -231,6 +231,10 @@ export default function TicketNotificationBar({
 
   const actionRef = useRef(false);
 
+  const fetchingRef = useRef(false);
+
+  const refreshRef = useRef(null);
+
   const sessionRef = useRef(0);
 
   const dialogId = useId();
@@ -252,11 +256,11 @@ export default function TicketNotificationBar({
     ALLOWED_ROLES.includes(role);
 
   /* =========================================
-     FETCH NOTIFICATIONS ONLY ONCE
+     FETCH NOTIFICATIONS ON LOGIN OR DRAWER OPEN
 
      NO SETINTERVAL
      NO AUTOMATIC POLLING
-     NO FETCH WHEN OPENING DRAWER
+     ONE REQUEST AT A TIME
   ========================================= */
 
   useEffect(() => {
@@ -268,6 +272,8 @@ export default function TicketNotificationBar({
     const controller = new AbortController();
 
     actionRef.current = false;
+    fetchingRef.current = false;
+    refreshRef.current = null;
 
     setProcessing(false);
 
@@ -293,6 +299,18 @@ export default function TicketNotificationBar({
     setLoading(true);
 
     async function loadNotifications() {
+
+      if (
+        controller.signal.aborted ||
+        fetchingRef.current ||
+        actionRef.current
+      ) {
+        return;
+      }
+
+      fetchingRef.current = true;
+      setLoading(true);
+      setLoadError("");
 
       try {
 
@@ -378,6 +396,7 @@ export default function TicketNotificationBar({
           session === sessionRef.current
         ) {
 
+          fetchingRef.current = false;
           setLoading(false);
 
         }
@@ -385,6 +404,8 @@ export default function TicketNotificationBar({
       }
 
     }
+
+    refreshRef.current = loadNotifications;
 
     /*
       Prevent the extra initial request caused
@@ -404,6 +425,7 @@ export default function TicketNotificationBar({
       controller.abort();
 
       window.clearTimeout(timer);
+      refreshRef.current = null;
 
     };
 
@@ -427,7 +449,11 @@ export default function TicketNotificationBar({
 
     setIsOpen(true);
 
-    // No additional notification API request.
+    // Refresh once on each open. Reuse the initial request
+    // if it is still loading and prevent overlapping fetches.
+    if (!loading && !actionRef.current) {
+      void refreshRef.current?.();
+    }
 
   }
 
@@ -483,6 +509,7 @@ export default function TicketNotificationBar({
 
     if (
       actionRef.current ||
+      fetchingRef.current ||
       !mountedRef.current
     ) {
 
@@ -870,6 +897,7 @@ export default function TicketNotificationBar({
                 className="rppl-mark-read-button"
                 onClick={markAllAsRead}
                 disabled={
+                  loading ||
                   processing ||
                   !unreadCount
                 }
@@ -889,6 +917,7 @@ export default function TicketNotificationBar({
                 className="rppl-clear-all-button"
                 onClick={clearAllNotifications}
                 disabled={
+                  loading ||
                   processing ||
                   !total
                 }
